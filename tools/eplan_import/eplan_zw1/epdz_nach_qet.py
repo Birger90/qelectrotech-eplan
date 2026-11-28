@@ -27,7 +27,8 @@ Was eine .epdz enthält (EPLAN-Export für eVIEW/eBUILD, ein 7z-Archiv):
 - Artikel 20100 („Kürzel.Bestellnummer“), Bestellnummer 20919, Bezeichnung 20193, Funktionstext 20031,
   Technische Kenngrößen 20027 als Elementinformationen.
 Symbole ohne Anschluss und ohne Artikel (Struktur-/Ortskästen), Verbindungsdefinitionspunkte (Id59) und die übrige
-Seitengrafik werden Blattgrafik. Daneben entstehen <ziel>_Geraete.csv, <ziel>_Verbindungen.csv und <ziel>_3D."""
+Seitengrafik werden Blattgrafik. Bilder nur aus dem Archiv selbst. Daneben entstehen <ziel>_Geraete.csv,
+<ziel>_Verbindungen.csv und <ziel>_3D."""
 import collections
 import csv
 import hashlib
@@ -957,6 +958,23 @@ def _bauteil(se, h, b, rolle, sammlung, stat):
     return t, ein
 
 
+def _im_archiv(wurzel, ordner, href):
+    """Datei eines Bildverweises @p href einer Seite in @p ordner, oder None, wenn er aus dem entpackten Archiv
+    @p wurzel herausführt (absoluter Pfad, Laufwerk, „..“, Verknüpfung nach außen) oder eine URL ist."""
+    if not href or re.match(r"^[A-Za-z][A-Za-z0-9+.-]+:", href):
+        return None                     # data:, file:, http: … – keine Datei des Archivs
+    if os.path.isabs(href) or re.match(r"^[A-Za-z]:", href) or href.startswith(("/", "\\")):
+        return None
+    datei = os.path.realpath(os.path.join(ordner, href))
+    basis = os.path.realpath(wurzel)
+    try:
+        if os.path.commonpath([datei, basis]) != basis:
+            return None
+    except ValueError:                  # anderes Laufwerk
+        return None
+    return datei
+
+
 def umsetzen(epdz, ziel_qet, arbeit=None, bibliothek=True):
     _fortschritt(2, "lesen")
     # QElectroTech muss die Schaltbilder dort finden, wo dieser Import sie ablegt
@@ -995,7 +1013,8 @@ def umsetzen(epdz, ziel_qet, arbeit=None, bibliothek=True):
         formen += _blattgrafik(se.rahmen["linien"], se.rahmen["kreise"])
         texte += _blatttexte(se.rahmen["texte"])
         for href, x0, y0, x1, y1 in se.rahmen["bilder"] + se.frei["bilder"]:
-            bx = G.bild_xml(os.path.join(svg_ordner, href), x0, y0, x1, y1)
+            datei = _im_archiv(x, svg_ordner, href)
+            bx = G.bild_xml(datei, x0, y0, x1, y1) if datei else None
             if bx:
                 bilder.append(bx)
         formen += _blattgrafik(se.grafik_linien(), se.frei["kreise"])

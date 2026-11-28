@@ -2313,7 +2313,38 @@ def standard_ziel(archiv):
     return os.path.join(os.path.dirname(os.path.abspath(archiv)), "QET", nr.replace(" ", "_") + "_EPLAN_Import.qet")
 
 
+def _stop_bei_eof():
+    """--stop-on-eof (der Importdialog gibt es mit): schließt sich die Standardeingabe (Abbrechen im Dialog),
+    die seitdem gestarteten Prozesse (die QElectroTech-Läufe) beenden und mit Code 3 aussteigen."""
+    import subprocess
+    import threading
+    kinder = []
+    popen_init = subprocess.Popen.__init__
+
+    def init(self, *a, **k):
+        popen_init(self, *a, **k)
+        kinder.append(self)
+    subprocess.Popen.__init__ = init
+
+    def wache():
+        try:
+            while sys.stdin.buffer.read(4096):
+                pass
+        except Exception:
+            pass
+        for p in list(kinder):
+            try:
+                p.kill()
+            except Exception:
+                pass
+        print("abgebrochen", flush=True)
+        os._exit(3)
+    threading.Thread(target=wache, daemon=True).start()
+
+
 if __name__ == "__main__":
+    if "--stop-on-eof" in sys.argv:
+        _stop_bei_eof()
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     archiv = args[0]
     if archiv.lower().endswith(".epdz"):

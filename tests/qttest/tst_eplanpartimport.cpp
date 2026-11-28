@@ -19,6 +19,7 @@
 #include "qetapptest.h"
 
 #include "cli_export.h"
+#include "container/miniz/miniz.h"
 #include "container/qetzip.h"
 #include "import/edz/edzpart.h"
 #include "import/eplandxf/eplandxfreader.h"
@@ -322,6 +323,40 @@ class TstEplanPartImport : public QObject
 		/// The schematic of an EPLAN window macro (.ema, as an .edz
 		/// carries it): its black box with identifying letters and its
 		/// connection points with their descriptions
+		/// The part data of a WSCAD Universe package (.wspak, "ws" in front
+		/// of a ZIP): a part.json larger than any real one (5 MB of spaces,
+		/// packed to a few KB) is refused by its declared size, not unpacked
+		void wspakPartJsonTooLarge()
+		{
+			const QByteArray json =
+				"{\"manufacturerName\": \"Acme\", \"number\": \"9876\", \"typeName\": \"REL-5\"}";
+			auto wspak = [this](const QString &name, const QByteArray &content) {
+				mz_zip_archive zip;
+				mz_zip_zero_struct(&zip);
+				if (!mz_zip_writer_init_heap(&zip, 2, 0)) return QString();
+				if (!mz_zip_writer_add_mem(&zip, "Data\\part.json", content.constData(),
+							   size_t(content.size()), MZ_DEFAULT_COMPRESSION))
+					return QString();
+				void *data = nullptr;
+				size_t size = 0;
+				if (!mz_zip_writer_finalize_heap_archive(&zip, &data, &size)) return QString();
+				QByteArray bytes(static_cast<const char *>(data), qsizetype(size));
+				mz_zip_writer_end(&zip);
+				bytes.replace(0, 2, "ws");
+				return writeFile(name, bytes);
+			};
+			const QString small = wspak(QStringLiteral("part.wspak"), json);
+			QVERIFY(!small.isEmpty());
+			QCOMPARE(EplanPartImporter::wspakPartInfo(small).value(QStringLiteral("order")),
+				 QStringLiteral("9876"));
+
+			QByteArray big = json;
+			big.append(QByteArray(5 * 1024 * 1024, ' '));
+			const QString bomb = wspak(QStringLiteral("big.wspak"), big);
+			QVERIFY(!bomb.isEmpty());
+			QVERIFY(QFileInfo(bomb).size() < 1024 * 1024);
+			QVERIFY(EplanPartImporter::wspakPartInfo(bomb).isEmpty());
+		}
 };
 
 QET_APP_TEST_MAIN(TstEplanPartImport)

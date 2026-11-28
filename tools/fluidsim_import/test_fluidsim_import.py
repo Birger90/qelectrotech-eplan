@@ -18,6 +18,59 @@ def gepackt(*werte):
     return struct.pack("<%dd" % len(werte), *werte).hex().upper()
 
 
+PROBE = r"""
+import subprocess, sys, tempfile, time
+sys.path.insert(0, sys.argv[1])
+import fluidsim_plan as fp
+fp.bei_eingabeende_stoppen()
+try:
+    with tempfile.TemporaryDirectory(prefix="fluidsim-plan-", dir=sys.argv[2]) as tmp:
+        kind = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+        print("bereit", kind.pid, flush=True)
+        kind.wait()
+        time.sleep(60)
+except KeyboardInterrupt:
+    print("abgebrochen", flush=True)
+    sys.exit(3)
+"""
+
+
+class StopOnEof(unittest.TestCase):
+    """--stop-on-eof: schließt sich die Standardeingabe (Abbrechen im Dialog), enden der Lauf, seine Kindprozesse
+    und seine temporären Ordner."""
+
+    def test_abbrechen(self):
+        import subprocess
+        import tempfile
+        with tempfile.TemporaryDirectory() as basis:
+            p = subprocess.Popen([sys.executable, "-c", PROBE, str(Path(fp.__file__).parent), basis],
+                                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+            erste = p.stdout.readline().split()
+            self.assertEqual(erste[0], "bereit")
+            p.stdin.close()
+            self.assertEqual(p.wait(15), 3)
+            self.assertIn("abgebrochen", p.stdout.read())
+            p.stdout.close()
+            self.assertEqual(list(Path(basis).iterdir()), [])
+
+    def test_ende_bei_offener_eingabe(self):
+        """Endet der Lauf, während die Eingabe noch offen ist, bricht Python beim Beenden nicht ab (os.read statt
+        sys.stdin)."""
+        import subprocess
+        code = ("import sys; sys.path.insert(0, sys.argv[1]); import fluidsim_plan as fp; "
+                "fp.bei_eingabeende_stoppen(); print('fertig: x', flush=True)")
+        p = subprocess.Popen([sys.executable, "-c", code, str(Path(fp.__file__).parent)],
+                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        try:
+            self.assertEqual(p.wait(30), 0)
+            self.assertIn("fertig: x", p.stdout.read())
+            self.assertNotIn("Fatal", p.stderr.read())
+        finally:
+            p.stdin.close()
+            p.stdout.close()
+            p.stderr.close()
+
+
 class Entpacken(unittest.TestCase):
     def test_linie_und_polylinie(self):
         w = ET.fromstring(f"<s><line end-cap='arrow1'>{gepackt(30, 30, -12, 12)}</line>"

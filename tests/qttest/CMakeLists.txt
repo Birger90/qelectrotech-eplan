@@ -2531,6 +2531,10 @@ target_link_libraries(tst_enclosuresize PRIVATE Qt::Core Qt::Test)
 qet_add_app_test(tst_wscadimportdialog tst_wscadimportdialog.cpp)
 target_compile_definitions(tst_wscadimportdialog PRIVATE
   QET_WSCAD_SCRIPT="${QET_DIR}/tools/wscad_import/wscad_nach_qet.py")
+# Part import of manufacturer EPLAN data against damaged or crafted input:
+# folder names that leave the collection, drawings without size, arcs and
+# block references without end, coordinates that are no numbers.
+qet_add_app_test(tst_eplanpartimport tst_eplanpartimport.cpp)
 
 # A project split into the parts of a .qetz and joined back is the same
 # document, on every example (and QET_CONTAINER_CORPUS if set).

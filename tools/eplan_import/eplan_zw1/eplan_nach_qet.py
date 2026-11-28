@@ -2328,7 +2328,7 @@ def _stop_bei_eof():
 
     def wache():
         try:
-            while sys.stdin.buffer.read(4096):
+            while os.read(0, 4096):      # not sys.stdin: its lock would block the shutdown
                 pass
         except Exception:
             pass

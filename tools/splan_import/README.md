@@ -10,6 +10,10 @@ python splan_nach_qet.py <plan.spl8> [<ziel.qet>] [--pdf] [--vergleich <original
 
 Ohne Ziel landet das Projekt in `<Ordner des Plans>\QET\<Name>.qet`. Daneben entstehen `Offene_Fragen.txt`
 (was der Plan nicht eindeutig hergibt), mit `--pdf` das PDF und mit `--vergleich` ein PDF „Original | neu“ je Blatt.
+Wie das Projekt selbst werden diese Dateien bei jedem Import neu geschrieben und ersetzen ältere; der Dialog fragt,
+bevor er ein bestehendes Projekt ersetzt. Querverweise (Master/Slave-Beschriftung, Verweispfeile) stehen in der Form
+`/Blatt/Spalte` (`/%F/%c`), wie sPlan und EPLAN sie zeigen. Gerätekästen mit `"` im Anschlussnamen bleiben gültiges
+XML; eine unlesbare Kastendatei eines früheren Laufs wird neu geschrieben.
 Voraussetzungen: Python 3.11+ mit Pillow und pymupdf, der gebaute Fork und `qet_direkt.py` (wie beim EPLAN-Import).
 
 ## Aufbau

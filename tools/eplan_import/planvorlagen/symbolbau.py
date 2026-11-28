@@ -9,16 +9,33 @@ Ein Gerät = ein Symbol mit Artikeldaten; Anschlüsse im 20-px-Raster unten, Num
 """
 import os
 import uuid
-from xml.sax.saxutils import escape
+import xml.etree.ElementTree as ET
+from xml.sax.saxutils import escape as _escape
 
 from .symbole import COMPANY
+
+
+def escape(text):
+    """@p text für ein XML-Attribut oder -Element: &, <, > und auch " (ein Anschluss 1" bleibt ein Attribut)."""
+    return _escape(str(text), {'"': "&quot;"})
+
+
+def _vorhanden(pfad):
+    """Ob @p pfad als lesbares XML da ist; eine kaputte Datei eines früheren Laufs wird neu geschrieben."""
+    if not os.path.exists(pfad):
+        return False
+    try:
+        ET.parse(pfad)
+        return True
+    except (ET.ParseError, OSError):
+        return False
 
 
 def kasten(rel, typ, anschluesse, hersteller="", artikel="", beschreibung="", abstand=20, ueberschreiben=False):
     """Schreibt das Symbol (falls noch nicht da) und gibt den company://-Pfad zurück."""
     pfad = os.path.join(COMPANY, rel)
     ziel = "company://" + rel.replace("\\", "/")
-    if os.path.exists(pfad) and not ueberschreiben:
+    if _vorhanden(pfad) and not ueberschreiben:
         return ziel
     n = len(anschluesse)
     breite = ((max(100, (n + 1) * abstand + 20)) + 9) // 10 * 10
@@ -62,7 +79,7 @@ def polabstand(quelle, rel, faktor, namen=None, titel=None, ueberschreiben=False
     import re
     pfad = os.path.join(COMPANY, rel)
     ziel = "company://" + rel.replace("\\", "/")
-    if os.path.exists(pfad) and not ueberschreiben:
+    if _vorhanden(pfad) and not ueberschreiben:
         return ziel
     s = open(quelle, encoding="utf-8").read()
     d0, d1 = s.index("<description>"), s.index("</description>")
@@ -78,7 +95,7 @@ def polabstand(quelle, rel, faktor, namen=None, titel=None, ueberschreiben=False
             t = m.group(0)
             x = round(float(re.search(r' x="(-?[\d.]+)"', t).group(1)))
             y = round(float(re.search(r' y="(-?[\d.]+)"', t).group(1)))
-            return re.sub(r'name="[^"]*"', f'name="{namen.get((x, y), "")}"', t) if (x, y) in namen else t
+            return re.sub(r'name="[^"]*"', f'name="{escape(namen.get((x, y), ""))}"', t) if (x, y) in namen else t
         desc = re.sub(r'<terminal\b[^>]*>', tn, desc)
     s = s[:d0] + desc + s[d1:]
     s = re.sub(r'width="(\d+)"', lambda m: f'width="{int(-(-int(m.group(1)) * faktor // 10) * 10)}"', s, count=1)
@@ -96,7 +113,7 @@ def kasten2(rel, typ, oben, unten, hersteller="", artikel="", beschreibung="", a
     oben/unten: [(Name, Bedeutung)]; Anschlüsse im Abstand `abstand` ab x = abstand."""
     pfad = os.path.join(COMPANY, rel)
     ziel = "company://" + rel.replace("\\", "/")
-    if os.path.exists(pfad) and not ueberschreiben:
+    if _vorhanden(pfad) and not ueberschreiben:
         return ziel
     n = max(len(oben), len(unten))
     breite = ((n + 1) * abstand + 9) // 10 * 10
@@ -141,7 +158,7 @@ def spiegeln_y(quelle, rel, titel=None, ueberschreiben=False):
     import re
     pfad = os.path.join(COMPANY, rel)
     ziel = "company://" + rel.replace("\\", "/")
-    if os.path.exists(pfad) and not ueberschreiben:
+    if _vorhanden(pfad) and not ueberschreiben:
         return ziel
     s = open(quelle, encoding="utf-8").read()
     d0, d1 = s.index("<description>"), s.index("</description>")
@@ -212,7 +229,7 @@ def lesbar(quelle_pfad, faktor=1.35, ueberschreiben=False, schrift=1.25):
     ordner, datei = os.path.split(rel)
     ziel_rel = f"{ordner}/lesbar/{datei}"
     ziel = os.path.join(COMPANY, ziel_rel)
-    if os.path.exists(ziel) and not ueberschreiben:
+    if _vorhanden(ziel) and not ueberschreiben:
         return "company://" + ziel_rel
     s = open(os.path.join(COMPANY, rel), encoding="utf-8").read()
     for alt, neu in MAKRO_KORREKTUR.get(datei, {}).items():
@@ -280,7 +297,7 @@ def wechsler_feld(art="P", ueberschreiben=False):
     namen = {"P": "Druckschalter", "T": "Temperaturschalter", "S": "Schwimmerschalter"}
     rel = f"Allgemein/Sensoren/Wechsler_Plan/{namen[art]}_Wechsler_11-12-14_Plan.elmt"
     ziel = os.path.join(COMPANY, rel)
-    if os.path.exists(ziel) and not ueberschreiben:
+    if _vorhanden(ziel) and not ueberschreiben:
         return "company://" + rel
     st = 'style="line-style:normal;line-weight:normal;filling:none;color:black"'
     gs = 'style="line-style:dashed;line-weight:normal;filling:none;color:black"'

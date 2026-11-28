@@ -12,10 +12,10 @@ anpassen statt schräge Leitungen hinnehmen“). Anschlussnamen stehen senkrecht
 import os
 import sys
 import uuid
-from xml.sax.saxutils import escape
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "eplan_import"))
 from planvorlagen.symbole import COMPANY          # noqa: E402
+from planvorlagen.symbolbau import escape, _vorhanden   # noqa: E402
 
 STIL = 'style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"'
 
@@ -23,10 +23,11 @@ STIL = 'style="line-style:normal;line-weight:normal;filling:none;color:black" an
 def geraet(rel, typ, breite, oben=(), unten=(), hoehe=110, hersteller="", artikel="", beschreibung="",
            ueberschreiben=False):
     """oben/unten: [(Name, x)] mit x ab linker Kastenkante (Vielfache von 10). Einfügepunkt = linke obere Ecke.
-    Bestehende Dateien bleiben (ihre Anschluss-UUIDs stecken in fertigen Plänen), außer mit ueberschreiben."""
+    Bestehende Dateien bleiben (ihre Anschluss-UUIDs stecken in fertigen Plänen), außer mit ueberschreiben
+    oder wenn sie kein lesbares XML sind."""
     pfad = os.path.join(COMPANY, rel)
     ziel = "company://" + rel.replace("\\", "/")
-    if os.path.exists(pfad) and not ueberschreiben:
+    if _vorhanden(pfad) and not ueberschreiben:
         return ziel
     t = [f'<rect x="0" y="0" width="{breite}" height="{hoehe}" {STIL}/>']
     for liste, y, ri in ((oben, 0, "n"), (unten, hoehe, "s")):

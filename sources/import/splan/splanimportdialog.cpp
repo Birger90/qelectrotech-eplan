@@ -403,13 +403,14 @@ bool SplanImportDialog::pythonRuns(const QString &python, const QString &script,
 	const QString dir = QFileInfo(script).absolutePath();
 	const QString modules = m_kind == Kind::Wscad ? QStringLiteral("wscad_nach_qet, cryptography, pymupdf, fontTools")
 						       : QStringLiteral("splan_nach_qet, PIL, pymupdf");
-	const QString code = QStringLiteral("import sys; sys.path[:0] = [r'%1']; import %2")
-		.arg(QDir::toNativeSeparators(dir), modules);
+	const QString code = QStringLiteral("import sys; sys.path[:0] = [sys.argv[1]]; import %1").arg(modules);
 	QProcess p;
 	p.setProcessEnvironment(importEnvironment());
 	p.setWorkingDirectory(dir);
 	p.setProcessChannelMode(QProcess::MergedChannels);
-	p.start(python, {QStringLiteral("-c"), code});
+		// the folder as an argument, not inside the code: any character
+		// (a ' in the path) stays as it is
+	p.start(python, {QStringLiteral("-c"), code, QDir::toNativeSeparators(dir)});
 	if (!p.waitForStarted(10000)) {
 		if (error) *error = tr("%1 does not start.").arg(python);
 		return false;

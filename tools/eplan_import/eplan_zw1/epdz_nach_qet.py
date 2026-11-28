@@ -1085,7 +1085,7 @@ def umsetzen(epdz, ziel_qet, arbeit=None, bibliothek=True):
     pfeil_paare_ids = []
     for paar in [list(p) for p in paare] + [[k] for k in pfeile if k not in gepaart]:
         if len(paar) < 2:
-            nicht["pfeil_ohne_partner"] += 1
+            stat["pfeil_einzeln"] += 1          # gezeichnet, aber EPLAN nennt keinen Partner
         name = "epdz:" + "|".join(paar)
         if len(paar) == 2:
             pfeil_paare_ids.append(tuple(paar))
@@ -1194,7 +1194,11 @@ def umsetzen(epdz, ziel_qet, arbeit=None, bibliothek=True):
     with open(erg, encoding="utf-8") as f:
         s_qet = f.read()
     with open(erg, "w", encoding="utf-8") as f:
-        f.write(re.sub(r'<report label="[^"]*"', '<report label=""', s_qet))
+        s_qet = re.sub(r'<report label="[^"]*"', '<report label=""', s_qet)
+        # EPLANs Rahmen (als Blattgrafik) hat eine eigene Spalten- und Zeilennummerierung: QETs Kopfleisten aus
+        s_qet = re.sub(r'(<diagram\b[^>]*?\b)displaycols="[^"]*"', r'\1displaycols="false"', s_qet)
+        s_qet = re.sub(r'(<diagram\b[^>]*?\b)displayrows="[^"]*"', r'\1displayrows="false"', s_qet)
+        f.write(s_qet)
     einfuegen = {}
     for folio, (formen, texte, bilder) in je_blatt.items():
         shapes, inputs = G.blatt_xml(formen)
@@ -1209,7 +1213,7 @@ def umsetzen(epdz, ziel_qet, arbeit=None, bibliothek=True):
                f"{stat['name_liste']}, Reihenfolge {stat['name_reihenfolge']}, ohne Name {stat['name_leer']}), "
                f"Leitungen {gezeichnet} (aus Verbindungsliste {stat['verbindungen_aus_liste']}, aus Zeichnung "
                f"{stat['verbindungen_aus_zeichnung']}), nicht gezeichnet {dict(nicht)}, Verweispfeile {stat['pfeile']}, "
-               f"offene Pfeile {len(plan.offen)}, Master/Slave {stat['verknuepft']}, Grafikgruppen "
+               f"offene Pfeile {stat['pfeil_einzeln'] + len(plan.offen)}, Master/Slave {stat['verknuepft']}, Grafikgruppen "
                f"{stat['grafik_gruppe']}, Artikel ohne Bauteil in der Sammlung {stat['artikel_ohne_bauteil']}, "
                f"fehlgeschlagene Operationen {len(fehl)}")
     with open(os.path.join(arbeit, "import_bericht.txt"), "w", encoding="utf-8") as f:

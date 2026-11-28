@@ -11,11 +11,15 @@ Seitendatei (FORMATBESCHREIBUNG_WSCAD.md): 4 Byte Dateikennung, 4 Byte Version, 
 4 Byte Länge, Schlüssellänge, IV-Länge, Schlüssel, IV, 3 Prüfbytes, dahinter AES-CBC (PKCS7) über GZip. Schlüssel
 und IV stehen im Abschnitt selbst. Ausgepackt: 4 Byte Version + UTF-8-XML <WS><Solution><Project><File>.
 """
-import gzip
 import os
+import pathlib
 import sqlite3
 import struct
 import xml.etree.ElementTree as ET
+import zlib
+
+# größter ausgepackter Seitenabschnitt: eine Seite eines echten Projekts hat wenige MB
+MAX_AUSGEPACKT = 256 * 1024 * 1024
 
 ABSCHNITT_SEITE, ABSCHNITT_INFO = 2, 5
 
@@ -40,7 +44,23 @@ def auspacken(abschnitt):
     schluessel = abschnitt[10:10 + kl]
     iv = abschnitt[10 + kl:10 + kl + il]
     beginn = 10 + kl + il + 3
-    return gzip.decompress(_aes_cbc_entschluesseln(schluessel, iv, abschnitt[beginn:]))
+    # mit Obergrenze ausgepackt: ein manipulierter Abschnitt darf nicht auf GB anwachsen
+    try:
+        packer = zlib.decompressobj(16 + zlib.MAX_WBITS)      # GZip
+        aus = packer.decompress(_aes_cbc_entschluesseln(schluessel, iv, abschnitt[beginn:]), MAX_AUSGEPACKT + 1)
+    except zlib.error as e:
+        raise ValueError(f"gepackter Inhalt ist kein GZip-Strom: {e}") from None
+    if len(aus) > MAX_AUSGEPACKT or packer.unconsumed_tail:
+        raise ValueError(f"gepackter Inhalt ergibt mehr als {MAX_AUSGEPACKT // (1024 * 1024)} MB")
+    if not packer.eof:
+        raise ValueError("gepackter Inhalt ist kein vollständiger GZip-Strom")
+    return aus
+
+
+def _nur_lesen(db):
+    """SQLite-Datei schreibgeschützt öffnen; as_uri() kodiert den Pfad, sodass #, ? oder % im Ordnernamen Teil
+    des Pfads bleiben."""
+    return sqlite3.connect(pathlib.Path(os.path.abspath(db)).as_uri() + "?mode=ro", uri=True)
 
 
 def abschnitte(datei):
@@ -90,7 +110,7 @@ class Projekt:
         db = os.path.join(ordner, "Database", "WSCAD6.db")
         if not os.path.exists(db):
             raise FileNotFoundError(f"kein WSCAD-Projekt (Database/WSCAD6.db fehlt): {ordner}")
-        self.db = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        self.db = _nur_lesen(db)
         dateien = {n.upper(): n for n in os.listdir(ordner)}
         self.seiten = []
         for pid, name, art, ref, w, h, asp_f, asp_l in self.db.execute(
@@ -138,7 +158,7 @@ def artikel_hersteller(ordner):
     if not os.path.isfile(db):
         return {}
     try:
-        c = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        c = _nur_lesen(db)
         aus = {nr: name for nr, name in c.execute(
             "SELECT a.artNumber, d.adrName FROM article a JOIN adress d ON a.artManufacturer = d.adrAutoValue")
             if nr and name}

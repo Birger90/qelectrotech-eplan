@@ -22,7 +22,10 @@
 #include "container/miniz/miniz.h"
 #include "container/qetzip.h"
 #include "import/aasx/aasxpackage.h"
+#include "ElementsCollection/elementscollectionwidget.h"
 #include "import/edz/edzpart.h"
+#include "import/macropackage/macropackage.h"
+#include "import/macropackage/macropackagetree.h"
 #include "import/eplandxf/eplandxfreader.h"
 #include "import/eplandxf/eplanelementbuilder.h"
 #include "import/eplandxf/eplanpartimporter.h"
@@ -93,6 +96,24 @@ class TstEplanPartImport : public QObject
 			+ attrib("DT_Name", "-KF1") + code(0, "SEQEND");
 		dxf += code(0, "ENDSEC") + code(0, "EOF");
 		return dxf;
+	}
+
+	/**
+		An EPLAN window macro with one multi-line schematic variant: a
+		black box of 16 x 24 mm with the letters KF and two connection
+		points on its left side.
+	*/
+	static QByteArray smallMacro()
+	{
+		return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+		       "<EplanPxfRoot Type=\"WindowMacro\" Description=\"en_US@Input module;\">\n"
+		       " <MacroVariant MacroFuncType=\"1\" VariantId=\"0\">\n"
+		       "  <O17><S40x1201 A762=\"0/0\"/><S89x5 A1651=\"0/0\" A1652=\"16/24\"/>"
+		       "<P150 P20013=\"KF\"/></O17>\n"
+		       "  <O17 A185=\"1\" A186=\"en_US@DI0;\"><S40x1201 A762=\"0/16\"/></O17>\n"
+		       "  <O17 A185=\"2\" A186=\"en_US@DI1;\"><S40x1201 A762=\"0/8\"/></O17>\n"
+		       " </MacroVariant>\n"
+		       "</EplanPxfRoot>\n";
 	}
 
 	static QByteArray commercialData()
@@ -389,6 +410,72 @@ class TstEplanPartImport : public QObject
 				while (it.hasNext()) files << it.next();
 				QCOMPARE(files, QStringList{evil});
 			}
+		}
+
+		/// A package whose manufacturer and type are ".." neither writes
+		/// outside the collection nor removes a folder that was there
+		void macroPackageDots()
+		{
+			const QByteArray parts =
+				"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+				"<partsmanagement type=\"EPLAN.PartsManagement\">\n"
+				" <part P_ARTICLE_PARTNR=\"X.Y\" P_ARTICLE_MANUFACTURER=\"..\""
+				" P_ARTICLE_ORDERNR=\"..\" P_ARTICLE_TYPENR=\"..\""
+				" P_ARTICLE_GROUPSYMBOLMACRO=\"$(MD_MACROS)\\Acme\\..\\x.ema\"/>\n"
+				"</partsmanagement>\n";
+			const QString root = m_dir.filePath(QStringLiteral("package_dots"));
+			const QString collection = root + QStringLiteral("/inner/collection");
+			QVERIFY(QDir().mkpath(collection));
+			const QString keep = root + QStringLiteral("/inner/keep.txt");
+			QVERIFY(!writeFile(QStringLiteral("package_dots/inner/keep.txt"), "kept").isEmpty());
+			const QString zip = root + QStringLiteral("/dots.zip");
+				// the ZIP itself is well-formed: the ".." come from the part data
+			QVERIFY(QetZip::write(zip, {{QStringLiteral("Acme/Article_DB.xml"), parts},
+						    {QStringLiteral("Acme/IO/x.ema"), smallMacro()}}));
+			MacroPackage package;
+			if (!package.open(zip) || package.articles().isEmpty())
+				return;		// refused already when it is read: nothing to import
+			EplanPartImporter importer;
+			int dots = 0;
+			for (const MacroPackageArticle &a : package.articles()) {
+				if (a.type() != QLatin1String("..")) continue;	// the macro "x" on its own is harmless
+				++dots;
+				QVERIFY(EplanPartImporter::macroPackageFolder(package, a, QString(), collection).isEmpty());
+				importer.importMacroPackage(package, {a.type()}, QString(), collection);
+				QCOMPARE(importer.importedCount(), 0);
+			}
+			QCOMPARE(dots, 1);
+			QVERIFY(QFile::exists(keep));
+			QVERIFY(QFileInfo(collection).isDir());
+			QStringList files;
+			QDirIterator it(root, QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
+			while (it.hasNext()) files << it.next();
+			files.sort();
+			QCOMPARE(files, (QStringList{zip, keep}));
+		}
+
+		/// The "Manufacturer packages" tab of the elements panel shows only
+		/// once a macro package was chosen (setting macropackage/path)
+		void macroPackageTabOnlyWhenUsed()
+		{
+			QETDiagramEditor *editor = QetAppTest::editor();
+			QVERIFY(editor);
+			auto *panel = editor->findChild<ElementsCollectionWidget *>();
+			QVERIFY(panel);
+			auto *tree = panel->findChild<MacroPackageTree *>();
+			QVERIFY(tree);
+			QTabWidget *tabs = nullptr;
+			for (QTabWidget *t : panel->findChildren<QTabWidget *>())
+				if (t->indexOf(tree) >= 0) tabs = t;
+			QVERIFY(tabs);
+			QSettings().remove(QStringLiteral("macropackage/path"));
+			panel->updatePackageTab();
+			QVERIFY(!tabs->isTabVisible(tabs->indexOf(tree)));
+			QSettings().setValue(QStringLiteral("macropackage/path"), m_dir.filePath(QStringLiteral("p.zip")));
+			panel->updatePackageTab();
+			QVERIFY(tabs->isTabVisible(tabs->indexOf(tree)));
+			QSettings().remove(QStringLiteral("macropackage/path"));
+			panel->updatePackageTab();
 		}
 };
 

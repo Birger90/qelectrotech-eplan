@@ -113,7 +113,9 @@ void MacroPackageTree::fill()
 		auto *item = new QTreeWidgetItem(
 			family_item, {a.description.isEmpty() ? a.type() : a.type() + QStringLiteral(" – ") + a.description});
 		item->setData(0, TypeRole, a.type());
-		mark(item, QDir(folderOf(a)).exists());
+			// no folder: the package names none that is usable ("..")
+		const QString folder = folderOf(a);
+		mark(item, !folder.isEmpty() && QDir(folder).exists());
 	}
 	m_tree->addTopLevelItems(tops);
 	for (QTreeWidgetItem *top : std::as_const(tops)) {
@@ -170,7 +172,7 @@ void MacroPackageTree::activate(QTreeWidgetItem *item)
 	const MacroPackageArticle *found = m_package.article(type);
 	if (!found) return;
 	const QString folder = folderOf(*found);
-	if (QDir(folder).exists()) {
+	if (!folder.isEmpty() && QDir(folder).exists()) {
 		mark(item, true);
 		emit typeLoaded(folder, false);
 		return;

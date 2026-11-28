@@ -21,6 +21,7 @@
 #include "cli_export.h"
 #include "container/miniz/miniz.h"
 #include "container/qetzip.h"
+#include "import/aasx/aasxpackage.h"
 #include "import/edz/edzpart.h"
 #include "import/eplandxf/eplandxfreader.h"
 #include "import/eplandxf/eplanelementbuilder.h"
@@ -356,6 +357,38 @@ class TstEplanPartImport : public QObject
 			QVERIFY(!bomb.isEmpty());
 			QVERIFY(QFileInfo(bomb).size() < 1024 * 1024);
 			QVERIFY(EplanPartImporter::wspakPartInfo(bomb).isEmpty());
+		}
+		/// An Asset Administration Shell package whose Digital Nameplate
+		/// names ".." as manufacturer or order number writes nothing
+		/// outside the data folders: it is refused before anything
+		void aasxDotsRefused()
+		{
+			EplanPartImporter importer;
+			qunsetenv("QET_3D_DIR");
+			for (const auto &names : {std::pair<const char *, const char *>{"..", "AX-100"},
+						  std::pair<const char *, const char *>{"Acme", ".."}}) {
+				const QByteArray crafted = QByteArray(
+					"{\"submodels\": [{\"idShort\": \"Nameplate\", \"submodelElements\": ["
+					"{\"modelType\": \"Property\", \"idShort\": \"ManufacturerName\", \"value\": \"")
+					+ names.first + "\"},"
+					"{\"modelType\": \"Property\", \"idShort\": \"OrderCodeOfManufacturer\", \"value\": \""
+					+ names.second + "\"}]}]}";
+				const QString root = m_dir.filePath(QStringLiteral("aasx_dots/%1_%2")
+								    .arg(qstrlen(names.first)).arg(qstrlen(names.second)));
+				QVERIFY(QDir().mkpath(root + QStringLiteral("/inner")));
+				const QString evil = root + QStringLiteral("/evil.aasx");
+				QVERIFY(QetZip::write(evil, {
+					{QStringLiteral("aasx/json/content.json"), crafted},
+					{QStringLiteral("aasx/files/AX-100.stp"), "ISO-10303-21;\nEND-ISO-10303-21;\n"},
+					{QStringLiteral("aasx/files/manual.pdf"), "%PDF-1.4\n"}}));
+				const QString inner = root + QStringLiteral("/inner/collection");
+				QVERIFY(!importer.importAasx(evil, QStringLiteral("PLC"), inner));
+				QVERIFY(!importer.errorString().isEmpty());
+				QStringList files;
+				QDirIterator it(root, QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
+				while (it.hasNext()) files << it.next();
+				QCOMPARE(files, QStringList{evil});
+			}
 		}
 };
 

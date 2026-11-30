@@ -123,10 +123,15 @@ EplanProjectImportDialog::EplanProjectImportDialog(QWidget *parent) :
 	m_data_portal = new QCheckBox(tr("Fetch missing parts from the EPLAN Data Portal"), this);
 	m_data_portal->setChecked(settings.value(PORTAL_KEY, true).toBool());
 	m_collection = new QCheckBox(tr("Write parts of the project into the company collection"), this);
-	m_collection->setChecked(settings.value(COLLECTION_KEY, true).toBool());
+		// as upstream: the parts live in the project unless the box is ticked
+	m_collection->setChecked(settings.value(COLLECTION_KEY, false).toBool());
 	form->addRow(QString(), m_pdf);
 	form->addRow(QString(), m_data_portal);
 	form->addRow(QString(), m_collection);
+	auto *collection_note = new QLabel(tr("Elements built from third-party symbols must not be "
+					      "published or redistributed unless their source allows it."), this);
+	collection_note->setWordWrap(true);
+	form->addRow(QString(), collection_note);
 
 	m_script = pathRow(this, form, tr("Import program:"), &script_button);
 	m_script->setText(QDir::toNativeSeparators(findScript(QCoreApplication::applicationDirPath())));

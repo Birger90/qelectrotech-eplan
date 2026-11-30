@@ -5,7 +5,7 @@ Verbindungen, aber im Raster, mit geraden Leitungen und Normsymbolen. Aufruf aus
 importieren (.spl8)…**, oder direkt:
 
 ```
-python splan_nach_qet.py <plan.spl8> [<ziel.qet>] [--pdf] [--vergleich <original.pdf>]
+python splan_nach_qet.py <plan.spl8> [<ziel.qet>] [--pdf] [--vergleich <original.pdf>] [--collection]
 ```
 
 Ohne Ziel landet das Projekt in `<Ordner des Plans>\QET\<Name>.qet`. Daneben entstehen `Offene_Fragen.txt`
@@ -15,6 +15,17 @@ bevor er ein bestehendes Projekt ersetzt. Querverweise (Master/Slave-Beschriftun
 `/Blatt/Spalte` (`/%F/%c`), wie sPlan und EPLAN sie zeigen. Gerätekästen mit `"` im Anschlussnamen bleiben gültiges
 XML; eine unlesbare Kastendatei eines früheren Laufs wird neu geschrieben.
 Voraussetzungen: Python 3.11+ mit Pillow und pymupdf, der gebaute Fork und `qet_direkt.py` (wie beim EPLAN-Import).
+
+In QElectroTech kommt vor dem Dialog ein Hinweis, der den Import erst nach dem Häkchen „gelesen und akzeptiert“
+freigibt. Die Gerätekästen, die der Import baut, leben nur im Projekt: das Programm schreibt sie in einen temporären
+Ordner neben dem Ziel, QElectroTech bettet sie ein, danach wird der Ordner gelöscht. Herstellermakros der
+Firmensammlung, die eine Zuordnung nennt, werden dafür in diesen Ordner kopiert. Mit `--collection` (im Dialog:
+„Bauteile des Imports in der Firmensammlung behalten“, Vorgabe aus) landen die Kästen stattdessen in der
+Firmensammlung unter `sPlan-Import/`.
+
+**Fremddaten.** QElectroTech stellt keine Hersteller- oder Fremddaten bereit und hält keine vor. Du bist dafür
+verantwortlich, dass du die importierten Dateien lesen und umwandeln darfst, und für die Nutzungsbedingungen ihrer
+Quelle; Bauteile aus Fremdsymbolen dürfen nur veröffentlicht oder weitergegeben werden, wenn die Quelle das erlaubt.
 
 ## Aufbau
 
@@ -52,7 +63,7 @@ python splan_nach_qet.py <plan.spl8> <ziel.qet> [--makros <datei.json>] --pdf
 - **Symbole**: Schließer/Öffner → IEC-Kontakt (Slave), Schütz → Spule (Master), Reihenklemme → Klemme (mehrstöckige
   „Klemmen“ je Ebene), Leistungsschalter → 3-poliger Schutzschalter, FI → FI/LS, Motor (Wechsel-/Gleichstrom), NTC.
   Alles andere (Netzteile, SPS-Module, Treiber, Geräte als Bild) wird ein beschrifteter Gerätekasten mit den
-  Anschlüssen des sPlan-Bauteils, abgelegt unter `company://sPlan-Import/`.
+  Anschlüssen des sPlan-Bauteils, abgelegt unter `company://sPlan-Import/` (siehe `--collection`).
 - **Anordnung**: Potentiale wie 24 VDC, 48 VDC, L1 → Schiene oben; GND, 0 V, M, N, PE → Schiene unten. Gleichnamige
   Schienen verschiedener Blätter werden Folgeverweise. Geräte in Zeilen in der Reihenfolge des Originals
   (oben → unten, links → rechts), Klemmleisten geschlossen und nach Nummer, jedes Gerät möglichst senkrecht über

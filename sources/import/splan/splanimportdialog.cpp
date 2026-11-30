@@ -132,6 +132,16 @@ SplanImportDialog::SplanImportDialog(QWidget *parent, Kind kind) :
 				    : tr("Also write a PDF and a comparison with the original"), this);
 	m_pdf->setChecked(settings.value(key(m_kind, "pdf"), false).toBool());
 	form->addRow(QString(), m_pdf);
+		// the elements the import makes live in the project; in the company
+		// collection only when asked for
+	m_collection = new QCheckBox(wscad ? tr("Keep the elements made from the WSCAD symbols in the company collection")
+					   : tr("Keep the elements made by the import in the company collection"), this);
+	m_collection->setChecked(settings.value(key(m_kind, "keep_elements"), false).toBool());
+	form->addRow(QString(), m_collection);
+	auto *collection_note = new QLabel(tr("Elements built from third-party symbols must not be "
+					      "published or redistributed unless their source allows it."), this);
+	collection_note->setWordWrap(true);
+	form->addRow(QString(), collection_note);
 
 	m_script = pathRow(this, form, tr("Import program:"), &script_button);
 	m_script->setText(QDir::toNativeSeparators(findScript(QCoreApplication::applicationDirPath(), m_kind)));
@@ -259,7 +269,7 @@ QString SplanImportDialog::wscadProjectFolder(const QString &path)
 }
 
 QStringList SplanImportDialog::arguments(const QString &script, const QString &source,
-					 const QString &target, bool pdf, Kind kind)
+					 const QString &target, bool pdf, Kind kind, bool collection)
 {
 	const QString from = kind == Kind::Wscad ? wscadProjectFolder(source) : source;
 	QStringList args{QStringLiteral("-u"), QDir::toNativeSeparators(script),
@@ -274,6 +284,7 @@ QStringList SplanImportDialog::arguments(const QString &script, const QString &s
 		if (QFileInfo(original).isFile())
 			args << QStringLiteral("--vergleich") << QDir::toNativeSeparators(original);
 	}
+	if (collection) args << QStringLiteral("--collection");
 	return args;
 }
 
@@ -388,7 +399,7 @@ void SplanImportDialog::updateButtons()
 	if (!running) m_status->setText(missing);
 	m_start->setEnabled(!running && missing.isEmpty());
 	m_close->setText(running ? tr("Cancel") : tr("Close"));
-	const QList<QWidget *> inputs{m_source, m_target, m_script, m_python, m_pdf};
+	const QList<QWidget *> inputs{m_source, m_target, m_script, m_python, m_pdf, m_collection};
 	for (QWidget *w : inputs) w->setEnabled(!running);
 }
 
@@ -526,6 +537,7 @@ void SplanImportDialog::start()
 	QSettings settings;
 	settings.setValue(key(m_kind, "python"), python);
 	settings.setValue(key(m_kind, "pdf"), m_pdf->isChecked());
+	settings.setValue(key(m_kind, "keep_elements"), m_collection->isChecked());
 
 	m_process = new QProcess(this);
 	m_process->setProcessEnvironment(importEnvironment());
@@ -541,7 +553,8 @@ void SplanImportDialog::start()
 		updateButtons();
 		m_status->setText(tr("The import did not start."));
 	});
-	const QStringList args = arguments(script, source, target, m_pdf->isChecked(), m_kind);
+	const QStringList args = arguments(script, source, target, m_pdf->isChecked(), m_kind,
+					   m_collection->isChecked());
 	m_log->appendPlainText(QStringLiteral("> %1 %2").arg(QDir::toNativeSeparators(python), args.join(QLatin1Char(' '))));
 	m_process->start(python, args);
 	updateButtons();

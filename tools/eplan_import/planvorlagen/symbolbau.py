@@ -12,7 +12,7 @@ import uuid
 import xml.etree.ElementTree as ET
 from xml.sax.saxutils import escape as _escape
 
-from .symbole import COMPANY
+from . import symbole as _symbole   # COMPANY erst beim Aufruf lesen: symbole.nur_im_projekt() legt es um
 
 
 def escape(text):
@@ -33,7 +33,7 @@ def _vorhanden(pfad):
 
 def kasten(rel, typ, anschluesse, hersteller="", artikel="", beschreibung="", abstand=20, ueberschreiben=False):
     """Schreibt das Symbol (falls noch nicht da) und gibt den company://-Pfad zurück."""
-    pfad = os.path.join(COMPANY, rel)
+    pfad = os.path.join(_symbole.COMPANY, rel)
     ziel = "company://" + rel.replace("\\", "/")
     if _vorhanden(pfad) and not ueberschreiben:
         return ziel
@@ -77,7 +77,7 @@ def polabstand(quelle, rel, faktor, namen=None, titel=None, ueberschreiben=False
     """Normsymbol mit anderem Polabstand ableiten: alle x-Werte (Linien, Kreise, Anschlüsse) mal `faktor`.
     namen: {(x_neu, y): Anschlussname}. quelle: Dateipfad des Originals. Rückgabe company://-Pfad."""
     import re
-    pfad = os.path.join(COMPANY, rel)
+    pfad = os.path.join(_symbole.COMPANY, rel)
     ziel = "company://" + rel.replace("\\", "/")
     if _vorhanden(pfad) and not ueberschreiben:
         return ziel
@@ -111,7 +111,7 @@ def polabstand(quelle, rel, faktor, namen=None, titel=None, ueberschreiben=False
 def kasten2(rel, typ, oben, unten, hersteller="", artikel="", beschreibung="", abstand=30, ueberschreiben=False):
     """Gerätekasten mit Anschlüssen oben und unten (z. B. Trafo: Primär oben, Sekundär unten).
     oben/unten: [(Name, Bedeutung)]; Anschlüsse im Abstand `abstand` ab x = abstand."""
-    pfad = os.path.join(COMPANY, rel)
+    pfad = os.path.join(_symbole.COMPANY, rel)
     ziel = "company://" + rel.replace("\\", "/")
     if _vorhanden(pfad) and not ueberschreiben:
         return ziel
@@ -156,7 +156,7 @@ def spiegeln_y(quelle, rel, titel=None, ueberschreiben=False):
     """Kanalmakro senkrecht spiegeln (Anschluss oben statt unten): Linien, Rechtecke, Anschlüsse y -> -y,
     Texte zeilenweise mitgenommen (Oberkante neu = -(alte Oberkante) - 9), Lesrichtung bleibt."""
     import re
-    pfad = os.path.join(COMPANY, rel)
+    pfad = os.path.join(_symbole.COMPANY, rel)
     ziel = "company://" + rel.replace("\\", "/")
     if _vorhanden(pfad) and not ueberschreiben:
         return ziel
@@ -228,10 +228,10 @@ def lesbar(quelle_pfad, faktor=1.35, ueberschreiben=False, schrift=1.25):
     rel = quelle_pfad[len("company://"):]
     ordner, datei = os.path.split(rel)
     ziel_rel = f"{ordner}/lesbar/{datei}"
-    ziel = os.path.join(COMPANY, ziel_rel)
+    ziel = os.path.join(_symbole.COMPANY, ziel_rel)
     if _vorhanden(ziel) and not ueberschreiben:
         return "company://" + ziel_rel
-    s = open(os.path.join(COMPANY, rel), encoding="utf-8").read()
+    s = open(os.path.join(_symbole.COMPANY, rel), encoding="utf-8").read()
     for alt, neu in MAKRO_KORREKTUR.get(datei, {}).items():
         s = s.replace(f'text="{alt}"', f'text="{neu}"')
     d0, d1 = s.index("<description>"), s.index("</description>")
@@ -296,7 +296,7 @@ def wechsler_feld(art="P", ueberschreiben=False):
     Ruhestellung: Kontakt liegt auf 12 (Öffner geschlossen)."""
     namen = {"P": "Druckschalter", "T": "Temperaturschalter", "S": "Schwimmerschalter"}
     rel = f"Allgemein/Sensoren/Wechsler_Plan/{namen[art]}_Wechsler_11-12-14_Plan.elmt"
-    ziel = os.path.join(COMPANY, rel)
+    ziel = os.path.join(_symbole.COMPANY, rel)
     if _vorhanden(ziel) and not ueberschreiben:
         return "company://" + rel
     st = 'style="line-style:normal;line-weight:normal;filling:none;color:black"'

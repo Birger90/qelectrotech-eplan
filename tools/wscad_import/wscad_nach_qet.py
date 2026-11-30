@@ -1,6 +1,6 @@
 """WSCAD-Projekt (Ordner mit Database/WSCAD6.db und .wsELD-Seiten) -> bearbeitbares QElectroTech-Projekt.
 
-    python wscad_nach_qet.py "<WSCAD-Projektordner>" [ziel.qet] [--pdf] [--ohne-sammlung]
+    python wscad_nach_qet.py "<WSCAD-Projektordner>" [ziel.qet] [--pdf] [--collection]
 
 Auch über Datei > WSCAD-Projekt importieren (QET-Dialog, FORTSCHRITT-Zeilen speisen den Balken).
 
@@ -19,8 +19,10 @@ gegen dessen PDF-Export geprüft):
 - Pfeile mit Ziel (SL-Art 14, Abbruchsymbol) werden verknüpfte QET-Verweise (gehend/kommend nach dem Pfeiltext,
   Partner = nächster gleichnamiger Pfeil); Spule (Art 2) bzw. Master (Art 7) und Kontakte (Art 3) desselben BMK
   werden Master/Slave; WSCADs Querverweistexte bleiben, QETs eigene sind aus (wie beim EPLAN-Import).
-- Artikel, die die Firmensammlung noch nicht kennt (Index nach Bestellnummer, eplan_bibliothek.Sammlung), kommen als
-  sauberes Bauteil nach Hersteller/Kategorie/Bestellnummer (--ohne-sammlung: nicht).
+- die Bauteile aus den WSCAD-Symbolen leben nur im Projekt (QElectroTech bettet sie ein; symbole.nur_im_projekt).
+  Mit --collection bleiben sie zusätzlich in der Firmensammlung unter WSCAD-Import/, und Artikel, die die
+  Firmensammlung noch nicht kennt (Index nach Bestellnummer, eplan_bibliothek.Sammlung), kommen als sauberes
+  Bauteil nach Hersteller/Kategorie/Bestellnummer. --ohne-sammlung (früher) ist die Vorgabe und bleibt erlaubt.
 Daneben <ziel>_Geraete.csv und <ziel>_Verbindungen.csv (Excel-tauglich; Zellen, die mit =, +, - oder @ beginnen,
 bekommen ein Apostroph davor, damit eine Tabellenkalkulation sie als Text liest). Wie das Projekt selbst werden
 diese Listen, Offene_Fragen.txt und mit --pdf das PDF bei jedem Import neu geschrieben; der Dialog fragt, bevor er
@@ -945,8 +947,18 @@ def _blatt_aus_schriftfeld(tp):
     return werte
 
 
-def umsetzen(ordner, ziel_qet, pdf=False, bibliothek=True):
+def umsetzen(ordner, ziel_qet, pdf=False, collection=False):
+    """collection: die Bauteile aus den WSCAD-Symbolen (und neue Artikel) in der Firmensammlung behalten; sonst
+    leben sie nur im Projekt."""
     _fortschritt(2, "lesen")
+    os.makedirs(os.path.dirname(os.path.abspath(ziel_qet)), exist_ok=True)
+    if collection:
+        return _umsetzen(ordner, ziel_qet, pdf, bibliothek=True)
+    with S.nur_im_projekt(os.path.dirname(os.path.abspath(ziel_qet))):
+        return _umsetzen(ordner, ziel_qet, pdf, bibliothek=False)
+
+
+def _umsetzen(ordner, ziel_qet, pdf, bibliothek):
     os.environ.setdefault("QET_COMPANY_ELEMENTS_DIR", S.COMPANY)
     G.K, G.X0 = K_WSCAD, X0_WSCAD
     schrift_wie_wscad()
@@ -1293,7 +1305,8 @@ def haupt(argv):
     ordner = projektordner(args[0])
     ziel = args[1] if len(args) > 1 else standard_ziel(ordner)
     os.makedirs(os.path.dirname(os.path.abspath(ziel)), exist_ok=True)
-    erg = umsetzen(ordner, ziel, pdf="--pdf" in argv, bibliothek="--ohne-sammlung" not in argv)
+    erg = umsetzen(ordner, ziel, pdf="--pdf" in argv,
+                   collection="--collection" in argv and "--ohne-sammlung" not in argv)
     _fortschritt(100, "fertig")
     print("fertig:", erg)
     return erg

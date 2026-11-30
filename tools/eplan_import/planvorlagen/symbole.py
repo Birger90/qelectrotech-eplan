@@ -2,9 +2,16 @@
 
 Bausteine setzen Symbole über einen Anker-Anschluss („Anschluss 3 dieses Symbols liegt bei x/y“), damit
 Leitungen ohne Knick laufen. Leitungen hängen an der Anschluss-UUID (eindeutig, auch bei gleichem Namen).
+
+nur_im_projekt() legt company:// für die Dauer eines Imports auf einen Ordner des Laufs: die Bauteile, die ein
+Import schreibt, leben dann nur im Projekt, das QElectroTech daraus macht (es bettet jedes gesetzte Bauteil ein),
+nicht in der Firmensammlung (Upstream: qet_sheet/symbols.project_only für custom://).
 """
+import contextlib
 import functools
 import os
+import shutil
+import tempfile
 import xml.etree.ElementTree as ET
 
 DATEN = os.environ.get("QET_DATEN", os.path.join(os.path.expanduser("~"), "Documents", "Code Projekte", "QElectroTech", "Daten"))
@@ -12,14 +19,53 @@ COMPANY = os.environ.get("QET_COMPANY_ELEMENTS_DIR", os.path.join(DATEN, "elemen
 COMMON = os.environ.get("QET_COMMON_ELEMENTS_DIR",
                         os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..",
                                      "build", "deploy", "elements"))
+FIRMA = COMPANY                   # die Firmensammlung, auch während nur_im_projekt() company:// umlegt
 
 
 def datei(pfad):
     if pfad.startswith("company://"):
-        return os.path.join(COMPANY, pfad[len("company://"):])
+        gefunden = os.path.join(COMPANY, pfad[len("company://"):])
+        if not os.path.exists(gefunden):
+            _aus_firma(pfad[len("company://"):], gefunden)
+        return gefunden
     if pfad.startswith("common://"):
         return os.path.join(COMMON, pfad[len("common://"):])
     return pfad
+
+
+def _aus_firma(rel, ziel):
+    """Ein Bauteil der Firmensammlung, das ein Lauf mit nur_im_projekt() setzt (Herstellermakro, Zuordnung):
+    in den Ordner des Laufs kopiert, damit QElectroTech es dort findet und einbettet."""
+    if not FIRMA or os.path.normcase(os.path.abspath(FIRMA)) == os.path.normcase(os.path.abspath(COMPANY)):
+        return
+    quelle = os.path.join(FIRMA, rel)
+    if os.path.isfile(quelle):
+        os.makedirs(os.path.dirname(ziel), exist_ok=True)
+        shutil.copyfile(quelle, ziel)
+
+
+@contextlib.contextmanager
+def nur_im_projekt(arbeitsordner):
+    """Im Block ist company:// ein neuer Ordner unter @p arbeitsordner: die Bauteile, die der Import schreibt
+    (und die Bauteile der Firmensammlung, die er setzt), landen dort, QElectroTech bettet sie in das Projekt
+    ein, danach wird der Ordner gelöscht. Die Firmensammlung bleibt, wie sie war."""
+    global COMPANY
+    os.makedirs(arbeitsordner, exist_ok=True)
+    ordner = tempfile.mkdtemp(prefix="_import_elements_", dir=arbeitsordner)
+    alt, alt_env = COMPANY, os.environ.get("QET_COMPANY_ELEMENTS_DIR")
+    COMPANY = os.path.abspath(ordner)
+    os.environ["QET_COMPANY_ELEMENTS_DIR"] = COMPANY
+    symbol.cache_clear()
+    try:
+        yield COMPANY
+    finally:
+        COMPANY = alt
+        if alt_env is None:
+            os.environ.pop("QET_COMPANY_ELEMENTS_DIR", None)
+        else:
+            os.environ["QET_COMPANY_ELEMENTS_DIR"] = alt_env
+        symbol.cache_clear()
+        shutil.rmtree(ordner, ignore_errors=True)
 
 
 class Anschluss:

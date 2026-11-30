@@ -19,6 +19,14 @@ python eplan_zw1/eplan_nach_qet.py "<Projekt>.zw1" [--pdf] [--oeffnen] [--datapo
 python eplan_zw1/eplan_nach_qet.py "<Export>.epdz" [ziel.qet] [--pdf] [--oeffnen]
 ```
 
+In QElectroTech: **Datei > EPLAN-Projekt importieren…**; vorher ein Hinweis, der den Import erst nach dem Häkchen
+„gelesen und akzeptiert“ freigibt. Das Kästchen „Bauteile des Projekts in die Firmensammlung schreiben“ ist anfangs aus
+(im Programm: `--ohne-sammlung`).
+
+**Fremddaten.** QElectroTech stellt keine Hersteller- oder Fremddaten bereit und hält keine vor. Du bist dafür
+verantwortlich, dass du die importierten Dateien lesen und umwandeln darfst, und für die Nutzungsbedingungen ihrer
+Quelle; Bauteile aus Fremdsymbolen dürfen nur veröffentlicht oder weitergegeben werden, wenn die Quelle das erlaubt.
+
 Eine `.epdz` (EPLAN-Export für eVIEW/eBUILD) reicht `eplan_nach_qet.py` an `epdz_nach_qet.py` weiter. Die
 Export-Datei enthält keine Symbolbibliothek, sondern je Seite ein SVG, in dem jede Funktion eine Gruppe
 `Id17_<Nummer>` ist, und `manifest.db` mit den EPLAN-Eigenschaften und der Verbindungsliste. Daraus entsteht:

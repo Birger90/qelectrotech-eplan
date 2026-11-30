@@ -73,9 +73,12 @@ class SplanImportDialog : public QDialog
 		/// <project folder>/QET/<project>_WSCAD_Import.qet, as the programs
 		/// name them
 		static QString defaultTarget(const QString &source, Kind kind = Kind::Splan);
-		/// the command line for the program
+		/// the command line for the program; @p collection: keep the
+		/// elements the import makes in the company collection
+		/// (--collection), otherwise they live only in the project
 		static QStringList arguments(const QString &script, const QString &source,
-					     const QString &target, bool pdf, Kind kind = Kind::Splan);
+					     const QString &target, bool pdf, Kind kind = Kind::Splan,
+					     bool collection = false);
 		/// the path after "fertig: " in the program's output, or empty
 		static QString resultFromOutput(const QString &output);
 		/// the text for a progress line "FORTSCHRITT <percent> <step>" of the
@@ -107,6 +110,7 @@ class SplanImportDialog : public QDialog
 		QLineEdit *m_script = nullptr;
 		QLineEdit *m_python = nullptr;
 		QCheckBox *m_pdf = nullptr;
+		QCheckBox *m_collection = nullptr;	///< off: elements only in the project
 		QLabel *m_status = nullptr;
 		QPlainTextEdit *m_log = nullptr;
 		QProgressBar *m_progress = nullptr;

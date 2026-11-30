@@ -782,7 +782,7 @@ Jede Änderung ist ein eigener Rückgängig-Schritt (Strg+Z). Darf Claude den Pl
     </message>
     <message>
         <source>Your question… (Enter sends, Shift+Enter: new line)</source>
-        <translation>Deine Frage… (Enter sendet, Umschalt+Enter: neue Zeile)</translation>
+        <translation type="vanished">Deine Frage… (Enter sendet, Umschalt+Enter: neue Zeile)</translation>
     </message>
     <message>
         <source>No API key: the assistant cannot answer without one.</source>
@@ -919,6 +919,69 @@ Jede Änderung ist ein eigener Rückgängig-Schritt (Strg+Z). Darf Claude den Pl
     <message>
         <source>Stop the running import?</source>
         <translation type="vanished">Den laufenden Import abbrechen?</translation>
+    </message>
+</context>
+<context>
+    <name>AssistantSettingsDialog</name>
+    <message>
+        <source>Assistant settings</source>
+        <translation type="vanished">Einstellungen des Assistenten</translation>
+    </message>
+    <message>
+        <source>The assistant uses Claude (Anthropic). It needs an API key from console.anthropic.com. The key is kept in the Windows Credential Manager, never in a file of QElectroTech.</source>
+        <translation type="vanished">Der Assistent nutzt Claude (Anthropic). Er braucht einen API-Schlüssel von console.anthropic.com. Der Schlüssel liegt in der Windows-Anmeldeinformationsverwaltung, nie in einer Datei von QElectroTech.</translation>
+    </message>
+    <message>
+        <source>API key:</source>
+        <translation type="vanished">API-Schlüssel:</translation>
+    </message>
+    <message>
+        <source>not found</source>
+        <translation type="vanished">nicht gefunden</translation>
+    </message>
+    <message>
+        <source>Choose…</source>
+        <translation type="vanished">Wählen…</translation>
+    </message>
+    <message>
+        <source>Python:</source>
+        <translation type="vanished">Python:</translation>
+    </message>
+    <message>
+        <source>Python program</source>
+        <translation type="vanished">Python-Programm</translation>
+    </message>
+    <message>
+        <source>The bridge needs the Python package “anthropic” (py -m pip install anthropic).</source>
+        <translation type="vanished">Die Brücke braucht das Python-Paket „anthropic“ (py -m pip install anthropic).</translation>
+    </message>
+    <message>
+        <source>Remove key</source>
+        <translation type="vanished">Schlüssel entfernen</translation>
+    </message>
+    <message>
+        <source>No credential store on this system: set ANTHROPIC_API_KEY in the environment instead.</source>
+        <translation type="vanished">Auf diesem System gibt es keinen Anmeldeinformationsspeicher: stattdessen ANTHROPIC_API_KEY in der Umgebung setzen.</translation>
+    </message>
+    <message>
+        <source>A key is stored. Leave the field empty to keep it.</source>
+        <translation type="vanished">Ein Schlüssel ist hinterlegt. Feld leer lassen, um ihn zu behalten.</translation>
+    </message>
+    <message>
+        <source>No key stored yet.</source>
+        <translation type="vanished">Noch kein Schlüssel hinterlegt.</translation>
+    </message>
+    <message>
+        <source>The key could not be stored: %1</source>
+        <translation type="vanished">Der Schlüssel ließ sich nicht speichern: %1</translation>
+    </message>
+    <message>
+        <source>Remove the stored API key?</source>
+        <translation type="vanished">Den hinterlegten API-Schlüssel entfernen?</translation>
+    </message>
+    <message>
+        <source>The key could not be removed: %1</source>
+        <translation type="vanished">Der Schlüssel ließ sich nicht entfernen: %1</translation>
     </message>
 </context>
 <context>
@@ -1717,6 +1780,11 @@ Bemerkung: diese Optionen verhindern NICHT das automatische Nummerieren.</transl
         <translation>Möchten Sie eine Sicherungskopie erstellen?</translation>
     </message>
     <message>
+        <source>Do not ask again</source>
+        <comment>checkbox</comment>
+        <translation type="unfinished">Nicht mehr fragen</translation>
+    </message>
+    <message>
         <source>Yes</source>
         <comment>yes button</comment>
         <translation>Ja</translation>
@@ -1728,7 +1796,7 @@ Bemerkung: diese Optionen verhindern NICHT das automatische Nummerieren.</transl
     </message>
     <message>
         <source>Do not ask again</source>
-        <translation>Nicht mehr fragen</translation>
+        <translation type="vanished">Nicht mehr fragen</translation>
     </message>
     <message>
         <source>It can be asked again in Settings &gt; General, &quot;Ask for a backup copy when a project is opened&quot;.</source>
@@ -2398,6 +2466,10 @@ Wenn Sie bestätigen, gehen diese Adern im anderen Kabel verloren. Möchten Sie 
         <source>Part number</source>
         <translation>Artikelnummer</translation>
     </message>
+    <message>
+        <source>Comment</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>CableListModelPropertiesWidget</name>
@@ -2732,6 +2804,10 @@ Möchten Sie diese ebenfalls neu nummerieren?</numerusform>
         <translation>Die Nummer, unter der dieses Kabel bestellt wird. Die Teileliste zählt das Kabel unter dieser Nummer, wie die Artikelnummer eines Elements.</translation>
     </message>
     <message>
+        <source>Comment</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Core colors</source>
         <translation>Aderfarben</translation>
     </message>
@@ -2960,10 +3036,6 @@ Möchten Sie diese ebenfalls neu nummerieren?</numerusform>
         <translation>Farbe hinzufügen</translation>
     </message>
     <message>
-        <source>The color of each core, separated by a comma and in the order of the cores.</source>
-        <translation>Die Farbe jeder Ader, durch Komma getrennt und in der Reihenfolge der Adern.</translation>
-    </message>
-    <message>
         <source>Adds the IEC 60757 code of a color at the end of the list</source>
         <translation>Hängt den Farbcode nach IEC 60757 an das Ende der Liste an</translation>
     </message>
@@ -3077,6 +3149,47 @@ Möchten Sie diese ebenfalls neu nummerieren?</numerusform>
     </message>
 </context>
 <context>
+    <name>CheckFixes</name>
+    <message>
+        <source>Delete the pair cross-reference</source>
+        <translation>Paarquerverweis löschen</translation>
+    </message>
+    <message>
+        <source>Give it number %1 of %2</source>
+        <translation>Nummer %1 aus %2 vergeben</translation>
+    </message>
+    <message>
+        <source>Give it the label %1</source>
+        <translation>BMK %1 vergeben</translation>
+    </message>
+    <message>
+        <source>Link to %1 on folio %2</source>
+        <translation>Mit %1 auf Blatt %2 verbinden</translation>
+    </message>
+    <message>
+        <source>Link to the star %1 on folio %2</source>
+        <translation>Am Stern %1 auf Blatt %2 anschließen</translation>
+    </message>
+    <message numerus="yes">
+        <source>Make %1 on folio %2 a star (links %n more report(s))</source>
+        <translation>
+            <numerusform>%1 auf Blatt %2 zum Stern machen (verbindet %n weiteren Unterbrechungspunkt)</numerusform>
+            <numerusform>%1 auf Blatt %2 zum Stern machen (verbindet %n weitere Unterbrechungspunkte)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Make it a star: link the %n report(s) %1 on the other folios</source>
+        <translation>
+            <numerusform>Zum Stern machen: den %n Unterbrechungspunkt %1 der anderen Blätter verbinden</numerusform>
+            <numerusform>Zum Stern machen: die %n Unterbrechungspunkte %1 der anderen Blätter verbinden</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>New number for the other wire(s): %1</source>
+        <translation>Neue Nummer für die anderen Leiter: %1</translation>
+    </message>
+</context>
+<context>
     <name>CheckPanelDockWidget</name>
     <message>
         <source>Check</source>
@@ -3145,7 +3258,7 @@ Möchten Sie diese ebenfalls neu nummerieren?</numerusform>
     </message>
     <message>
         <source>Double-click a finding to show it on its folio.</source>
-        <translation>Doppelklick auf einen Befund zeigt ihn auf seinem Blatt.</translation>
+        <translation type="vanished">Doppelklick auf einen Befund zeigt ihn auf seinem Blatt.</translation>
     </message>
     <message>
         <source>No project is open.</source>
@@ -3175,9 +3288,11 @@ Möchten Sie diese ebenfalls neu nummerieren?</numerusform>
     </message>
     <message>
         <source>%1 (%2)</source>
-        <extracomment>%1 is the check, %2 how many findings it has
+        <extracomment>%1 is the finding, %2 its severity, %3 EPLAN&apos;s number of the same message
 ----------
-%1 is the finding, %2 its severity, %3 EPLAN&apos;s number of the same message</extracomment>
+%1 is the check, %2 how many findings it has
+----------
+%1 is the verdict, %2 how many findings could not be checked for want of data</extracomment>
         <translation>%1 (%2)</translation>
     </message>
     <message>
@@ -3239,18 +3354,22 @@ Möchten Sie diese ebenfalls neu nummerieren?</numerusform>
     </message>
     <message>
         <source>%1: switched off for this project</source>
+        <extracomment>%1 is the check</extracomment>
         <translation>%1: für dieses Projekt abgeschaltet</translation>
     </message>
     <message>
         <source>%1 (accepted)</source>
+        <extracomment>%1 is a finding the project accepted</extracomment>
         <translation>%1 (angenommen)</translation>
     </message>
     <message>
         <source>%1 (accepted: %2)</source>
+        <extracomment>%1 is a finding the project accepted, %2 the note given then</extracomment>
         <translation>%1 (angenommen: %2)</translation>
     </message>
     <message numerus="yes">
         <source>%1: nothing found, %n accepted</source>
+        <extracomment>%1 is the check; %n counts the findings the project accepted</extracomment>
         <translation>
             <numerusform>%1: nichts gefunden, %n angenommen</numerusform>
             <numerusform>%1: nichts gefunden, %n angenommen</numerusform>
@@ -3258,6 +3377,7 @@ Möchten Sie diese ebenfalls neu nummerieren?</numerusform>
     </message>
     <message numerus="yes">
         <source>%1 (%2, %n accepted)</source>
+        <extracomment>%1 is the check, %2 how many findings it has; %n counts those accepted</extracomment>
         <translation>
             <numerusform>%1 (%2, %n angenommen)</numerusform>
             <numerusform>%1 (%2, %n angenommen)</numerusform>
@@ -3294,6 +3414,7 @@ Möchten Sie diese ebenfalls neu nummerieren?</numerusform>
     <message>
         <source>%1
 Fix: %2</source>
+        <extracomment>%1 is the tool tip of the finding, %2 what its one-click correction does</extracomment>
         <translation>%1
 Beheben: %2</translation>
     </message>
@@ -3303,6 +3424,7 @@ Beheben: %2</translation>
     </message>
     <message>
         <source>Done: %1. %2</source>
+        <extracomment>%1 is what the one-click correction did</extracomment>
         <translation>Erledigt: %1. %2</translation>
     </message>
     <message>
@@ -3411,8 +3533,12 @@ Beheben: %2</translation>
         <translation>Gelb</translation>
     </message>
     <message>
+        <source>Violet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Purple</source>
-        <translation>Violett</translation>
+        <translation type="vanished">Violett</translation>
     </message>
     <message>
         <source>White</source>
@@ -3892,6 +4018,244 @@ Gesperrt durch die Option „Nur eine Potenzialbeschriftung je Seite anzeigen“
     <message>
         <source>The conductor&apos;s text is also written at each end of the conductor, along its direction.</source>
         <translation>Der Leitertext steht zusätzlich an beiden Enden des Leiters, in seiner Richtung.</translation>
+    </message>
+</context>
+<context>
+    <name>ConfigGenerator</name>
+    <message>
+        <source>The table %1 cannot be read.</source>
+        <translation>Die Tabelle %1 kann nicht gelesen werden.</translation>
+    </message>
+    <message>
+        <source>The workbook %1 cannot be read: %2</source>
+        <translation>Die Arbeitsmappe %1 kann nicht gelesen werden: %2</translation>
+    </message>
+    <message>
+        <source>The workbook %1 has no sheet.</source>
+        <translation>Die Arbeitsmappe %1 hat kein Tabellenblatt.</translation>
+    </message>
+    <message>
+        <source>The table %1 is empty.</source>
+        <translation>Die Tabelle %1 ist leer.</translation>
+    </message>
+    <message>
+        <source>The project %1 cannot be opened.</source>
+        <translation>Das Projekt %1 kann nicht geöffnet werden.</translation>
+    </message>
+    <message>
+        <source>The project as it was: %1</source>
+        <translation>Das Projekt, wie es vorher war: %1</translation>
+    </message>
+    <message>
+        <source>The project cannot be written: %1</source>
+        <translation>Das Projekt kann nicht geschrieben werden: %1</translation>
+    </message>
+    <message>
+        <source>There is no project to generate into.</source>
+        <translation>Es gibt kein Projekt, in das erzeugt werden kann.</translation>
+    </message>
+    <message>
+        <source>The project is read-only.</source>
+        <translation>Das Projekt ist schreibgeschützt.</translation>
+    </message>
+    <message>
+        <source>The project was not made by the configurator: its %1 folios stay as they are, the generated ones come after them.</source>
+        <translation>Das Projekt stammt nicht vom Konfigurator: seine %1 Blätter bleiben, wie sie sind, die erzeugten folgen dahinter.</translation>
+    </message>
+    <message>
+        <source>Row %1: no object name, left out.</source>
+        <translation>Zeile %1: kein Objektname, ausgelassen.</translation>
+    </message>
+    <message>
+        <source>Row %1: the object %2 is there twice, left out.</source>
+        <translation>Zeile %1: das Objekt %2 steht doppelt in der Tabelle, ausgelassen.</translation>
+    </message>
+    <message>
+        <source>Row %1 (%2): there is no function template %3, left out.</source>
+        <translation>Zeile %1 (%2): es gibt keine Funktionsvorlage %3, ausgelassen.</translation>
+    </message>
+    <message>
+        <source>Row %1 (%2): %3</source>
+        <translation>Zeile %1 (%2): %3</translation>
+    </message>
+    <message>
+        <source>Row %1 (%2): the column %3 is no value of %4, it is passed on as it is.</source>
+        <translation>Zeile %1 (%2): die Spalte %3 ist kein Wert von %4, sie wird unverändert weitergegeben.</translation>
+    </message>
+    <message>
+        <source>The table names no object to draw.</source>
+        <translation>Die Tabelle nennt kein Objekt, das gezeichnet werden kann.</translation>
+    </message>
+    <message>
+        <source>%1: analog channels (%2) are not counted by the configurator yet; give the address in the table.</source>
+        <translation>%1: Analogkanäle (%2) zählt der Konfigurator noch nicht; die Adresse in der Tabelle angeben.</translation>
+    </message>
+    <message>
+        <source>The PLC overview (folio %1) was changed by hand; modules are only added to it.</source>
+        <translation>Die SPS-Übersicht (Blatt %1) wurde von Hand geändert; es werden nur Module ergänzt.</translation>
+    </message>
+    <message>
+        <source>Folio %1 (%2) was changed by hand since it was generated; it is kept, the new one follows it with [new] in its title:</source>
+        <translation>Blatt %1 (%2) wurde seit dem Erzeugen von Hand geändert; es bleibt, das neue folgt mit [neu] im Titel:</translation>
+    </message>
+    <message>
+        <source>A generated folio of %1 was deleted by hand.</source>
+        <translation>Ein erzeugtes Blatt von %1 wurde von Hand gelöscht.</translation>
+    </message>
+    <message>
+        <source>Folio %1 is still there from an earlier conflict; delete it when its changes are taken over.</source>
+        <translation>Blatt %1 stammt noch aus einem früheren Konflikt; löschen, sobald seine Änderungen übernommen sind.</translation>
+    </message>
+    <message>
+        <source>Folio %1 (%2) is no longer generated but was changed by hand; it is kept.</source>
+        <translation>Blatt %1 (%2) wird nicht mehr erzeugt, wurde aber von Hand geändert; es bleibt.</translation>
+    </message>
+    <message>
+        <source>Digital input module, 16 channels (generic)</source>
+        <translation>Digitaleingabemodul, 16 Kanäle (allgemein)</translation>
+    </message>
+    <message>
+        <source>Digital output module, 16 channels (generic)</source>
+        <translation>Digitalausgabemodul, 16 Kanäle (allgemein)</translation>
+    </message>
+    <message>
+        <source>The PLC module %1 cannot be made.</source>
+        <translation>Das SPS-Modul %1 kann nicht angelegt werden.</translation>
+    </message>
+    <message>
+        <source>PLC overview</source>
+        <translation>SPS-Übersicht</translation>
+    </message>
+    <message>
+        <source>PLC module %1: %2 (%3 ... %4)</source>
+        <translation>SPS-Modul %1: %2 (%3 ... %4)</translation>
+    </message>
+    <message>
+        <source>No folio could be added.</source>
+        <translation>Es konnte kein Blatt angelegt werden.</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source> [new]</source>
+        <translation> [neu]</translation>
+    </message>
+    <message>
+        <source>Order list</source>
+        <translation>Bestellliste</translation>
+    </message>
+    <message>
+        <source>Device</source>
+        <translation>Gerät</translation>
+    </message>
+    <message>
+        <source>Description</source>
+        <translation>Bezeichnung</translation>
+    </message>
+    <message>
+        <source>article open</source>
+        <translation>Artikel offen</translation>
+    </message>
+    <message>
+        <source>Article</source>
+        <translation>Artikel</translation>
+    </message>
+    <message>
+        <source>Folio</source>
+        <translation>Blatt</translation>
+    </message>
+    <message>
+        <source>Terminal plan</source>
+        <translation>Klemmenplan</translation>
+    </message>
+    <message>
+        <source>Strip</source>
+        <translation>Klemmleiste</translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation>Klemme</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Ziel</translation>
+    </message>
+    <message>
+        <source>Cable list</source>
+        <translation>Kabelliste</translation>
+    </message>
+    <message>
+        <source>Cable</source>
+        <translation>Kabel</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Typ</translation>
+    </message>
+    <message>
+        <source>Cores</source>
+        <translation>Adern</translation>
+    </message>
+    <message>
+        <source>Lists: %1 devices, %2 terminals, %3 cables.</source>
+        <translation>Listen: %1 Geräte, %2 Klemmen, %3 Kabel.</translation>
+    </message>
+    <message>
+        <source>%1 objects: %2 folios drawn new, %3 drawn again, %4 kept, %5 removed, %6 conflicts.</source>
+        <translation>%1 Objekte: %2 Blätter neu, %3 neu gezeichnet, %4 behalten, %5 entfernt, %6 Konflikte.</translation>
+    </message>
+    <message>
+        <source>%1: %2%3, folio %4</source>
+        <translation>%1: %2%3, Blatt %4</translation>
+    </message>
+    <message>
+        <source>Row %1 (%2): the column Typical (%3) goes before the template of the product number (%4).</source>
+        <translation>Zeile %1 (%2): die Spalte Typical (%3) geht vor der Vorlage der Produktnummer (%4).</translation>
+    </message>
+</context>
+<context>
+    <name>ConfigGeneratorUi</name>
+    <message>
+        <source>Generate plan from configuration</source>
+        <translation>Plan aus Konfiguration erzeugen</translation>
+    </message>
+    <message>
+        <source>Configuration tables (*.xlsx *.csv);;All files (*)</source>
+        <translation>Konfigurationstabellen (*.xlsx *.csv);;Alle Dateien (*)</translation>
+    </message>
+    <message>
+        <source>Project the plan goes into</source>
+        <translation>Projekt, in das der Plan erzeugt wird</translation>
+    </message>
+    <message>
+        <source>QElectroTech projects (*.qet)</source>
+        <translation>QElectroTech-Projekte (*.qet)</translation>
+    </message>
+    <message>
+        <source>%1 exists. Objects which did not change keep their folios; changed ones are drawn again.
+
+A folio changed by hand since it was generated:</source>
+        <translation>%1 gibt es schon. Unveränderte Objekte behalten ihre Blätter, geänderte werden neu gezeichnet.
+
+Ein Blatt, das seit dem Erzeugen von Hand geändert wurde:</translation>
+    </message>
+    <message>
+        <source>Keep it, the new one beside it</source>
+        <translation>Behalten, das neue daneben</translation>
+    </message>
+    <message>
+        <source>Overwrite it</source>
+        <translation>Überschreiben</translation>
+    </message>
+    <message>
+        <source>The project is open. Close it to generate into it?</source>
+        <translation>Das Projekt ist geöffnet. Schließen, um hinein zu erzeugen?</translation>
+    </message>
+    <message>
+        <source>Folios changed by hand were kept; the new ones follow them with [new] in their title. See the details.</source>
+        <translation>Von Hand geänderte Blätter wurden behalten; die neuen folgen mit [neu] im Titel. Einzelheiten unter „Details“.</translation>
     </message>
 </context>
 <context>
@@ -4789,11 +5153,11 @@ Fortfahren?</translation>
     </message>
     <message>
         <source>Devices</source>
-        <translation>Betriebsmittel</translation>
+        <translation type="vanished">Betriebsmittel</translation>
     </message>
     <message>
         <source>Cables</source>
-        <translation>Kabel</translation>
+        <translation type="vanished">Kabel</translation>
     </message>
     <message>
         <source>- Not active -</source>
@@ -4829,7 +5193,7 @@ Fortfahren?</translation>
     </message>
     <message>
         <source>Device (BMK)</source>
-        <translation>Betriebsmittel (BMK)</translation>
+        <translation type="vanished">Betriebsmittel (BMK)</translation>
     </message>
 </context>
 <context>
@@ -5008,11 +5372,11 @@ Fortfahren?</translation>
     </message>
     <message>
         <source>Device Tag (BMK)</source>
-        <translation>Betriebsmittelkennzeichen (BMK)</translation>
+        <translation type="vanished">Betriebsmittelkennzeichen (BMK)</translation>
     </message>
     <message>
         <source>BMK prefixes (comma-separated, e.g. K, Q, F, X, W):</source>
-        <translation>BMK-Kennbuchstaben (durch Komma getrennt, z. B. K, Q, F, X, W):</translation>
+        <translation type="vanished">BMK-Kennbuchstaben (durch Komma getrennt, z. B. K, Q, F, X, W):</translation>
     </message>
     <message>
         <source>Reset Defaults</source>
@@ -5076,7 +5440,7 @@ Fortfahren?</translation>
     </message>
     <message>
         <source>The default scheme cannot be deleted.</source>
-        <translation>Das Standardschema kann nicht gelöscht werden.</translation>
+        <translation type="vanished">Das Standardschema kann nicht gelöscht werden.</translation>
     </message>
 </context>
 <context>
@@ -9014,6 +9378,49 @@ Fortfahren?</translation>
     </message>
 </context>
 <context>
+    <name>ElementTerminalsWidget</name>
+    <message>
+        <source>What a row changes belongs to this copy of the symbol: the definition keeps its own values, and so do the other copies of the symbol.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This symbol has no terminal.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation type="unfinished">Anzeigen</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Text properties</source>
+        <translation type="unfinished">Texteigenschaften</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation type="unfinished">Zurücksetzen</translation>
+    </message>
+    <message>
+        <source>Terminals</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Set where the name sits, how big and how turned it is, how aligned, whether it is framed and in which colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Take back the values the definition of the symbol gives</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The name comes from the master this terminal is linked to</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ElementsCategoryEditor</name>
     <message>
         <source>The item is not a category</source>
@@ -9511,6 +9918,33 @@ Geschrieben nach %4</translation>
     </message>
 </context>
 <context>
+    <name>EnclosureSizeFields</name>
+    <message>
+        <source>In millimetres; empty: any. Listed are the enclosures of at least this size, the closest fit first.</source>
+        <translation>In Millimetern; leer: beliebig. Gezeigt werden die Schränke mit mindestens diesen Maßen, der passendste zuerst.</translation>
+    </message>
+    <message>
+        <source>any</source>
+        <translation>beliebig</translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation>Breite</translation>
+    </message>
+    <message>
+        <source>Height</source>
+        <translation>Höhe</translation>
+    </message>
+    <message>
+        <source>Depth</source>
+        <translation>Tiefe</translation>
+    </message>
+    <message>
+        <source>mm</source>
+        <translation>mm</translation>
+    </message>
+</context>
+<context>
     <name>EplanImportDialog</name>
     <message>
         <source>Category:</source>
@@ -9740,11 +10174,11 @@ Geschrieben nach %4</translation>
     </message>
     <message>
         <source>Reads a packed EPLAN project (.zw1) and writes a QElectroTech project with its pages, symbols, connections, cross references and lists. The import opens in QElectroTech when it is done.</source>
-        <translation>Liest ein gepacktes EPLAN-Projekt (.zw1) und schreibt daraus ein QElectroTech-Projekt mit Seiten, Symbolen, Verbindungen, Querverweisen und Listen. Danach öffnet es sich in QElectroTech.</translation>
+        <translation type="vanished">Liest ein gepacktes EPLAN-Projekt (.zw1) und schreibt daraus ein QElectroTech-Projekt mit Seiten, Symbolen, Verbindungen, Querverweisen und Listen. Danach öffnet es sich in QElectroTech.</translation>
     </message>
     <message>
         <source>EPLAN project (.zw1):</source>
-        <translation>EPLAN-Projekt (.zw1):</translation>
+        <translation type="vanished">EPLAN-Projekt (.zw1):</translation>
     </message>
     <message>
         <source>Save as:</source>
@@ -9761,6 +10195,10 @@ Geschrieben nach %4</translation>
     <message>
         <source>Write parts of the project into the company collection</source>
         <translation>Bauteile des Projekts in die Firmensammlung schreiben</translation>
+    </message>
+    <message>
+        <source>Elements built from third-party symbols must not be published or redistributed unless their source allows it.</source>
+        <translation>Bauteile aus Fremdsymbolen dürfen nur veröffentlicht oder weitergegeben werden, wenn ihre Quelle das erlaubt.</translation>
     </message>
     <message>
         <source>Import program:</source>
@@ -9844,7 +10282,7 @@ Geschrieben nach %4</translation>
     </message>
     <message>
         <source>EPLAN project archives (*.zw1);;All files (*)</source>
-        <translation>EPLAN-Projektarchive (*.zw1);;Alle Dateien (*)</translation>
+        <translation type="vanished">EPLAN-Projektarchive (*.zw1);;Alle Dateien (*)</translation>
     </message>
     <message>
         <source>Save the imported project as</source>
@@ -9872,7 +10310,7 @@ Geschrieben nach %4</translation>
     </message>
     <message>
         <source>Choose the EPLAN project (.zw1).</source>
-        <translation>Das EPLAN-Projekt (.zw1) wählen.</translation>
+        <translation type="vanished">Das EPLAN-Projekt (.zw1) wählen.</translation>
     </message>
     <message>
         <source>The EPLAN project %1 does not exist.</source>
@@ -11935,6 +12373,14 @@ Hier unten kann der Standardwert dieses Textfeldes für Ihre eigenen Bauteile de
         <translation>Zeichnen auf der Seite</translation>
     </message>
     <message>
+        <source>Outline white and very pale wires in black</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unchecked, a white wire cannot be seen on a white folio. Applies to every wire, drawing, printing and export.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Show the destination terminal of each cable core in terminal strip plans</source>
         <translation>Zielklemme jeder Kabelader in den Klemmenleistenplänen anzeigen</translation>
     </message>
@@ -13541,6 +13987,55 @@ Alle Einstellungen außer „Keine Rundung“ können je nach folgenden Faktoren
     </message>
 </context>
 <context>
+    <name>ImportConsent</name>
+    <message>
+        <source>Warning — Importing a WSCAD project</source>
+        <translation>Warnung — Import eines WSCAD-Projekts</translation>
+    </message>
+    <message>
+        <source>Warning — Importing an sPlan schematic (.spl8)</source>
+        <translation>Warnung — Import eines sPlan-Plans (.spl8)</translation>
+    </message>
+    <message>
+        <source>Warning — Importing an EPLAN project (.zw1, .epdz)</source>
+        <translation>Warnung — Import eines EPLAN-Projekts (.zw1, .epdz)</translation>
+    </message>
+    <message>
+        <source>QElectroTech reads the WSCAD project you choose and converts it into a QElectroTech project, with elements built from its symbols.</source>
+        <translation>QElectroTech liest das gewählte WSCAD-Projekt und wandelt es in ein QElectroTech-Projekt um, mit Bauteilen aus seinen Symbolen.</translation>
+    </message>
+    <message>
+        <source>QElectroTech reads the sPlan schematic you choose and converts it into a QElectroTech project, with elements built from its parts.</source>
+        <translation>QElectroTech liest den gewählten sPlan-Plan und wandelt ihn in ein QElectroTech-Projekt um, mit Bauteilen aus seinen Bauelementen.</translation>
+    </message>
+    <message>
+        <source>QElectroTech reads the EPLAN project (.zw1 or .epdz) you choose and converts it into a QElectroTech project, with elements built from its symbols.</source>
+        <translation>QElectroTech liest das gewählte EPLAN-Projekt (.zw1 oder .epdz) und wandelt es in ein QElectroTech-Projekt um, mit Bauteilen aus seinen Symbolen.</translation>
+    </message>
+    <message>
+        <source>QElectroTech cannot determine the origin of the file you are importing, nor the terms and conditions that apply to it.
+By importing this file, you confirm that:
+• it is your own project, or a project you have the right to use, and you are allowed to read and convert it;
+• you will not publish or redistribute elements built from third-party symbols unless their source allows it;
+• this import is carried out at your own risk and responsibility;
+• neither QElectroTech, nor its maintainers, nor its contributors can be held liable for any unauthorised use of this data.</source>
+        <translation>QElectroTech hat keine Möglichkeit, die Herkunft der importierten Datei oder die dafür geltenden Bedingungen zu ermitteln.
+Mit dem Import dieser Datei bestätigen Sie, dass:
+• es Ihr eigenes Projekt ist oder ein Projekt, das Sie verwenden dürfen, und Sie es lesen und umwandeln dürfen;
+• Sie Bauteile aus Fremdsymbolen nur veröffentlichen oder weitergeben, wenn deren Quelle das erlaubt;
+• dieser Import auf Ihr eigenes Risiko und in Ihrer eigenen Verantwortung erfolgt;
+• weder QElectroTech noch seine Betreuer oder Mitwirkenden für eine nicht erlaubte Verwendung dieser Daten haftbar gemacht werden können.</translation>
+    </message>
+    <message>
+        <source>I have read and accept these terms and conditions.</source>
+        <translation>Ich habe diese Bedingungen gelesen und akzeptiere sie.</translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <translation>Importieren</translation>
+    </message>
+</context>
+<context>
     <name>ImportElementDialog</name>
     <message>
         <source>Integration of an element</source>
@@ -14179,6 +14674,25 @@ Bringen Sie sie zuerst auf eine Klemmleiste.</translation>
     </message>
 </context>
 <context>
+    <name>ListQueryWidget</name>
+    <message>
+        <source>The table shows the project&apos;s devices, one row each: reference, description, designation, article, number of symbols and first sheet. It follows the labels and the information of the symbols.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The table shows the project&apos;s wires, one row each: wire number, both ends as device:terminal, cable, core and sheet. It follows the wiring and the labels.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The table shows the I/O of the project&apos;s PLCs, one row per entry: PLC, address, type, function, comment, the device wired to it and its sheet. It follows the PLC&apos;s I/O table.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The table shows the project&apos;s signals, one row each: the wire numbers and names of one potential, its type, the terminals it joins and the sheets it is on. It follows the wiring.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>LiveServer</name>
     <message>
         <source>Live mode</source>
@@ -14352,6 +14866,173 @@ Diese Einstellung finden Sie unter QElectroTech Einstellungen &gt; Allgemein &gt
     <message>
         <source>Accept All</source>
         <translation>Alle übernehmen</translation>
+    </message>
+</context>
+<context>
+    <name>MacroPackageDialog</name>
+    <message>
+        <source>Part import from a manufacturer macro package</source>
+        <translation>Bauteil-Import aus einem Hersteller-Makropaket</translation>
+    </message>
+    <message>
+        <source>ZIP file with the EPLAN macros of a manufacturer</source>
+        <translation>ZIP-Datei mit den EPLAN-Makros eines Herstellers</translation>
+    </message>
+    <message>
+        <source>Choose ZIP…</source>
+        <translation>ZIP wählen…</translation>
+    </message>
+    <message>
+        <source>Folder…</source>
+        <translation>Ordner…</translation>
+    </message>
+    <message>
+        <source>Unpacked macro package (folder)</source>
+        <translation>Entpacktes Makropaket (Ordner)</translation>
+    </message>
+    <message>
+        <source>Some manufacturers offer all their EPLAN macros in one download instead of single parts in the EPLAN Data Portal. Beckhoff: on beckhoff.com open any product page &gt; Documentation and downloads &gt; Macros &gt; &quot;EPLAN macros from 2.7&quot; (ZIP; needs a myBeckhoff login). Download it once and choose it here; the package is remembered.</source>
+        <translation>Manche Hersteller bieten alle ihre EPLAN-Makros als einen Download an statt einzelner Artikel im EPLAN Data Portal. Beckhoff: auf beckhoff.com eine beliebige Produktseite öffnen &gt; Dokumentation und Downloads &gt; Makros &gt; „EPLAN Makros ab 2.7“ (ZIP; Anmeldung bei myBeckhoff nötig). Einmal herunterladen und hier wählen; das Paket wird gemerkt.</translation>
+    </message>
+    <message>
+        <source>Type, order number or text, e.g. EL1809 or &quot;analog 4-channel&quot;</source>
+        <translation>Typ, Bestellnummer oder Text, z. B. EL1809 oder „Analog 4-Kanal“</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Typ</translation>
+    </message>
+    <message>
+        <source>Description</source>
+        <translation>Beschreibung</translation>
+    </message>
+    <message>
+        <source>Category</source>
+        <translation>Kategorie</translation>
+    </message>
+    <message>
+        <source>Package:</source>
+        <translation>Paket:</translation>
+    </message>
+    <message>
+        <source>Search:</source>
+        <translation>Suchen:</translation>
+    </message>
+    <message>
+        <source>Import selected</source>
+        <translation>Auswahl importieren</translation>
+    </message>
+    <message>
+        <source>Import all</source>
+        <translation>Alle importieren</translation>
+    </message>
+    <message>
+        <source>Every article of the package. Articles whose type folder exists already are left as they are.</source>
+        <translation>Alle Artikel des Pakets. Artikel, deren Typordner schon vorhanden ist, bleiben unverändert.</translation>
+    </message>
+    <message>
+        <source>Choose the macro package first.</source>
+        <translation>Zuerst das Makropaket wählen.</translation>
+    </message>
+    <message>
+        <source>Unpacked macro package</source>
+        <translation>Entpacktes Makropaket</translation>
+    </message>
+    <message>
+        <source>Manufacturer macro package</source>
+        <translation>Hersteller-Makropaket</translation>
+    </message>
+    <message>
+        <source>Macro packages (*.zip)</source>
+        <translation>Makropakete (*.zip)</translation>
+    </message>
+    <message>
+        <source>Reading the package…</source>
+        <translation>Paket wird gelesen…</translation>
+    </message>
+    <message>
+        <source>This is no macro package:
+%1</source>
+        <translation>Das ist kein Makropaket:
+%1</translation>
+    </message>
+    <message>
+        <source>Order number: %1</source>
+        <translation>Bestellnummer: %1</translation>
+    </message>
+    <message>
+        <source>no macro: terminals from the part data only</source>
+        <translation>kein Makro: nur Anschlüsse aus den Artikeldaten</translation>
+    </message>
+    <message>
+        <source>%1 of %2 articles</source>
+        <translation>%1 von %2 Artikeln</translation>
+    </message>
+    <message>
+        <source>the first %1 are shown, narrow the search</source>
+        <translation>die ersten %1 werden angezeigt, Suche eingrenzen</translation>
+    </message>
+    <message>
+        <source>Accept the terms first.</source>
+        <translation>Zuerst die Bedingungen akzeptieren.</translation>
+    </message>
+    <message>
+        <source>Importing the macro package…</source>
+        <translation>Makropaket wird importiert…</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>The import failed:
+%1</source>
+        <translation>Der Import ist fehlgeschlagen:
+%1</translation>
+    </message>
+    <message>
+        <source>%1 articles imported (%2 elements), %3 left as they were because their type folder exists already, %4 failed.</source>
+        <translation>%1 Artikel importiert (%2 Bauteile), %3 unverändert gelassen, weil ihr Typordner schon vorhanden ist, %4 fehlgeschlagen.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n element(s) imported into</source>
+        <translation>
+            <numerusform>%n Bauteil importiert nach</numerusform>
+            <numerusform>%n Bauteile importiert nach</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>MacroPackageTree</name>
+    <message>
+        <source>Type or text, e.g. EL1809</source>
+        <translation>Typ oder Text, z. B. EL1809</translation>
+    </message>
+    <message>
+        <source>No macro package chosen yet: Part import &gt; From a manufacturer macro package (ZIP)…</source>
+        <translation>Noch kein Makropaket gewählt: Bauteil-Import &gt; Aus einem Hersteller-Makropaket (ZIP)…</translation>
+    </message>
+    <message>
+        <source>%1 articles in %2. Grey entries are not converted yet: a double click converts the type and shows it in the company collection.</source>
+        <translation>%1 Artikel in %2. Graue Einträge sind noch nicht umgewandelt: Ein Doppelklick wandelt den Typ um und zeigt ihn in der Firmensammlung.</translation>
+    </message>
+    <message>
+        <source>In the company collection. Double click: show it there.</source>
+        <translation>In der Firmensammlung. Doppelklick: dort anzeigen.</translation>
+    </message>
+    <message>
+        <source>Not converted yet. Double click: convert this type into the company collection.</source>
+        <translation>Noch nicht umgewandelt. Doppelklick: diesen Typ in die Firmensammlung umwandeln.</translation>
+    </message>
+    <message>
+        <source>Manufacturer macro package</source>
+        <translation>Hersteller-Makropaket</translation>
+    </message>
+    <message>
+        <source>%1 could not be converted:
+%2</source>
+        <translation>%1 konnte nicht umgewandelt werden:
+%2</translation>
     </message>
 </context>
 <context>
@@ -15386,6 +16067,182 @@ Ignoriert: %3</translation>
     </message>
 </context>
 <context>
+    <name>NetworkAddressDialog</name>
+    <message>
+        <source>A free address of its network for each device with an IP field and none</source>
+        <translation>Eine freie Adresse seines Netzes für jedes Gerät mit IP-Feld ohne Adresse</translation>
+    </message>
+    <message>
+        <source>A name from location and label (+Q1 -2A1: q1-2a1) for each device with a PROFINET field and none; names already written stay</source>
+        <translation>Ein Name aus Ort und BMK (+Q1 -2A1: q1-2a1) für jedes Gerät mit PROFINET-Feld ohne Namen; vorhandene Namen bleiben</translation>
+    </message>
+    <message>
+        <source>Assign IP addresses</source>
+        <translation>IP-Adressen vergeben</translation>
+    </message>
+    <message>
+        <source>Automatic PROFINET names</source>
+        <translation>PROFINET-Namen automatisch</translation>
+    </message>
+    <message>
+        <source>CSV (*.csv)</source>
+        <translation>CSV (*.csv)</translation>
+    </message>
+    <message>
+        <source>Diagram editors</source>
+        <translation>Schaltplaneditoren</translation>
+    </message>
+    <message>
+        <source>Every device with a network address: IP, subnet, PROFINET name, the problems; give IP addresses and PROFINET names, export as CSV</source>
+        <translation>Alle Geräte mit Netzwerkadresse: IP, Subnetz, PROFINET-Name, Probleme; IP-Adressen und PROFINET-Namen vergeben, als CSV ausgeben</translation>
+    </message>
+    <message>
+        <source>Export CSV...</source>
+        <translation>CSV exportieren …</translation>
+    </message>
+    <message>
+        <source>Export network addresses</source>
+        <translation>Netzwerkadressen exportieren</translation>
+    </message>
+    <message>
+        <source>Folio</source>
+        <translation>Blatt</translation>
+    </message>
+    <message>
+        <source>Give an IP network first.</source>
+        <translation>Zuerst ein IP-Netz angeben.</translation>
+    </message>
+    <message>
+        <source>IP address</source>
+        <translation>IP-Adresse</translation>
+    </message>
+    <message>
+        <source>IP networks:</source>
+        <translation>IP-Netze:</translation>
+    </message>
+    <message>
+        <source>Label</source>
+        <translation>BMK</translation>
+    </message>
+    <message>
+        <source>Location</source>
+        <translation>Ort</translation>
+    </message>
+    <message>
+        <source>Machine = 10.0.0.0/24, gw 10.0.0.1, from 10; ...</source>
+        <translation>Maschine = 10.0.0.0/24, gw 10.0.0.1, ab 10; …</translation>
+    </message>
+    <message>
+        <source>Network</source>
+        <translation>Netz</translation>
+    </message>
+    <message>
+        <source>Network addresses</source>
+        <translation>Netzwerkadressen</translation>
+    </message>
+    <message>
+        <source>Network addresses...</source>
+        <translation>Netzwerkadressen …</translation>
+    </message>
+    <message>
+        <source>One or more networks, apart by ;: name = address/prefix, the gateway and the first host to give. A device takes the network its information network_name names, else the first.</source>
+        <translation>Ein oder mehrere Netze, getrennt durch ;: Name = Adresse/Präfix, Gateway und erster zu vergebender Host. Ein Gerät nimmt das Netz aus seiner Information network_name, sonst das erste.</translation>
+    </message>
+    <message>
+        <source>PLC station</source>
+        <translation>SPS-Station</translation>
+    </message>
+    <message>
+        <source>PROFINET name / address</source>
+        <translation>PROFINET-Name / Adresse</translation>
+    </message>
+    <message>
+        <source>Problems</source>
+        <translation>Probleme</translation>
+    </message>
+    <message>
+        <source>Subnet mask</source>
+        <translation>Subnetzmaske</translation>
+    </message>
+</context>
+<context>
+    <name>NetworkAddresses</name>
+    <message>
+        <source>Assign IP addresses</source>
+        <translation>IP-Adressen vergeben</translation>
+    </message>
+    <message>
+        <source>Edit network address</source>
+        <translation>Netzwerkadresse ändern</translation>
+    </message>
+    <message>
+        <source>IP address not valid</source>
+        <translation>IP-Adresse ungültig</translation>
+    </message>
+    <message numerus="yes">
+        <source>IP address used %n times</source>
+        <translation>
+            <numerusform>IP-Adresse %n-mal vergeben</numerusform>
+            <numerusform>IP-Adresse %n-mal vergeben</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>PROFINET name %1</source>
+        <translation>PROFINET-Name %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>PROFINET name used %n times</source>
+        <translation>
+            <numerusform>PROFINET-Name %n-mal vergeben</numerusform>
+            <numerusform>PROFINET-Name %n-mal vergeben</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>PROFINET names from the labels</source>
+        <translation>PROFINET-Namen aus den BMK</translation>
+    </message>
+    <message>
+        <source>begins like a port name (port-xyz)</source>
+        <translation>beginnt wie ein Portname (port-xyz)</translation>
+    </message>
+    <message>
+        <source>has a part beginning or ending with -</source>
+        <translation>hat einen Teil, der mit - beginnt oder endet</translation>
+    </message>
+    <message>
+        <source>has a part longer than 63 characters</source>
+        <translation>hat einen Teil mit mehr als 63 Zeichen</translation>
+    </message>
+    <message>
+        <source>has an empty part between dots</source>
+        <translation>hat einen leeren Teil zwischen Punkten</translation>
+    </message>
+    <message>
+        <source>has the form of an IP address</source>
+        <translation>hat die Form einer IP-Adresse</translation>
+    </message>
+    <message>
+        <source>holds &quot;%1&quot;: only a-z, 0-9, - and . are allowed</source>
+        <translation>enthält „%1“: erlaubt sind nur a-z, 0-9, - und .</translation>
+    </message>
+    <message>
+        <source>is empty</source>
+        <translation>ist leer</translation>
+    </message>
+    <message>
+        <source>is longer than 240 characters</source>
+        <translation>ist länger als 240 Zeichen</translation>
+    </message>
+    <message>
+        <source>network or broadcast address</source>
+        <translation>Netz- oder Broadcastadresse</translation>
+    </message>
+    <message>
+        <source>outside network %1</source>
+        <translation>außerhalb von Netz %1</translation>
+    </message>
+</context>
+<context>
     <name>NewDiagramPage</name>
     <message>
         <source>Display of the terminal labelling</source>
@@ -15712,6 +16569,33 @@ Ignoriert: %3</translation>
     </message>
 </context>
 <context>
+    <name>PairRepresentation</name>
+    <message>
+        <source>Link the contact to its coil or main function first</source>
+        <translation>Zuerst den Kontakt mit seiner Spule bzw. Hauptfunktion verbinden</translation>
+    </message>
+    <message>
+        <source>No contact or no folio</source>
+        <translation>Kein Kontakt oder kein Blatt</translation>
+    </message>
+    <message>
+        <source>Only a contact can be shown as a pair cross-reference</source>
+        <translation>Nur ein Kontakt kann als Paarquerverweis dargestellt werden</translation>
+    </message>
+    <message>
+        <source>Pair cross-reference of %1</source>
+        <translation>Paarquerverweis von %1</translation>
+    </message>
+    <message>
+        <source>The project is read-only</source>
+        <translation>Das Projekt ist schreibgeschützt</translation>
+    </message>
+    <message>
+        <source>The symbol of the contact cannot be built</source>
+        <translation>Das Symbol des Kontakts lässt sich nicht erzeugen</translation>
+    </message>
+</context>
+<context>
     <name>Panel3DDialog</name>
     <message>
         <source>%1: no depth given, shown 60 mm deep</source>
@@ -15774,19 +16658,19 @@ Ignoriert: %3</translation>
     </message>
     <message>
         <source>Front</source>
-        <translation>Vorne</translation>
+        <translation type="vanished">Vorne</translation>
     </message>
     <message>
         <source>Top</source>
-        <translation>Oben</translation>
+        <translation type="vanished">Oben</translation>
     </message>
     <message>
         <source>Isometric</source>
-        <translation>Isometrisch</translation>
+        <translation type="vanished">Isometrisch</translation>
     </message>
     <message numerus="yes">
         <source>%n bodies. Drag: turn, right drag: move, wheel: zoom, click: select on the folio.</source>
-        <translation>
+        <translation type="vanished">
             <numerusform>%n Körper. Ziehen: drehen, rechts ziehen: verschieben, Rad: zoomen, Klick: auf dem Blatt wählen.</numerusform>
             <numerusform>%n Körper. Ziehen: drehen, rechts ziehen: verschieben, Rad: zoomen, Klick: auf dem Blatt wählen.</numerusform>
         </translation>
@@ -15863,11 +16747,11 @@ Ignoriert: %3</translation>
     </message>
     <message>
         <source>Choose the enclosure, e.g. a Rittal VX by its order number; its mounting plate comes with it.</source>
-        <translation>Schrank wählen, z. B. Rittal VX über die Bestellnummer; die Montageplatte kommt mit.</translation>
+        <translation type="vanished">Schrank wählen, z. B. Rittal VX über die Bestellnummer; die Montageplatte kommt mit.</translation>
     </message>
     <message>
         <source>Choose...</source>
-        <translation>Auswählen…</translation>
+        <translation type="vanished">Auswählen…</translation>
     </message>
     <message>
         <source> rows</source>
@@ -16078,7 +16962,7 @@ Ignoriert: %3</translation>
         <translation>Wie der Schrank steht: welche Seiten Wärme abgeben (IEC/TR 60890)</translation>
     </message>
     <message>
-        <source>The warmest air allowed inside, from the devices' data (often 35 to 40 °C)</source>
+        <source>The warmest air allowed inside, from the devices&apos; data (often 35 to 40 °C)</source>
         <translation>Die wärmste zulässige Luft im Schrank, aus den Gerätedaten (oft 35 bis 40 °C)</translation>
     </message>
     <message>
@@ -17383,47 +18267,47 @@ Ignoriert: %3</translation>
     </message>
     <message>
         <source>any</source>
-        <translation>beliebig</translation>
+        <translation type="vanished">beliebig</translation>
     </message>
     <message>
         <source>Width of the enclosure; any: all widths</source>
-        <translation>Breite des Gehäuses; beliebig: alle Breiten</translation>
+        <translation type="vanished">Breite des Gehäuses; beliebig: alle Breiten</translation>
     </message>
     <message>
         <source>Height of the enclosure; any: all heights</source>
-        <translation>Höhe des Gehäuses; beliebig: alle Höhen</translation>
+        <translation type="vanished">Höhe des Gehäuses; beliebig: alle Höhen</translation>
     </message>
     <message>
         <source>Depth of the enclosure; any: all depths</source>
-        <translation>Tiefe des Gehäuses; beliebig: alle Tiefen</translation>
+        <translation type="vanished">Tiefe des Gehäuses; beliebig: alle Tiefen</translation>
     </message>
     <message>
         <source>Only enclosures with sizes (no accessories)</source>
-        <translation>Nur Gehäuse mit Maßen (kein Zubehör)</translation>
+        <translation type="vanished">Nur Gehäuse mit Maßen (kein Zubehör)</translation>
     </message>
     <message>
         <source>Load more</source>
-        <translation>Mehr laden</translation>
+        <translation type="vanished">Mehr laden</translation>
     </message>
     <message>
         <source>W</source>
-        <translation>B</translation>
+        <translation type="vanished">B</translation>
     </message>
     <message>
         <source>H</source>
-        <translation>H</translation>
+        <translation type="vanished">H</translation>
     </message>
     <message>
         <source>D</source>
-        <translation>T</translation>
+        <translation type="vanished">T</translation>
     </message>
     <message>
         <source>W x H x D</source>
-        <translation>B x H x T</translation>
+        <translation type="vanished">B x H x T</translation>
     </message>
     <message>
         <source>%1 enclosures shown, %2 of %3 hits loaded. Only parts with DXF data are listed.</source>
-        <translation>%1 Gehäuse angezeigt, %2 von %3 Treffern geladen. Nur Teile mit DXF-Daten werden aufgeführt.</translation>
+        <translation type="vanished">%1 Gehäuse angezeigt, %2 von %3 Treffern geladen. Nur Teile mit DXF-Daten werden aufgeführt.</translation>
     </message>
     <message>
         <source>Narrow by words, e.g. VX stainless</source>
@@ -17758,7 +18642,7 @@ Ignoriert: %3</translation>
         <translation>Symbol: aus dem Makropaket %1</translation>
     </message>
     <message>
-        <source>E3D: a Data Portal token would fetch EPLAN's 3D model (Part import &gt; Manufacturer portals)</source>
+        <source>E3D: a Data Portal token would fetch EPLAN&apos;s 3D model (Part import &gt; Manufacturer portals)</source>
         <translation>E3D: Mit einem Data-Portal-Token käme das 3D-Modell von EPLAN (Bauteil-Import &gt; Herstellerportale)</translation>
     </message>
     <message>
@@ -17770,7 +18654,7 @@ Ignoriert: %3</translation>
         <translation>E3D: %1</translation>
     </message>
     <message>
-        <source>E3D: EPLAN's 3D model stored as %1</source>
+        <source>E3D: EPLAN&apos;s 3D model stored as %1</source>
         <translation>E3D: 3D-Modell von EPLAN abgelegt als %1</translation>
     </message>
     <message>
@@ -18040,6 +18924,41 @@ Sollen sie importiert werden? Die Bauteile erhalten dann die nächsten Nummern, 
     </message>
 </context>
 <context>
+    <name>PlaceCopy</name>
+    <message>
+        <source>Give the copied plant its wire counters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The project is read-only.</source>
+        <translation type="unfinished">Das Projekt ist schreibgeschützt.</translation>
+    </message>
+    <message>
+        <source>A symbol with no plant has no plant to copy.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The new name is empty.</source>
+        <translation type="unfinished">Der neue Name ist leer.</translation>
+    </message>
+    <message>
+        <source>The new name starts or ends with a space.</source>
+        <translation type="unfinished">Der neue Name beginnt oder endet mit einem Leerzeichen.</translation>
+    </message>
+    <message>
+        <source>The new name is the old one.</source>
+        <translation type="unfinished">Der neue Name ist der alte.</translation>
+    </message>
+    <message>
+        <source>The plant &quot;%1&quot; already exists.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy plant %1 to %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>PlaceLabelPartDialog</name>
     <message>
         <source>Label and part</source>
@@ -18155,6 +19074,14 @@ Sollen sie importiert werden? Die Bauteile erhalten dann die nächsten Nummern, 
         <translation>Ändert den Namen dieses Ortes in seiner Anlage überall im Projekt</translation>
     </message>
     <message>
+        <source>Copy plant...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copies this plant&apos;s folios with everything on them under a new plant name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>(none)</source>
         <translation>(keine)</translation>
     </message>
@@ -18212,6 +19139,70 @@ Sollen sie importiert werden? Die Bauteile erhalten dann die nächsten Nummern, 
     <message>
         <source>The project does not store &quot;%1&quot; anywhere that can be renamed.</source>
         <translation>Das Projekt speichert „%1“ nirgends, wo es umbenannt werden kann.</translation>
+    </message>
+    <message>
+        <source>Copy plant</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name of the copy of plant %1:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not every folio could be read, so nothing was copied.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No folio has &quot;%1&quot; as its plant, so there is nothing to copy.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n folio(s) of plant %1 will be copied as plant %2. Labels are kept: -K1 of the copy is =%2-K1.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n symbol(s) on these folios belong to another plant. Their copies keep it, so they have the same designations as the originals.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>PlateFinder</name>
+    <message>
+        <source>The download needs your EPLAN Data Portal token: enter it once in Part import &gt; From the EPLAN Data Portal (&quot;Remember the token&quot;).</source>
+        <translation>Der Download braucht dein EPLAN-Data-Portal-Token: einmal unter Bauteil-Import &gt; Aus dem EPLAN Data Portal eintragen („Token merken“).</translation>
+    </message>
+</context>
+<context>
+    <name>PlcAddressing</name>
+    <message>
+        <source>Assign PLC addresses</source>
+        <translation>SPS-Adressen vergeben</translation>
+    </message>
+    <message>
+        <source>Beckhoff TwinCAT (%I*, %Q*: linked in TwinCAT)</source>
+        <translation>Beckhoff TwinCAT (%I*, %Q*: in TwinCAT verknüpft)</translation>
+    </message>
+    <message>
+        <source>IEC 61131-3 / CODESYS (%IX0.0, %QX0.0, %IW, %QW)</source>
+        <translation>IEC 61131-3 / CODESYS (%IX0.0, %QX0.0, %IW, %QW)</translation>
+    </message>
+    <message>
+        <source>Omron CJ/CP (0.00, 100.00, 2000, 2100)</source>
+        <translation>Omron CJ/CP (0.00, 100.00, 2000, 2100)</translation>
+    </message>
+    <message>
+        <source>Siemens TIA (I0.0, Q0.0, IW, QW)</source>
+        <translation>Siemens TIA, international (I0.0, Q0.0, IW, QW)</translation>
+    </message>
+    <message>
+        <source>Siemens, German mnemonics (E0.0, A0.0, EW, AW)</source>
+        <translation>Siemens, deutsche Mnemonik (E0.0, A0.0, EW, AW)</translation>
     </message>
 </context>
 <context>
@@ -18589,11 +19580,11 @@ Sollen sie importiert werden? Die Bauteile erhalten dann die nächsten Nummern, 
     </message>
     <message>
         <source>One account per portal. Passwords and tokens are kept in the Windows Credential Manager, never in the settings. QElectroTech uses official interfaces and public files only; it does not fill in login forms and solves no CAPTCHAs.</source>
-        <translation>Ein Konto je Portal. Passwörter und Tokens liegen in der Windows-Anmeldeinformationsverwaltung, nie in den Einstellungen. QElectroTech nutzt nur offizielle Schnittstellen und öffentliche Dateien; es füllt keine Anmeldeformulare aus und löst keine CAPTCHAs.</translation>
+        <translation type="vanished">Ein Konto je Portal. Passwörter und Tokens liegen in der Windows-Anmeldeinformationsverwaltung, nie in den Einstellungen. QElectroTech nutzt nur offizielle Schnittstellen und öffentliche Dateien; es füllt keine Anmeldeformulare aus und löst keine CAPTCHAs.</translation>
     </message>
     <message>
         <source>Logged in (token in the Credential Manager).</source>
-        <translation>Angemeldet (Token in der Anmeldeinformationsverwaltung).</translation>
+        <translation type="vanished">Angemeldet (Token in der Anmeldeinformationsverwaltung).</translation>
     </message>
 </context>
 <context>
@@ -18970,6 +19961,125 @@ Ihre Kopie wurde aufbewahrt unter:
         <source>Printing</source>
         <comment>configuration page title</comment>
         <translation>Druck</translation>
+    </message>
+</context>
+<context>
+    <name>ProductRules</name>
+    <message>
+        <source>The rules %1 cannot be read.</source>
+        <translation>Die Regeln %1 können nicht gelesen werden.</translation>
+    </message>
+    <message>
+        <source>The rules %1 are no valid JSON: %2</source>
+        <translation>Die Regeln %1 sind kein gültiges JSON: %2</translation>
+    </message>
+    <message>
+        <source>The rules %1 name no family or no segment.</source>
+        <translation>Die Regeln %1 nennen keine Familie oder kein Segment.</translation>
+    </message>
+    <message>
+        <source>No product family has rules for %1.</source>
+        <translation>Keine Produktfamilie hat Regeln für %1.</translation>
+    </message>
+    <message>
+        <source>%1 is no number of the family %2.</source>
+        <translation>%1 ist keine Nummer der Familie %2.</translation>
+    </message>
+    <message>
+        <source>%1 has more segments than the family %2 knows (%3).</source>
+        <translation>%1 hat mehr Segmente, als die Familie %2 kennt (%3).</translation>
+    </message>
+    <message>
+        <source>%1 lacks the segment %2.</source>
+        <translation>%1 fehlt das Segment %2.</translation>
+    </message>
+    <message>
+        <source>(none)</source>
+        <translation>(keiner)</translation>
+    </message>
+    <message>
+        <source>%1: the code %2 is not offered for %3 (offered: %4).</source>
+        <translation>%1: der Code %2 ist für %3 nicht vorgesehen (vorgesehen: %4).</translation>
+    </message>
+    <message>
+        <source>%1: the codes set %2 to %3 and to %4.</source>
+        <translation>%1: die Codes setzen %2 auf %3 und auf %4.</translation>
+    </message>
+    <message>
+        <source>%1: no rule of the family %2 applies.</source>
+        <translation>%1: keine Regel der Familie %2 gilt.</translation>
+    </message>
+    <message>
+        <source>%1: the rules disagree on the %2: %3 or %4.</source>
+        <translation>%1: die Regeln widersprechen sich bei der %2: %3 oder %4.</translation>
+    </message>
+    <message>
+        <source>template</source>
+        <translation>Vorlage</translation>
+    </message>
+    <message>
+        <source>variant</source>
+        <translation>Variante</translation>
+    </message>
+    <message>
+        <source>%1: the rules set %2 to %3 and to %4.</source>
+        <translation>%1: die Regeln setzen %2 auf %3 und auf %4.</translation>
+    </message>
+    <message>
+        <source>%1: the rules which apply name no template.</source>
+        <translation>%1: die geltenden Regeln nennen keine Vorlage.</translation>
+    </message>
+    <message>
+        <source>Rule %1 says nothing.</source>
+        <translation>Regel %1 legt nichts fest.</translation>
+    </message>
+    <message>
+        <source>Rule %1 names the segment %2, which the family has not.</source>
+        <translation>Regel %1 nennt das Segment %2, das die Familie nicht hat.</translation>
+    </message>
+    <message>
+        <source>Rule %1 names the code %2 of %3, which the segment does not offer.</source>
+        <translation>Regel %1 nennt den Code %2 von %3, den das Segment nicht vorsieht.</translation>
+    </message>
+    <message>
+        <source>The code %1 of %2 sets %3 to nothing.</source>
+        <translation>Der Code %1 von %2 setzt %3 leer.</translation>
+    </message>
+    <message>
+        <source>The template %1 the rules name is not there.</source>
+        <translation>Die Vorlage %1, die die Regeln nennen, gibt es nicht.</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>%1: the variant %2 is no variant of %3 (taken: %4).</source>
+        <translation>%1: die Variante %2 ist keine Variante von %3 (gewählt: %4).</translation>
+    </message>
+    <message>
+        <source>%1 is no value of %2: it is not used.</source>
+        <translation>%1 ist kein Wert von %2: er wird nicht verwendet.</translation>
+    </message>
+    <message>
+        <source>Only the first %1 numbers were tried.</source>
+        <translation>Nur die ersten %1 Nummern wurden geprüft.</translation>
+    </message>
+    <message>
+        <source>Rule %1 applies to no number.</source>
+        <translation>Regel %1 gilt für keine Nummer.</translation>
+    </message>
+    <message>
+        <source>error</source>
+        <translation>Fehler</translation>
+    </message>
+    <message>
+        <source>warning</source>
+        <translation>Warnung</translation>
+    </message>
+    <message>
+        <source>note</source>
+        <translation>Hinweis</translation>
     </message>
 </context>
 <context>
@@ -19515,7 +20625,7 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
     </message>
     <message>
         <source>Wire cross-section and protection</source>
-        <translation>Leitungsquerschnitt und Absicherung</translation>
+        <translation type="vanished">Leitungsquerschnitt und Absicherung</translation>
     </message>
     <message>
         <source>Wires behind a protective device that cannot carry its rated current: In must not exceed Iz of the thinnest wire (EN 60204-1 table 6, PVC single cores in a duct, 40 °C). The rated current comes from rated_current_a, In= of the simulation or the designation (C16, 8 A).</source>
@@ -19991,6 +21101,7 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
     </message>
     <message>
         <source>A wire is a core of two cables: %1</source>
+        <extracomment>%1 is the wire&apos;s number, %2 the cables, such as &quot;W1, W2&quot;</extracomment>
         <translation>Eine Leitung ist Ader zweier Kabel: %1</translation>
     </message>
     <message>
@@ -19999,6 +21110,7 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
     </message>
     <message>
         <source>Unanswered: %1</source>
+        <extracomment>%1 is the symbol&apos;s label, %2 the text that still asks, such as &quot;-K?&quot;</extracomment>
         <translation>Unbeantwortet: %1</translation>
     </message>
     <message>
@@ -20007,10 +21119,12 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
     </message>
     <message>
         <source>Wire: unanswered %1</source>
+        <extracomment>%1 is the wire&apos;s text that still asks, such as &quot;?wire&quot;</extracomment>
         <translation>Leitung: unbeantwortet %1</translation>
     </message>
     <message>
         <source>Text: unanswered %1</source>
+        <extracomment>%1 is the folio text that still asks</extracomment>
         <translation>Text: unbeantwortet %1</translation>
     </message>
     <message>
@@ -20043,6 +21157,90 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
     <message>
         <source>Description</source>
         <translation type="unfinished">Beschreibung</translation>
+    </message>
+    <message>
+        <source>Device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Designation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Article</source>
+        <translation type="unfinished">Artikel</translation>
+    </message>
+    <message>
+        <source>Symbols</source>
+        <translation type="unfinished">Symbole</translation>
+    </message>
+    <message>
+        <source>Sheet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wire</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cable</source>
+        <translation type="unfinished">Kabel</translation>
+    </message>
+    <message>
+        <source>Core</source>
+        <translation type="unfinished">Ader</translation>
+    </message>
+    <message>
+        <source>PLC</source>
+        <translation type="unfinished">SPS</translation>
+    </message>
+    <message>
+        <source>Address</source>
+        <translation type="unfinished">Adresse</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation type="unfinished">Typ</translation>
+    </message>
+    <message>
+        <source>Function</source>
+        <translation type="unfinished">Funktion</translation>
+    </message>
+    <message>
+        <source>Comment</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wire numbers</source>
+        <translation type="unfinished">Leiternummern</translation>
+    </message>
+    <message>
+        <source>Names</source>
+        <translation type="unfinished">Namen</translation>
+    </message>
+    <message>
+        <source>Terminals</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wires</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>First sheet</source>
+        <translation type="unfinished">Erste Seite</translation>
+    </message>
+    <message>
+        <source>Sheets</source>
+        <translation type="unfinished">Seiten</translation>
     </message>
     <message>
         <source>Author</source>
@@ -20286,6 +21484,31 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         <translation>Die Variablen %{plant} und %{location} eines Elements, das keine eigenen hat, liefern die Anlage und den Ort des umgebenden Strukturrahmens, andernfalls seiner Seite, wie es %{structure_id_full} tut. Deaktivieren Sie dies, um nur die eigenen des Elements anzuzeigen, wie bisher.</translation>
     </message>
     <message>
+        <source>Drawing standard:</source>
+        <comment>label when configuring</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>As before</source>
+        <comment>drawing standard</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>IEC</source>
+        <comment>drawing standard</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>NFPA</source>
+        <comment>drawing standard</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The standard this project is drawn to. It changes nothing by itself: features to come will follow it. As before keeps the project exactly as it always was.</source>
+        <comment>drawing standard tooltip</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Element labels show:</source>
         <comment>label when configuring</comment>
         <translation>Die Beschriftungen der Elemente zeigen:</translation>
@@ -20419,6 +21642,51 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         <source>These rules are turned off for every project (Configure QElectroTech &gt; General).</source>
         <comment>informative label</comment>
         <translation>Diese Regeln sind für alle Projekte deaktiviert (QElectroTech Einstellungen &gt; Allgemein).</translation>
+    </message>
+    <message>
+        <source>Checks</source>
+        <comment>group box title</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The options last chosen in the Check panel and in Find duplicate signals and components apply, and may differ from one computer to another. Untick to give this project its own, saved in the project.</source>
+        <comment>tooltip</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Duplicates: case-sensitive comparison</source>
+        <comment>checkbox label</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Duplicates: one designation is one device; report different part numbers</source>
+        <comment>checkbox label</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Duplicates: a wire number is unique within its plant (=)</source>
+        <comment>checkbox label</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Symbols with no wire: leave out folios with no wire</source>
+        <comment>checkbox label</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Symbols with no wire: leave out strip terminals</source>
+        <comment>checkbox label</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Symbols with no wire: leave out auxiliary contacts</source>
+        <comment>checkbox label</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Checks the Check panel runs on this project:</source>
+        <comment>label when configuring</comment>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Cell numbering starts from:</source>
@@ -20765,6 +22033,10 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         <translation>Länge</translation>
     </message>
     <message>
+        <source>Comment</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Cable core list</source>
         <translation>Aderliste der Kabel</translation>
     </message>
@@ -20877,6 +22149,21 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
     </message>
 </context>
 <context>
+    <name>ProjectTemplates</name>
+    <message>
+        <source>Cannot read %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is not a QElectroTech project in the .qet format.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cannot write %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ProjectView</name>
     <message>
         <source>The project was modified.
@@ -20943,6 +22230,20 @@ Do you want to save changes?</source>
         <source>Are you sure you want to delete this sheet from the project?</source>
         <comment>message box content</comment>
         <translation>Sind Sie sicher, dass Sie dieses Folio aus dem Projekt löschen möchten?</translation>
+    </message>
+    <message>
+        <source>Save over a newer project?</source>
+        <comment>message box title</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This project was saved by QElectroTech %1, which is newer than this one (%2).
+
+Saving it here may lose what that version added and this one does not know.
+
+To keep the newer file as it is, cancel and use File &gt; Save as.</source>
+        <comment>message box content</comment>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Save a copy for an older QElectroTech</source>
@@ -21361,6 +22662,18 @@ QElectroTech wird anschließend beendet. Starten Sie es neu, um die neue Konfigu
 Möchten Sie fortfahren?</translation>
     </message>
     <message>
+        <source>QElectroTech</source>
+        <translation type="unfinished">QElectroTech</translation>
+    </message>
+    <message>
+        <source>My templates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shared</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Toolbars, keyboard shortcuts, mouse and trackpad gestures</source>
         <translation>Werkzeugleisten, Tastenkürzel, Maus- und Trackpad-Gesten</translation>
     </message>
@@ -21592,8 +22905,6 @@ Verfügbare Optionen:
 <context>
     <name>QETDiagramEditor</name>
     <message>
-        <source>Show or hide the function templates: circuits with placeholders to place in one go</source>
-        <translation>Funktionsvorlagen ein- oder ausblenden: Schaltungsteile mit Platzhaltern, in einem Schritt eingefügt</translation>
         <source>Import sPlan schematic (.spl8)…</source>
         <translation>sPlan-Plan importieren (.spl8)…</translation>
     </message>
@@ -22205,6 +23516,10 @@ Verfügbare Optionen:
         <translation>Simulation von Pneumatik, Hydraulik und elektrischer Steuerung ein- oder ausblenden</translation>
     </message>
     <message>
+        <source>Show or hide the function templates: circuits with placeholders to place in one go</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Export in pdf</source>
         <translation>Als PDF speichern</translation>
     </message>
@@ -22629,6 +23944,22 @@ Halten Sie während des Verschiebens die Strg-Taste gedrückt, um die Texte frei
         <translation>Revisionstabelle hinzufügen</translation>
     </message>
     <message>
+        <source>Add a device list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a wiring table</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a PLC list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a signal list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Add a cable list</source>
         <translation>Kabelliste hinzufügen</translation>
     </message>
@@ -22756,6 +24087,10 @@ Halten Sie während des Verschiebens die Strg-Taste gedrückt, um die Texte frei
         <translation>Neues Projekt mit automatischen Verbindungen</translation>
     </message>
     <message>
+        <source>New from template...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Save a copy for an older QElectroTech</source>
         <translation>Eine Kopie für ein älteres QElectroTech speichern</translation>
     </message>
@@ -22763,6 +24098,11 @@ Halten Sie während des Verschiebens die Strg-Taste gedrückt, um die Texte frei
         <source>Creates a new project in which terminals in line connect by themselves; a project is of one kind or the other for good</source>
         <comment>status bar tip</comment>
         <translation>Erstellt ein neues Projekt, in dem fluchtende Anschlüsse sich selbst verbinden; ein Projekt ist dauerhaft von der einen oder der anderen Art</translation>
+    </message>
+    <message>
+        <source>Creates a new project from a template: its folios, title block, numbering and properties</source>
+        <comment>status bar tip</comment>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Writes a copy of the current project as a .qet file, which versions of QElectroTech that cannot open a .qetz open</source>
@@ -23165,6 +24505,30 @@ Halten Sie während des Verschiebens die Strg-Taste gedrückt, um die Texte frei
     <message>
         <source>Show or hide the Check panel</source>
         <translation>Prüfpanel ein- oder ausblenden</translation>
+    </message>
+    <message>
+        <source>New from template</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There is no project template yet. A template is a project saved as a .qet file in the folder %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (%2)</source>
+        <translation type="unfinished">%1 (%2)</translation>
+    </message>
+    <message>
+        <source>Start the new project from:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cannot make a copy of the template.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cannot open the template %1.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>XML Files (*.xml);;All files (*)</source>
@@ -25767,6 +27131,10 @@ Was möchten Sie tun?</translation>
         <source>QElectroTech projects (*.qet)</source>
         <translation>QElectroTech-Projekte (*.qet)</translation>
     </message>
+    <message>
+        <source>%1 already exists. Replace it?</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message numerus="yes">
         <source>Importing %n FluidSIM circuit(s) …</source>
         <translation>
@@ -27015,6 +28383,38 @@ Möchten Sie sie ersetzen?</translation>
     <message>
         <source>Cable list</source>
         <translation>Kabelliste</translation>
+    </message>
+    <message>
+        <source>Add a device list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Device list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a wiring table</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wiring table</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a PLC list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PLC list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a signal list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Signal list</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Paste</source>
@@ -28820,6 +30220,15 @@ Wie möchten Sie sie platzieren?</translation>
         <source>%1 page(s), %2 function(s), %3 connection(s), %4 3D installation space(s)</source>
         <translation>%1 Seite(n), %2 Funktion(en), %3 Verbindung(en), %4 3D-Bauräume</translation>
     </message>
+    <message>
+        <source>ligne %1, colonne %2 : %3</source>
+        <comment>XML parse error: line, column, parser message</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change the name or the drawing of a terminal</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>QTextOrientationWidget</name>
@@ -29774,6 +31183,17 @@ Folgende Variablen sind verfügbar:
 %LM: Ort
 %l: Zeilennummer
 %c: Spaltennummer</translation>
+    </message>
+</context>
+<context>
+    <name>ReportStar</name>
+    <message>
+        <source>Folio report with one partner</source>
+        <translation>Unterbrechungspunkt mit einem Gegenstück</translation>
+    </message>
+    <message>
+        <source>Star folio report</source>
+        <translation>Stern-Unterbrechungspunkt</translation>
     </message>
 </context>
 <context>
@@ -31076,6 +32496,257 @@ Andere Felder werden nicht verwendet.</translation>
         <source>3D mouse</source>
         <comment>configuration page title</comment>
         <translation>3D-Maus</translation>
+    </message>
+</context>
+<context>
+    <name>SplanImportDialog</name>
+    <message>
+        <source>Change…</source>
+        <translation>Ändern…</translation>
+    </message>
+    <message>
+        <source>Import an sPlan schematic</source>
+        <translation>sPlan-Plan importieren</translation>
+    </message>
+    <message>
+        <source>Reads an sPlan 8 schematic (.spl8) and draws it anew as a QElectroTech project: the same devices and connections on the grid, with cross references between coils and contacts. What the schematic leaves open is listed in Offene_Fragen.txt next to the project.</source>
+        <translation>Liest einen sPlan-8-Plan (.spl8) und zeichnet ihn als QElectroTech-Projekt neu: dieselben Geräte und Verbindungen im Raster, mit Querverweisen zwischen Spulen und Kontakten. Was der Plan offen lässt, steht in Offene_Fragen.txt neben dem Projekt.</translation>
+    </message>
+    <message>
+        <source>sPlan schematic (.spl8):</source>
+        <translation>sPlan-Plan (.spl8):</translation>
+    </message>
+    <message>
+        <source>Save as:</source>
+        <translation>Speichern als:</translation>
+    </message>
+    <message>
+        <source>Also write a PDF and a comparison with the original</source>
+        <translation>Zusätzlich PDF und Vergleich mit dem Original schreiben</translation>
+    </message>
+    <message>
+        <source>Keep the elements made from the WSCAD symbols in the company collection</source>
+        <translation>Bauteile aus den WSCAD-Symbolen in der Firmensammlung behalten</translation>
+    </message>
+    <message>
+        <source>Keep the elements made by the import in the company collection</source>
+        <translation>Bauteile des Imports in der Firmensammlung behalten</translation>
+    </message>
+    <message>
+        <source>Elements built from third-party symbols must not be published or redistributed unless their source allows it.</source>
+        <translation>Bauteile aus Fremdsymbolen dürfen nur veröffentlicht oder weitergegeben werden, wenn ihre Quelle das erlaubt.</translation>
+    </message>
+    <message>
+        <source>Import program:</source>
+        <translation>Importprogramm:</translation>
+    </message>
+    <message>
+        <source>Python:</source>
+        <translation>Python:</translation>
+    </message>
+    <message>
+        <source>found when the import starts</source>
+        <translation>wird beim Start gesucht</translation>
+    </message>
+    <message>
+        <source>The output of the import appears here.</source>
+        <translation>Hier erscheint die Ausgabe des Imports.</translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <translation>Importieren</translation>
+    </message>
+    <message>
+        <source>Reading the sPlan schematic</source>
+        <translation>sPlan-Plan lesen</translation>
+    </message>
+    <message>
+        <source>Recognising devices and connections, laying out the sheets</source>
+        <translation>Geräte und Verbindungen erkennen, Blätter anordnen</translation>
+    </message>
+    <message>
+        <source>Writing the QElectroTech project</source>
+        <translation>QElectroTech-Projekt schreiben</translation>
+    </message>
+    <message>
+        <source>Checking and tidying the layout</source>
+        <translation>Layout prüfen und nachbessern</translation>
+    </message>
+    <message>
+        <source>Writing the PDF</source>
+        <translation>PDF schreiben</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Fertig</translation>
+    </message>
+    <message>
+        <source>sPlan 8 schematics (*.spl8);;All files (*)</source>
+        <translation>sPlan-8-Pläne (*.spl8);;Alle Dateien (*)</translation>
+    </message>
+    <message>
+        <source>Save the imported project as</source>
+        <translation>Importiertes Projekt speichern als</translation>
+    </message>
+    <message>
+        <source>QElectroTech projects (*.qet)</source>
+        <translation>QElectroTech-Projekte (*.qet)</translation>
+    </message>
+    <message>
+        <source>Where is the import program?</source>
+        <translation>Wo liegt das Importprogramm?</translation>
+    </message>
+    <message>
+        <source>Import program (%1)</source>
+        <translation>Importprogramm (%1)</translation>
+    </message>
+    <message>
+        <source>Programs (*.exe)</source>
+        <translation>Programme (*.exe)</translation>
+    </message>
+    <message>
+        <source>Which Python should run the import?</source>
+        <translation>Mit welchem Python soll der Import laufen?</translation>
+    </message>
+    <message>
+        <source>Choose the sPlan schematic (.spl8).</source>
+        <translation>sPlan-Plan (.spl8) auswählen.</translation>
+    </message>
+    <message>
+        <source>The sPlan schematic %1 does not exist.</source>
+        <translation>Der sPlan-Plan %1 existiert nicht.</translation>
+    </message>
+    <message>
+        <source>Choose where the QElectroTech project is to be saved.</source>
+        <translation>Wählen, wo das QElectroTech-Projekt gespeichert wird.</translation>
+    </message>
+    <message>
+        <source>The import program (%1) was not found. Choose it with &quot;Change…&quot;.</source>
+        <translation>Das Importprogramm (%1) wurde nicht gefunden. Mit „Ändern…“ auswählen.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+    <message>
+        <source>%1 does not start.</source>
+        <translation>%1 startet nicht.</translation>
+    </message>
+    <message>
+        <source>%1 did not answer.</source>
+        <translation>%1 antwortet nicht.</translation>
+    </message>
+    <message>
+        <source>Checking %1 …</source>
+        <translation>Prüfe %1 …</translation>
+    </message>
+    <message>
+        <source>No Python runs the import program:</source>
+        <translation>Kein Python kann das Importprogramm ausführen:</translation>
+    </message>
+    <message>
+        <source>Install what is missing, e.g. &quot;py -m pip install pillow pymupdf&quot;, or choose another Python.</source>
+        <translation>Fehlendes nachinstallieren, z. B. „py -m pip install pillow pymupdf“, oder ein anderes Python wählen.</translation>
+    </message>
+    <message>
+        <source>%1 is open in QElectroTech. Close it first or choose another file.</source>
+        <translation>%1 ist in QElectroTech geöffnet. Erst schließen oder eine andere Datei wählen.</translation>
+    </message>
+    <message>
+        <source>%1 already exists. Replace it?</source>
+        <translation>%1 existiert schon. Ersetzen?</translation>
+    </message>
+    <message>
+        <source>The folder %1 cannot be created.</source>
+        <translation>Der Ordner %1 kann nicht angelegt werden.</translation>
+    </message>
+    <message>
+        <source>No usable Python found.</source>
+        <translation>Kein passendes Python gefunden.</translation>
+    </message>
+    <message>
+        <source>The import does not start: %1</source>
+        <translation>Der Import startet nicht: %1</translation>
+    </message>
+    <message>
+        <source>The import did not start.</source>
+        <translation>Der Import ist nicht gestartet.</translation>
+    </message>
+    <message>
+        <source>Importing %1 … this can take a few minutes.</source>
+        <translation>Importiere %1 … das kann einige Minuten dauern.</translation>
+    </message>
+    <message>
+        <source>Done: %1</source>
+        <translation>Fertig: %1</translation>
+    </message>
+    <message>
+        <source>The import was stopped.</source>
+        <translation>Der Import wurde abgebrochen.</translation>
+    </message>
+    <message>
+        <source>The import failed (exit code %1). The reason is in the output below.</source>
+        <translation>Der Import ist fehlgeschlagen (Rückgabewert %1). Der Grund steht in der Ausgabe unten.</translation>
+    </message>
+    <message>
+        <source>Stop the running import?</source>
+        <translation>Laufenden Import abbrechen?</translation>
+    </message>
+    <message>
+        <source>Import a WSCAD project</source>
+        <translation>WSCAD-Projekt importieren</translation>
+    </message>
+    <message>
+        <source>Reads a WSCAD project (the project folder with Database/WSCAD6.db and the .wsELD schematic pages, WSCAD ELECTRIX / SUITE 6 and later) and turns it into an editable QElectroTech project: every schematic page a folio with its frame and title block, every symbol a part with its terminals, the wires of the WSCAD connection list, linked cross references and coil/contact links. Device and wire lists (CSV) are written next to the project.</source>
+        <translation>Liest ein WSCAD-Projekt (den Projektordner mit Database/WSCAD6.db und den .wsELD-Schaltplanseiten, WSCAD ELECTRIX / SUITE ab 6) und macht daraus ein bearbeitbares QElectroTech-Projekt: jede Schaltplanseite ein Blatt mit Rahmen und Schriftfeld, jedes Symbol ein Bauteil mit seinen Anschlüssen, die Leitungen aus der WSCAD-Verbindungsliste, verknüpfte Verweise und Spule/Kontakt-Verknüpfungen. Geräte- und Verbindungsliste (CSV) kommen neben das Projekt.</translation>
+    </message>
+    <message>
+        <source>WSCAD project folder:</source>
+        <translation>WSCAD-Projektordner:</translation>
+    </message>
+    <message>
+        <source>Also write a PDF</source>
+        <translation>Zusätzlich ein PDF schreiben</translation>
+    </message>
+    <message>
+        <source>Reading the WSCAD project</source>
+        <translation>WSCAD-Projekt lesen</translation>
+    </message>
+    <message>
+        <source>Reading the schematic pages and their symbols</source>
+        <translation>Schaltplanseiten und Symbole lesen</translation>
+    </message>
+    <message>
+        <source>Pairing the cross reference arrows</source>
+        <translation>Verweispfeile paaren</translation>
+    </message>
+    <message>
+        <source>Drawing the wires of the connection list</source>
+        <translation>Leitungen aus der Verbindungsliste zeichnen</translation>
+    </message>
+    <message>
+        <source>Writing the device and wire lists</source>
+        <translation>Geräte- und Verbindungsliste schreiben</translation>
+    </message>
+    <message>
+        <source>Choose the WSCAD project folder (with Database/WSCAD6.db)</source>
+        <translation>WSCAD-Projektordner wählen (mit Database/WSCAD6.db)</translation>
+    </message>
+    <message>
+        <source>Choose the WSCAD project folder.</source>
+        <translation>WSCAD-Projektordner wählen.</translation>
+    </message>
+    <message>
+        <source>%1 is not a WSCAD project folder (Database/WSCAD6.db is missing).</source>
+        <translation>%1 ist kein WSCAD-Projektordner (Database/WSCAD6.db fehlt).</translation>
+    </message>
+    <message>
+        <source>Install what is missing, e.g. &quot;py -m pip install cryptography pymupdf fonttools&quot;, or choose another Python.</source>
+        <translation>Fehlendes installieren, z. B. „py -m pip install cryptography pymupdf fonttools“, oder ein anderes Python wählen.</translation>
     </message>
 </context>
 <context>
@@ -32830,6 +34501,85 @@ Andere Felder werden nicht verwendet.</translation>
     </message>
 </context>
 <context>
+    <name>TemplateExpression</name>
+    <message>
+        <source>Text opened at %1 is not closed.</source>
+        <translation>Der Text ab Stelle %1 ist nicht geschlossen.</translation>
+    </message>
+    <message>
+        <source>Unknown sign &apos;%1&apos; at %2.</source>
+        <translation>Unbekanntes Zeichen „%1“ an Stelle %2.</translation>
+    </message>
+    <message>
+        <source>Unexpected &apos;%1&apos; at %2.</source>
+        <translation>Unerwartetes „%1“ an Stelle %2.</translation>
+    </message>
+    <message>
+        <source>&apos;%1 - %2&apos; is no subtraction of numbers.</source>
+        <translation>„%1 - %2“ ist keine Subtraktion von Zahlen.</translation>
+    </message>
+    <message>
+        <source>&apos;%1 %2 %3&apos; needs two numbers.</source>
+        <translation>„%1 %2 %3“ braucht zwei Zahlen.</translation>
+    </message>
+    <message>
+        <source>Division by zero.</source>
+        <translation>Division durch null.</translation>
+    </message>
+    <message>
+        <source>&apos;%1 ^ %2&apos; needs two numbers.</source>
+        <translation>„%1 ^ %2“ braucht zwei Zahlen.</translation>
+    </message>
+    <message>
+        <source>&apos;-%1&apos; is no number.</source>
+        <translation>„-%1“ ist keine Zahl.</translation>
+    </message>
+    <message>
+        <source>&apos;)&apos; missing at %1.</source>
+        <translation>„)“ fehlt an Stelle %1.</translation>
+    </message>
+    <message>
+        <source>The formula ends too early.</source>
+        <translation>Die Formel endet zu früh.</translation>
+    </message>
+    <message>
+        <source>has() takes one name.</source>
+        <translation>has() erwartet einen Namen.</translation>
+    </message>
+    <message>
+        <source>&apos;)&apos; missing after the arguments of %1 at %2.</source>
+        <translation>„)“ fehlt nach den Argumenten von %1 an Stelle %2.</translation>
+    </message>
+    <message>
+        <source>%1() needs numbers, not &apos;%2&apos;.</source>
+        <translation>%1() braucht Zahlen, nicht „%2“.</translation>
+    </message>
+    <message>
+        <source>%1() takes %2 arguments.</source>
+        <translation>%1() erwartet %2 Argumente.</translation>
+    </message>
+    <message>
+        <source>%1() takes %2 to %3 arguments.</source>
+        <translation>%1() erwartet %2 bis %3 Argumente.</translation>
+    </message>
+    <message>
+        <source>There is no table to look up.</source>
+        <translation>Es gibt keine Tabelle zum Nachschlagen.</translation>
+    </message>
+    <message>
+        <source>sqrt() of a negative number.</source>
+        <translation>sqrt() einer negativen Zahl.</translation>
+    </message>
+    <message>
+        <source>text() needs a number of digits.</source>
+        <translation>text() braucht eine Anzahl Nachkommastellen.</translation>
+    </message>
+    <message>
+        <source>Unknown function %1().</source>
+        <translation>Unbekannte Funktion %1().</translation>
+    </message>
+</context>
+<context>
     <name>Terminal</name>
     <message numerus="yes">
         <source>This terminal already has %n conductors, the project&apos;s limit. Add a terminal to connect one more conductor.</source>
@@ -33299,6 +35049,45 @@ Andere Felder werden nicht verwendet.</translation>
     <message>
         <source>Learning from the master</source>
         <translation>Vom Master übernehmen</translation>
+    </message>
+</context>
+<context>
+    <name>TerminalLabelDialog</name>
+    <message>
+        <source>Text properties</source>
+        <translation type="unfinished">Texteigenschaften</translation>
+    </message>
+    <message>
+        <source>Font</source>
+        <translation type="unfinished">Schriftart</translation>
+    </message>
+    <message>
+        <source>X :</source>
+        <translation type="unfinished">x:</translation>
+    </message>
+    <message>
+        <source>Y :</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rotation :</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>°</source>
+        <translation type="unfinished">°</translation>
+    </message>
+    <message>
+        <source>Alignment</source>
+        <translation type="unfinished">Ausrichtung</translation>
+    </message>
+    <message>
+        <source>Color :</source>
+        <translation type="unfinished">Farbe:</translation>
+    </message>
+    <message>
+        <source>Frame the text</source>
+        <translation type="unfinished">Text einrahmen</translation>
     </message>
 </context>
 <context>
@@ -36952,6 +38741,128 @@ die Variable &quot;volta&quot; kombiniert mit dem Wert &quot;1745&quot; lässt i
     </message>
 </context>
 <context>
+    <name>WireNumberPattern</name>
+    <message>
+        <source>Number wires by pattern</source>
+        <translation>Drähte nach Muster nummerieren</translation>
+    </message>
+    <message>
+        <source>The pattern needs the counter {n}</source>
+        <translation>Das Muster braucht den Zähler {n}</translation>
+    </message>
+    <message>
+        <source>Unknown field %1</source>
+        <translation>Unbekanntes Feld %1</translation>
+    </message>
+</context>
+<context>
+    <name>WireNumberPatternDialog</name>
+    <message>
+        <source>(none)</source>
+        <translation>(keine)</translation>
+    </message>
+    <message>
+        <source>By columns (left to right)</source>
+        <translation>Nach Spalten (von links nach rechts)</translation>
+    </message>
+    <message>
+        <source>By rows (top down)</source>
+        <translation>Nach Zeilen (von oben nach unten)</translation>
+    </message>
+    <message>
+        <source>Counter:</source>
+        <translation>Zähler:</translation>
+    </message>
+    <message>
+        <source>Diagram editors</source>
+        <translation>Schaltplaneditoren</translation>
+    </message>
+    <message>
+        <source>Every wire already has its number</source>
+        <translation>Jeder Leiter hat schon seine Nummer</translation>
+    </message>
+    <message>
+        <source>First number:</source>
+        <translation>Erste Nummer:</translation>
+    </message>
+    <message>
+        <source>Fixed: numbers stay, new wires take the first free one</source>
+        <translation>Gesperrt: Nummern bleiben, neue Leiter nehmen die erste freie</translation>
+    </message>
+    <message>
+        <source>New</source>
+        <translation>Neu</translation>
+    </message>
+    <message>
+        <source>New wires take their number from the pattern</source>
+        <translation>Neue Leiter erhalten ihre Nummer aus dem Muster</translation>
+    </message>
+    <message>
+        <source>Now</source>
+        <translation>Jetzt</translation>
+    </message>
+    <message>
+        <source>Number the wires by a pattern like {seite}.{n:2}: counter per folio, cabinet or project, reserve per folio, by columns or rows</source>
+        <translation>Drähte nach einem Muster wie {seite}.{n:2} nummerieren: Zähler je Blatt, Schrank oder Projekt, Reserve je Blatt, nach Spalten oder Zeilen</translation>
+    </message>
+    <message>
+        <source>Number wires now</source>
+        <translation>Jetzt nummerieren</translation>
+    </message>
+    <message>
+        <source>Numbering:</source>
+        <translation>Nummerierung:</translation>
+    </message>
+    <message>
+        <source>Numbers left free after each folio, for wires drawn later; the next folios keep their numbers</source>
+        <translation>Nummern, die nach jedem Blatt frei bleiben, für später gezeichnete Leiter; die folgenden Blätter behalten ihre Nummern</translation>
+    </message>
+    <message>
+        <source>Numbers typed by hand (L1, +24V) and frozen wires stay in both</source>
+        <translation>Von Hand geschriebene Nummern (L1, +24V) und eingefrorene Leiter bleiben in beiden Fällen</translation>
+    </message>
+    <message>
+        <source>One counter for the project</source>
+        <translation>Ein Zähler für das Projekt</translation>
+    </message>
+    <message>
+        <source>Order on the folio:</source>
+        <translation>Reihenfolge auf dem Blatt:</translation>
+    </message>
+    <message>
+        <source>Pattern:</source>
+        <translation>Muster:</translation>
+    </message>
+    <message>
+        <source>Recalculate: number every wire anew, in order</source>
+        <translation>Mitlaufend: alle Leiter der Reihe nach neu nummerieren</translation>
+    </message>
+    <message>
+        <source>Reserve per folio:</source>
+        <translation>Reserve je Blatt:</translation>
+    </message>
+    <message>
+        <source>Starts again in each cabinet (+)</source>
+        <translation>Beginnt in jedem Schrank (+) neu</translation>
+    </message>
+    <message>
+        <source>Starts again on each folio</source>
+        <translation>Beginnt auf jedem Blatt neu</translation>
+    </message>
+    <message>
+        <source>Wire numbers by pattern</source>
+        <translation>Drahtnummern nach Muster</translation>
+    </message>
+    <message>
+        <source>Wire numbers by pattern...</source>
+        <translation>Drahtnummern nach Muster …</translation>
+    </message>
+    <message>
+        <source>{seite} folio, {spalte} column, {zeile} row, {schrank} location (+), {anlage} plant (=), {n} counter, {n:2} at least two digits, {n:A} letters A, B ... Z, AA</source>
+        <translation>{seite} Blatt, {spalte} Spalte, {zeile} Zeile, {schrank} Ort (+), {anlage} Anlage (=), {n} Zähler, {n:2} mindestens zwei Stellen, {n:A} Buchstaben A, B … Z, AA</translation>
+    </message>
+</context>
+<context>
     <name>WiringListDialog</name>
     <message>
         <source>Wiring list</source>
@@ -37589,1349 +39500,6 @@ die Variable &quot;volta&quot; kombiniert mit dem Wert &quot;1745&quot; lässt i
     <message>
         <source>What:</source>
         <translation>Was:</translation>
-    </message>
-</context>
-<context>
-    <name>SplanImportDialog</name>
-    <message>
-        <source>Change…</source>
-        <translation>Ändern…</translation>
-    </message>
-    <message>
-        <source>Import an sPlan schematic</source>
-        <translation>sPlan-Plan importieren</translation>
-    </message>
-    <message>
-        <source>Reads an sPlan 8 schematic (.spl8) and draws it anew as a QElectroTech project: the same devices and connections on the grid, with cross references between coils and contacts. What the schematic leaves open is listed in Offene_Fragen.txt next to the project.</source>
-        <translation>Liest einen sPlan-8-Plan (.spl8) und zeichnet ihn als QElectroTech-Projekt neu: dieselben Geräte und Verbindungen im Raster, mit Querverweisen zwischen Spulen und Kontakten. Was der Plan offen lässt, steht in Offene_Fragen.txt neben dem Projekt.</translation>
-    </message>
-    <message>
-        <source>sPlan schematic (.spl8):</source>
-        <translation>sPlan-Plan (.spl8):</translation>
-    </message>
-    <message>
-        <source>Save as:</source>
-        <translation>Speichern als:</translation>
-    </message>
-    <message>
-        <source>Also write a PDF and a comparison with the original</source>
-        <translation>Zusätzlich PDF und Vergleich mit dem Original schreiben</translation>
-    </message>
-    <message>
-        <source>Import program:</source>
-        <translation>Importprogramm:</translation>
-    </message>
-    <message>
-        <source>Python:</source>
-        <translation>Python:</translation>
-    </message>
-    <message>
-        <source>found when the import starts</source>
-        <translation>wird beim Start gesucht</translation>
-    </message>
-    <message>
-        <source>The output of the import appears here.</source>
-        <translation>Hier erscheint die Ausgabe des Imports.</translation>
-    </message>
-    <message>
-        <source>Import</source>
-        <translation>Importieren</translation>
-    </message>
-    <message>
-        <source>Reading the sPlan schematic</source>
-        <translation>sPlan-Plan lesen</translation>
-    </message>
-    <message>
-        <source>Recognising devices and connections, laying out the sheets</source>
-        <translation>Geräte und Verbindungen erkennen, Blätter anordnen</translation>
-    </message>
-    <message>
-        <source>Writing the QElectroTech project</source>
-        <translation>QElectroTech-Projekt schreiben</translation>
-    </message>
-    <message>
-        <source>Checking and tidying the layout</source>
-        <translation>Layout prüfen und nachbessern</translation>
-    </message>
-    <message>
-        <source>Writing the PDF</source>
-        <translation>PDF schreiben</translation>
-    </message>
-    <message>
-        <source>Done</source>
-        <translation>Fertig</translation>
-    </message>
-    <message>
-        <source>sPlan 8 schematics (*.spl8);;All files (*)</source>
-        <translation>sPlan-8-Pläne (*.spl8);;Alle Dateien (*)</translation>
-    </message>
-    <message>
-        <source>Save the imported project as</source>
-        <translation>Importiertes Projekt speichern als</translation>
-    </message>
-    <message>
-        <source>QElectroTech projects (*.qet)</source>
-        <translation>QElectroTech-Projekte (*.qet)</translation>
-    </message>
-    <message>
-        <source>Where is the import program?</source>
-        <translation>Wo liegt das Importprogramm?</translation>
-    </message>
-    <message>
-        <source>Import program (%1)</source>
-        <translation>Importprogramm (%1)</translation>
-    </message>
-    <message>
-        <source>Programs (*.exe)</source>
-        <translation>Programme (*.exe)</translation>
-    </message>
-    <message>
-        <source>Which Python should run the import?</source>
-        <translation>Mit welchem Python soll der Import laufen?</translation>
-    </message>
-    <message>
-        <source>Choose the sPlan schematic (.spl8).</source>
-        <translation>sPlan-Plan (.spl8) auswählen.</translation>
-    </message>
-    <message>
-        <source>The sPlan schematic %1 does not exist.</source>
-        <translation>Der sPlan-Plan %1 existiert nicht.</translation>
-    </message>
-    <message>
-        <source>Choose where the QElectroTech project is to be saved.</source>
-        <translation>Wählen, wo das QElectroTech-Projekt gespeichert wird.</translation>
-    </message>
-    <message>
-        <source>The import program (%1) was not found. Choose it with "Change…".</source>
-        <translation>Das Importprogramm (%1) wurde nicht gefunden. Mit „Ändern…“ auswählen.</translation>
-    </message>
-    <message>
-        <source>Cancel</source>
-        <translation>Abbrechen</translation>
-    </message>
-    <message>
-        <source>Close</source>
-        <translation>Schließen</translation>
-    </message>
-    <message>
-        <source>%1 does not start.</source>
-        <translation>%1 startet nicht.</translation>
-    </message>
-    <message>
-        <source>%1 did not answer.</source>
-        <translation>%1 antwortet nicht.</translation>
-    </message>
-    <message>
-        <source>Checking %1 …</source>
-        <translation>Prüfe %1 …</translation>
-    </message>
-    <message>
-        <source>No Python runs the import program:</source>
-        <translation>Kein Python kann das Importprogramm ausführen:</translation>
-    </message>
-    <message>
-        <source>Install what is missing, e.g. "py -m pip install pillow pymupdf", or choose another Python.</source>
-        <translation>Fehlendes nachinstallieren, z. B. „py -m pip install pillow pymupdf“, oder ein anderes Python wählen.</translation>
-    </message>
-    <message>
-        <source>%1 is open in QElectroTech. Close it first or choose another file.</source>
-        <translation>%1 ist in QElectroTech geöffnet. Erst schließen oder eine andere Datei wählen.</translation>
-    </message>
-    <message>
-        <source>%1 already exists. Replace it?</source>
-        <translation>%1 existiert schon. Ersetzen?</translation>
-    </message>
-    <message>
-        <source>The folder %1 cannot be created.</source>
-        <translation>Der Ordner %1 kann nicht angelegt werden.</translation>
-    </message>
-    <message>
-        <source>No usable Python found.</source>
-        <translation>Kein passendes Python gefunden.</translation>
-    </message>
-    <message>
-        <source>The import does not start: %1</source>
-        <translation>Der Import startet nicht: %1</translation>
-    </message>
-    <message>
-        <source>The import did not start.</source>
-        <translation>Der Import ist nicht gestartet.</translation>
-    </message>
-    <message>
-        <source>Importing %1 … this can take a few minutes.</source>
-        <translation>Importiere %1 … das kann einige Minuten dauern.</translation>
-    </message>
-    <message>
-        <source>Done: %1</source>
-        <translation>Fertig: %1</translation>
-    </message>
-    <message>
-        <source>The import was stopped.</source>
-        <translation>Der Import wurde abgebrochen.</translation>
-    </message>
-    <message>
-        <source>The import failed (exit code %1). The reason is in the output below.</source>
-        <translation>Der Import ist fehlgeschlagen (Rückgabewert %1). Der Grund steht in der Ausgabe unten.</translation>
-    </message>
-    <message>
-        <source>Stop the running import?</source>
-        <translation>Laufenden Import abbrechen?</translation>
-    </message>
-    <message>
-        <source>Import a WSCAD project</source>
-        <translation>WSCAD-Projekt importieren</translation>
-    </message>
-    <message>
-        <source>Reads a WSCAD project (the project folder with Database/WSCAD6.db and the .wsELD schematic pages, WSCAD ELECTRIX / SUITE 6 and later) and turns it into an editable QElectroTech project: every schematic page a folio with its frame and title block, every symbol a part with its terminals, the wires of the WSCAD connection list, linked cross references and coil/contact links. Device and wire lists (CSV) are written next to the project.</source>
-        <translation>Liest ein WSCAD-Projekt (den Projektordner mit Database/WSCAD6.db und den .wsELD-Schaltplanseiten, WSCAD ELECTRIX / SUITE ab 6) und macht daraus ein bearbeitbares QElectroTech-Projekt: jede Schaltplanseite ein Blatt mit Rahmen und Schriftfeld, jedes Symbol ein Bauteil mit seinen Anschlüssen, die Leitungen aus der WSCAD-Verbindungsliste, verknüpfte Verweise und Spule/Kontakt-Verknüpfungen. Geräte- und Verbindungsliste (CSV) kommen neben das Projekt.</translation>
-    </message>
-    <message>
-        <source>WSCAD project folder:</source>
-        <translation>WSCAD-Projektordner:</translation>
-    </message>
-    <message>
-        <source>Also write a PDF</source>
-        <translation>Zusätzlich ein PDF schreiben</translation>
-    </message>
-    <message>
-        <source>Reading the WSCAD project</source>
-        <translation>WSCAD-Projekt lesen</translation>
-    </message>
-    <message>
-        <source>Reading the schematic pages and their symbols</source>
-        <translation>Schaltplanseiten und Symbole lesen</translation>
-    </message>
-    <message>
-        <source>Pairing the cross reference arrows</source>
-        <translation>Verweispfeile paaren</translation>
-    </message>
-    <message>
-        <source>Drawing the wires of the connection list</source>
-        <translation>Leitungen aus der Verbindungsliste zeichnen</translation>
-    </message>
-    <message>
-        <source>Writing the device and wire lists</source>
-        <translation>Geräte- und Verbindungsliste schreiben</translation>
-    </message>
-    <message>
-        <source>Choose the WSCAD project folder (with Database/WSCAD6.db)</source>
-        <translation>WSCAD-Projektordner wählen (mit Database/WSCAD6.db)</translation>
-    </message>
-    <message>
-        <source>Choose the WSCAD project folder.</source>
-        <translation>WSCAD-Projektordner wählen.</translation>
-    </message>
-    <message>
-        <source>%1 is not a WSCAD project folder (Database/WSCAD6.db is missing).</source>
-        <translation>%1 ist kein WSCAD-Projektordner (Database/WSCAD6.db fehlt).</translation>
-    </message>
-    <message>
-        <source>Install what is missing, e.g. &quot;py -m pip install cryptography pymupdf fonttools&quot;, or choose another Python.</source>
-        <translation>Fehlendes installieren, z. B. „py -m pip install cryptography pymupdf fonttools“, oder ein anderes Python wählen.</translation>
-    </message>
-</context>
-<context>
-    <name>AssistantSettingsDialog</name>
-    <message>
-        <source>Assistant settings</source>
-        <translation type="vanished">Einstellungen des Assistenten</translation>
-    </message>
-    <message>
-        <source>The assistant uses Claude (Anthropic). It needs an API key from console.anthropic.com. The key is kept in the Windows Credential Manager, never in a file of QElectroTech.</source>
-        <translation type="vanished">Der Assistent nutzt Claude (Anthropic). Er braucht einen API-Schlüssel von console.anthropic.com. Der Schlüssel liegt in der Windows-Anmeldeinformationsverwaltung, nie in einer Datei von QElectroTech.</translation>
-    </message>
-    <message>
-        <source>API key:</source>
-        <translation type="vanished">API-Schlüssel:</translation>
-    </message>
-    <message>
-        <source>not found</source>
-        <translation type="vanished">nicht gefunden</translation>
-    </message>
-    <message>
-        <source>Choose…</source>
-        <translation type="vanished">Wählen…</translation>
-    </message>
-    <message>
-        <source>Python:</source>
-        <translation type="vanished">Python:</translation>
-    </message>
-    <message>
-        <source>Python program</source>
-        <translation type="vanished">Python-Programm</translation>
-    </message>
-    <message>
-        <source>The bridge needs the Python package “anthropic” (py -m pip install anthropic).</source>
-        <translation type="vanished">Die Brücke braucht das Python-Paket „anthropic“ (py -m pip install anthropic).</translation>
-    </message>
-    <message>
-        <source>Remove key</source>
-        <translation type="vanished">Schlüssel entfernen</translation>
-    </message>
-    <message>
-        <source>No credential store on this system: set ANTHROPIC_API_KEY in the environment instead.</source>
-        <translation type="vanished">Auf diesem System gibt es keinen Anmeldeinformationsspeicher: stattdessen ANTHROPIC_API_KEY in der Umgebung setzen.</translation>
-    </message>
-    <message>
-        <source>A key is stored. Leave the field empty to keep it.</source>
-        <translation type="vanished">Ein Schlüssel ist hinterlegt. Feld leer lassen, um ihn zu behalten.</translation>
-    </message>
-    <message>
-        <source>No key stored yet.</source>
-        <translation type="vanished">Noch kein Schlüssel hinterlegt.</translation>
-    </message>
-    <message>
-        <source>The key could not be stored: %1</source>
-        <translation type="vanished">Der Schlüssel ließ sich nicht speichern: %1</translation>
-    </message>
-    <message>
-        <source>Remove the stored API key?</source>
-        <translation type="vanished">Den hinterlegten API-Schlüssel entfernen?</translation>
-    </message>
-    <message>
-        <source>The key could not be removed: %1</source>
-        <translation type="vanished">Der Schlüssel ließ sich nicht entfernen: %1</translation>
-    </message>
-</context>
-<context>
-    <name>EnclosureSizeFields</name>
-    <message>
-        <source>In millimetres; empty: any. Listed are the enclosures of at least this size, the closest fit first.</source>
-        <translation>In Millimetern; leer: beliebig. Gezeigt werden die Schränke mit mindestens diesen Maßen, der passendste zuerst.</translation>
-    </message>
-    <message>
-        <source>any</source>
-        <translation>beliebig</translation>
-    </message>
-    <message>
-        <source>Width</source>
-        <translation>Breite</translation>
-    </message>
-    <message>
-        <source>Height</source>
-        <translation>Höhe</translation>
-    </message>
-    <message>
-        <source>Depth</source>
-        <translation>Tiefe</translation>
-    </message>
-    <message>
-        <source>mm</source>
-        <translation>mm</translation>
-    </message>
-</context>
-<context>
-    <name>PlateFinder</name>
-    <message>
-        <source>The download needs your EPLAN Data Portal token: enter it once in Part import &gt; From the EPLAN Data Portal (&quot;Remember the token&quot;).</source>
-        <translation>Der Download braucht dein EPLAN-Data-Portal-Token: einmal unter Bauteil-Import &gt; Aus dem EPLAN Data Portal eintragen („Token merken“).</translation>
-    </message>
-</context>
-<context>
-    <name>MacroPackageDialog</name>
-    <message>
-        <source>Part import from a manufacturer macro package</source>
-        <translation>Bauteil-Import aus einem Hersteller-Makropaket</translation>
-    </message>
-    <message>
-        <source>ZIP file with the EPLAN macros of a manufacturer</source>
-        <translation>ZIP-Datei mit den EPLAN-Makros eines Herstellers</translation>
-    </message>
-    <message>
-        <source>Choose ZIP…</source>
-        <translation>ZIP wählen…</translation>
-    </message>
-    <message>
-        <source>Folder…</source>
-        <translation>Ordner…</translation>
-    </message>
-    <message>
-        <source>Unpacked macro package (folder)</source>
-        <translation>Entpacktes Makropaket (Ordner)</translation>
-    </message>
-    <message>
-        <source>Some manufacturers offer all their EPLAN macros in one download instead of single parts in the EPLAN Data Portal. Beckhoff: on beckhoff.com open any product page &gt; Documentation and downloads &gt; Macros &gt; &quot;EPLAN macros from 2.7&quot; (ZIP; needs a myBeckhoff login). Download it once and choose it here; the package is remembered.</source>
-        <translation>Manche Hersteller bieten alle ihre EPLAN-Makros als einen Download an statt einzelner Artikel im EPLAN Data Portal. Beckhoff: auf beckhoff.com eine beliebige Produktseite öffnen &gt; Dokumentation und Downloads &gt; Makros &gt; „EPLAN Makros ab 2.7“ (ZIP; Anmeldung bei myBeckhoff nötig). Einmal herunterladen und hier wählen; das Paket wird gemerkt.</translation>
-    </message>
-    <message>
-        <source>Type, order number or text, e.g. EL1809 or &quot;analog 4-channel&quot;</source>
-        <translation>Typ, Bestellnummer oder Text, z. B. EL1809 oder „Analog 4-Kanal“</translation>
-    </message>
-    <message>
-        <source>Type</source>
-        <translation>Typ</translation>
-    </message>
-    <message>
-        <source>Description</source>
-        <translation>Beschreibung</translation>
-    </message>
-    <message>
-        <source>Category</source>
-        <translation>Kategorie</translation>
-    </message>
-    <message>
-        <source>Package:</source>
-        <translation>Paket:</translation>
-    </message>
-    <message>
-        <source>Search:</source>
-        <translation>Suchen:</translation>
-    </message>
-    <message>
-        <source>Import selected</source>
-        <translation>Auswahl importieren</translation>
-    </message>
-    <message>
-        <source>Import all</source>
-        <translation>Alle importieren</translation>
-    </message>
-    <message>
-        <source>Every article of the package. Articles whose type folder exists already are left as they are.</source>
-        <translation>Alle Artikel des Pakets. Artikel, deren Typordner schon vorhanden ist, bleiben unverändert.</translation>
-    </message>
-    <message>
-        <source>Choose the macro package first.</source>
-        <translation>Zuerst das Makropaket wählen.</translation>
-    </message>
-    <message>
-        <source>Unpacked macro package</source>
-        <translation>Entpacktes Makropaket</translation>
-    </message>
-    <message>
-        <source>Manufacturer macro package</source>
-        <translation>Hersteller-Makropaket</translation>
-    </message>
-    <message>
-        <source>Macro packages (*.zip)</source>
-        <translation>Makropakete (*.zip)</translation>
-    </message>
-    <message>
-        <source>Reading the package…</source>
-        <translation>Paket wird gelesen…</translation>
-    </message>
-    <message>
-        <source>This is no macro package:
-%1</source>
-        <translation>Das ist kein Makropaket:
-%1</translation>
-    </message>
-    <message>
-        <source>Order number: %1</source>
-        <translation>Bestellnummer: %1</translation>
-    </message>
-    <message>
-        <source>no macro: terminals from the part data only</source>
-        <translation>kein Makro: nur Anschlüsse aus den Artikeldaten</translation>
-    </message>
-    <message>
-        <source>%1 of %2 articles</source>
-        <translation>%1 von %2 Artikeln</translation>
-    </message>
-    <message>
-        <source>the first %1 are shown, narrow the search</source>
-        <translation>die ersten %1 werden angezeigt, Suche eingrenzen</translation>
-    </message>
-    <message>
-        <source>Accept the terms first.</source>
-        <translation>Zuerst die Bedingungen akzeptieren.</translation>
-    </message>
-    <message>
-        <source>Importing the macro package…</source>
-        <translation>Makropaket wird importiert…</translation>
-    </message>
-    <message>
-        <source>Cancel</source>
-        <translation>Abbrechen</translation>
-    </message>
-    <message>
-        <source>The import failed:
-%1</source>
-        <translation>Der Import ist fehlgeschlagen:
-%1</translation>
-    </message>
-    <message>
-        <source>%1 articles imported (%2 elements), %3 left as they were because their type folder exists already, %4 failed.</source>
-        <translation>%1 Artikel importiert (%2 Bauteile), %3 unverändert gelassen, weil ihr Typordner schon vorhanden ist, %4 fehlgeschlagen.</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n element(s) imported into</source>
-        <translation>
-            <numerusform>%n Bauteil importiert nach</numerusform>
-            <numerusform>%n Bauteile importiert nach</numerusform>
-        </translation>
-    </message>
-</context>
-<context>
-    <name>MacroPackageTree</name>
-    <message>
-        <source>Type or text, e.g. EL1809</source>
-        <translation>Typ oder Text, z. B. EL1809</translation>
-    </message>
-    <message>
-        <source>No macro package chosen yet: Part import &gt; From a manufacturer macro package (ZIP)…</source>
-        <translation>Noch kein Makropaket gewählt: Bauteil-Import &gt; Aus einem Hersteller-Makropaket (ZIP)…</translation>
-    </message>
-    <message>
-        <source>%1 articles in %2. Grey entries are not converted yet: a double click converts the type and shows it in the company collection.</source>
-        <translation>%1 Artikel in %2. Graue Einträge sind noch nicht umgewandelt: Ein Doppelklick wandelt den Typ um und zeigt ihn in der Firmensammlung.</translation>
-    </message>
-    <message>
-        <source>In the company collection. Double click: show it there.</source>
-        <translation>In der Firmensammlung. Doppelklick: dort anzeigen.</translation>
-    </message>
-    <message>
-        <source>Not converted yet. Double click: convert this type into the company collection.</source>
-        <translation>Noch nicht umgewandelt. Doppelklick: diesen Typ in die Firmensammlung umwandeln.</translation>
-    </message>
-    <message>
-        <source>Manufacturer macro package</source>
-        <translation>Hersteller-Makropaket</translation>
-    </message>
-    <message>
-        <source>%1 could not be converted:
-%2</source>
-        <translation>%1 konnte nicht umgewandelt werden:
-%2</translation>
-    </message>
-</context>
-<context>
-    <name>CheckFixes</name>
-    <message>
-        <source>Delete the pair cross-reference</source>
-        <translation>Paarquerverweis löschen</translation>
-    </message>
-    <message>
-        <source>Give it number %1 of %2</source>
-        <translation>Nummer %1 aus %2 vergeben</translation>
-    </message>
-    <message>
-        <source>Give it the label %1</source>
-        <translation>BMK %1 vergeben</translation>
-    </message>
-    <message>
-        <source>Link to %1 on folio %2</source>
-        <translation>Mit %1 auf Blatt %2 verbinden</translation>
-    </message>
-    <message>
-        <source>Link to the star %1 on folio %2</source>
-        <translation>Am Stern %1 auf Blatt %2 anschließen</translation>
-    </message>
-    <message numerus="yes">
-        <source>Make %1 on folio %2 a star (links %n more report(s))</source>
-        <translation>
-            <numerusform>%1 auf Blatt %2 zum Stern machen (verbindet %n weiteren Unterbrechungspunkt)</numerusform>
-            <numerusform>%1 auf Blatt %2 zum Stern machen (verbindet %n weitere Unterbrechungspunkte)</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <source>Make it a star: link the %n report(s) %1 on the other folios</source>
-        <translation>
-            <numerusform>Zum Stern machen: den %n Unterbrechungspunkt %1 der anderen Blätter verbinden</numerusform>
-            <numerusform>Zum Stern machen: die %n Unterbrechungspunkte %1 der anderen Blätter verbinden</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>New number for the other wire(s): %1</source>
-        <translation>Neue Nummer für die anderen Leiter: %1</translation>
-    </message>
-</context>
-<context>
-    <name>NetworkAddressDialog</name>
-    <message>
-        <source>A free address of its network for each device with an IP field and none</source>
-        <translation>Eine freie Adresse seines Netzes für jedes Gerät mit IP-Feld ohne Adresse</translation>
-    </message>
-    <message>
-        <source>A name from location and label (+Q1 -2A1: q1-2a1) for each device with a PROFINET field and none; names already written stay</source>
-        <translation>Ein Name aus Ort und BMK (+Q1 -2A1: q1-2a1) für jedes Gerät mit PROFINET-Feld ohne Namen; vorhandene Namen bleiben</translation>
-    </message>
-    <message>
-        <source>Assign IP addresses</source>
-        <translation>IP-Adressen vergeben</translation>
-    </message>
-    <message>
-        <source>Automatic PROFINET names</source>
-        <translation>PROFINET-Namen automatisch</translation>
-    </message>
-    <message>
-        <source>CSV (*.csv)</source>
-        <translation>CSV (*.csv)</translation>
-    </message>
-    <message>
-        <source>Diagram editors</source>
-        <translation>Schaltplaneditoren</translation>
-    </message>
-    <message>
-        <source>Every device with a network address: IP, subnet, PROFINET name, the problems; give IP addresses and PROFINET names, export as CSV</source>
-        <translation>Alle Geräte mit Netzwerkadresse: IP, Subnetz, PROFINET-Name, Probleme; IP-Adressen und PROFINET-Namen vergeben, als CSV ausgeben</translation>
-    </message>
-    <message>
-        <source>Export CSV...</source>
-        <translation>CSV exportieren …</translation>
-    </message>
-    <message>
-        <source>Export network addresses</source>
-        <translation>Netzwerkadressen exportieren</translation>
-    </message>
-    <message>
-        <source>Folio</source>
-        <translation>Blatt</translation>
-    </message>
-    <message>
-        <source>Give an IP network first.</source>
-        <translation>Zuerst ein IP-Netz angeben.</translation>
-    </message>
-    <message>
-        <source>IP address</source>
-        <translation>IP-Adresse</translation>
-    </message>
-    <message>
-        <source>IP networks:</source>
-        <translation>IP-Netze:</translation>
-    </message>
-    <message>
-        <source>Label</source>
-        <translation>BMK</translation>
-    </message>
-    <message>
-        <source>Location</source>
-        <translation>Ort</translation>
-    </message>
-    <message>
-        <source>Machine = 10.0.0.0/24, gw 10.0.0.1, from 10; ...</source>
-        <translation>Maschine = 10.0.0.0/24, gw 10.0.0.1, ab 10; …</translation>
-    </message>
-    <message>
-        <source>Network</source>
-        <translation>Netz</translation>
-    </message>
-    <message>
-        <source>Network addresses</source>
-        <translation>Netzwerkadressen</translation>
-    </message>
-    <message>
-        <source>Network addresses...</source>
-        <translation>Netzwerkadressen …</translation>
-    </message>
-    <message>
-        <source>One or more networks, apart by ;: name = address/prefix, the gateway and the first host to give. A device takes the network its information network_name names, else the first.</source>
-        <translation>Ein oder mehrere Netze, getrennt durch ;: Name = Adresse/Präfix, Gateway und erster zu vergebender Host. Ein Gerät nimmt das Netz aus seiner Information network_name, sonst das erste.</translation>
-    </message>
-    <message>
-        <source>PLC station</source>
-        <translation>SPS-Station</translation>
-    </message>
-    <message>
-        <source>PROFINET name / address</source>
-        <translation>PROFINET-Name / Adresse</translation>
-    </message>
-    <message>
-        <source>Problems</source>
-        <translation>Probleme</translation>
-    </message>
-    <message>
-        <source>Subnet mask</source>
-        <translation>Subnetzmaske</translation>
-    </message>
-</context>
-<context>
-    <name>NetworkAddresses</name>
-    <message>
-        <source>Assign IP addresses</source>
-        <translation>IP-Adressen vergeben</translation>
-    </message>
-    <message>
-        <source>Edit network address</source>
-        <translation>Netzwerkadresse ändern</translation>
-    </message>
-    <message>
-        <source>IP address not valid</source>
-        <translation>IP-Adresse ungültig</translation>
-    </message>
-    <message numerus="yes">
-        <source>IP address used %n times</source>
-        <translation>
-            <numerusform>IP-Adresse %n-mal vergeben</numerusform>
-            <numerusform>IP-Adresse %n-mal vergeben</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>PROFINET name %1</source>
-        <translation>PROFINET-Name %1</translation>
-    </message>
-    <message numerus="yes">
-        <source>PROFINET name used %n times</source>
-        <translation>
-            <numerusform>PROFINET-Name %n-mal vergeben</numerusform>
-            <numerusform>PROFINET-Name %n-mal vergeben</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>PROFINET names from the labels</source>
-        <translation>PROFINET-Namen aus den BMK</translation>
-    </message>
-    <message>
-        <source>begins like a port name (port-xyz)</source>
-        <translation>beginnt wie ein Portname (port-xyz)</translation>
-    </message>
-    <message>
-        <source>has a part beginning or ending with -</source>
-        <translation>hat einen Teil, der mit - beginnt oder endet</translation>
-    </message>
-    <message>
-        <source>has a part longer than 63 characters</source>
-        <translation>hat einen Teil mit mehr als 63 Zeichen</translation>
-    </message>
-    <message>
-        <source>has an empty part between dots</source>
-        <translation>hat einen leeren Teil zwischen Punkten</translation>
-    </message>
-    <message>
-        <source>has the form of an IP address</source>
-        <translation>hat die Form einer IP-Adresse</translation>
-    </message>
-    <message>
-        <source>holds &quot;%1&quot;: only a-z, 0-9, - and . are allowed</source>
-        <translation>enthält „%1“: erlaubt sind nur a-z, 0-9, - und .</translation>
-    </message>
-    <message>
-        <source>is empty</source>
-        <translation>ist leer</translation>
-    </message>
-    <message>
-        <source>is longer than 240 characters</source>
-        <translation>ist länger als 240 Zeichen</translation>
-    </message>
-    <message>
-        <source>network or broadcast address</source>
-        <translation>Netz- oder Broadcastadresse</translation>
-    </message>
-    <message>
-        <source>outside network %1</source>
-        <translation>außerhalb von Netz %1</translation>
-    </message>
-</context>
-<context>
-    <name>PairRepresentation</name>
-    <message>
-        <source>Link the contact to its coil or main function first</source>
-        <translation>Zuerst den Kontakt mit seiner Spule bzw. Hauptfunktion verbinden</translation>
-    </message>
-    <message>
-        <source>No contact or no folio</source>
-        <translation>Kein Kontakt oder kein Blatt</translation>
-    </message>
-    <message>
-        <source>Only a contact can be shown as a pair cross-reference</source>
-        <translation>Nur ein Kontakt kann als Paarquerverweis dargestellt werden</translation>
-    </message>
-    <message>
-        <source>Pair cross-reference of %1</source>
-        <translation>Paarquerverweis von %1</translation>
-    </message>
-    <message>
-        <source>The project is read-only</source>
-        <translation>Das Projekt ist schreibgeschützt</translation>
-    </message>
-    <message>
-        <source>The symbol of the contact cannot be built</source>
-        <translation>Das Symbol des Kontakts lässt sich nicht erzeugen</translation>
-    </message>
-</context>
-<context>
-    <name>PlcAddressing</name>
-    <message>
-        <source>Assign PLC addresses</source>
-        <translation>SPS-Adressen vergeben</translation>
-    </message>
-    <message>
-        <source>Beckhoff TwinCAT (%I*, %Q*: linked in TwinCAT)</source>
-        <translation>Beckhoff TwinCAT (%I*, %Q*: in TwinCAT verknüpft)</translation>
-    </message>
-    <message>
-        <source>IEC 61131-3 / CODESYS (%IX0.0, %QX0.0, %IW, %QW)</source>
-        <translation>IEC 61131-3 / CODESYS (%IX0.0, %QX0.0, %IW, %QW)</translation>
-    </message>
-    <message>
-        <source>Omron CJ/CP (0.00, 100.00, 2000, 2100)</source>
-        <translation>Omron CJ/CP (0.00, 100.00, 2000, 2100)</translation>
-    </message>
-    <message>
-        <source>Siemens TIA (I0.0, Q0.0, IW, QW)</source>
-        <translation>Siemens TIA, international (I0.0, Q0.0, IW, QW)</translation>
-    </message>
-    <message>
-        <source>Siemens, German mnemonics (E0.0, A0.0, EW, AW)</source>
-        <translation>Siemens, deutsche Mnemonik (E0.0, A0.0, EW, AW)</translation>
-    </message>
-</context>
-<context>
-    <name>ReportStar</name>
-    <message>
-        <source>Folio report with one partner</source>
-        <translation>Unterbrechungspunkt mit einem Gegenstück</translation>
-    </message>
-    <message>
-        <source>Star folio report</source>
-        <translation>Stern-Unterbrechungspunkt</translation>
-    </message>
-</context>
-<context>
-    <name>WireNumberPattern</name>
-    <message>
-        <source>Number wires by pattern</source>
-        <translation>Drähte nach Muster nummerieren</translation>
-    </message>
-    <message>
-        <source>The pattern needs the counter {n}</source>
-        <translation>Das Muster braucht den Zähler {n}</translation>
-    </message>
-    <message>
-        <source>Unknown field %1</source>
-        <translation>Unbekanntes Feld %1</translation>
-    </message>
-</context>
-<context>
-    <name>WireNumberPatternDialog</name>
-    <message>
-        <source>(none)</source>
-        <translation>(keine)</translation>
-    </message>
-    <message>
-        <source>By columns (left to right)</source>
-        <translation>Nach Spalten (von links nach rechts)</translation>
-    </message>
-    <message>
-        <source>By rows (top down)</source>
-        <translation>Nach Zeilen (von oben nach unten)</translation>
-    </message>
-    <message>
-        <source>Counter:</source>
-        <translation>Zähler:</translation>
-    </message>
-    <message>
-        <source>Diagram editors</source>
-        <translation>Schaltplaneditoren</translation>
-    </message>
-    <message>
-        <source>Every wire already has its number</source>
-        <translation>Jeder Leiter hat schon seine Nummer</translation>
-    </message>
-    <message>
-        <source>First number:</source>
-        <translation>Erste Nummer:</translation>
-    </message>
-    <message>
-        <source>Fixed: numbers stay, new wires take the first free one</source>
-        <translation>Gesperrt: Nummern bleiben, neue Leiter nehmen die erste freie</translation>
-    </message>
-    <message>
-        <source>New</source>
-        <translation>Neu</translation>
-    </message>
-    <message>
-        <source>New wires take their number from the pattern</source>
-        <translation>Neue Leiter erhalten ihre Nummer aus dem Muster</translation>
-    </message>
-    <message>
-        <source>Now</source>
-        <translation>Jetzt</translation>
-    </message>
-    <message>
-        <source>Number the wires by a pattern like {seite}.{n:2}: counter per folio, cabinet or project, reserve per folio, by columns or rows</source>
-        <translation>Drähte nach einem Muster wie {seite}.{n:2} nummerieren: Zähler je Blatt, Schrank oder Projekt, Reserve je Blatt, nach Spalten oder Zeilen</translation>
-    </message>
-    <message>
-        <source>Number wires now</source>
-        <translation>Jetzt nummerieren</translation>
-    </message>
-    <message>
-        <source>Numbering:</source>
-        <translation>Nummerierung:</translation>
-    </message>
-    <message>
-        <source>Numbers left free after each folio, for wires drawn later; the next folios keep their numbers</source>
-        <translation>Nummern, die nach jedem Blatt frei bleiben, für später gezeichnete Leiter; die folgenden Blätter behalten ihre Nummern</translation>
-    </message>
-    <message>
-        <source>Numbers typed by hand (L1, +24V) and frozen wires stay in both</source>
-        <translation>Von Hand geschriebene Nummern (L1, +24V) und eingefrorene Leiter bleiben in beiden Fällen</translation>
-    </message>
-    <message>
-        <source>One counter for the project</source>
-        <translation>Ein Zähler für das Projekt</translation>
-    </message>
-    <message>
-        <source>Order on the folio:</source>
-        <translation>Reihenfolge auf dem Blatt:</translation>
-    </message>
-    <message>
-        <source>Pattern:</source>
-        <translation>Muster:</translation>
-    </message>
-    <message>
-        <source>Recalculate: number every wire anew, in order</source>
-        <translation>Mitlaufend: alle Leiter der Reihe nach neu nummerieren</translation>
-    </message>
-    <message>
-        <source>Reserve per folio:</source>
-        <translation>Reserve je Blatt:</translation>
-    </message>
-    <message>
-        <source>Starts again in each cabinet (+)</source>
-        <translation>Beginnt in jedem Schrank (+) neu</translation>
-    </message>
-    <message>
-        <source>Starts again on each folio</source>
-        <translation>Beginnt auf jedem Blatt neu</translation>
-    </message>
-    <message>
-        <source>Wire numbers by pattern</source>
-        <translation>Drahtnummern nach Muster</translation>
-    </message>
-    <message>
-        <source>Wire numbers by pattern...</source>
-        <translation>Drahtnummern nach Muster …</translation>
-    </message>
-    <message>
-        <source>{seite} folio, {spalte} column, {zeile} row, {schrank} location (+), {anlage} plant (=), {n} counter, {n:2} at least two digits, {n:A} letters A, B ... Z, AA</source>
-        <translation>{seite} Blatt, {spalte} Spalte, {zeile} Zeile, {schrank} Ort (+), {anlage} Anlage (=), {n} Zähler, {n:2} mindestens zwei Stellen, {n:A} Buchstaben A, B … Z, AA</translation>
-    </message>
-</context>
-<context>
-    <name>ConfigGenerator</name>
-    <message>
-        <source>The table %1 cannot be read.</source>
-        <translation>Die Tabelle %1 kann nicht gelesen werden.</translation>
-    </message>
-    <message>
-        <source>The workbook %1 cannot be read: %2</source>
-        <translation>Die Arbeitsmappe %1 kann nicht gelesen werden: %2</translation>
-    </message>
-    <message>
-        <source>The workbook %1 has no sheet.</source>
-        <translation>Die Arbeitsmappe %1 hat kein Tabellenblatt.</translation>
-    </message>
-    <message>
-        <source>The table %1 is empty.</source>
-        <translation>Die Tabelle %1 ist leer.</translation>
-    </message>
-    <message>
-        <source>The project %1 cannot be opened.</source>
-        <translation>Das Projekt %1 kann nicht geöffnet werden.</translation>
-    </message>
-    <message>
-        <source>The project as it was: %1</source>
-        <translation>Das Projekt, wie es vorher war: %1</translation>
-    </message>
-    <message>
-        <source>The project cannot be written: %1</source>
-        <translation>Das Projekt kann nicht geschrieben werden: %1</translation>
-    </message>
-    <message>
-        <source>There is no project to generate into.</source>
-        <translation>Es gibt kein Projekt, in das erzeugt werden kann.</translation>
-    </message>
-    <message>
-        <source>The project is read-only.</source>
-        <translation>Das Projekt ist schreibgeschützt.</translation>
-    </message>
-    <message>
-        <source>The project was not made by the configurator: its %1 folios stay as they are, the generated ones come after them.</source>
-        <translation>Das Projekt stammt nicht vom Konfigurator: seine %1 Blätter bleiben, wie sie sind, die erzeugten folgen dahinter.</translation>
-    </message>
-    <message>
-        <source>Row %1: no object name, left out.</source>
-        <translation>Zeile %1: kein Objektname, ausgelassen.</translation>
-    </message>
-    <message>
-        <source>Row %1: the object %2 is there twice, left out.</source>
-        <translation>Zeile %1: das Objekt %2 steht doppelt in der Tabelle, ausgelassen.</translation>
-    </message>
-    <message>
-        <source>Row %1 (%2): there is no function template %3, left out.</source>
-        <translation>Zeile %1 (%2): es gibt keine Funktionsvorlage %3, ausgelassen.</translation>
-    </message>
-    <message>
-        <source>Row %1 (%2): %3</source>
-        <translation>Zeile %1 (%2): %3</translation>
-    </message>
-    <message>
-        <source>Row %1 (%2): the column %3 is no value of %4, it is passed on as it is.</source>
-        <translation>Zeile %1 (%2): die Spalte %3 ist kein Wert von %4, sie wird unverändert weitergegeben.</translation>
-    </message>
-    <message>
-        <source>The table names no object to draw.</source>
-        <translation>Die Tabelle nennt kein Objekt, das gezeichnet werden kann.</translation>
-    </message>
-    <message>
-        <source>%1: analog channels (%2) are not counted by the configurator yet; give the address in the table.</source>
-        <translation>%1: Analogkanäle (%2) zählt der Konfigurator noch nicht; die Adresse in der Tabelle angeben.</translation>
-    </message>
-    <message>
-        <source>The PLC overview (folio %1) was changed by hand; modules are only added to it.</source>
-        <translation>Die SPS-Übersicht (Blatt %1) wurde von Hand geändert; es werden nur Module ergänzt.</translation>
-    </message>
-    <message>
-        <source>Folio %1 (%2) was changed by hand since it was generated; it is kept, the new one follows it with [new] in its title:</source>
-        <translation>Blatt %1 (%2) wurde seit dem Erzeugen von Hand geändert; es bleibt, das neue folgt mit [neu] im Titel:</translation>
-    </message>
-    <message>
-        <source>A generated folio of %1 was deleted by hand.</source>
-        <translation>Ein erzeugtes Blatt von %1 wurde von Hand gelöscht.</translation>
-    </message>
-    <message>
-        <source>Folio %1 is still there from an earlier conflict; delete it when its changes are taken over.</source>
-        <translation>Blatt %1 stammt noch aus einem früheren Konflikt; löschen, sobald seine Änderungen übernommen sind.</translation>
-    </message>
-    <message>
-        <source>Folio %1 (%2) is no longer generated but was changed by hand; it is kept.</source>
-        <translation>Blatt %1 (%2) wird nicht mehr erzeugt, wurde aber von Hand geändert; es bleibt.</translation>
-    </message>
-    <message>
-        <source>Digital input module, 16 channels (generic)</source>
-        <translation>Digitaleingabemodul, 16 Kanäle (allgemein)</translation>
-    </message>
-    <message>
-        <source>Digital output module, 16 channels (generic)</source>
-        <translation>Digitalausgabemodul, 16 Kanäle (allgemein)</translation>
-    </message>
-    <message>
-        <source>The PLC module %1 cannot be made.</source>
-        <translation>Das SPS-Modul %1 kann nicht angelegt werden.</translation>
-    </message>
-    <message>
-        <source>PLC overview</source>
-        <translation>SPS-Übersicht</translation>
-    </message>
-    <message>
-        <source>PLC module %1: %2 (%3 ... %4)</source>
-        <translation>SPS-Modul %1: %2 (%3 ... %4)</translation>
-    </message>
-    <message>
-        <source>No folio could be added.</source>
-        <translation>Es konnte kein Blatt angelegt werden.</translation>
-    </message>
-    <message>
-        <source>%1: %2</source>
-        <translation>%1: %2</translation>
-    </message>
-    <message>
-        <source> [new]</source>
-        <translation> [neu]</translation>
-    </message>
-    <message>
-        <source>Order list</source>
-        <translation>Bestellliste</translation>
-    </message>
-    <message>
-        <source>Device</source>
-        <translation>Gerät</translation>
-    </message>
-    <message>
-        <source>Description</source>
-        <translation>Bezeichnung</translation>
-    </message>
-    <message>
-        <source>article open</source>
-        <translation>Artikel offen</translation>
-    </message>
-    <message>
-        <source>Article</source>
-        <translation>Artikel</translation>
-    </message>
-    <message>
-        <source>Folio</source>
-        <translation>Blatt</translation>
-    </message>
-    <message>
-        <source>Terminal plan</source>
-        <translation>Klemmenplan</translation>
-    </message>
-    <message>
-        <source>Strip</source>
-        <translation>Klemmleiste</translation>
-    </message>
-    <message>
-        <source>Terminal</source>
-        <translation>Klemme</translation>
-    </message>
-    <message>
-        <source>Connected</source>
-        <translation>Ziel</translation>
-    </message>
-    <message>
-        <source>Cable list</source>
-        <translation>Kabelliste</translation>
-    </message>
-    <message>
-        <source>Cable</source>
-        <translation>Kabel</translation>
-    </message>
-    <message>
-        <source>Type</source>
-        <translation>Typ</translation>
-    </message>
-    <message>
-        <source>Cores</source>
-        <translation>Adern</translation>
-    </message>
-    <message>
-        <source>Lists: %1 devices, %2 terminals, %3 cables.</source>
-        <translation>Listen: %1 Geräte, %2 Klemmen, %3 Kabel.</translation>
-    </message>
-    <message>
-        <source>%1 objects: %2 folios drawn new, %3 drawn again, %4 kept, %5 removed, %6 conflicts.</source>
-        <translation>%1 Objekte: %2 Blätter neu, %3 neu gezeichnet, %4 behalten, %5 entfernt, %6 Konflikte.</translation>
-    </message>
-    <message>
-        <source>%1: %2%3, folio %4</source>
-        <translation>%1: %2%3, Blatt %4</translation>
-    </message>
-    <message>
-        <source>Row %1 (%2): the column Typical (%3) goes before the template of the product number (%4).</source>
-        <translation>Zeile %1 (%2): die Spalte Typical (%3) geht vor der Vorlage der Produktnummer (%4).</translation>
-    </message>
-</context>
-<context>
-    <name>ConfigGeneratorUi</name>
-    <message>
-        <source>Generate plan from configuration</source>
-        <translation>Plan aus Konfiguration erzeugen</translation>
-    </message>
-    <message>
-        <source>Configuration tables (*.xlsx *.csv);;All files (*)</source>
-        <translation>Konfigurationstabellen (*.xlsx *.csv);;Alle Dateien (*)</translation>
-    </message>
-    <message>
-        <source>Project the plan goes into</source>
-        <translation>Projekt, in das der Plan erzeugt wird</translation>
-    </message>
-    <message>
-        <source>QElectroTech projects (*.qet)</source>
-        <translation>QElectroTech-Projekte (*.qet)</translation>
-    </message>
-    <message>
-        <source>%1 exists. Objects which did not change keep their folios; changed ones are drawn again.
-
-A folio changed by hand since it was generated:</source>
-        <translation>%1 gibt es schon. Unveränderte Objekte behalten ihre Blätter, geänderte werden neu gezeichnet.
-
-Ein Blatt, das seit dem Erzeugen von Hand geändert wurde:</translation>
-    </message>
-    <message>
-        <source>Keep it, the new one beside it</source>
-        <translation>Behalten, das neue daneben</translation>
-    </message>
-    <message>
-        <source>Overwrite it</source>
-        <translation>Überschreiben</translation>
-    </message>
-    <message>
-        <source>The project is open. Close it to generate into it?</source>
-        <translation>Das Projekt ist geöffnet. Schließen, um hinein zu erzeugen?</translation>
-    </message>
-    <message>
-        <source>Folios changed by hand were kept; the new ones follow them with [new] in their title. See the details.</source>
-        <translation>Von Hand geänderte Blätter wurden behalten; die neuen folgen mit [neu] im Titel. Einzelheiten unter „Details“.</translation>
-    </message>
-</context>
-<context>
-    <name>TemplateExpression</name>
-    <message>
-        <source>Text opened at %1 is not closed.</source>
-        <translation>Der Text ab Stelle %1 ist nicht geschlossen.</translation>
-    </message>
-    <message>
-        <source>Unknown sign &apos;%1&apos; at %2.</source>
-        <translation>Unbekanntes Zeichen „%1“ an Stelle %2.</translation>
-    </message>
-    <message>
-        <source>Unexpected &apos;%1&apos; at %2.</source>
-        <translation>Unerwartetes „%1“ an Stelle %2.</translation>
-    </message>
-    <message>
-        <source>&apos;%1 - %2&apos; is no subtraction of numbers.</source>
-        <translation>„%1 - %2“ ist keine Subtraktion von Zahlen.</translation>
-    </message>
-    <message>
-        <source>&apos;%1 %2 %3&apos; needs two numbers.</source>
-        <translation>„%1 %2 %3“ braucht zwei Zahlen.</translation>
-    </message>
-    <message>
-        <source>Division by zero.</source>
-        <translation>Division durch null.</translation>
-    </message>
-    <message>
-        <source>&apos;%1 ^ %2&apos; needs two numbers.</source>
-        <translation>„%1 ^ %2“ braucht zwei Zahlen.</translation>
-    </message>
-    <message>
-        <source>&apos;-%1&apos; is no number.</source>
-        <translation>„-%1“ ist keine Zahl.</translation>
-    </message>
-    <message>
-        <source>&apos;)&apos; missing at %1.</source>
-        <translation>„)“ fehlt an Stelle %1.</translation>
-    </message>
-    <message>
-        <source>The formula ends too early.</source>
-        <translation>Die Formel endet zu früh.</translation>
-    </message>
-    <message>
-        <source>has() takes one name.</source>
-        <translation>has() erwartet einen Namen.</translation>
-    </message>
-    <message>
-        <source>&apos;)&apos; missing after the arguments of %1 at %2.</source>
-        <translation>„)“ fehlt nach den Argumenten von %1 an Stelle %2.</translation>
-    </message>
-    <message>
-        <source>%1() needs numbers, not &apos;%2&apos;.</source>
-        <translation>%1() braucht Zahlen, nicht „%2“.</translation>
-    </message>
-    <message>
-        <source>%1() takes %2 arguments.</source>
-        <translation>%1() erwartet %2 Argumente.</translation>
-    </message>
-    <message>
-        <source>%1() takes %2 to %3 arguments.</source>
-        <translation>%1() erwartet %2 bis %3 Argumente.</translation>
-    </message>
-    <message>
-        <source>There is no table to look up.</source>
-        <translation>Es gibt keine Tabelle zum Nachschlagen.</translation>
-    </message>
-    <message>
-        <source>sqrt() of a negative number.</source>
-        <translation>sqrt() einer negativen Zahl.</translation>
-    </message>
-    <message>
-        <source>text() needs a number of digits.</source>
-        <translation>text() braucht eine Anzahl Nachkommastellen.</translation>
-    </message>
-    <message>
-        <source>Unknown function %1().</source>
-        <translation>Unbekannte Funktion %1().</translation>
-    </message>
-</context>
-<context>
-    <name>ProductRules</name>
-    <message>
-        <source>The rules %1 cannot be read.</source>
-        <translation>Die Regeln %1 können nicht gelesen werden.</translation>
-    </message>
-    <message>
-        <source>The rules %1 are no valid JSON: %2</source>
-        <translation>Die Regeln %1 sind kein gültiges JSON: %2</translation>
-    </message>
-    <message>
-        <source>The rules %1 name no family or no segment.</source>
-        <translation>Die Regeln %1 nennen keine Familie oder kein Segment.</translation>
-    </message>
-    <message>
-        <source>No product family has rules for %1.</source>
-        <translation>Keine Produktfamilie hat Regeln für %1.</translation>
-    </message>
-    <message>
-        <source>%1 is no number of the family %2.</source>
-        <translation>%1 ist keine Nummer der Familie %2.</translation>
-    </message>
-    <message>
-        <source>%1 has more segments than the family %2 knows (%3).</source>
-        <translation>%1 hat mehr Segmente, als die Familie %2 kennt (%3).</translation>
-    </message>
-    <message>
-        <source>%1 lacks the segment %2.</source>
-        <translation>%1 fehlt das Segment %2.</translation>
-    </message>
-    <message>
-        <source>(none)</source>
-        <translation>(keiner)</translation>
-    </message>
-    <message>
-        <source>%1: the code %2 is not offered for %3 (offered: %4).</source>
-        <translation>%1: der Code %2 ist für %3 nicht vorgesehen (vorgesehen: %4).</translation>
-    </message>
-    <message>
-        <source>%1: the codes set %2 to %3 and to %4.</source>
-        <translation>%1: die Codes setzen %2 auf %3 und auf %4.</translation>
-    </message>
-    <message>
-        <source>%1: no rule of the family %2 applies.</source>
-        <translation>%1: keine Regel der Familie %2 gilt.</translation>
-    </message>
-    <message>
-        <source>%1: the rules disagree on the %2: %3 or %4.</source>
-        <translation>%1: die Regeln widersprechen sich bei der %2: %3 oder %4.</translation>
-    </message>
-    <message>
-        <source>template</source>
-        <translation>Vorlage</translation>
-    </message>
-    <message>
-        <source>variant</source>
-        <translation>Variante</translation>
-    </message>
-    <message>
-        <source>%1: the rules set %2 to %3 and to %4.</source>
-        <translation>%1: die Regeln setzen %2 auf %3 und auf %4.</translation>
-    </message>
-    <message>
-        <source>%1: the rules which apply name no template.</source>
-        <translation>%1: die geltenden Regeln nennen keine Vorlage.</translation>
-    </message>
-    <message>
-        <source>Rule %1 says nothing.</source>
-        <translation>Regel %1 legt nichts fest.</translation>
-    </message>
-    <message>
-        <source>Rule %1 names the segment %2, which the family has not.</source>
-        <translation>Regel %1 nennt das Segment %2, das die Familie nicht hat.</translation>
-    </message>
-    <message>
-        <source>Rule %1 names the code %2 of %3, which the segment does not offer.</source>
-        <translation>Regel %1 nennt den Code %2 von %3, den das Segment nicht vorsieht.</translation>
-    </message>
-    <message>
-        <source>The code %1 of %2 sets %3 to nothing.</source>
-        <translation>Der Code %1 von %2 setzt %3 leer.</translation>
-    </message>
-    <message>
-        <source>The template %1 the rules name is not there.</source>
-        <translation>Die Vorlage %1, die die Regeln nennen, gibt es nicht.</translation>
-    </message>
-    <message>
-        <source>%1: %2</source>
-        <translation>%1: %2</translation>
-    </message>
-    <message>
-        <source>%1: the variant %2 is no variant of %3 (taken: %4).</source>
-        <translation>%1: die Variante %2 ist keine Variante von %3 (gewählt: %4).</translation>
-    </message>
-    <message>
-        <source>%1 is no value of %2: it is not used.</source>
-        <translation>%1 ist kein Wert von %2: er wird nicht verwendet.</translation>
-    </message>
-    <message>
-        <source>Only the first %1 numbers were tried.</source>
-        <translation>Nur die ersten %1 Nummern wurden geprüft.</translation>
-    </message>
-    <message>
-        <source>Rule %1 applies to no number.</source>
-        <translation>Regel %1 gilt für keine Nummer.</translation>
-    </message>
-    <message>
-        <source>error</source>
-        <translation>Fehler</translation>
-    </message>
-    <message>
-        <source>warning</source>
-        <translation>Warnung</translation>
-    </message>
-    <message>
-        <source>note</source>
-        <translation>Hinweis</translation>
     </message>
 </context>
 </TS>

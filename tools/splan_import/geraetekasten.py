@@ -14,7 +14,7 @@ import sys
 import uuid
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "eplan_import"))
-from planvorlagen.symbole import COMPANY          # noqa: E402
+from planvorlagen import symbole as _symbole       # noqa: E402  COMPANY beim Aufruf (nur_im_projekt)
 from planvorlagen.symbolbau import escape, _vorhanden   # noqa: E402
 
 STIL = 'style="line-style:normal;line-weight:normal;filling:none;color:black" antialias="false"'
@@ -25,7 +25,7 @@ def geraet(rel, typ, breite, oben=(), unten=(), hoehe=110, hersteller="", artike
     """oben/unten: [(Name, x)] mit x ab linker Kastenkante (Vielfache von 10). Einfügepunkt = linke obere Ecke.
     Bestehende Dateien bleiben (ihre Anschluss-UUIDs stecken in fertigen Plänen), außer mit ueberschreiben
     oder wenn sie kein lesbares XML sind."""
-    pfad = os.path.join(COMPANY, rel)
+    pfad = os.path.join(_symbole.COMPANY, rel)
     ziel = "company://" + rel.replace("\\", "/")
     if _vorhanden(pfad) and not ueberschreiben:
         return ziel

@@ -21,7 +21,8 @@
 >   ([tools/splan_import](tools/splan_import/README.md)).
 > - **WSCAD project** (project folder with `Database/WSCAD6.db` and `.wsELD` pages, ELECTRIX/SUITE 6.x and later):
 >   File > *Import WSCAD project* -- an editable project with the WSCAD frame and title block, parts, conductors,
->   linked report arrows and master/slave; missing articles go sorted into the company collection
+>   linked report arrows and master/slave; the parts live in the project, and with the box *keep in the company
+>   collection* they and missing articles go sorted into the company collection
 >   ([format description](tools/wscad_import/FORMATBESCHREIBUNG_WSCAD.md)).
 > - **Parts**: EPLAN macros and EDZ, manufacturer macro packages (e.g. Beckhoff), DWG, WSCAD article data (`.wspak`),
 >   Asset Administration Shells (`.aasx`) and the EPLAN Data Portal (part import below).

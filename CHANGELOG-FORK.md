@@ -3,6 +3,34 @@
 Neuere Versionen stehen oben. Das Schema erklärt [VERSIONIERUNG.md](VERSIONIERUNG.md). Die Änderungen des
 Original-QElectroTech stehen in `ChangeLog*`.
 
+## 1.69.1 – 30.11.2026 – Importer: Korrekturen aus den Upstream-Reviews
+
+Die Importer gingen als Pull Requests an das Original (#2021–#2028). Was die Reviewer dort fanden, ist hier
+übernommen, an den Fork-Code angepasst.
+
+- **EPLAN-Projekt (.epdz):** Bilder einer Seite nur noch aus dem Archiv selbst. Eine letzte Ecke bis 1 Einheit
+  neben dem Zielanschluss rastet ein (`setConductorPathBetween`). Abbrechen im Dialog beendet auch die gestarteten
+  QElectroTech-Läufe (`--stop-on-eof`, Eingabe mit `os.read`, kein Absturz beim Beenden). QETs Spalten- und
+  Zeilenleisten sind auf importierten Blättern aus, weil EPLANs Rahmen eigene hat. Pfeile ohne Partner werden im
+  Bericht einmal gezählt.
+- **Bauteile (EPLAN-DXF, .edz, DWG, AASX, Makropakete):** Ordnernamen aus den Daten (Hersteller, Kategorie, Typ,
+  Typenschild, Dateinamen) dürfen nicht `.`/`..` oder leer sein, und alles bleibt innerhalb der Sammlung bzw. der
+  Herstellerdaten-Ordner. Kein Absturz bei leerer Zeichnung, Bögen höchstens 2π und 360 Segmente, nan/inf
+  verworfen, Grenze für verschachtelte Blöcke, `part.json` einer .wspak über 4 MB abgelehnt, DWG-Bitleser ohne
+  Überlauf. Makropakete löschen nur noch Ordner, die sie selbst angelegt haben und die leer sind; der Reiter
+  *Herstellerpakete* erscheint erst, wenn ein Paket gewählt wurde. Eine .edz-Funktion mit einem Anschluss behält
+  ihre mehrzeilige Beschreibung.
+- **FluidSIM:** Der Speicherdialog hängt `.qet` selbst an, sodass die Überschreiben-Frage greift. Eine eigene
+  Zwischendatei statt `<name>.geführt.qet`. Abbrechen beendet auch die QElectroTech-Läufe; Menüeintrag nur mit
+  Scripting. `--pruefe-drehung` ist nach `fluidsim_batch.py` umgezogen.
+- **sPlan:** `"` in Anschlussnamen und Texten zerstört das Bauteil nicht mehr; eine unlesbare Bauteildatei wird
+  neu geschrieben (betrifft auch `planvorlagen/symbolbau.py` des EPLAN-Imports).
+- **WSCAD:** CSV-Zellen, die mit `=`, `+`, `-` oder `@` beginnen, bekommen einen Apostroph, damit Excel
+  `=A1+ST-Q1` nicht als Formel liest. Seiten werden höchstens bis 256 MB entpackt; Ordnernamen mit `#` oder `%`
+  gehen. Die Formatbeschreibung stützt sich nur noch auf das, was die Projektdateien selbst zeigen.
+- Neue Tests: `tst_eplanpartimport`, `tst_fluidsimimport`, `test_splan_import.py`, dazu Fälle in den
+  vorhandenen Python-Tests.
+
 ## 1.69.0 – 28.11.2026 – Konfigurator: Plan aus Tabelle oder Produktnummer
 
 Ein Plan aus einer Tabelle, nach dem Vorbild von EPLAN EEC Pro; Konzept in [docs/konfigurator.md](docs/konfigurator.md).

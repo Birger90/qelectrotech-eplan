@@ -70,6 +70,9 @@ import uuid
 import xml.etree.ElementTree as ET
 from pathlib import Path, PurePath, PurePosixPath, PureWindowsPath
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import qet_text  # noqa: E402  (QET-Text v1, one folio as text)
+
 SERVER_NAME = "qet-mcp"
 SERVER_VERSION = "0.1.0"
 DEFAULT_PROTOCOL = "2025-06-18"
@@ -1403,6 +1406,65 @@ def tool_simulate_reference(binary: str, reference_dir: str | None = None,
         out["hint"] = ("this QElectroTech has no --simulate-reference; it needs "
                        "QElectroTech-EPLAN 1.16 or later")
     return out
+
+
+def tool_product_rules(binary: str, number: str | None = None, rules: str | None = None,
+                       timeout: int = 300) -> dict:
+    """Product numbers of the configurator: decode one, or check the templates against the rules."""
+    if number:
+        args = ["--decode-product", str(number).strip(), "--json"]
+    else:
+        args = ["--check-product-rules"]
+        if rules:
+            path = Path(rules).expanduser()
+            if not path.is_file():
+                raise ValueError(f"no such rules file: {path}")
+            args.append(str(path))
+        args.append("--json")
+    result = _run_qet(binary, args, timeout, tail=400000)
+    text = result.get("stdout", "")
+    start = min([i for i in (text.find("{"), text.find("[")) if i >= 0], default=-1)
+    try:
+        data = json.loads(text[start:]) if start >= 0 else None
+    except json.JSONDecodeError:
+        data = None
+    if data is None:
+        return {"ok": False, "exit_code": result.get("exit_code"),
+                "stderr": _keep_tail(result.get("stderr", ""), 4000), "stdout": _keep_tail(text, 4000),
+                "hint": "this QElectroTech has no --check-product-rules / --decode-product (configurator branch)"}
+    if number:
+        data["exit_code"] = result.get("exit_code")
+        return data
+    return {"ok": result.get("exit_code") == 0, "exit_code": result.get("exit_code"), "families": data}
+
+
+def tool_generate_from_config(binary: str, table: str, output: str, overwrite: bool = False,
+                              timeout: int = 600) -> dict:
+    """The configurator (docs/konfigurator.md): a plan drawn from a table of objects."""
+    src = Path(table).expanduser()
+    if not src.is_file():
+        raise ValueError(f"no such table: {src}")
+    if src.suffix.lower() not in (".xlsx", ".csv", ".txt"):
+        raise ValueError("table: expected a .xlsx or .csv file")
+    out = Path(output).expanduser()
+    if out.suffix.lower() != ".qet":
+        raise ValueError("output: expected a .qet project")
+    args = ["--generate-from-config", str(src), str(out), "--json"]
+    if overwrite:
+        args.append("--overwrite")
+    result = _run_qet(binary, args, timeout, tail=400000)
+    text = result.get("stdout", "")
+    start = text.find("{")
+    try:
+        data = json.loads(text[start:]) if start >= 0 else {}
+    except json.JSONDecodeError:
+        data = {}
+    if not data:
+        return {"ok": False, "exit_code": result.get("exit_code"),
+                "stderr": _keep_tail(result.get("stderr", ""), 4000), "stdout": _keep_tail(text, 4000),
+                "hint": "this QElectroTech has no --generate-from-config (a build of the configurator branch or later)"}
+    data["exit_code"] = result.get("exit_code")
+    return data
 
 
 def _fluidsim_program() -> Path | None:
@@ -5577,6 +5639,64 @@ TOOLS = [
                                              a.get("limit", 200)),
     },
     {
+        "name": "qet_folio_text",
+        "description": "One folio as QET-Text v1, a line per element, to read or to "
+                       "rewrite: 'blatt 3 titel=...', 'bauteil -K1 typ=<symbol> @x,y "
+                       "rot=0 uuid=<uuid> info=value', 'leiter -S1:14 -K1:A1 nummer=3.01 "
+                       "farbe=BU querschnitt=1,5'. Write the folio back with "
+                       "qet_folio_text_apply; check it first with qet_folio_text_check.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "path": {"type": "string"},
+                "folio": {"type": "integer", "description": "folio number counted from 1"},
+            },
+            "required": ["path", "folio"],
+        },
+        "handler": lambda a: {"text": qet_text.export_folio(_root(a["path"]), a["folio"])},
+    },
+    {
+        "name": "qet_folio_text_check",
+        "description": "Check a folio in QET-Text v1 against the project without changing "
+                       "anything: unknown words, symbols without typ=, labels the wires "
+                       "name but the text does not place, terminal names the symbol does "
+                       "not have. Each error with its line.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "path": {"type": "string"},
+                "text": {"type": "string"},
+            },
+            "required": ["path", "text"],
+        },
+        "handler": lambda a: qet_text.check(_root(a["path"]), a["text"]),
+    },
+    {
+        "name": "qet_folio_text_apply",
+        "description": "Make the folio what a QET-Text v1 says, on a copy of the project: "
+                       "a folio of that number is replaced (symbols with uuid= stay and are "
+                       "moved, relabelled, given their information; what the text leaves out "
+                       "is deleted), a number one past the last adds a folio. Runs as "
+                       "qet_edit and reports its diff.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "binary": {"type": "string", "description": "the qelectrotech executable; leave it out to use the one this server is configured with"},
+                "project": {"type": "string"},
+                "text": {"type": "string"},
+                "output": {"type": "string"},
+                "elements_dir": {"type": "string"},
+                "overwrite": {"type": "boolean", "default": False},
+                "timeout": {"type": "integer", "default": 180},
+            },
+            "required": ["project", "text", "output"],
+        },
+        "handler": lambda a: tool_edit(a["binary"], a["project"],
+                                       qet_text.operations(_root(a["project"]), a["text"]),
+                                       a["output"], a.get("elements_dir"),
+                                       a.get("timeout", 180)),
+    },
+    {
         "name": "qet_diff",
         "description": "Structurally diff two .qet files: which elements moved and "
                        "by what delta, which were rotated (orientation in quarter "
@@ -5743,6 +5863,55 @@ TOOLS = [
         },
         "handler": lambda a: tool_fluidsim_import(a["binary"], a["circuit"], a["output"],
                                                   a.get("timeout", 600)),
+    },
+    {
+        "name": "qet_product_rules",
+        "description": "Product numbers of the configurator (rules files <family>.product.json in the "
+                       "template folders, e.g. MS-400-7K5-D: family, segments, each code a value set, rules "
+                       "choosing template, variant and more values). With number: what it becomes "
+                       "(template, variant, values) or why it is refused -- an unknown code is an error, "
+                       "never guessed. Without number: every number the rules allow is worked through the "
+                       "templates and the gaps are listed (error: missing template or variant, conflicting "
+                       "rules, unknown code in a rule, a number no variant fits; warning: value no template "
+                       "uses, table notes; note: rule never applied). In a configuration table the column "
+                       "Produkt takes a number instead of single values.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "binary": {"type": "string", "description": "the qelectrotech executable; leave it out to use the one this server is configured with"},
+                "number": {"type": "string", "description": "a product number to decode, e.g. MS-400-7K5-D"},
+                "rules": {"type": "string", "description": "check only this rules file (.product.json)"},
+                "timeout": {"type": "integer", "default": 300},
+            },
+        },
+        "handler": lambda a: tool_product_rules(a["binary"], a.get("number"), a.get("rules"),
+                                                a.get("timeout", 300)),
+    },
+    {
+        "name": "qet_generate_from_config",
+        "description": "The configurator (after EPLAN EEC Pro): draw a plan from a table (.xlsx or .csv, "
+                       "one row per object: columns Objekt, Typical, optional BMK, Anlage, Ort, Blatt and "
+                       "the values of the function template, e.g. P_kW, TEXT). Each typical chooses its "
+                       "variant by its conditions (Antrieb: above 5.5 kW star-delta, else direct start), its "
+                       "formulas pick the breaker from a data-sheet table, device tags and PLC channels are "
+                       "counted on. Writes folios with cross references, a PLC overview whose modules the "
+                       "channels are linked to, the order list, terminal plan and cable list. Run again on "
+                       "the same output after the table changed: unchanged objects keep their folios, "
+                       "changed ones are drawn again, a folio changed by hand is kept and reported as a "
+                       "conflict (exit 3) unless overwrite. Returns the report.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "binary": {"type": "string", "description": "the qelectrotech executable; leave it out to use the one this server is configured with"},
+                "table": {"type": "string", "description": "the configuration table (.xlsx first sheet, or .csv with ; , or tab)"},
+                "output": {"type": "string", "description": "the project (.qet) to make or to generate again"},
+                "overwrite": {"type": "boolean", "default": False, "description": "also replace folios changed by hand"},
+                "timeout": {"type": "integer", "default": 600},
+            },
+            "required": ["table", "output"],
+        },
+        "handler": lambda a: tool_generate_from_config(a["binary"], a["table"], a["output"],
+                                                       a.get("overwrite", False), a.get("timeout", 600)),
     },
     {
         "name": "qet_simulate_reference",
@@ -6849,6 +7018,9 @@ _DATA_PATHS = {
     "qet_elements":       {"read": ("path",)},
     "qet_items":          {"read": ("path",)},
     "qet_conductors":     {"read": ("path",)},
+    "qet_folio_text":     {"read": ("path",)},
+    "qet_folio_text_check": {"read": ("path",)},
+    "qet_folio_text_apply": {"read": ("project",), "write": ("output",)},
     "qet_diff":           {"read": ("before", "after")},
     "qet_scan":           {"read": ("directory",)},
     "qet_element_info":   {"read": ("path",)},
@@ -6860,6 +7032,8 @@ _DATA_PATHS = {
     "qet_export":        {"read": ("project",), "write": ("output",)},
     "qet_simulate":       {"read": ("project",), "write": ("csv", "png_dir", "meta")},
     "qet_simulate_reference": {"read": ("reference_dir",)},
+    "qet_generate_from_config": {"read": ("table",), "write": ("output",)},
+    "qet_product_rules": {"read": ("rules",)},
     "qet_fluidsim_import": {"read": ("circuit",), "write": ("output",)},
     "qet_edit":           {"read": ("project",), "write": ("output",)},
     "qet_query":          {"read": ("project",)},
@@ -6888,10 +7062,10 @@ _DATA_PATHS = {
 }
 
 # Tools that launch QElectroTech, and so take "binary" and "elements_dir".
-_LAUNCHES_QET = {"qet_simulate", "qet_simulate_reference", "qet_fluidsim_import", "qet_export", "qet_edit", "qet_query", "qet_continuity",
+_LAUNCHES_QET = {"qet_generate_from_config", "qet_product_rules", "qet_simulate", "qet_simulate_reference", "qet_fluidsim_import", "qet_export", "qet_edit", "qet_query", "qet_continuity",
                  "qet_check", "qet_plan_check", "qet_layout_check", "qet_project_new", "qet_script_api",
                  "qet_script_test", "qet_recording_check", "qet_live_layout_check",
-                 "qet_dataportal_import"}
+                 "qet_dataportal_import", "qet_folio_text_apply"}
 
 # Tools that launch QElectroTech only when given this argument.
 _LAUNCHES_QET_WITH = {"qet_script_install": "test_project"}

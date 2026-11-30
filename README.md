@@ -143,6 +143,31 @@
 > - Script API `listTemplates()`, `templateInfo()`, `insertTemplate(folio, template, values, x, y)`,
 >   `saveTemplate(folio, name, options)`; MCP: `qet_edit` operations `insert_template` and `save_template`.
 >
+> **Configurator** (a plan from a table, after EPLAN EEC Pro; concept in [docs/konfigurator.md](docs/konfigurator.md))
+> - Menu *Project > Generate plan from configuration…*: an Excel or CSV table with one row per object (columns
+>   `Objekt`, `Typical`, optionally `BMK`, `Anlage`, `Ort`, `Blatt` and the template's values such as `P_kW`, `TEXT`)
+>   becomes a plan: schematic folios in table order (small objects share a folio), a PLC overview with generic
+>   16-channel modules linked to the channels in the circuits (cross references both ways), and the order list,
+>   terminal plan and cable list as list folios.
+> - Typicals are function templates with **variants and conditions** (`<variant when="P_kW > 5.5" …>`): the typical
+>   *Antrieb* takes star-delta above 5.5 kW, direct start otherwise. **Formulas** (`<formula>`) compute values from
+>   values and tables: the motor starter protector comes from Siemens' SIRIUS selection guide
+>   (`funktionsvorlagen/Tabellen/siemens_3RV2_direktstart.csv`, by nameplate current `I_N` or by power). Tables
+>   may be CSV files beside the template.
+> - **Counters:** device tags to the next free one, PLC addresses with the new parameter kind
+>   `kind="address" io="DQ" count="3"` to the next free channel; `{ADR+1}` counts channels (`%Q0.7` + 1 = `%Q1.0`).
+> - **Generate again** from a changed table into the same project: unchanged objects keep their folio, changed ones
+>   are drawn again with the same tags and addresses. A folio changed by hand since is never overwritten silently: it
+>   stays, the new one follows with "[new]" and the report lists every change (only *Overwrite* / `--overwrite`
+>   replaces it). The old file stays as `<name>.vor-konfigurator.qet`.
+> - **Product number** as a second input: column `Produkt` with e.g. `MS-400-7K5-D`; a rules file
+>   `<family>.product.json` splits it into segments, each code a value set, rules choose template and variant.
+>   Unknown codes are errors, never guessed. `--check-product-rules` checks the templates against the rules (every
+>   number allowed, gaps by severity), `--decode-product <number>` shows the result; MCP `qet_product_rules`.
+> - CLI `--generate-from-config <table.xlsx|csv> <project.qet> [--overwrite] [--json]` (exit 3 on conflicts),
+>   MCP tool `qet_generate_from_config`. Example: `examples/konfigurator/maschine.csv`; test:
+>   `python tools/konfigurator/test_konfigurator.py`.
+>
 > **Cables**
 > - Menu Project > *Cable list (choose types)…*: every cable of the project with type, cores, colours, plant,
 >   location and folios; *Choose type…* changes the type in one undo step.
@@ -357,6 +382,28 @@
 > project database, script buttons, a live mode on the open project, the simulation (`qet_simulate`,
 > `qet_simulate_reference`) and the FluidSIM import (`qet_fluidsim_import`). Set it up and see every tool in
 > [misc/qet-mcp/README.md](misc/qet-mcp/README.md).
+>
+> **Cross-references, wire numbers, PLC addresses, network (compared with OpenWiring)**
+> - Comparison list (German): [docs/vergleich-openwiring.md](docs/vergleich-openwiring.md).
+> - Star folio report: one report linked to every free report of its name on other folios (+24V going out to many
+>   folios); its cross-reference names all their positions. Link editor *Star*, `qet.setReportStar()`.
+> - Pair cross-reference (EPLAN "Paarquerverweis"): a contact shown once more on another folio as a drawing only;
+>   it follows the contact's label and terminals, the contact mirror leaves it out, the two point at each other.
+>   `qet.addPairRepresentation()`.
+> - One-click fixes in the Check panel (*Fix*): link a folio report or make it a star, link a contact to its coil,
+>   give a label, renumber a wire number given twice, delete an orphaned pair cross-reference.
+>   `qet.checkFixes()`, `qet.applyCheckFix()`.
+> - Wire numbers by pattern (*Project > Wire numbers by pattern...*): `{seite}.{n:2}` (`{page}` too), column, row,
+>   cabinet, plant, letters `{n:A}`; counter per folio, cabinet or project; reserve per folio; by columns or rows;
+>   fixed or recalculated. `qet.setWireNumberPattern()`, `qet.numberWires()`.
+> - PLC address formats per station: Siemens (I0.0, German E0.0), IEC/CODESYS, Omron, Beckhoff TwinCAT (`AT %I*`),
+>   IO-Link ports, "analog first" (WAGO). `qet.setPlcStation()`, `qet.assignPlcAddresses()`.
+> - Network addresses (*Project > Network addresses...*): every network device with its problems, free IP addresses
+>   from the project's IP networks, PROFINET names from location and label, CSV.
+> - Wiring list of the cabinet layout: each wire in wiring order with cross-section, ferrule, cut length
+>   (`qet.exportPanelWireList()`).
+> - QET-Text v1 for AI agents: a folio as text; MCP `qet_folio_text`, `qet_folio_text_check`, `qet_folio_text_apply`.
+> - Import from a vector PDF of another CAD (SEE Electrical, ...): `tools/pdf_import/pdf_projekt.py`, all pages.
 >
 > **For AI assistants**: skills in `.claude/skills/` (Claude Code loads them in a clone; other tools: read the
 > `SKILL.md`, it points to its sub files):

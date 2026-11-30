@@ -150,6 +150,31 @@ Funktionsvorlage einfügen – mit Artikeldaten, Klemmen, Kabel und Verknüpfung
   wählen (Ventilstecker, eigener 3-Leiter-Sensor), damit ein Kabel alle Adern auf einer Linie kreuzt. Anschlussbelegung
   des Symbols vorher prüfen (Ventilstecker: +, −, PE).
 
+
+## Konfigurator (Plan aus einer Tabelle, nach EEC Pro)
+
+Ab Fork 1.69.0, Konzept `docs/konfigurator.md`. Für Maschinen aus wiederkehrenden Objekten
+(Antriebe, Ventile, Sensoren) nicht Blatt für Blatt zeichnen, sondern eine Tabelle anlegen und erzeugen:
+- Tabelle (xlsx erstes Blatt oder CSV `;`): `Objekt;Typical;Anlage;Ort;P_kW;TEXT` …, eine Zeile je Objekt.
+  `Typical` = Funktionsvorlage („Antrieb“, „Ventil“, „Sensor“ aus `funktionsvorlagen/Typicals`, oder jede andere).
+  `BMK` und SPS-Adressen nicht eintragen: sie werden gezählt und bleiben beim Neuerzeugen stabil.
+- Erzeugen: Menü *Projekt > Plan aus Konfiguration erzeugen…*, CLI `--generate-from-config <tabelle> <ziel.qet>
+  [--overwrite] [--json]` oder MCP `qet_generate_from_config`. Danach `qet_layout_check` und PDF ansehen.
+- Neu erzeugen nach Tabellenänderung in dasselbe Ziel: Unverändertes bleibt, Geändertes wird neu gezeichnet.
+  Exit 3 = Konflikt: ein Blatt war von Hand geändert, es bleibt, das neue folgt mit „[new]“. Handänderung in die
+  Tabelle bzw. Vorlage übernehmen, altes Blatt löschen – oder `--overwrite`. Nie still überschreiben.
+- Eigene Typicals: `.qetmak` mit `<variant when="P_kW &gt; 5.5" template="../Motoren/…"/>` (erste passende gilt),
+  `<formula name="QA_ART" expr="lookup('3RV2'; I_N; 'QA_ART')"/>`, `<table name="…" file="../Tabellen/….csv"
+  key="…"/>` (Tabellenwerte nur aus Datenblatt/Norm, Spalte `Quelle`), Adressparameter
+  `kind="address" io="DQ" count="3"`. `{ADR+1}` zählt Kanäle (`%Q0.7` + 1 = `%Q1.0`).
+- Produktnummer statt Einzelwerten: Spalte `Produkt` (z. B. `MS-400-7K5-D`), Regeln in `<Familie>.product.json`
+  im Vorlagenordner (Segmente, Codes als Wertesätze, Regeln -> Vorlage/Variante). Neue Familie: Regeldatei anlegen,
+  dann `--check-product-rules` bzw. MCP `qet_product_rules` bis ohne Fehler; Nummer prüfen mit `--decode-product`.
+  Unbekannte Codes nie raten – Regel ergänzen.
+- SPS: Der Generator legt allgemeine DI/DQ-Module zu 16 Kanälen auf die SPS-Übersicht und verknüpft die Kanäle.
+  Soll eine bestimmte Station (Herstellermakro) her: deren Module vorher auf ein Blatt des Ziels legen – Kanäle mit
+  passender Adresse werden mit ihnen verknüpft (Hausstil: Station/Fabrikat nur nach Rückfrage tauschen).
+
 ## Gelernt (fortschreiben)
 
 - 23.11.2026, Plan prüfen: Nach dem Zeichnen `--check-project <plan.qet> bericht.json` (oder MCP `qet_plan_check`, im Programm Projekt > *Projekt prüfen*, ein Panel für alle Prüfungen) laufen lassen und alle Fehler beheben; Warnungen ansehen. Klemmen nur dann ohne Warnung, wenn sie in einer Klemmleiste stehen (`add_terminal_strip` + `add_to_strip`), Geräte brauchen `manufacturer_reference`, SPS-Kanäle eine Karte mit Adresse (`link_plc_io`). Rückgabewert 3 = Fehler gefunden.
@@ -251,6 +276,23 @@ Funktionsvorlage einfügen – mit Artikeldaten, Klemmen, Kabel und Verknüpfung
     Punkt über das unsichtbare „Ecke (Plan)“ (Anschlüsse N/W/E/S wie `bod`). Punkte nur dort, wo
     auch das Original einen Punkt hat. Vor jedem Blatt im Original nachsehen, welche Art es ist.
   - Fehler, die beim Vergleich auffallen, sofort ausbessern statt sie nur zu melden.
+  - **Ganzer Plan aus einem fremden Vektor-PDF** (SEE Electrical, WSCAD, EPLAN …): `tools/pdf_import/pdf_projekt.py
+    plan.pdf --nur-analyse` zeigt die erkannte Leiterstärke und die Seitenarten (Deckblatt/Listen werden übersprungen),
+    `--ziel SAMMLUNG --ordner Import/Plan --aus OUT` schreibt je Schaltplanseite das JSON von `pdf_blatt.py` (dazu
+    Blattnummer, Titel, Ort, Leiterfarbe nach IEC 60757, Drahtnummer, BMK) und `projekt.json` mit gepaarten
+    Unterbrechungspunkten. Ob ein Bauteil Spule oder Kontakt ist, weiß die Grafik nicht: Verknüpfungen danach setzen.
+  - **Blatt als Text** (QET-Text v1): `qet_folio_text` gibt ein Blatt zeilenweise aus (`bauteil -K1 typ=… @x,y uuid=…`,
+    `leiter -S1:14 -K1:A1 nummer=3.01 farbe=BU`), `qet_folio_text_check` prüft einen geänderten Text mit Zeilennummern,
+    `qet_folio_text_apply` ersetzt das Blatt (Bauteile mit uuid bleiben, Fehlendes wird gelöscht) oder hängt eines an.
+    Für Änderungen an ganzen Blättern meist schneller als einzelne qet_edit-Operationen.
+  - **Drahtnummern nach Muster** statt QET-Nummerierungsbausteinen: `qet.setWireNumberPattern({pattern:
+    "{seite}.{n:2}", scope: "folio"|"cabinet"|"project", reserve: 3, order: "columns"|"rows", mode:
+    "fixed"|"recalculate", active: true})`, dann `qet.numberWires()`; doppelte Nummern im Prüfpanel mit *Beheben*.
+  - **SPS-Adressen je Station**: Elementinfo `plc_station` an den Modulen, `qet.setPlcStation("PLC1", {format:
+    "siemens_de"|"siemens"|"iec"|"omron"|"twincat", order: "analog_first"})`, `qet.assignPlcAddresses(true)`;
+    IO-Link-Port als Adresse `IOL:2/2` (Bytes ein/aus) eintragen.
+  - **Netzwerk**: `qet.setIpNetworks("Maschine = 10.0.0.0/24, gw 10.0.0.1, from 10")`, `qet.assignIpAddresses()`,
+    `qet.assignProfinetNames()`; Tabelle unter *Projekt > Netzwerkadressen …*.
   - **Ganze Blätter automatisch** (ab Blatt 36): `tools/symbole/pdf_blatt.py` im Fork setzt ein EPLAN-PDF-Blatt
     komplett um – Leitungen (waagerecht/senkrecht, Leiterstärke, freie Enden ausgeschlossen, Kästen erkannt)
     werden echte Leiter, Ecken/Abzweige Knoten (unsichtbare „Ecke“), zusammenhängende Grafik wird je ein Bauteil

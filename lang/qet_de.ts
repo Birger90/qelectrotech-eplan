@@ -3291,6 +3291,28 @@ Möchten Sie diese ebenfalls neu nummerieren?</numerusform>
         <source>Switch this check on for this project</source>
         <translation>Diese Prüfung für dieses Projekt einschalten</translation>
     </message>
+    <message>
+        <source>%1
+Fix: %2</source>
+        <translation>%1
+Beheben: %2</translation>
+    </message>
+    <message>
+        <source>Choose a finding that can be put right in one click (shown in bold)</source>
+        <translation>Einen Befund wählen, der sich mit einem Klick beheben lässt (fett dargestellt)</translation>
+    </message>
+    <message>
+        <source>Done: %1. %2</source>
+        <translation>Erledigt: %1. %2</translation>
+    </message>
+    <message>
+        <source>Fix</source>
+        <translation>Beheben</translation>
+    </message>
+    <message>
+        <source>Fix: %1</source>
+        <translation>Beheben: %1</translation>
+    </message>
 </context>
 <context>
     <name>ClickableImageLabel</name>
@@ -11208,6 +11230,50 @@ Texte und Zahlen sind ebenso erlaubt.</translation>
         <source>The file %1 cannot be written.</source>
         <translation>Die Datei %1 kann nicht geschrieben werden.</translation>
     </message>
+    <message>
+        <source>Formula %1 of %2: %3</source>
+        <translation>Formel %1 von %2: %3</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>%1: %2 = %3 is below the range of the row picked (%4 ... %5).</source>
+        <translation>%1: %2 = %3 liegt unter dem Bereich der gewählten Zeile (%4 ... %5).</translation>
+    </message>
+    <message>
+        <source>The table %1 has no column %2.</source>
+        <translation>Die Tabelle %1 hat keine Spalte %2.</translation>
+    </message>
+    <message>
+        <source>The template %1 has no table %2.</source>
+        <translation>Die Vorlage %1 hat keine Tabelle %2.</translation>
+    </message>
+    <message>
+        <source>The variants of %1 go deeper than eight levels.</source>
+        <translation>Die Varianten von %1 gehen tiefer als acht Stufen.</translation>
+    </message>
+    <message>
+        <source>Condition of the variant %1 of %2: %3</source>
+        <translation>Bedingung der Variante %1 von %2: %3</translation>
+    </message>
+    <message>
+        <source>No variant of %1 fits.</source>
+        <translation>Keine Variante von %1 passt.</translation>
+    </message>
+    <message>
+        <source>The variant %1 of %2 names no template.</source>
+        <translation>Die Variante %1 von %2 nennt keine Vorlage.</translation>
+    </message>
+    <message>
+        <source>The variant %1 of %2 names %3, which is no template.</source>
+        <translation>Die Variante %1 von %2 nennt %3, das ist keine Vorlage.</translation>
+    </message>
+    <message>
+        <source>The variants of %1 lead back to %2.</source>
+        <translation>Die Varianten von %1 führen zurück zu %2.</translation>
+    </message>
 </context>
 <context>
     <name>FunctionTemplateDock</name>
@@ -14082,6 +14148,34 @@ Bringen Sie sie zuerst auf eine Klemmleiste.</translation>
     <message>
         <source>Unlink</source>
         <translation>Trennen</translation>
+    </message>
+    <message>
+        <source>Draw this contact once more on another folio, as a drawing only: it follows the label and terminals of this contact, and the two point at each other</source>
+        <translation>Diesen Kontakt auf einem anderen Blatt noch einmal zeichnen, nur als Darstellung: sie folgt BMK und Anschlüssen dieses Kontakts, und beide verweisen aufeinander</translation>
+    </message>
+    <message>
+        <source>Folio to show the contact on:</source>
+        <translation>Blatt, auf dem der Kontakt dargestellt wird:</translation>
+    </message>
+    <message>
+        <source>Go to the real contact (this is its pair cross-reference)</source>
+        <translation>Zum echten Kontakt (dies ist sein Paarquerverweis)</translation>
+    </message>
+    <message>
+        <source>One source going out to many folios, a +24V say: the report is linked to every free report of the other kind with its name and shows all their positions.</source>
+        <translation>Eine Quelle auf viele Blätter, etwa +24V: der Unterbrechungspunkt wird mit allen freien gleichnamigen Gegenstücken verbunden und zeigt alle ihre Positionen.</translation>
+    </message>
+    <message>
+        <source>Pair cross-reference</source>
+        <translation>Paarquerverweis</translation>
+    </message>
+    <message>
+        <source>Show as pair cross-reference...</source>
+        <translation>Als Paarquerverweis darstellen …</translation>
+    </message>
+    <message>
+        <source>Star: link every report of this name on the other folios</source>
+        <translation>Stern: alle gleichnamigen Unterbrechungspunkte der anderen Blätter verbinden</translation>
     </message>
 </context>
 <context>
@@ -19927,6 +20021,14 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         <source>Supply of the socket-outlet not followed back to a protective device: an RCD of at most 30 mA in front is not checked (IEC 60364-4-41 411.3.3)</source>
         <translation>Angabe fehlt: Zuleitung der Steckdose nicht bis zu einem Schutzorgan verfolgt, ein FI mit höchstens 30 mA davor ist nicht geprüft (IEC 60364-4-41 411.3.3)</translation>
     </message>
+    <message>
+        <source>Pair cross-reference whose contact is gone</source>
+        <translation>Paarquerverweis, dessen Kontakt fehlt</translation>
+    </message>
+    <message>
+        <source>Pair cross-reference with wires: it is a drawing only, wire the real contact</source>
+        <translation>Paarquerverweis mit Leitern: er ist nur Darstellung, den echten Kontakt verdrahten</translation>
+    </message>
 </context>
 <context>
     <name>ProjectDBModel</name>
@@ -24249,6 +24351,14 @@ Hier ist das Projekt ab sofort nur zum Lesen offen. Eigene Änderungen sichern S
     <message>
         <source>From a manufacturer macro package (ZIP)…</source>
         <translation>Aus einem Hersteller-Makropaket (ZIP)…</translation>
+    </message>
+    <message>
+        <source>Generate plan from configuration...</source>
+        <translation>Plan aus Konfiguration erzeugen…</translation>
+    </message>
+    <message>
+        <source>Draw a plan from a table of drives, valves and sensors with their function templates</source>
+        <translation>Einen Plan aus einer Tabelle von Antrieben, Ventilen und Sensoren mit ihren Funktionsvorlagen zeichnen</translation>
     </message>
 </context>
 <context>
@@ -37982,6 +38092,846 @@ die Variable &quot;volta&quot; kombiniert mit dem Wert &quot;1745&quot; lässt i
 %2</source>
         <translation>%1 konnte nicht umgewandelt werden:
 %2</translation>
+    </message>
+</context>
+<context>
+    <name>CheckFixes</name>
+    <message>
+        <source>Delete the pair cross-reference</source>
+        <translation>Paarquerverweis löschen</translation>
+    </message>
+    <message>
+        <source>Give it number %1 of %2</source>
+        <translation>Nummer %1 aus %2 vergeben</translation>
+    </message>
+    <message>
+        <source>Give it the label %1</source>
+        <translation>BMK %1 vergeben</translation>
+    </message>
+    <message>
+        <source>Link to %1 on folio %2</source>
+        <translation>Mit %1 auf Blatt %2 verbinden</translation>
+    </message>
+    <message>
+        <source>Link to the star %1 on folio %2</source>
+        <translation>Am Stern %1 auf Blatt %2 anschließen</translation>
+    </message>
+    <message numerus="yes">
+        <source>Make %1 on folio %2 a star (links %n more report(s))</source>
+        <translation>
+            <numerusform>%1 auf Blatt %2 zum Stern machen (verbindet %n weiteren Unterbrechungspunkt)</numerusform>
+            <numerusform>%1 auf Blatt %2 zum Stern machen (verbindet %n weitere Unterbrechungspunkte)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Make it a star: link the %n report(s) %1 on the other folios</source>
+        <translation>
+            <numerusform>Zum Stern machen: den %n Unterbrechungspunkt %1 der anderen Blätter verbinden</numerusform>
+            <numerusform>Zum Stern machen: die %n Unterbrechungspunkte %1 der anderen Blätter verbinden</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>New number for the other wire(s): %1</source>
+        <translation>Neue Nummer für die anderen Leiter: %1</translation>
+    </message>
+</context>
+<context>
+    <name>NetworkAddressDialog</name>
+    <message>
+        <source>A free address of its network for each device with an IP field and none</source>
+        <translation>Eine freie Adresse seines Netzes für jedes Gerät mit IP-Feld ohne Adresse</translation>
+    </message>
+    <message>
+        <source>A name from location and label (+Q1 -2A1: q1-2a1) for each device with a PROFINET field and none; names already written stay</source>
+        <translation>Ein Name aus Ort und BMK (+Q1 -2A1: q1-2a1) für jedes Gerät mit PROFINET-Feld ohne Namen; vorhandene Namen bleiben</translation>
+    </message>
+    <message>
+        <source>Assign IP addresses</source>
+        <translation>IP-Adressen vergeben</translation>
+    </message>
+    <message>
+        <source>Automatic PROFINET names</source>
+        <translation>PROFINET-Namen automatisch</translation>
+    </message>
+    <message>
+        <source>CSV (*.csv)</source>
+        <translation>CSV (*.csv)</translation>
+    </message>
+    <message>
+        <source>Diagram editors</source>
+        <translation>Schaltplaneditoren</translation>
+    </message>
+    <message>
+        <source>Every device with a network address: IP, subnet, PROFINET name, the problems; give IP addresses and PROFINET names, export as CSV</source>
+        <translation>Alle Geräte mit Netzwerkadresse: IP, Subnetz, PROFINET-Name, Probleme; IP-Adressen und PROFINET-Namen vergeben, als CSV ausgeben</translation>
+    </message>
+    <message>
+        <source>Export CSV...</source>
+        <translation>CSV exportieren …</translation>
+    </message>
+    <message>
+        <source>Export network addresses</source>
+        <translation>Netzwerkadressen exportieren</translation>
+    </message>
+    <message>
+        <source>Folio</source>
+        <translation>Blatt</translation>
+    </message>
+    <message>
+        <source>Give an IP network first.</source>
+        <translation>Zuerst ein IP-Netz angeben.</translation>
+    </message>
+    <message>
+        <source>IP address</source>
+        <translation>IP-Adresse</translation>
+    </message>
+    <message>
+        <source>IP networks:</source>
+        <translation>IP-Netze:</translation>
+    </message>
+    <message>
+        <source>Label</source>
+        <translation>BMK</translation>
+    </message>
+    <message>
+        <source>Location</source>
+        <translation>Ort</translation>
+    </message>
+    <message>
+        <source>Machine = 10.0.0.0/24, gw 10.0.0.1, from 10; ...</source>
+        <translation>Maschine = 10.0.0.0/24, gw 10.0.0.1, ab 10; …</translation>
+    </message>
+    <message>
+        <source>Network</source>
+        <translation>Netz</translation>
+    </message>
+    <message>
+        <source>Network addresses</source>
+        <translation>Netzwerkadressen</translation>
+    </message>
+    <message>
+        <source>Network addresses...</source>
+        <translation>Netzwerkadressen …</translation>
+    </message>
+    <message>
+        <source>One or more networks, apart by ;: name = address/prefix, the gateway and the first host to give. A device takes the network its information network_name names, else the first.</source>
+        <translation>Ein oder mehrere Netze, getrennt durch ;: Name = Adresse/Präfix, Gateway und erster zu vergebender Host. Ein Gerät nimmt das Netz aus seiner Information network_name, sonst das erste.</translation>
+    </message>
+    <message>
+        <source>PLC station</source>
+        <translation>SPS-Station</translation>
+    </message>
+    <message>
+        <source>PROFINET name / address</source>
+        <translation>PROFINET-Name / Adresse</translation>
+    </message>
+    <message>
+        <source>Problems</source>
+        <translation>Probleme</translation>
+    </message>
+    <message>
+        <source>Subnet mask</source>
+        <translation>Subnetzmaske</translation>
+    </message>
+</context>
+<context>
+    <name>NetworkAddresses</name>
+    <message>
+        <source>Assign IP addresses</source>
+        <translation>IP-Adressen vergeben</translation>
+    </message>
+    <message>
+        <source>Edit network address</source>
+        <translation>Netzwerkadresse ändern</translation>
+    </message>
+    <message>
+        <source>IP address not valid</source>
+        <translation>IP-Adresse ungültig</translation>
+    </message>
+    <message numerus="yes">
+        <source>IP address used %n times</source>
+        <translation>
+            <numerusform>IP-Adresse %n-mal vergeben</numerusform>
+            <numerusform>IP-Adresse %n-mal vergeben</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>PROFINET name %1</source>
+        <translation>PROFINET-Name %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>PROFINET name used %n times</source>
+        <translation>
+            <numerusform>PROFINET-Name %n-mal vergeben</numerusform>
+            <numerusform>PROFINET-Name %n-mal vergeben</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>PROFINET names from the labels</source>
+        <translation>PROFINET-Namen aus den BMK</translation>
+    </message>
+    <message>
+        <source>begins like a port name (port-xyz)</source>
+        <translation>beginnt wie ein Portname (port-xyz)</translation>
+    </message>
+    <message>
+        <source>has a part beginning or ending with -</source>
+        <translation>hat einen Teil, der mit - beginnt oder endet</translation>
+    </message>
+    <message>
+        <source>has a part longer than 63 characters</source>
+        <translation>hat einen Teil mit mehr als 63 Zeichen</translation>
+    </message>
+    <message>
+        <source>has an empty part between dots</source>
+        <translation>hat einen leeren Teil zwischen Punkten</translation>
+    </message>
+    <message>
+        <source>has the form of an IP address</source>
+        <translation>hat die Form einer IP-Adresse</translation>
+    </message>
+    <message>
+        <source>holds &quot;%1&quot;: only a-z, 0-9, - and . are allowed</source>
+        <translation>enthält „%1“: erlaubt sind nur a-z, 0-9, - und .</translation>
+    </message>
+    <message>
+        <source>is empty</source>
+        <translation>ist leer</translation>
+    </message>
+    <message>
+        <source>is longer than 240 characters</source>
+        <translation>ist länger als 240 Zeichen</translation>
+    </message>
+    <message>
+        <source>network or broadcast address</source>
+        <translation>Netz- oder Broadcastadresse</translation>
+    </message>
+    <message>
+        <source>outside network %1</source>
+        <translation>außerhalb von Netz %1</translation>
+    </message>
+</context>
+<context>
+    <name>PairRepresentation</name>
+    <message>
+        <source>Link the contact to its coil or main function first</source>
+        <translation>Zuerst den Kontakt mit seiner Spule bzw. Hauptfunktion verbinden</translation>
+    </message>
+    <message>
+        <source>No contact or no folio</source>
+        <translation>Kein Kontakt oder kein Blatt</translation>
+    </message>
+    <message>
+        <source>Only a contact can be shown as a pair cross-reference</source>
+        <translation>Nur ein Kontakt kann als Paarquerverweis dargestellt werden</translation>
+    </message>
+    <message>
+        <source>Pair cross-reference of %1</source>
+        <translation>Paarquerverweis von %1</translation>
+    </message>
+    <message>
+        <source>The project is read-only</source>
+        <translation>Das Projekt ist schreibgeschützt</translation>
+    </message>
+    <message>
+        <source>The symbol of the contact cannot be built</source>
+        <translation>Das Symbol des Kontakts lässt sich nicht erzeugen</translation>
+    </message>
+</context>
+<context>
+    <name>PlcAddressing</name>
+    <message>
+        <source>Assign PLC addresses</source>
+        <translation>SPS-Adressen vergeben</translation>
+    </message>
+    <message>
+        <source>Beckhoff TwinCAT (%I*, %Q*: linked in TwinCAT)</source>
+        <translation>Beckhoff TwinCAT (%I*, %Q*: in TwinCAT verknüpft)</translation>
+    </message>
+    <message>
+        <source>IEC 61131-3 / CODESYS (%IX0.0, %QX0.0, %IW, %QW)</source>
+        <translation>IEC 61131-3 / CODESYS (%IX0.0, %QX0.0, %IW, %QW)</translation>
+    </message>
+    <message>
+        <source>Omron CJ/CP (0.00, 100.00, 2000, 2100)</source>
+        <translation>Omron CJ/CP (0.00, 100.00, 2000, 2100)</translation>
+    </message>
+    <message>
+        <source>Siemens TIA (I0.0, Q0.0, IW, QW)</source>
+        <translation>Siemens TIA, international (I0.0, Q0.0, IW, QW)</translation>
+    </message>
+    <message>
+        <source>Siemens, German mnemonics (E0.0, A0.0, EW, AW)</source>
+        <translation>Siemens, deutsche Mnemonik (E0.0, A0.0, EW, AW)</translation>
+    </message>
+</context>
+<context>
+    <name>ReportStar</name>
+    <message>
+        <source>Folio report with one partner</source>
+        <translation>Unterbrechungspunkt mit einem Gegenstück</translation>
+    </message>
+    <message>
+        <source>Star folio report</source>
+        <translation>Stern-Unterbrechungspunkt</translation>
+    </message>
+</context>
+<context>
+    <name>WireNumberPattern</name>
+    <message>
+        <source>Number wires by pattern</source>
+        <translation>Drähte nach Muster nummerieren</translation>
+    </message>
+    <message>
+        <source>The pattern needs the counter {n}</source>
+        <translation>Das Muster braucht den Zähler {n}</translation>
+    </message>
+    <message>
+        <source>Unknown field %1</source>
+        <translation>Unbekanntes Feld %1</translation>
+    </message>
+</context>
+<context>
+    <name>WireNumberPatternDialog</name>
+    <message>
+        <source>(none)</source>
+        <translation>(keine)</translation>
+    </message>
+    <message>
+        <source>By columns (left to right)</source>
+        <translation>Nach Spalten (von links nach rechts)</translation>
+    </message>
+    <message>
+        <source>By rows (top down)</source>
+        <translation>Nach Zeilen (von oben nach unten)</translation>
+    </message>
+    <message>
+        <source>Counter:</source>
+        <translation>Zähler:</translation>
+    </message>
+    <message>
+        <source>Diagram editors</source>
+        <translation>Schaltplaneditoren</translation>
+    </message>
+    <message>
+        <source>Every wire already has its number</source>
+        <translation>Jeder Leiter hat schon seine Nummer</translation>
+    </message>
+    <message>
+        <source>First number:</source>
+        <translation>Erste Nummer:</translation>
+    </message>
+    <message>
+        <source>Fixed: numbers stay, new wires take the first free one</source>
+        <translation>Gesperrt: Nummern bleiben, neue Leiter nehmen die erste freie</translation>
+    </message>
+    <message>
+        <source>New</source>
+        <translation>Neu</translation>
+    </message>
+    <message>
+        <source>New wires take their number from the pattern</source>
+        <translation>Neue Leiter erhalten ihre Nummer aus dem Muster</translation>
+    </message>
+    <message>
+        <source>Now</source>
+        <translation>Jetzt</translation>
+    </message>
+    <message>
+        <source>Number the wires by a pattern like {seite}.{n:2}: counter per folio, cabinet or project, reserve per folio, by columns or rows</source>
+        <translation>Drähte nach einem Muster wie {seite}.{n:2} nummerieren: Zähler je Blatt, Schrank oder Projekt, Reserve je Blatt, nach Spalten oder Zeilen</translation>
+    </message>
+    <message>
+        <source>Number wires now</source>
+        <translation>Jetzt nummerieren</translation>
+    </message>
+    <message>
+        <source>Numbering:</source>
+        <translation>Nummerierung:</translation>
+    </message>
+    <message>
+        <source>Numbers left free after each folio, for wires drawn later; the next folios keep their numbers</source>
+        <translation>Nummern, die nach jedem Blatt frei bleiben, für später gezeichnete Leiter; die folgenden Blätter behalten ihre Nummern</translation>
+    </message>
+    <message>
+        <source>Numbers typed by hand (L1, +24V) and frozen wires stay in both</source>
+        <translation>Von Hand geschriebene Nummern (L1, +24V) und eingefrorene Leiter bleiben in beiden Fällen</translation>
+    </message>
+    <message>
+        <source>One counter for the project</source>
+        <translation>Ein Zähler für das Projekt</translation>
+    </message>
+    <message>
+        <source>Order on the folio:</source>
+        <translation>Reihenfolge auf dem Blatt:</translation>
+    </message>
+    <message>
+        <source>Pattern:</source>
+        <translation>Muster:</translation>
+    </message>
+    <message>
+        <source>Recalculate: number every wire anew, in order</source>
+        <translation>Mitlaufend: alle Leiter der Reihe nach neu nummerieren</translation>
+    </message>
+    <message>
+        <source>Reserve per folio:</source>
+        <translation>Reserve je Blatt:</translation>
+    </message>
+    <message>
+        <source>Starts again in each cabinet (+)</source>
+        <translation>Beginnt in jedem Schrank (+) neu</translation>
+    </message>
+    <message>
+        <source>Starts again on each folio</source>
+        <translation>Beginnt auf jedem Blatt neu</translation>
+    </message>
+    <message>
+        <source>Wire numbers by pattern</source>
+        <translation>Drahtnummern nach Muster</translation>
+    </message>
+    <message>
+        <source>Wire numbers by pattern...</source>
+        <translation>Drahtnummern nach Muster …</translation>
+    </message>
+    <message>
+        <source>{seite} folio, {spalte} column, {zeile} row, {schrank} location (+), {anlage} plant (=), {n} counter, {n:2} at least two digits, {n:A} letters A, B ... Z, AA</source>
+        <translation>{seite} Blatt, {spalte} Spalte, {zeile} Zeile, {schrank} Ort (+), {anlage} Anlage (=), {n} Zähler, {n:2} mindestens zwei Stellen, {n:A} Buchstaben A, B … Z, AA</translation>
+    </message>
+</context>
+<context>
+    <name>ConfigGenerator</name>
+    <message>
+        <source>The table %1 cannot be read.</source>
+        <translation>Die Tabelle %1 kann nicht gelesen werden.</translation>
+    </message>
+    <message>
+        <source>The workbook %1 cannot be read: %2</source>
+        <translation>Die Arbeitsmappe %1 kann nicht gelesen werden: %2</translation>
+    </message>
+    <message>
+        <source>The workbook %1 has no sheet.</source>
+        <translation>Die Arbeitsmappe %1 hat kein Tabellenblatt.</translation>
+    </message>
+    <message>
+        <source>The table %1 is empty.</source>
+        <translation>Die Tabelle %1 ist leer.</translation>
+    </message>
+    <message>
+        <source>The project %1 cannot be opened.</source>
+        <translation>Das Projekt %1 kann nicht geöffnet werden.</translation>
+    </message>
+    <message>
+        <source>The project as it was: %1</source>
+        <translation>Das Projekt, wie es vorher war: %1</translation>
+    </message>
+    <message>
+        <source>The project cannot be written: %1</source>
+        <translation>Das Projekt kann nicht geschrieben werden: %1</translation>
+    </message>
+    <message>
+        <source>There is no project to generate into.</source>
+        <translation>Es gibt kein Projekt, in das erzeugt werden kann.</translation>
+    </message>
+    <message>
+        <source>The project is read-only.</source>
+        <translation>Das Projekt ist schreibgeschützt.</translation>
+    </message>
+    <message>
+        <source>The project was not made by the configurator: its %1 folios stay as they are, the generated ones come after them.</source>
+        <translation>Das Projekt stammt nicht vom Konfigurator: seine %1 Blätter bleiben, wie sie sind, die erzeugten folgen dahinter.</translation>
+    </message>
+    <message>
+        <source>Row %1: no object name, left out.</source>
+        <translation>Zeile %1: kein Objektname, ausgelassen.</translation>
+    </message>
+    <message>
+        <source>Row %1: the object %2 is there twice, left out.</source>
+        <translation>Zeile %1: das Objekt %2 steht doppelt in der Tabelle, ausgelassen.</translation>
+    </message>
+    <message>
+        <source>Row %1 (%2): there is no function template %3, left out.</source>
+        <translation>Zeile %1 (%2): es gibt keine Funktionsvorlage %3, ausgelassen.</translation>
+    </message>
+    <message>
+        <source>Row %1 (%2): %3</source>
+        <translation>Zeile %1 (%2): %3</translation>
+    </message>
+    <message>
+        <source>Row %1 (%2): the column %3 is no value of %4, it is passed on as it is.</source>
+        <translation>Zeile %1 (%2): die Spalte %3 ist kein Wert von %4, sie wird unverändert weitergegeben.</translation>
+    </message>
+    <message>
+        <source>The table names no object to draw.</source>
+        <translation>Die Tabelle nennt kein Objekt, das gezeichnet werden kann.</translation>
+    </message>
+    <message>
+        <source>%1: analog channels (%2) are not counted by the configurator yet; give the address in the table.</source>
+        <translation>%1: Analogkanäle (%2) zählt der Konfigurator noch nicht; die Adresse in der Tabelle angeben.</translation>
+    </message>
+    <message>
+        <source>The PLC overview (folio %1) was changed by hand; modules are only added to it.</source>
+        <translation>Die SPS-Übersicht (Blatt %1) wurde von Hand geändert; es werden nur Module ergänzt.</translation>
+    </message>
+    <message>
+        <source>Folio %1 (%2) was changed by hand since it was generated; it is kept, the new one follows it with [new] in its title:</source>
+        <translation>Blatt %1 (%2) wurde seit dem Erzeugen von Hand geändert; es bleibt, das neue folgt mit [neu] im Titel:</translation>
+    </message>
+    <message>
+        <source>A generated folio of %1 was deleted by hand.</source>
+        <translation>Ein erzeugtes Blatt von %1 wurde von Hand gelöscht.</translation>
+    </message>
+    <message>
+        <source>Folio %1 is still there from an earlier conflict; delete it when its changes are taken over.</source>
+        <translation>Blatt %1 stammt noch aus einem früheren Konflikt; löschen, sobald seine Änderungen übernommen sind.</translation>
+    </message>
+    <message>
+        <source>Folio %1 (%2) is no longer generated but was changed by hand; it is kept.</source>
+        <translation>Blatt %1 (%2) wird nicht mehr erzeugt, wurde aber von Hand geändert; es bleibt.</translation>
+    </message>
+    <message>
+        <source>Digital input module, 16 channels (generic)</source>
+        <translation>Digitaleingabemodul, 16 Kanäle (allgemein)</translation>
+    </message>
+    <message>
+        <source>Digital output module, 16 channels (generic)</source>
+        <translation>Digitalausgabemodul, 16 Kanäle (allgemein)</translation>
+    </message>
+    <message>
+        <source>The PLC module %1 cannot be made.</source>
+        <translation>Das SPS-Modul %1 kann nicht angelegt werden.</translation>
+    </message>
+    <message>
+        <source>PLC overview</source>
+        <translation>SPS-Übersicht</translation>
+    </message>
+    <message>
+        <source>PLC module %1: %2 (%3 ... %4)</source>
+        <translation>SPS-Modul %1: %2 (%3 ... %4)</translation>
+    </message>
+    <message>
+        <source>No folio could be added.</source>
+        <translation>Es konnte kein Blatt angelegt werden.</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source> [new]</source>
+        <translation> [neu]</translation>
+    </message>
+    <message>
+        <source>Order list</source>
+        <translation>Bestellliste</translation>
+    </message>
+    <message>
+        <source>Device</source>
+        <translation>Gerät</translation>
+    </message>
+    <message>
+        <source>Description</source>
+        <translation>Bezeichnung</translation>
+    </message>
+    <message>
+        <source>article open</source>
+        <translation>Artikel offen</translation>
+    </message>
+    <message>
+        <source>Article</source>
+        <translation>Artikel</translation>
+    </message>
+    <message>
+        <source>Folio</source>
+        <translation>Blatt</translation>
+    </message>
+    <message>
+        <source>Terminal plan</source>
+        <translation>Klemmenplan</translation>
+    </message>
+    <message>
+        <source>Strip</source>
+        <translation>Klemmleiste</translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation>Klemme</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Ziel</translation>
+    </message>
+    <message>
+        <source>Cable list</source>
+        <translation>Kabelliste</translation>
+    </message>
+    <message>
+        <source>Cable</source>
+        <translation>Kabel</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Typ</translation>
+    </message>
+    <message>
+        <source>Cores</source>
+        <translation>Adern</translation>
+    </message>
+    <message>
+        <source>Lists: %1 devices, %2 terminals, %3 cables.</source>
+        <translation>Listen: %1 Geräte, %2 Klemmen, %3 Kabel.</translation>
+    </message>
+    <message>
+        <source>%1 objects: %2 folios drawn new, %3 drawn again, %4 kept, %5 removed, %6 conflicts.</source>
+        <translation>%1 Objekte: %2 Blätter neu, %3 neu gezeichnet, %4 behalten, %5 entfernt, %6 Konflikte.</translation>
+    </message>
+    <message>
+        <source>%1: %2%3, folio %4</source>
+        <translation>%1: %2%3, Blatt %4</translation>
+    </message>
+    <message>
+        <source>Row %1 (%2): the column Typical (%3) goes before the template of the product number (%4).</source>
+        <translation>Zeile %1 (%2): die Spalte Typical (%3) geht vor der Vorlage der Produktnummer (%4).</translation>
+    </message>
+</context>
+<context>
+    <name>ConfigGeneratorUi</name>
+    <message>
+        <source>Generate plan from configuration</source>
+        <translation>Plan aus Konfiguration erzeugen</translation>
+    </message>
+    <message>
+        <source>Configuration tables (*.xlsx *.csv);;All files (*)</source>
+        <translation>Konfigurationstabellen (*.xlsx *.csv);;Alle Dateien (*)</translation>
+    </message>
+    <message>
+        <source>Project the plan goes into</source>
+        <translation>Projekt, in das der Plan erzeugt wird</translation>
+    </message>
+    <message>
+        <source>QElectroTech projects (*.qet)</source>
+        <translation>QElectroTech-Projekte (*.qet)</translation>
+    </message>
+    <message>
+        <source>%1 exists. Objects which did not change keep their folios; changed ones are drawn again.
+
+A folio changed by hand since it was generated:</source>
+        <translation>%1 gibt es schon. Unveränderte Objekte behalten ihre Blätter, geänderte werden neu gezeichnet.
+
+Ein Blatt, das seit dem Erzeugen von Hand geändert wurde:</translation>
+    </message>
+    <message>
+        <source>Keep it, the new one beside it</source>
+        <translation>Behalten, das neue daneben</translation>
+    </message>
+    <message>
+        <source>Overwrite it</source>
+        <translation>Überschreiben</translation>
+    </message>
+    <message>
+        <source>The project is open. Close it to generate into it?</source>
+        <translation>Das Projekt ist geöffnet. Schließen, um hinein zu erzeugen?</translation>
+    </message>
+    <message>
+        <source>Folios changed by hand were kept; the new ones follow them with [new] in their title. See the details.</source>
+        <translation>Von Hand geänderte Blätter wurden behalten; die neuen folgen mit [neu] im Titel. Einzelheiten unter „Details“.</translation>
+    </message>
+</context>
+<context>
+    <name>TemplateExpression</name>
+    <message>
+        <source>Text opened at %1 is not closed.</source>
+        <translation>Der Text ab Stelle %1 ist nicht geschlossen.</translation>
+    </message>
+    <message>
+        <source>Unknown sign &apos;%1&apos; at %2.</source>
+        <translation>Unbekanntes Zeichen „%1“ an Stelle %2.</translation>
+    </message>
+    <message>
+        <source>Unexpected &apos;%1&apos; at %2.</source>
+        <translation>Unerwartetes „%1“ an Stelle %2.</translation>
+    </message>
+    <message>
+        <source>&apos;%1 - %2&apos; is no subtraction of numbers.</source>
+        <translation>„%1 - %2“ ist keine Subtraktion von Zahlen.</translation>
+    </message>
+    <message>
+        <source>&apos;%1 %2 %3&apos; needs two numbers.</source>
+        <translation>„%1 %2 %3“ braucht zwei Zahlen.</translation>
+    </message>
+    <message>
+        <source>Division by zero.</source>
+        <translation>Division durch null.</translation>
+    </message>
+    <message>
+        <source>&apos;%1 ^ %2&apos; needs two numbers.</source>
+        <translation>„%1 ^ %2“ braucht zwei Zahlen.</translation>
+    </message>
+    <message>
+        <source>&apos;-%1&apos; is no number.</source>
+        <translation>„-%1“ ist keine Zahl.</translation>
+    </message>
+    <message>
+        <source>&apos;)&apos; missing at %1.</source>
+        <translation>„)“ fehlt an Stelle %1.</translation>
+    </message>
+    <message>
+        <source>The formula ends too early.</source>
+        <translation>Die Formel endet zu früh.</translation>
+    </message>
+    <message>
+        <source>has() takes one name.</source>
+        <translation>has() erwartet einen Namen.</translation>
+    </message>
+    <message>
+        <source>&apos;)&apos; missing after the arguments of %1 at %2.</source>
+        <translation>„)“ fehlt nach den Argumenten von %1 an Stelle %2.</translation>
+    </message>
+    <message>
+        <source>%1() needs numbers, not &apos;%2&apos;.</source>
+        <translation>%1() braucht Zahlen, nicht „%2“.</translation>
+    </message>
+    <message>
+        <source>%1() takes %2 arguments.</source>
+        <translation>%1() erwartet %2 Argumente.</translation>
+    </message>
+    <message>
+        <source>%1() takes %2 to %3 arguments.</source>
+        <translation>%1() erwartet %2 bis %3 Argumente.</translation>
+    </message>
+    <message>
+        <source>There is no table to look up.</source>
+        <translation>Es gibt keine Tabelle zum Nachschlagen.</translation>
+    </message>
+    <message>
+        <source>sqrt() of a negative number.</source>
+        <translation>sqrt() einer negativen Zahl.</translation>
+    </message>
+    <message>
+        <source>text() needs a number of digits.</source>
+        <translation>text() braucht eine Anzahl Nachkommastellen.</translation>
+    </message>
+    <message>
+        <source>Unknown function %1().</source>
+        <translation>Unbekannte Funktion %1().</translation>
+    </message>
+</context>
+<context>
+    <name>ProductRules</name>
+    <message>
+        <source>The rules %1 cannot be read.</source>
+        <translation>Die Regeln %1 können nicht gelesen werden.</translation>
+    </message>
+    <message>
+        <source>The rules %1 are no valid JSON: %2</source>
+        <translation>Die Regeln %1 sind kein gültiges JSON: %2</translation>
+    </message>
+    <message>
+        <source>The rules %1 name no family or no segment.</source>
+        <translation>Die Regeln %1 nennen keine Familie oder kein Segment.</translation>
+    </message>
+    <message>
+        <source>No product family has rules for %1.</source>
+        <translation>Keine Produktfamilie hat Regeln für %1.</translation>
+    </message>
+    <message>
+        <source>%1 is no number of the family %2.</source>
+        <translation>%1 ist keine Nummer der Familie %2.</translation>
+    </message>
+    <message>
+        <source>%1 has more segments than the family %2 knows (%3).</source>
+        <translation>%1 hat mehr Segmente, als die Familie %2 kennt (%3).</translation>
+    </message>
+    <message>
+        <source>%1 lacks the segment %2.</source>
+        <translation>%1 fehlt das Segment %2.</translation>
+    </message>
+    <message>
+        <source>(none)</source>
+        <translation>(keiner)</translation>
+    </message>
+    <message>
+        <source>%1: the code %2 is not offered for %3 (offered: %4).</source>
+        <translation>%1: der Code %2 ist für %3 nicht vorgesehen (vorgesehen: %4).</translation>
+    </message>
+    <message>
+        <source>%1: the codes set %2 to %3 and to %4.</source>
+        <translation>%1: die Codes setzen %2 auf %3 und auf %4.</translation>
+    </message>
+    <message>
+        <source>%1: no rule of the family %2 applies.</source>
+        <translation>%1: keine Regel der Familie %2 gilt.</translation>
+    </message>
+    <message>
+        <source>%1: the rules disagree on the %2: %3 or %4.</source>
+        <translation>%1: die Regeln widersprechen sich bei der %2: %3 oder %4.</translation>
+    </message>
+    <message>
+        <source>template</source>
+        <translation>Vorlage</translation>
+    </message>
+    <message>
+        <source>variant</source>
+        <translation>Variante</translation>
+    </message>
+    <message>
+        <source>%1: the rules set %2 to %3 and to %4.</source>
+        <translation>%1: die Regeln setzen %2 auf %3 und auf %4.</translation>
+    </message>
+    <message>
+        <source>%1: the rules which apply name no template.</source>
+        <translation>%1: die geltenden Regeln nennen keine Vorlage.</translation>
+    </message>
+    <message>
+        <source>Rule %1 says nothing.</source>
+        <translation>Regel %1 legt nichts fest.</translation>
+    </message>
+    <message>
+        <source>Rule %1 names the segment %2, which the family has not.</source>
+        <translation>Regel %1 nennt das Segment %2, das die Familie nicht hat.</translation>
+    </message>
+    <message>
+        <source>Rule %1 names the code %2 of %3, which the segment does not offer.</source>
+        <translation>Regel %1 nennt den Code %2 von %3, den das Segment nicht vorsieht.</translation>
+    </message>
+    <message>
+        <source>The code %1 of %2 sets %3 to nothing.</source>
+        <translation>Der Code %1 von %2 setzt %3 leer.</translation>
+    </message>
+    <message>
+        <source>The template %1 the rules name is not there.</source>
+        <translation>Die Vorlage %1, die die Regeln nennen, gibt es nicht.</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>%1: the variant %2 is no variant of %3 (taken: %4).</source>
+        <translation>%1: die Variante %2 ist keine Variante von %3 (gewählt: %4).</translation>
+    </message>
+    <message>
+        <source>%1 is no value of %2: it is not used.</source>
+        <translation>%1 ist kein Wert von %2: er wird nicht verwendet.</translation>
+    </message>
+    <message>
+        <source>Only the first %1 numbers were tried.</source>
+        <translation>Nur die ersten %1 Nummern wurden geprüft.</translation>
+    </message>
+    <message>
+        <source>Rule %1 applies to no number.</source>
+        <translation>Regel %1 gilt für keine Nummer.</translation>
+    </message>
+    <message>
+        <source>error</source>
+        <translation>Fehler</translation>
+    </message>
+    <message>
+        <source>warning</source>
+        <translation>Warnung</translation>
+    </message>
+    <message>
+        <source>note</source>
+        <translation>Hinweis</translation>
     </message>
 </context>
 </TS>

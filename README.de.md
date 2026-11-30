@@ -119,6 +119,31 @@ In QET und im exportierten PDF:
   Tests `tools/plancheck/pruefen_logik.py`.
 - Skript-API `qet.checkProject(folio = -1)`, CLI `--check-project <projekt.qet> [bericht.json]` (dieselben Regeln;
   Rückgabewert 3 bei Fehlern).
+- **Ein-Klick-Korrekturen:** Knopf *Beheben* und Rechtsklick *Beheben: …*, wo die Lösung eindeutig ist
+  (Unterbrechungspunkt verbinden oder Stern bilden, Kontakt mit seiner Spule verbinden, BMK vergeben, doppelte
+  Drahtnummer neu vergeben, verwaisten Paarquerverweis löschen). Skript `qet.checkFixes()`, `qet.applyCheckFix()`.
+
+## Querverweise, Drahtnummern, SPS-Adressen, Netzwerk (Abgleich mit OpenWiring)
+
+Vergleichsliste: [docs/vergleich-openwiring.md](docs/vergleich-openwiring.md).
+
+- **Stern-Unterbrechungspunkt:** ein Unterbrechungspunkt, verbunden mit allen freien gleichnamigen Gegenstücken
+  (+24V auf viele Blätter), Querverweis mit allen Positionen. Verknüpfungsfenster *Stern*, `qet.setReportStar()`.
+- **Paarquerverweis:** ein Kontakt auf einem anderen Blatt nur dargestellt; folgt BMK und Anschlüssen, zählt nicht im
+  Kontaktspiegel, beide verweisen aufeinander. Verknüpfungsfenster *Als Paarquerverweis darstellen …*,
+  `qet.addPairRepresentation()`.
+- **Drahtnummern nach Muster** (*Projekt > Drahtnummern nach Muster …*): `{seite}.{n:2}`, `{spalte}`, `{zeile}`,
+  `{schrank}`, `{anlage}`, `{n:A}`; Zähler je Blatt, Schrank oder Projekt; Reserve je Blatt; Spalten oder Zeilen;
+  gesperrt oder mitlaufend. `qet.setWireNumberPattern()`, `qet.numberWires()`.
+- **SPS-Adressen je Station:** Siemens international/deutsch, IEC, Omron, TwinCAT (`AT %I*`), IO-Link-Ports,
+  „Analoge zuerst“ (WAGO). `qet.setPlcStation()`, `qet.assignPlcAddresses()`.
+- **Netzwerkadressen** (*Projekt > Netzwerkadressen …*): Tabelle aller Netzgeräte mit Problemen, freie IP-Adressen
+  aus den IP-Netzen, PROFINET-Namen aus Ort und BMK, CSV. `qet.assignIpAddresses()`, `qet.assignProfinetNames()`.
+- **Drahtliste des Aufbaus:** jede Leitung in Verdrahtungsreihenfolge mit Querschnitt, Aderendhülse und Zuschnitt;
+  `qet.exportPanelWireList()`.
+- **QET-Text v1 für KI-Agenten:** ein Blatt als Text; MCP `qet_folio_text`, `qet_folio_text_check`,
+  `qet_folio_text_apply`.
+- **Import aus Vektor-PDF fremder CAD** (SEE Electrical …): `tools/pdf_import/pdf_projekt.py`, alle Seiten auf einmal.
 
 ## Blätter und Schriftfeld
 
@@ -166,6 +191,36 @@ Seitenleiste *Anzeige > Funktionsvorlagen*, wie EPLAN-Makros mit Wertesätzen:
   `tools/funktionsvorlagen/beispiele_erzeugen.py`).
 - Skript-API `listTemplates()`, `templateInfo()`, `insertTemplate(folio, vorlage, werte, x, y)`,
   `saveTemplate(folio, name, optionen)`; MCP: `qet_edit`-Operationen `insert_template` und `save_template`.
+
+## Konfigurator (Plan aus einer Tabelle)
+
+Nach dem Vorbild von EPLAN EEC Pro, Konzept in [docs/konfigurator.md](docs/konfigurator.md):
+
+- Menü *Projekt > Plan aus Konfiguration erzeugen…*: eine Excel- oder CSV-Tabelle mit einer Zeile je Objekt
+  (Spalten `Objekt`, `Typical`, wahlweise `BMK`, `Anlage`, `Ort`, `Blatt` und die Werte der Vorlage wie `P_kW`,
+  `TEXT`) wird zum Plan: Schaltplanblätter in Tabellenreihenfolge (kleine Objekte teilen sich ein Blatt), die
+  SPS-Übersicht mit allgemeinen Modulen zu 16 Kanälen, deren Kanäle mit den Kanälen im Strompfad verknüpft sind
+  (Querverweise in beide Richtungen), dazu Bestellliste, Klemmenplan und Kabelliste als Listenblätter.
+- Typicals sind Funktionsvorlagen mit **Varianten und Bedingungen** (`<variant when="P_kW > 5.5" …>`): das Typical
+  *Antrieb* wählt über 5,5 kW den Stern-Dreieck-, sonst den Direktstart-Abgang. **Formeln** (`<formula>`) rechnen
+  Werte aus Werten und Tabellen: der Motorschutzschalter kommt aus der Siemens-Auswahlhilfe SIRIUS
+  (`funktionsvorlagen/Tabellen/siemens_3RV2_direktstart.csv`, nach Typenschildstrom `I_N` oder nach Leistung).
+  Tabellen dürfen CSV-Dateien neben der Vorlage sein. Formelsprache: `+ - * / ^`, Vergleiche, `and/or/not`,
+  `if`, `min`, `max`, `round`, `text`, `lookup`, `has`.
+- **Zähler:** BMK auf das nächste freie, SPS-Adressen mit der neuen Parameterart `kind="address" io="DQ" count="3"`
+  auf den nächsten freien Kanal; `{ADR+1}` zählt Kanäle (`%Q0.7` + 1 = `%Q1.0`).
+- **Neu erzeugen** mit geänderter Tabelle in dasselbe Projekt: Unveränderte Objekte behalten ihr Blatt,
+  geänderte werden neu gezeichnet, BMK und Adressen bleiben. Ein Blatt, das seit dem Erzeugen von Hand geändert
+  wurde, wird nicht still überschrieben: es bleibt, das neue folgt mit „[neu]“, der Bericht nennt jede Änderung
+  (erst „Überschreiben“ bzw. `--overwrite` ersetzt es). Die alte Datei bleibt als `<name>.vor-konfigurator.qet`.
+- **Produktnummer** als zweiter Eingang: Spalte `Produkt` mit z. B. `MS-400-7K5-D`; eine Regeldatei
+  `<Familie>.product.json` zerlegt sie in Segmente, jeder Code ist ein Wertesatz, Regeln wählen Vorlage und Variante.
+  Unbekannte Codes sind Fehler, nie geraten. `--check-product-rules` prüft die Vorlagen gegen die Regeln (jede
+  erlaubte Nummer, Lücken nach Schwere), `--decode-product <nummer>` zeigt das Ergebnis; MCP `qet_product_rules`.
+- Kommandozeile `--generate-from-config <tabelle.xlsx|csv> <ziel.qet> [--overwrite] [--json]` (Exit 3 bei
+  Konflikten), MCP-Werkzeug `qet_generate_from_config`. Beispiel: `examples/konfigurator/maschine.csv`
+  (vier Antriebe gemischt Direkt/Stern-Dreieck, zwei Ventile, drei Sensoren); Prüfung:
+  `python tools/konfigurator/test_konfigurator.py`.
 
 ## Kabel
 

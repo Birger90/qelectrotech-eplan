@@ -15,7 +15,10 @@
 	You should have received a copy of the GNU General Public License
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include "ui/wirenumberpatterndialog.h"
+#include "ui/networkaddressdialog.h"
 #include "revision/revisionui.h"
+#include "functiontemplates/configgeneratorui.h"
 #include "qetdiagrameditor.h"
 #include "itemdescription.h"
 #include "container/qetcontainer.h"
@@ -2836,6 +2839,8 @@ void QETDiagramEditor::setUpMenu()
 	menu_project -> addAction(m_project_history);
 		//Close a revision, mark and compare its changes (EPLAN's revisions)
 	RevisionUi::addMenu(this, menu_project);
+	WireNumberPatternDialog::addMenu(this, menu_project);
+	NetworkAddressDialog::addMenu(this, menu_project);
 	menu_project -> addAction(m_auto_conductor);
 		//Sits beside m_auto_conductor, the setting it pairs with. It was
 		//toolbar-only and so had no keyboard route at all.
@@ -2845,6 +2850,14 @@ void QETDiagramEditor::setUpMenu()
 	menu_project -> addAction(m_terminal_strip_labels);
 	menu_project -> addAction(m_terminal_strip_bridges);
 	menu_project -> addSeparator();
+	{
+			//A plan made from a table of objects, after EEC Pro (docs/konfigurator.md)
+		auto *generate = new QAction(QET::Icons::DocumentSpreadsheet, tr("Generate plan from configuration..."), this);
+		generate->setStatusTip(tr("Draw a plan from a table of drives, valves and sensors with their function templates"));
+		ShortcutManager::instance().registerAction(generate, "diagrameditor.generate_from_config", tr("Diagram editors"), QKeySequence());
+		connect(generate, &QAction::triggered, this, [this]() { ConfigGeneratorUi::run(this); });
+		menu_project -> addAction(generate);
+	}
 	menu_project -> addAction(m_project_add_diagram);
 	menu_project -> addAction(m_remove_diagram_from_project);
 	menu_project -> addAction(m_clean_project);

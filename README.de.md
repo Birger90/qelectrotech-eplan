@@ -25,7 +25,8 @@ Alle Importe auf einen Blick; Einzelheiten stehen in den Abschnitten darunter.
   ([tools/splan_import](tools/splan_import/README.md)).
 - **WSCAD-Projekt** (Projektordner mit `Database/WSCAD6.db` und `.wsELD`-Seiten, ELECTRIX/SUITE ab 6.x): Datei >
   *WSCAD-Projekt importieren* – ein bearbeitbares Projekt mit WSCAD-Rahmen und Schriftfeld, Bauteilen, Leitungen,
-  verknüpften Verweisen und Master/Slave; fehlende Artikel kommen sortiert in die Firmensammlung
+  verknüpften Verweisen und Master/Slave; die Bauteile leben im Projekt, mit dem Kästchen *in der Firmensammlung
+  behalten* kommen sie und fehlende Artikel sortiert in die Firmensammlung
   ([EPLAN-Projekte](#eplan-projekte-und-eingebauter-assistent),
   [Formatbeschreibung](tools/wscad_import/FORMATBESCHREIBUNG_WSCAD.md)).
 - **Bauteile**: EPLAN-Makros und EDZ, Hersteller-Makropakete (z. B. Beckhoff), DWG, WSCAD-Artikeldaten (`.wspak`),

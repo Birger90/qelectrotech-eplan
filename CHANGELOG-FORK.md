@@ -3,6 +3,21 @@
 Neuere Versionen stehen oben. Das Schema erklärt [VERSIONIERUNG.md](VERSIONIERUNG.md). Die Änderungen des
 Original-QElectroTech stehen in `ChangeLog*`.
 
+## 1.70.0 – 30.11.2026 – Importe: Hinweis vorab, Bauteile standardmäßig nur im Projekt
+
+Gleich gebaut wie im Original (Upstream-PR #2056), damit Fork und Original nicht auseinanderlaufen.
+
+- **Hinweis vor dem Import** von WSCAD-Projekten, sPlan-Plänen und EPLAN-Projekten (.zw1, .epdz): QElectroTech
+  stellt keine Hersteller- oder Fremddaten bereit; wer importiert, ist für deren Nutzungsbedingungen verantwortlich.
+  Erst nach dem Haken lässt sich importieren. FluidSIM zeichnet eigene Symbole und bekommt keinen Hinweis.
+- **Bauteile standardmäßig nur im Projekt:** WSCAD und sPlan betten ihre Bauteile ins Projekt ein. Das Kästchen
+  *in der Firmensammlung behalten* (gemerkt) bzw. `--collection` legt sie zusätzlich in die Firmensammlung, bei
+  WSCAD auch neue Artikel nach Hersteller/Kategorie/Bestellnummer. `--ohne-sammlung` geht weiter. Beim
+  EPLAN-Projektimport ist das Kästchen jetzt anfangs aus; ein früher gemerkter Wert bleibt.
+- Warnzeile unter den Kästchen: aus Fremdsymbolen gebaute Bauteile nur weitergeben, wenn die Quelle es erlaubt.
+- Doku (Import-Anleitungen, Formatbeschreibung WSCAD) mit Hinweis zu Fremddaten; neue Tests
+  `tst_splanimportdialog`, `tst_eplanprojectimport`, Fälle in `tst_wscadimportdialog` und den Python-Tests.
+
 ## 1.69.1 – 30.11.2026 – Importer: Korrekturen aus den Upstream-Reviews
 
 Die Importer gingen als Pull Requests an das Original (#2021–#2028). Was die Reviewer dort fanden, ist hier

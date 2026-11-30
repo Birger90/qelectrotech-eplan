@@ -11,6 +11,22 @@ untereinander und mit dem PDF-Export. Anfangs wurden einige Feldnamen aus den Me
 ELECTRIX übernommen; jede Aussage ist inzwischen an den Dateien allein geprüft, was sie nicht zeigen, steht als
 unbekannt da. Kein WSCAD-Code, keine Ressource und kein Text wurde ausgeführt, kopiert oder übersetzt.
 
+## Aufruf
+
+```
+python wscad_nach_qet.py <WSCAD-Projektordner> [<ziel.qet>] [--pdf] [--collection]
+```
+
+In QElectroTech: **Datei > WSCAD-Projekt importieren…** (vorher ein Hinweis, der erst nach dem Häkchen „gelesen und
+akzeptiert“ den Import freigibt). Die Bauteile aus den WSCAD-Symbolen leben nur im Projekt: das Programm schreibt sie
+in einen temporären Ordner neben dem Ziel, QElectroTech bettet sie ein, danach wird der Ordner gelöscht. Mit
+`--collection` (im Dialog: „Bauteile aus den WSCAD-Symbolen in der Firmensammlung behalten“, Vorgabe aus) landen sie
+stattdessen in der Firmensammlung unter `WSCAD-Import/`, und neue Artikel kommen dort als Bauteil an (siehe unten).
+
+**Fremddaten.** QElectroTech stellt keine Hersteller- oder Fremddaten bereit und hält keine vor. Du bist dafür
+verantwortlich, dass du die importierten Dateien lesen und umwandeln darfst, und für die Nutzungsbedingungen ihrer
+Quelle; Bauteile aus Fremdsymbolen dürfen nur veröffentlicht oder weitergegeben werden, wenn die Quelle das erlaubt.
+
 ## Projektordner
 
 | Datei | Inhalt |
@@ -119,7 +135,7 @@ Zeilenwechsel in Texten: Zeilenumbruch oder die zwei Zeichen `\n`.
 - Blatt je Seite, A4/A3 quer, Maßstab 96 dpi, Ursprung bei Szene (5, 5) (QETs `Diagram::margin`); Rahmen und
   Schriftfeld als Blattgrafik, Seitentitel, Blatt, Anlage und Ort in die Blatteigenschaften.
 - Symbol mit `hid` und Anschlüssen → Bauteil (eigene Grafik, Texte, Anschlüsse in WSCAD-Richtung) in
-  `company://WSCAD-Import/`; BMK als Kennzeichen; Artikel/Hersteller/Bezeichnung/Funktionstext als
+  `company://WSCAD-Import/` (ohne `--collection` ein temporärer Ordner des Laufs); BMK als Kennzeichen; Artikel/Hersteller/Bezeichnung/Funktionstext als
   Elementinformation. Rechtsbündige Kennzeichen liegen im Schaltbild um ihre Breite rechts (QET hält beim Setzen die
   rechte Kante ab dem leeren Text fest).
 - Leitungen: `Connection` je Seite; Weg über das gezeichnete Netz (Anschlüsse, die sich in Anschlussrichtung
@@ -132,12 +148,12 @@ Zeilenwechsel in Texten: Zeilenumbruch oder die zwei Zeichen `\n`.
   über Verweispaare einheitlich, sonst verweigert QET die Verknüpfung.
 - Schrift Roboto Mono wie im WSCAD-PDF (Laufweiten aus der installierten Schrift; fehlt sie, Tahoma).
 - Logo im Schriftfeld: Bild mit Maß 0 (SUITE 2018) nimmt den Rahmen des `<logo>`.
-- Firmensammlung: Artikel (`Artikel`/`Hersteller` am Symbol, sonst `article.db`: article.artManufacturer =
+- Firmensammlung (nur mit `--collection`): Artikel (`Artikel`/`Hersteller` am Symbol, sonst `article.db`: article.artManufacturer =
   adress.adrAutoValue), die die Sammlung noch nicht kennt (Index nach Bestellnummer, `eplan_bibliothek.Sammlung`),
   werden ein sauberes Bauteil (Grafik, Anschlüsse, Kennzeichen, Artikeldaten; keine Plantexte) unter
   `Hersteller/Kategorie/Bestellnummer/<Nr>_WSCAD-Schaltbild_<Symbol>.elmt`; Hersteller auf vorhandene Ordner
   abgeglichen („SIEMENS“, „Siemens AG“ → Siemens, „PHOENIX“ → Phoenix Contact), ohne Hersteller „Sonstige“.
-  `--ohne-sammlung` schaltet das ab.
+  Ohne `--collection` (Vorgabe; das frühere `--ohne-sammlung` bleibt erlaubt) unterbleibt das.
 - Spule (2) / Master (7) und Kontakte (3) gleichen BMK → Master/Slave.
 - Daneben `<Name>_Geraete.csv` und `<Name>_Verbindungen.csv`.
 

@@ -2527,10 +2527,17 @@ add_test(NAME tst_enclosuresize COMMAND tst_enclosuresize)
 target_include_directories(tst_enclosuresize PRIVATE ${QET_DIR}/sources)
 target_link_libraries(tst_enclosuresize PRIVATE Qt::Core Qt::Test)
 # File > Import WSCAD project: the sPlan import dialog in its WSCAD kind
-# (project folder, target, arguments, progress, menu command).
+# (project folder, target, arguments, progress, menu command, the box that
+# keeps the elements in the company collection, the notice before the import).
 qet_add_app_test(tst_wscadimportdialog tst_wscadimportdialog.cpp)
 target_compile_definitions(tst_wscadimportdialog PRIVATE
   QET_WSCAD_SCRIPT="${QET_DIR}/tools/wscad_import/wscad_nach_qet.py")
+# File > Import sPlan schematic: the notice before the import and the box
+# that keeps the device boxes in the company collection (off by default).
+qet_add_app_test(tst_splanimportdialog tst_splanimportdialog.cpp)
+# File > Import EPLAN project: the notice before the import, the company
+# collection box off by default (--ohne-sammlung) and its note.
+qet_add_app_test(tst_eplanprojectimport tst_eplanprojectimport.cpp)
 # File > Import FluidSIM circuit: what the Python program is given (with
 # --stop-on-eof, so Cancel ends it) and how its answer is read.
 add_executable(tst_fluidsimimport tst_fluidsimimport.cpp

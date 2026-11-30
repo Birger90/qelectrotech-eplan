@@ -126,12 +126,13 @@ Zeilenwechsel in Texten: Zeilenumbruch oder `\a`.
   über Verweispaare einheitlich, sonst verweigert QET die Verknüpfung.
 - Schrift Roboto Mono wie im WSCAD-PDF (Laufweiten aus der installierten Schrift; fehlt sie, Tahoma).
 - Logo im Schriftfeld: Bild mit Maß 0 (SUITE 2018) nimmt den Rahmen des `<logo>`.
-- Firmensammlung: Artikel (`Artikel`/`Hersteller` am Symbol, sonst `article.db`: article.artManufacturer =
+- Firmensammlung (nur mit `--collection`, im Dialog das Kästchen „… in der Firmensammlung behalten“): Artikel (`Artikel`/`Hersteller` am Symbol, sonst `article.db`: article.artManufacturer =
   adress.adrAutoValue), die die Sammlung noch nicht kennt (Index nach Bestellnummer, `eplan_bibliothek.Sammlung`),
   werden ein sauberes Bauteil (Grafik, Anschlüsse, Kennzeichen, Artikeldaten; keine Plantexte) unter
   `Hersteller/Kategorie/Bestellnummer/<Nr>_WSCAD-Schaltbild_<Symbol>.elmt`; Hersteller auf vorhandene Ordner
   abgeglichen („SIEMENS“, „Siemens AG“ → Siemens, „PHOENIX“ → Phoenix Contact), ohne Hersteller „Sonstige“.
-  `--ohne-sammlung` schaltet das ab.
+  Ohne `--collection` (Vorgabe) leben die Bauteile nur im Projekt (temporärer Ordner neben dem Ziel, eingebettet,
+  danach gelöscht); `--ohne-sammlung` bleibt als gleichbedeutende Option erlaubt.
 - Spule (2) / Master (7) und Kontakte (3) gleichen BMK → Master/Slave.
 - Daneben `<Name>_Geraete.csv` und `<Name>_Verbindungen.csv`.
 

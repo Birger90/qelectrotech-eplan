@@ -242,13 +242,68 @@ class ListenUndPfade(unittest.TestCase):
             W.MAX_AUSGEPACKT = alt
 
 
+class ElementZiel(unittest.TestCase):
+    """Wohin die Bauteile aus den WSCAD-Symbolen gehen: ohne --collection in einen Ordner des Laufs, den
+    QElectroTech in das Projekt einbettet und der danach gelöscht wird; mit --collection in die Firmensammlung,
+    samt neuer Artikel (eplan_bibliothek.Sammlung)."""
+
+    def _lauf(self, *optionen):
+        """haupt() mit einem Ersatz für die eigentliche Umsetzung und einer eigenen, leeren Firmensammlung:
+        (was die Umsetzung sah, die Bauteile in der Firmensammlung danach, der Zielordner danach)."""
+        gesehen = {}
+
+        def umsetzen(ordner, ziel_qet, pdf, bibliothek):
+            gesehen["sammlung"] = Q.S.COMPANY
+            gesehen["env"] = os.environ["QET_COMPANY_ELEMENTS_DIR"]
+            gesehen["bibliothek"] = bibliothek
+            gesehen["datei"] = Q._schreibe_element("<definition/>", "-Q1", __import__("collections").Counter())
+            return ziel_qet
+        alt = Q._umsetzen, Q.S.COMPANY, Q.S.FIRMA, os.environ.get("QET_COMPANY_ELEMENTS_DIR")
+        with tempfile.TemporaryDirectory() as firma, tempfile.TemporaryDirectory() as d:
+            Q._umsetzen = umsetzen
+            Q.S.COMPANY = Q.S.FIRMA = os.environ["QET_COMPANY_ELEMENTS_DIR"] = firma
+            try:
+                ziel = os.path.join(d, "out", "demo.qet")
+                with __import__("contextlib").redirect_stdout(__import__("io").StringIO()):
+                    Q.haupt([os.path.join(d, "demo"), ziel, *optionen])
+                in_firma = [f for _, _, fs in os.walk(firma) for f in fs if f.endswith(".elmt")]
+                rest = os.listdir(os.path.dirname(ziel))
+            finally:
+                Q._umsetzen, Q.S.COMPANY, Q.S.FIRMA = alt[0], alt[1], alt[2]
+                if alt[3] is None:
+                    os.environ.pop("QET_COMPANY_ELEMENTS_DIR", None)
+                else:
+                    os.environ["QET_COMPANY_ELEMENTS_DIR"] = alt[3]
+        return gesehen, in_firma, rest, firma
+
+    def test_ohne_collection_nur_im_projekt(self):
+        gesehen, in_firma, rest, firma = self._lauf()
+        self.assertEqual(in_firma, [])                                   # die Firmensammlung bleibt, wie sie war
+        self.assertNotEqual(os.path.normcase(gesehen["sammlung"]), os.path.normcase(firma))
+        self.assertEqual(gesehen["env"], gesehen["sammlung"])            # QElectroTech findet die Bauteile dort
+        self.assertFalse(gesehen["bibliothek"])                          # keine neuen Artikel in der Sammlung
+        self.assertEqual(gesehen["datei"].split("/")[0], "company:")
+        self.assertEqual(rest, [])                                       # und der Ordner des Laufs ist weg
+
+    def test_collection_behaelt_die_bauteile(self):
+        gesehen, in_firma, _, firma = self._lauf("--collection")
+        self.assertEqual(len(in_firma), 1)
+        self.assertEqual(os.path.normcase(gesehen["sammlung"]), os.path.normcase(firma))
+        self.assertTrue(gesehen["bibliothek"])
+
+    def test_ohne_sammlung_bleibt_erlaubt(self):
+        gesehen, in_firma, _, _ = self._lauf("--collection", "--ohne-sammlung")
+        self.assertEqual(in_firma, [])
+        self.assertFalse(gesehen["bibliothek"])
+
+
 @unittest.skipUnless(os.environ.get("QET_WSCAD_TESTPROJEKT"), "QET_WSCAD_TESTPROJEKT nicht gesetzt")
 class GanzesProjekt(unittest.TestCase):
     def test_import(self):
         quelle = os.environ["QET_WSCAD_TESTPROJEKT"]
         with tempfile.TemporaryDirectory() as d:
             os.environ["QET_COMPANY_ELEMENTS_DIR"] = os.path.join(d, "sammlung")
-            Q.S.COMPANY = os.environ["QET_COMPANY_ELEMENTS_DIR"]
+            Q.S.COMPANY = Q.S.FIRMA = os.environ["QET_COMPANY_ELEMENTS_DIR"]
             erg = Q.umsetzen(quelle, os.path.join(d, "import.qet"))
             text = open(erg, encoding="utf-8").read()
             self.assertGreater(text.count("<diagram "), 0)

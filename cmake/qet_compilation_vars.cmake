@@ -173,6 +173,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/import/eplanproject/epdzimport.h
   ${QET_DIR}/sources/import/eplanproject/eplanprojectimportdialog.cpp
   ${QET_DIR}/sources/import/eplanproject/eplanprojectimportdialog.h
+  ${QET_DIR}/sources/import/importconsent.cpp
+  ${QET_DIR}/sources/import/importconsent.h
   ${QET_DIR}/sources/import/fluidsim/fluidsimimport.cpp
   ${QET_DIR}/sources/import/fluidsim/fluidsimimport.h
   ${QET_DIR}/sources/import/splan/splanimportdialog.cpp

@@ -10,8 +10,10 @@ Ablauf je Blatt:
 Die Lage aus sPlan bestimmt nur die Reihenfolge (links -> rechts), nicht die Koordinaten.
 
 Aufruf:
-    python splan_nach_qet.py <plan.spl8> [<ziel.qet>] [--pdf] [--vergleich <original.pdf>]
+    python splan_nach_qet.py <plan.spl8> [<ziel.qet>] [--pdf] [--vergleich <original.pdf>] [--collection]
 Ohne Ziel: <Ordner des Plans>\\QET\\<Name>.qet. Daneben Offene_Fragen.txt.
+Die Gerätekästen, die der Import baut, leben nur im Projekt (QElectroTech bettet sie ein; symbole.nur_im_projekt);
+mit --collection bleiben sie zusätzlich in der Firmensammlung unter sPlan-Import/.
 FORTSCHRITT-Zeilen speisen den Fortschrittsbalken des QET-Dialogs (Datei > sPlan-Plan importieren).
 """
 import hashlib
@@ -814,12 +816,22 @@ def verknuepfe(kontakte_global, fragen):
         b.verbinde(m.teil, g.teil)
 
 
-def umsetzen(quelle, ziel, pdf=False, vergleich=None, makros=None, nur_vorlage=False):
-    global ZUORDNUNG
+def umsetzen(quelle, ziel, pdf=False, vergleich=None, makros=None, nur_vorlage=False, collection=False):
+    """collection: die Bauteile, die der Import baut, in der Firmensammlung behalten; sonst leben sie nur im
+    Projekt."""
     _fortschritt(2, "lesen")
-    pr = splan8.lese(quelle)
     ordner = os.path.dirname(os.path.abspath(ziel))
     os.makedirs(ordner, exist_ok=True)
+    if collection or nur_vorlage:
+        return _umsetzen(quelle, ziel, pdf, vergleich, makros, nur_vorlage)
+    with S.nur_im_projekt(ordner):
+        return _umsetzen(quelle, ziel, pdf, vergleich, makros, nur_vorlage)
+
+
+def _umsetzen(quelle, ziel, pdf, vergleich, makros, nur_vorlage):
+    global ZUORDNUNG
+    pr = splan8.lese(quelle)
+    ordner = os.path.dirname(os.path.abspath(ziel))
     if nur_vorlage:
         inhalte = [(i, A.analysiere(bl, i)) for i, bl in enumerate(pr.blaetter, 1)]
         p = M.vorlage_schreiben(makros or M.standardpfad(ziel).replace("_makros.json", "_makros_vorlage.json"),
@@ -935,8 +947,8 @@ def vergleich_pdf(original, neu, zuordnung, ziel):
     print("vergleich:", ziel)
 
 
-if __name__ == "__main__":
-    argv = sys.argv[1:]
+def haupt(argv):
+    argv = list(argv)
     opt = {}
     for name in ("--vergleich", "--makros"):
         if name in argv:
@@ -947,5 +959,12 @@ if __name__ == "__main__":
     quelle = args[0]
     ziel = args[1] if len(args) > 1 else os.path.join(
         os.path.dirname(os.path.abspath(quelle)), "QET", _sicher(os.path.splitext(os.path.basename(quelle))[0]) + ".qet")
-    print("fertig:", umsetzen(quelle, ziel, pdf="--pdf" in argv, vergleich=opt.get("--vergleich"),
-                              makros=opt.get("--makros"), nur_vorlage="--makros-vorlage" in argv))
+    erg = umsetzen(quelle, ziel, pdf="--pdf" in argv, vergleich=opt.get("--vergleich"),
+                   makros=opt.get("--makros"), nur_vorlage="--makros-vorlage" in argv,
+                   collection="--collection" in argv)
+    print("fertig:", erg)
+    return erg
+
+
+if __name__ == "__main__":
+    haupt(sys.argv[1:])

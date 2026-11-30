@@ -33,10 +33,12 @@ Zwangssteuerungen. Artikeldaten (Hersteller, Bestellnummer) speichert FluidSIM n
     python fluidsim_plan.py SCHALTUNG.circ [WEITERE.circ …] AUSGABE.qet [--qet build/deploy/QElectroTech.exe]
     python fluidsim_plan.py ORDNER_MIT_CIRC AUSGABE.qet          # jede .circ ein Blatt, nach Namen sortiert
     python fluidsim_plan.py SCHALTUNG.circ AUSGABE.qet --bericht bericht.json   # Zahlen, Taster, Handventile
-    python fluidsim_plan.py --pruefe-drehung "C:/Program Files (x86)/Didactic/FluidSIM6/circ"
+
+--stop-on-eof (gibt der QElectroTech-Import mit): schließt sich die Standardeingabe (Abbrechen), beendet das
+Programm die QElectroTech-Läufe, die es gestartet hat, räumt seine temporären Ordner weg und endet mit Code 3.
 
 In QElectroTech: Datei > FluidSIM-Schaltung importieren (sources/import/fluidsim/fluidsimimport.cpp).
-Prüfung über alle Beispielschaltungen: fluidsim_batch.py.
+Prüfung über alle Beispielschaltungen: fluidsim_batch.py (dort auch --pruefe-drehung).
 
 Das Projekt schreibt QElectroTech selbst (über --run, wie das MCP qet_edit); dafür setzt das Werkzeug für
 diesen einen Aufruf QET_ENABLE_SCRIPTING=1.
@@ -50,6 +52,8 @@ import os
 import re
 import sys
 import tempfile
+import threading
+import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -221,44 +225,6 @@ def anschluss_lage(symbole, objekt, anschluss):
                 m = fs.mitte(objekt)
                 return (m[0] + q[0], m[1] + q[1])
     return None
-
-
-def pruefe_drehung(ordner: Path):
-    """Zählt für SINN = +1 und -1, wie viele Leitungen an gedrehten Bauteilen genau passen."""
-    treffer = {1: 0, -1: 0}
-    gesamt = 0
-    for f in sorted(ordner.rglob("*.circ")):
-        try:
-            w = lesen(f)
-        except Exception:
-            continue
-        grafik = abschnitt(w, "symbol-graphics")
-        if grafik is None:
-            continue
-        symbole = {s.get("ident"): s for s in grafik.findall("symbol")}
-        nach_id = {o.get("ident"): o for o in objekte(w)}
-        for v in w.iter("connect"):
-            a, b = v.get("con1", ""), v.get("con2", "")
-            oa, _, xa = a.partition(".")
-            ob, _, xb = b.partition(".")
-            if oa not in nach_id or ob not in nach_id:
-                continue
-            if not (fs.zahl(nach_id[oa], "rotation") or fs.zahl(nach_id[ob], "rotation")):
-                continue
-            pkte = (v.get("points") or "").split()
-            if not pkte:
-                continue
-            lx, ly = (float(z) for z in pkte[-1].split(","))
-            gesamt += 1
-            for sinn in (1, -1):
-                fs.Trafo.SINN = sinn
-                pa, pb = anschluss_lage(symbole, nach_id[oa], xa), anschluss_lage(symbole, nach_id[ob], xb)
-                if pa and pb and math.hypot(pa[0] + lx - pb[0], pa[1] + ly - pb[1]) < 1.0:
-                    treffer[sinn] += 1
-    fs.Trafo.SINN = -1
-    print(f"Leitungen an gedrehten Bauteilen: {gesamt}; passend mit Uhrzeigersinn: {treffer[1]}, "
-          f"gegen den Uhrzeigersinn: {treffer[-1]}")
-    return treffer
 
 
 def dateiname(name, saat):
@@ -1080,14 +1046,20 @@ def leitungen_nachfuehren(qet_mcp, binary, leer: Path, ops, erg, ausgabe: Path, 
             break
         for k in neu:
             ops[k]["route"] = "avoid"
-        zwischen = ausgabe.with_name(ausgabe.stem + ".geführt.qet")
-        erg2 = qet_mcp.tool_edit(str(binary), str(leer), ops, str(zwischen), elements_dir=str(sammlung), timeout=600)
-        if not erg2.get("saved") or not zwischen.exists():
+        # eine eigene Datei neben dem Ziel (nie eine des Nutzers): nur gespeichert ersetzt sie das Ziel
+        fd, name = tempfile.mkstemp(dir=ausgabe.parent, prefix="." + ausgabe.stem + ".", suffix=".geführt.qet")
+        os.close(fd)
+        zwischen = Path(name)
+        try:
+            erg2 = qet_mcp.tool_edit(str(binary), str(leer), ops, str(zwischen), elements_dir=str(sammlung),
+                                     timeout=600)
+            if not erg2.get("saved") or not zwischen.stat().st_size:
+                for k in neu:
+                    ops[k]["route"] = LEITUNGSWEG
+                break
+            os.replace(zwischen, ausgabe)
+        finally:
             zwischen.unlink(missing_ok=True)
-            for k in neu:
-                ops[k]["route"] = LEITUNGSWEG
-            break
-        os.replace(zwischen, ausgabe)
         erg = erg2
         umgelegt += len(neu)
     return erg, umgelegt
@@ -1113,13 +1085,44 @@ def beschriftungen_freistellen(qet_mcp, binary, pfad: Path, sammlung: Path):
     return {"fehler": "keine Rückmeldung"}
 
 
+def bei_eingabeende_stoppen():
+    """--stop-on-eof: schließt sich die Standardeingabe, endet der Lauf wie mit Strg+C -- die seither gestarteten
+    QElectroTech-Läufe werden beendet, die temporären Ordner beim Verlassen ihrer with-Blöcke entfernt -- mit Code 3
+    (siehe Dateiende). Endet das Programm nicht binnen 20 s, beendet es sich trotzdem."""
+    import _thread
+    import subprocess
+    kinder = []
+    popen_init = subprocess.Popen.__init__
+
+    def init(self, *a, **k):
+        popen_init(self, *a, **k)
+        kinder.append(self)
+    subprocess.Popen.__init__ = init
+
+    def wache():
+        try:
+            while os.read(0, 4096):      # nicht sys.stdin: dessen Sperre hielte das Beenden auf
+                pass
+        except Exception:
+            pass
+        _thread.interrupt_main()
+        for p in list(kinder):
+            try:
+                p.kill()
+            except Exception:
+                pass
+        time.sleep(20)
+        os._exit(3)
+    threading.Thread(target=wache, daemon=True).start()
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("pfade", nargs="*", type=Path, help=".circ-Dateien oder ein Ordner, zuletzt AUSGABE.qet")
     ap.add_argument("--qet", type=Path, default=_erster(HIER.parent / "QElectroTech.exe", REPO / "build" / "deploy" / "QElectroTech.exe"))
     ap.add_argument("--fluidsim", type=Path, default=FLUIDSIM, help="FluidSIM-Installation (für db/lang.db)")
     ap.add_argument("--titel", default=None)
-    ap.add_argument("--pruefe-drehung", type=Path, metavar="ORDNER")
+    ap.add_argument("--stop-on-eof", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--nur-zeigen", action="store_true", help="Operationen als JSON ausgeben, nichts schreiben")
     ap.add_argument("--fluidsim-grafik", action="store_true",
                     help="die Grafik der FluidSIM-Symbole übernehmen (nur mit eigener FluidSIM-Lizenz, nicht weitergeben)")
@@ -1127,9 +1130,8 @@ def main(argv=None):
     a = ap.parse_args(argv)
     a.qet = a.qet.resolve()      # QElectroTech läuft unter qet_mcp in einem anderen Arbeitsordner
 
-    if a.pruefe_drehung:
-        pruefe_drehung(a.pruefe_drehung)
-        return
+    if a.stop_on_eof:
+        bei_eingabeende_stoppen()
     pfade = list(a.pfade)
     ausgabe = None
     if pfade and pfade[-1].suffix.lower() == ".qet":
@@ -1203,4 +1205,8 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("abgebrochen", flush=True)
+        sys.exit(3)

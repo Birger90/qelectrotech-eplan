@@ -21,7 +21,10 @@ gegen dessen PDF-Export geprüft):
   werden Master/Slave; WSCADs Querverweistexte bleiben, QETs eigene sind aus (wie beim EPLAN-Import).
 - Artikel, die die Firmensammlung noch nicht kennt (Index nach Bestellnummer, eplan_bibliothek.Sammlung), kommen als
   sauberes Bauteil nach Hersteller/Kategorie/Bestellnummer (--ohne-sammlung: nicht).
-Daneben <ziel>_Geraete.csv und <ziel>_Verbindungen.csv (Excel-tauglich).
+Daneben <ziel>_Geraete.csv und <ziel>_Verbindungen.csv (Excel-tauglich; Zellen, die mit =, +, - oder @ beginnen,
+bekommen ein Apostroph davor, damit eine Tabellenkalkulation sie als Text liest). Wie das Projekt selbst werden
+diese Listen, Offene_Fragen.txt und mit --pdf das PDF bei jedem Import neu geschrieben; der Dialog fragt, bevor er
+ein bestehendes Projekt ersetzt.
 """
 import base64
 import collections
@@ -1228,8 +1231,16 @@ def umsetzen(ordner, ziel_qet, pdf=False, bibliothek=True):
     return erg
 
 
+def textzelle(wert):
+    """CSV-Zelle, die eine Tabellenkalkulation als Text behält: ein Wert, der mit =, +, -, @ (ein WSCAD-BMK
+    =A1+ST-Q1) oder Tab bzw. Zeilenumbruch beginnt, bekommt ein Apostroph davor (wie in QElectroTechs Issue #1990
+    vorgeschlagen); sonst lesen Excel und LibreOffice ihn als Formel."""
+    s = "" if wert is None else str(wert)
+    return "'" + s if s[:1] in ("=", "+", "-", "@", "\t", "\r", "\n") else s
+
+
 def listen(P, sym_db, ziel_qet):
-    """Geräte- und Verbindungsliste (CSV, Excel-tauglich) neben dem Projekt."""
+    """Geräte- und Verbindungsliste (CSV, Excel-tauglich) neben dem Projekt; jede Zelle über textzelle()."""
     basis = os.path.splitext(ziel_qet)[0]
     art = P.artikel()
     seite = {s["id"]: s["name"] for s in P.seiten}
@@ -1243,7 +1254,8 @@ def listen(P, sym_db, ziel_qet):
                 continue
             gesehen.add(b)
             a = art.get(s["eltern"], {}) or art.get(s["id"], {})
-            w.writerow([b, a.get("artikel", ""), a.get("hersteller", ""), seite.get(s["seite"], "")])
+            w.writerow([textzelle(z) for z in
+                        (b, a.get("artikel", ""), a.get("hersteller", ""), seite.get(s["seite"], ""))])
     pins_db = P.anschluesse()
 
     def ende(sid, pin):
@@ -1254,8 +1266,9 @@ def listen(P, sym_db, ziel_qet):
         w = csv.writer(f, delimiter=";")
         w.writerow(["Quelle", "Ziel", "Potential", "Farbe", "Querschnitt", "Seite"])
         for v in P.verbindungen():
-            w.writerow([ende(v["SymbolID1"], v["Pin1"]), ende(v["SymbolID2"], v["Pin2"]), v["Potential"] or "",
-                        v["Colorcode"] or "", v["Dimension"] or "", seite.get(v["PageID"], "")])
+            w.writerow([textzelle(z) for z in
+                        (ende(v["SymbolID1"], v["Pin1"]), ende(v["SymbolID2"], v["Pin2"]), v["Potential"] or "",
+                         v["Colorcode"] or "", v["Dimension"] or "", seite.get(v["PageID"], ""))])
 
 
 def standard_ziel(ordner):

@@ -1,9 +1,15 @@
 # WSCAD-Projekt (ELECTRIX / SUITE ab 6.x) – Formatbeschreibung
 
 Belegt an WSCAD ELECTRIX 2025 (Programmversion 7.3, Datenbankversion 6.4) und den drei mitgelieferten Projekten
-(Demoprojekt, P&I-Musterprojekt aus SUITE 2018, ProjectWizard), geprüft gegen deren PDF-Exporte. Das Format wurde aus den Metadaten der installierten .NET-Programmteile gelesen
-(Methodennamen, IL, Zeichenketten; nichts davon ausgeführt) und an den Dateien nachgeprüft. Umsetzung:
+(Demoprojekt, P&I-Musterprojekt aus SUITE 2018, ProjectWizard), geprüft gegen deren PDF-Exporte. Umsetzung:
 `wscad.py` (Lesen), `wscad_nach_qet.py` (QET-Projekt).
+
+Alles hier lässt sich allein an den Projektdateien nachprüfen: das Byte-Layout an den Dateien, Schema und Namen der
+Codes an der Projektdatenbank (Tabelle `Types (Type, Value)`: 1 StandardSymbol, 2 Coil, 3 Kontakt, 14 Abbruchsymbol,
+57 Artikel, 63 Hersteller …), das ausgepackte Seiten-XML, die Bedeutung von Werten im Vergleich der Seiten
+untereinander und mit dem PDF-Export. Anfangs wurden einige Feldnamen aus den Metadaten einer installierten WSCAD
+ELECTRIX übernommen; jede Aussage ist inzwischen an den Dateien allein geprüft, was sie nicht zeigen, steht als
+unbekannt da. Kein WSCAD-Code, keine Ressource und kein Text wurde ausgeführt, kopiert oder übersetzt.
 
 ## Projektordner
 
@@ -20,14 +26,14 @@ Belegt an WSCAD ELECTRIX 2025 (Programmversion 7.3, Datenbankversion 6.4) und de
 
 ```
 0   4  Dateikennung (01 02 00 00)
-4   4  Version (6.4.0.0; Build/Revision 14.208 = Education, 255.255 = Demo)
-8   4  Zähler
+4   4  Version (6.4.0.0)
+8   4  unbekannt (in allen gesehenen Dateien 103)
 12  5 × 19 Byte Abschnittseinträge:
-       +0 bool benutzt, +1 Index, +2 Art (WSFilePartitionType), +3 uint32 Versatz, +7 uint32 Länge, +11 double
+       +0 bool benutzt, +1 Index, +2 Art, +3 uint32 Versatz, +7 uint32 Länge, +11 8 Byte (überall 0)
 ```
 
-Art 1 = Kopf (Benutzer, Base64), Art 2 = Seite, Art 5 = Info (Seiteninhalt, Datum), Art 3 = Vorschaubilder.
-Art 2 und 5 sind gepackt (StreamPackService.UpPackDataStream):
+Art 1 = Kopf (Benutzer, Base64), Art 2 = Seite, Art 5 = Info (Seiteninhalt, Datum); die Einträge 3 und 4 waren in
+allen gesehenen Dateien unbenutzt. Art 2 und 5 sind gepackt:
 
 ```
 +0  4  Version            +4  4  Länge ausgepackt
@@ -80,7 +86,7 @@ Uhrzeigersinn, `align` Bits, am PDF geeicht (≈ 1.000 Texte):
 | kein `align` | Grundlinie links |
 
 `PH`/`PHL` mit `wd`/`hg`: Ausrichtung im Rahmen; `tc:5` schneidet am Rahmen ab, `tc:6` bricht in Zeilen um.
-Zeilenwechsel in Texten: Zeilenumbruch oder `\a`.
+Zeilenwechsel in Texten: Zeilenumbruch oder die zwei Zeichen `\n`.
 
 ### Bögen
 

@@ -5,12 +5,14 @@ Je Schaltung: Import mit fluidsim_plan.py in ein eigenes Projekt (mit --bericht)
 Ventil einmal links betätigt; gemessen wird, ob sich danach ein Zylinder bewegt und wie oft Ventile schalten.
 
     python fluidsim_batch.py --ausgabe ORDNER [--circ ".../FluidSIM6/circ"] [--parallel 6] [--nur pneu/TP101]
+    python fluidsim_batch.py --pruefe-drehung [--circ ".../FluidSIM6/circ"]
 
 Ergebnis: ORDNER/ergebnis.csv (je Schaltung) und ORDNER/zusammenfassung.json.
 """
 import argparse
 import csv
 import json
+import math
 import os
 import re
 import subprocess
@@ -19,6 +21,8 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 HIER = Path(__file__).resolve().parent
+sys.path.insert(0, str(HIER))
+import fluidsim_plan as fp  # noqa: E402
 REPO = HIER.parents[1]
 QET = next((p for p in (HIER.parent / "QElectroTech.exe", REPO / "build" / "deploy" / "QElectroTech.exe") if p.exists()),
            REPO / "build" / "deploy" / "QElectroTech.exe")   # neben der Installation oder im Quellbaum
@@ -95,14 +99,59 @@ def eine(circ: Path, ziel: Path, dauer: float):
     return zeile
 
 
+def pruefe_drehung(ordner: Path):
+    """Zählt für SINN = +1 und -1, wie viele Leitungen an gedrehten Bauteilen genau passen (Entwicklungshilfe)."""
+    treffer = {1: 0, -1: 0}
+    gesamt = 0
+    for f in sorted(ordner.rglob("*.circ")):
+        try:
+            w = fp.lesen(f)
+        except Exception:
+            continue
+        grafik = fp.abschnitt(w, "symbol-graphics")
+        if grafik is None:
+            continue
+        symbole = {s.get("ident"): s for s in grafik.findall("symbol")}
+        nach_id = {o.get("ident"): o for o in fp.objekte(w)}
+        for v in w.iter("connect"):
+            a, b = v.get("con1", ""), v.get("con2", "")
+            oa, _, xa = a.partition(".")
+            ob, _, xb = b.partition(".")
+            if oa not in nach_id or ob not in nach_id:
+                continue
+            if not (fp.fs.zahl(nach_id[oa], "rotation") or fp.fs.zahl(nach_id[ob], "rotation")):
+                continue
+            pkte = (v.get("points") or "").split()
+            if not pkte:
+                continue
+            lx, ly = (float(z) for z in pkte[-1].split(","))
+            gesamt += 1
+            for sinn in (1, -1):
+                fp.fs.Trafo.SINN = sinn
+                pa, pb = fp.anschluss_lage(symbole, nach_id[oa], xa), fp.anschluss_lage(symbole, nach_id[ob], xb)
+                if pa and pb and math.hypot(pa[0] + lx - pb[0], pa[1] + ly - pb[1]) < 1.0:
+                    treffer[sinn] += 1
+    fp.fs.Trafo.SINN = -1
+    print(f"Leitungen an gedrehten Bauteilen: {gesamt}; passend mit Uhrzeigersinn: {treffer[1]}, "
+          f"gegen den Uhrzeigersinn: {treffer[-1]}")
+    return treffer
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--circ", type=Path, default=Path("C:/Program Files (x86)/Didactic/FluidSIM6/circ"))
-    ap.add_argument("--ausgabe", type=Path, required=True)
+    ap.add_argument("--ausgabe", type=Path, help="Ordner für Projekte und Ergebnis (nicht für --pruefe-drehung)")
+    ap.add_argument("--pruefe-drehung", action="store_true",
+                    help="nur zählen, wie viele Leitungen an gedrehten Bauteilen je Drehsinn genau passen")
     ap.add_argument("--parallel", type=int, default=6)
     ap.add_argument("--dauer", type=float, default=3.0)
     ap.add_argument("--nur", default="", help="nur Schaltungen, deren Pfad dies enthält")
     a = ap.parse_args()
+    if a.pruefe_drehung:
+        pruefe_drehung(a.circ)
+        return
+    if a.ausgabe is None:
+        ap.error("--ausgabe fehlt")
     a.ausgabe.mkdir(parents=True, exist_ok=True)
     circs = [c for c in sorted(a.circ.rglob("*.circ")) if a.nur.replace("\\", "/") in c.as_posix()]
     ergebnis = []

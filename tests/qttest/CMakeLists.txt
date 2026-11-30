@@ -2531,6 +2531,19 @@ target_link_libraries(tst_enclosuresize PRIVATE Qt::Core Qt::Test)
 qet_add_app_test(tst_wscadimportdialog tst_wscadimportdialog.cpp)
 target_compile_definitions(tst_wscadimportdialog PRIVATE
   QET_WSCAD_SCRIPT="${QET_DIR}/tools/wscad_import/wscad_nach_qet.py")
+# File > Import FluidSIM circuit: what the Python program is given (with
+# --stop-on-eof, so Cancel ends it) and how its answer is read.
+add_executable(tst_fluidsimimport tst_fluidsimimport.cpp
+  ${QET_DIR}/sources/import/fluidsim/fluidsimimport.cpp
+  ${QET_DIR}/sources/import/fluidsim/fluidsimimport.h)
+add_test(NAME tst_fluidsimimport COMMAND tst_fluidsimimport)
+set_tests_properties(tst_fluidsimimport PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+target_include_directories(tst_fluidsimimport PRIVATE ${QET_DIR}/sources)
+target_link_libraries(tst_fluidsimimport PRIVATE Qt::Test Qt::Widgets)
+# Part import of manufacturer EPLAN data against damaged or crafted input:
+# folder names that leave the collection, drawings without size, arcs and
+# block references without end, coordinates that are no numbers.
+qet_add_app_test(tst_eplanpartimport tst_eplanpartimport.cpp)
 
 # A project split into the parts of a .qetz and joined back is the same
 # document, on every example (and QET_CONTAINER_CORPUS if set).

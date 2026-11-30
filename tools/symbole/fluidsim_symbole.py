@@ -363,7 +363,7 @@ class Trafo:
     dann Drehung (rotation, Vielfache von 90°) um die Mitte des Objekts.
 
     SINN: -1, FluidSIM dreht gegen den Uhrzeigersinn (auf dem Bildschirm, y nach unten). Bestimmt an den
-    Beispielschaltungen über die Leitungen (fluidsim_plan.py --pruefe-drehung: 993 von 993 passen)."""
+    Beispielschaltungen über die Leitungen (fluidsim_batch.py --pruefe-drehung: 993 von 993 passen)."""
     SINN = -1
 
     def __init__(self, sx=1.0, sy=1.0, rot=0.0):

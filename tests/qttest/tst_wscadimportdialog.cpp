@@ -68,7 +68,10 @@ class TestWscadImportDialog : public QObject
 			const QString target = D::defaultTarget(m_project, D::Kind::Wscad);
 			QCOMPARE(target, QDir(m_project).filePath(QStringLiteral("QET/Demo_Projekt_WSCAD_Import.qet")));
 			// the sPlan kind is unchanged
-			QCOMPARE(D::defaultTarget(QStringLiteral("C:/x/a b.spl8")), QStringLiteral("C:/x/QET/a_b.qet"));
+				// an absolute path on every system, under the test folder
+			const QDir dir(m_dir.path());
+			QCOMPARE(D::defaultTarget(dir.filePath(QStringLiteral("a b.spl8"))),
+				 dir.filePath(QStringLiteral("QET/a_b.qet")));
 
 			const QStringList args = D::arguments(QStringLiteral("C:/t/wscad_nach_qet.py"),
 				m_project + QStringLiteral("/=A1+ST_Plan.0001.wsELD"), target, true, D::Kind::Wscad);

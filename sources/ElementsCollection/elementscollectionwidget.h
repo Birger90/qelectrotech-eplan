@@ -107,6 +107,7 @@ class ElementsCollectionWidget : public QWidget
 
 	public slots:
 		void reload();
+		void updatePackageTab();
 		void loadingFinished();
 		void insertCurrentElement();
 		void editLocation(const ElementsLocation &location);

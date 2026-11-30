@@ -2635,7 +2635,10 @@ void QETDiagramEditor::setUpMenu()
 		&QAction::triggered, this, [this]() {
 			MacroPackageDialog dialog(this);
 			dialog.exec();
-			if (!dialog.writtenPaths().isEmpty() && m_element_collection_widget)
+			if (!m_element_collection_widget) return;
+				// a package chosen now: its tab appears in the elements panel
+			m_element_collection_widget->updatePackageTab();
+			if (!dialog.writtenPaths().isEmpty())
 				m_element_collection_widget->reload();
 		});
 	// accounts of the manufacturer portals, and fetching missing parts
@@ -2687,7 +2690,9 @@ void QETDiagramEditor::setUpMenu()
 		if (m_element_collection_widget) m_element_collection_widget->reload();
 		openAndAddProject(dialog.resultPath());
 	});
-		//FluidSIM 6 circuits (.circ) as a new QElectroTech project, ready to simulate
+#ifdef QET_HAS_SCRIPTING
+		//FluidSIM 6 circuits (.circ) as a new QElectroTech project, ready to simulate;
+		//the import program writes it through scripting, so only with it
 	QAction *import_fluidsim = menu_fichier->addAction(
 		QET::Icons::DocumentOpen, tr("Import FluidSIM circuit (.circ)…"));
 	import_fluidsim->setObjectName(QStringLiteral("import_fluidsim"));
@@ -2696,6 +2701,7 @@ void QETDiagramEditor::setUpMenu()
 		const QString result = FluidSimImport::run(this);
 		if (!result.isEmpty()) openAndAddProject(result);
 	});
+#endif
 		//An sPlan 8 schematic (.spl8, Abacom) drawn anew as a QElectroTech project
 	QAction *import_splan = menu_fichier->addAction(
 		QET::Icons::DocumentOpen, tr("Import sPlan schematic (.spl8)…"));

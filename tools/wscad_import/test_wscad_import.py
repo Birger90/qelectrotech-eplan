@@ -22,7 +22,7 @@ import wscad_nach_qet as Q  # noqa: E402
 
 
 def gepackt(inhalt, version=(6, 20, 0, 0)):
-    """Abschnitt wie WSCADs StreamPackService.PackDataStream: Version, Länge, Schlüssel- und IV-Länge, Schlüssel,
+    """Gepackter Abschnitt wie in den Seitendateien: Version, Länge, Schlüssel- und IV-Länge, Schlüssel,
     IV, drei Prüfbytes, dann AES-CBC (PKCS7) über GZip."""
     from cryptography.hazmat.primitives import padding
     from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
@@ -205,6 +205,41 @@ class Datenbank(unittest.TestCase):
             db = os.path.join(d, "Database", "WSCAD6.db")
             open(db, "wb").close()
             self.assertEqual(os.path.normpath(Q.projektordner(db)), os.path.normpath(d))
+
+
+class ListenUndPfade(unittest.TestCase):
+    def test_zellen_bleiben_text(self):
+        self.assertEqual(Q.textzelle("=A1+ST-Q1"), "'=A1+ST-Q1")
+        for v in ("+A1", "-K1", "@X1", "\tX"):
+            self.assertEqual(Q.textzelle(v), "'" + v)
+        self.assertEqual(Q.textzelle("K1"), "K1")
+        self.assertEqual(Q.textzelle(None), "")
+        self.assertEqual(Q.textzelle(1.5), "1.5")
+
+    def test_ordner_mit_raute_und_prozent(self):
+        with tempfile.TemporaryDirectory() as basis:
+            d = os.path.join(basis, "plan #1 50% ?" if os.name != "nt" else "plan #1 50%")
+            os.makedirs(os.path.join(d, "Database"))
+            c = sqlite3.connect(os.path.join(d, "Database", "WSCAD6.db"))
+            c.execute("CREATE TABLE Page (PageID INTEGER, FileName TEXT, FileType TEXT, Ref TEXT, Width REAL, "
+                      "Height REAL, AspF TEXT, AspL TEXT)")
+            c.execute("INSERT INTO Page VALUES (1, 'X.WSELD', 'wsELD', '', 297, 210, 'A1', 'ST')")
+            c.commit()
+            c.close()
+            seitendatei(os.path.join(d, "X.wsELD"), SEITE)
+            P = W.Projekt(d)
+            self.assertEqual([s["name"] for s in P.schaltplanseiten()], ["X.WSELD"])
+            P.db.close()
+
+    def test_auspacken_begrenzt(self):
+        alt = W.MAX_AUSGEPACKT
+        W.MAX_AUSGEPACKT = 1000
+        try:
+            with self.assertRaises(ValueError):
+                W.auspacken(gepackt(b"x" * 5000))
+            self.assertEqual(W.auspacken(gepackt(b"y" * 500)), b"y" * 500)
+        finally:
+            W.MAX_AUSGEPACKT = alt
 
 
 @unittest.skipUnless(os.environ.get("QET_WSCAD_TESTPROJEKT"), "QET_WSCAD_TESTPROJEKT nicht gesetzt")

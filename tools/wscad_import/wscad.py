@@ -6,8 +6,8 @@ Ein WSCAD-Projekt ist ein Ordner:
   Texte (String, Data) – die logische Sicht, die WSCAD für Auswertungen führt;
 - je Seite eine Datei <Struktur>_<Name>.<Nr>.ws<Art> (wsELD = Schaltplan, wsFLD Fluid, wsTEC Klemmenplan …).
 
-Seitendatei (FORMATBESCHREIBUNG_WSCAD.md): 4 Byte Dateikennung, 4 Byte Version, 4 Byte Zähler, 5 Abschnitte
-à 19 Byte (benutzt, Index, Art, Versatz, Länge, Zeit). Art 2 (Seite) und 5 (Info) sind gepackt: 4 Byte Version,
+Seitendatei (FORMATBESCHREIBUNG_WSCAD.md): 4 Byte Dateikennung, 4 Byte Version, 4 Byte unbekannt, 5 Abschnitte
+à 19 Byte (benutzt, Index, Art, Versatz, Länge, 8 Byte unbekannt). Art 2 (Seite) und 5 (Info) sind gepackt: 4 Byte Version,
 4 Byte Länge, Schlüssellänge, IV-Länge, Schlüssel, IV, 3 Prüfbytes, dahinter AES-CBC (PKCS7) über GZip. Schlüssel
 und IV stehen im Abschnitt selbst. Ausgepackt: 4 Byte Version + UTF-8-XML <WS><Solution><Project><File>.
 """

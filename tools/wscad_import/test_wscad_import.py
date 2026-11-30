@@ -22,7 +22,7 @@ import wscad_nach_qet as Q  # noqa: E402
 
 
 def gepackt(inhalt, version=(6, 20, 0, 0)):
-    """Abschnitt wie WSCADs StreamPackService.PackDataStream: Version, Länge, Schlüssel- und IV-Länge, Schlüssel,
+    """Gepackter Abschnitt wie in den Seitendateien: Version, Länge, Schlüssel- und IV-Länge, Schlüssel,
     IV, drei Prüfbytes, dann AES-CBC (PKCS7) über GZip."""
     from cryptography.hazmat.primitives import padding
     from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes

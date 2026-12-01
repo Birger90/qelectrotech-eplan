@@ -899,12 +899,12 @@ void PanelMenu::insertEnclosure()
 				plate_w->setValue(enclosure.plate.width);
 				plate_h->setValue(enclosure.plate.height);
 			} else {
-					//Rittal: the plate of a TS 8 / VX enclosure is 101 mm narrower
-					//and 104 mm lower than the enclosure -- an estimate to check
-				text += QStringLiteral("\n") + tr("The data hold no mounting plate: its size is estimated "
-												  "(width - 101, height - 104 mm). Please check.");
-				plate_w->setValue(qMax(0.0, enclosure.width - 101));
-				plate_h->setValue(qMax(0.0, enclosure.height - 104));
+					//no guess: the size of the plate comes from the manufacturer's
+					//data sheet of the mounting plate
+				text += QStringLiteral("\n") + tr("The data hold no mounting plate: enter its size from the "
+												  "manufacturer's data sheet of the mounting plate.");
+				plate_w->setValue(0);
+				plate_h->setValue(0);
 			}
 			info->setText(text);
 		}
@@ -941,7 +941,14 @@ void PanelMenu::insertEnclosure()
 		box->addWidget(where);
 	}
 	box->addWidget(okCancel(&dialog));
-	if (dialog.exec() != QDialog::Accepted || enclosure.isNull()) return;
+	for (;;) {
+		if (dialog.exec() != QDialog::Accepted || enclosure.isNull()) return;
+		if (!with_plate->isChecked() || !enclosure.plate.isEmpty()
+				|| (plate_w->value() > 0 && plate_h->value() > 0)) break;
+		QMessageBox::information(&dialog, dialog.windowTitle(),
+				tr("Please enter the size of the mounting plate from the manufacturer's data sheet, "
+				   "or take the enclosure without its plate."));
+	}
 		// every enclosure on a folio of its own
 	if (needsNewFolio(d, true)) d = newLayoutFolio(m_editor, d, designation->text().trimmed());
 
@@ -959,7 +966,7 @@ void PanelMenu::insertEnclosure()
 	PanelData enc;
 	enc.role = PanelData::Enclosure;
 	enc.designation = designation->text().trimmed();
-	enc.manufacturer = QStringLiteral("Rittal");
+	enc.manufacturer = enclosure.manufacturer;
 	enc.article = type.contains(QLatin1Char('.')) ? type.section(QLatin1Char('.'), 1) : type;
 	enc.mm_per_unit = k;
 	enc.profile_depth = enclosure.depth;
@@ -1217,7 +1224,7 @@ void PanelMenu::insertSurface()
 		if (portal.exec() == QDialog::Accepted && !portal.templateFile().isEmpty()) {
 			fill_templates(portal.templateFile());
 			own_choice = true;
-			if (manufacturer->text().isEmpty()) manufacturer->setText(QStringLiteral("Rittal"));
+			if (manufacturer->text().isEmpty()) manufacturer->setText(portal.manufacturer());
 			load_template();
 		}
 	});

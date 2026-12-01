@@ -60,6 +60,7 @@ class PanelImport
 		struct Enclosure
 		{
 			QString folder, name, description;
+			QString manufacturer;                      ///< from the package, empty when unknown
 			double width = 0, height = 0, depth = 0;   ///< from "BHT: 800x1400x500 mm"
 			PanelOutline front, plate;
 			bool isNull() const {return front.isEmpty();}
@@ -77,7 +78,8 @@ class PanelImport
 		static QStringList enclosurePlateFiles();
 		static Enclosure readEnclosure(const QString &folder);
 		static QString saveEnclosure(const QString &name, const QString &description,
-									 const QMap<QString, QByteArray> &views, QString *error = nullptr);
+									 const QMap<QString, QByteArray> &views, QString *error = nullptr,
+									 const QString &manufacturer = QString());
 
 			/// the panel layout view (front, A) of a device from the EPLAN
 			/// Data Portal, found by its order number: read from the cache
@@ -213,6 +215,8 @@ class PanelTemplateDialog : public QDialog
 		EnclosureSize sizeFilter() const;
 			/// the stored plate template (DXF), or the enclosure folder
 		QString templateFile() const {return m_file;}
+			/// the manufacturer of the part taken, as the Data Portal names it
+		QString manufacturer() const {return m_pending_manufacturer;}
 
 	private:
 		void runSearch();
@@ -232,6 +236,7 @@ class PanelTemplateDialog : public QDialog
 		QString m_file;
 		QString m_pending_name;
 		QString m_pending_description;
+		QString m_pending_manufacturer;
 		bool m_enclosure = false;
 		EnclosureSizeFields *m_size = nullptr;
 		QVector<DataPortalPart> m_parts;   ///< the product group, as far as loaded

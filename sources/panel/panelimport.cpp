@@ -832,6 +832,10 @@ PanelImport::Enclosure PanelImport::readEnclosure(const QString &folder)
 	e.folder = folder;
 	e.name = QFileInfo(folder).fileName();
 	e.description = enclosureDescription(folder);
+	{
+		QFile maker(QDir(folder).filePath(QStringLiteral("manufacturer.txt")));
+		if (maker.open(QIODevice::ReadOnly)) e.manufacturer = QString::fromUtf8(maker.readAll()).trimmed();
+	}
 		//"BHT: 800x1400x500 mm", "Breite/Höhe/Tiefe: 800 x 1200 x 500 mm"
 	const EnclosureSize size = enclosureSize(folder);
 	e.front = readDxfFile(QDir(folder).filePath(QStringLiteral("A.dxf")));
@@ -849,15 +853,16 @@ PanelImport::Enclosure PanelImport::readEnclosure(const QString &folder)
 		e.height = e.front.height;
 		e.depth = 400;
 	}
-		//a view B narrower than the front is the mounting plate (Rittal:
-		//enclosure width - 101, height - 104); otherwise there is none
+		//a view B clearly narrower than the front is the mounting plate;
+		//otherwise the package holds none
 	if (!e.plate.isEmpty() && (e.plate.width > e.width - 20 || e.plate.height > e.height - 20))
 		e.plate = PanelOutline();
 	return e;
 }
 
 QString PanelImport::saveEnclosure(const QString &name, const QString &description,
-								   const QMap<QString, QByteArray> &views, QString *error)
+								   const QMap<QString, QByteArray> &views, QString *error,
+								   const QString &manufacturer)
 {
 	if (!views.contains(QStringLiteral("A"))) {
 		if (error) *error = QStringLiteral("The package has no front view (A)");
@@ -874,6 +879,10 @@ QString PanelImport::saveEnclosure(const QString &name, const QString &descripti
 	}
 	QSaveFile info(QDir(folder).filePath(QStringLiteral("info.txt")));
 	if (info.open(QIODevice::WriteOnly)) {info.write(description.toUtf8()); info.commit();}
+	if (!manufacturer.trimmed().isEmpty()) {
+		QSaveFile maker(QDir(folder).filePath(QStringLiteral("manufacturer.txt")));
+		if (maker.open(QIODevice::WriteOnly)) {maker.write(manufacturer.trimmed().toUtf8()); maker.commit();}
+	}
 	return folder;
 }
 
@@ -1107,6 +1116,7 @@ void PanelTemplateDialog::applyFilter()
 		auto *item = new QTreeWidgetItem({p.order_number, p.type_number, mm(s.width), mm(s.height),
 										  mm(s.depth), p.description.isEmpty() ? p.designation : p.description});
 		item->setData(0, Qt::UserRole, p.id);
+		item->setData(1, Qt::UserRole, p.manufacturer);
 		item->setToolTip(5, p.description);
 		for (int c = 2; c <= 4; ++c) item->setTextAlignment(c, Qt::AlignRight | Qt::AlignVCenter);
 		items << item;
@@ -1179,6 +1189,7 @@ void PanelTemplateDialog::showParts(const QVector<DataPortalPart> &parts, int to
 		auto *item = new QTreeWidgetItem(m_list, {p.order_number, p.type_number,
 												  p.description.isEmpty() ? p.designation : p.description});
 		item->setData(0, Qt::UserRole, p.id);
+		item->setData(1, Qt::UserRole, p.manufacturer);
 		item->setToolTip(2, p.description);
 	}
 	m_list->resizeColumnToContents(0);
@@ -1200,6 +1211,7 @@ void PanelTemplateDialog::download()
 	const int text = m_list->columnCount() - 1;   // the description is the last column
 	m_pending_name = item->text(1) + QStringLiteral(" - ") + item->text(text);
 	m_pending_description = item->text(text);
+	m_pending_manufacturer = item->data(1, Qt::UserRole).toString();
 	m_client->setToken(token);
 	m_take->setEnabled(false);
 	m_status->setText(tr("Downloading %1…").arg(item->text(0)));
@@ -1212,7 +1224,8 @@ void PanelTemplateDialog::downloaded(const QByteArray &data, const QString &file
 	QString error;
 	if (m_enclosure) {
 		const QString folder = PanelImport::saveEnclosure(m_pending_name, m_pending_description,
-														  PanelImport::viewsFromPackage(data), &error);
+														  PanelImport::viewsFromPackage(data), &error,
+														  m_pending_manufacturer);
 		if (folder.isEmpty()) {failed(error); return;}
 		m_file = folder;
 		accept();

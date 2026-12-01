@@ -3,6 +3,14 @@
 Neuere Versionen stehen oben. Das Schema erklärt [VERSIONIERUNG.md](VERSIONIERUNG.md). Die Änderungen des
 Original-QElectroTech stehen in `ChangeLog*`.
 
+## 1.72.1 – 01.12.2026 – Schaltschrankaufbau: keine geschätzte Plattengröße, Hersteller aus dem Paket
+
+- Fehlt im Gehäusepaket des Data Portals die Montageplatte (Ansicht B), schätzt der Dialog ihr Maß nicht mehr
+  (bisher Breite − 101, Höhe − 104 mm ohne Beleg): er bittet um das Maß aus dem Herstellerdatenblatt der
+  Montageplatte und lässt das Gehäuse mit Platte erst zu, wenn es eingetragen ist (oder ohne Platte).
+- Der Hersteller eines Gehäuses bzw. einer Plattenvorlage aus dem Data Portal kommt aus dem Paket
+  (`manufacturer.txt` im Gehäuseordner) statt fest „Rittal“.
+
 ## 1.72.0 – 01.12.2026 – Bauteil-Import wie upstream: technische Daten zuerst, Herstellergrafik auf Wunsch
 
 - Übernommen aus den Review-Änderungen der Upstream-PRs #2025 (EPLAN-Bauteilimport) und #2027 (`.aasx`):

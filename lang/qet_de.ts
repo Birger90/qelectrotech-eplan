@@ -17708,8 +17708,12 @@ Ignoriert: %3</translation>
         <translation>Montageplatte %1 x %2 mm</translation>
     </message>
     <message>
-        <source>The data hold no mounting plate: its size is estimated (width - 101, height - 104 mm). Please check.</source>
-        <translation>Die Daten enthalten keine Montageplatte: ihr Maß ist geschätzt (Breite − 101, Höhe − 104 mm). Bitte prüfen.</translation>
+        <source>The data hold no mounting plate: enter its size from the manufacturer&apos;s data sheet of the mounting plate.</source>
+        <translation>Die Daten enthalten keine Montageplatte: bitte ihr Maß aus dem Herstellerdatenblatt der Montageplatte eintragen.</translation>
+    </message>
+    <message>
+        <source>Please enter the size of the mounting plate from the manufacturer&apos;s data sheet, or take the enclosure without its plate.</source>
+        <translation>Bitte das Maß der Montageplatte aus dem Herstellerdatenblatt eintragen oder das Gehäuse ohne Platte übernehmen.</translation>
     </message>
     <message>
         <source>insert enclosure %1</source>

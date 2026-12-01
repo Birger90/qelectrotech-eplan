@@ -117,6 +117,8 @@ void ConductorPropertiesWidget::setProperties(
 	ui->m_fluid_line_cb         -> setCurrentIndex(qMax(0, ui->m_fluid_line_cb->findData(
 						   static_cast<int>(m_properties.m_fluid_line))));
 	ui->m_length_le             -> setText    (m_properties.m_length);
+	ui->m_manufacturer_le       -> setText    (m_properties.m_manufacturer);
+	ui->m_manufacturer_reference_le -> setText(m_properties.m_manufacturer_reference);
 	updateLengthVisibility();
 	showTextSize();
 	showCondSize(m_properties.cond_size);
@@ -155,9 +157,13 @@ void ConductorPropertiesWidget::setProperties(
 	ui->m_wire_section_le->setDisabled(from_cable);
 	ui->m_wire_section_values_tb->setDisabled(from_cable);
 	ui->m_conductor_type_le->setDisabled(from_cable);
+	ui->m_length_le->setDisabled(from_cable);
+	ui->m_manufacturer_le->setDisabled(from_cable);
+	ui->m_manufacturer_reference_le->setDisabled(from_cable);
 	ui->m_wire_color_locked_info->setVisible(from_cable);
 	ui->m_wire_section_locked_info->setVisible(from_cable);
 	ui->m_conductor_type_locked_info->setVisible(from_cable);
+	ui->m_purchase_locked_info->setVisible(from_cable);
 	const QString why = from_cable
 			? (m_properties.m_cable.isEmpty()
 			   ? tr("This wire is a core of a cable: section, colour and type come from the cable.")
@@ -167,6 +173,13 @@ void ConductorPropertiesWidget::setProperties(
 	ui->m_wire_color_locked_info->setToolTip(why);
 	ui->m_wire_section_locked_info->setToolTip(why);
 	ui->m_conductor_type_locked_info->setToolTip(why);
+		//Length and part number: a core is bought as its cable
+	ui->m_purchase_locked_info->setToolTip(from_cable
+			? (m_properties.m_cable.isEmpty()
+			   ? tr("This wire is a core of a cable: its length and part number are the cable's.")
+			   : tr("This wire is core of cable %1: its length and part number are the cable's.")
+					 .arg(m_properties.m_cable))
+			: QString());
 }
 
 /**
@@ -213,6 +226,8 @@ ConductorProperties ConductorPropertiesWidget::properties() const
 	properties_.m_fluid_line            = static_cast<Fluid::LineKind>(
 			ui->m_fluid_line_cb->currentData().toInt());
 	properties_.m_length                = ui->m_length_le->text().trimmed();
+	properties_.m_manufacturer          = ui->m_manufacturer_le->text().trimmed();
+	properties_.m_manufacturer_reference = ui->m_manufacturer_reference_le->text().trimmed();
 		//In millimetres the box can only show the stored size to 0.01 mm:
 		//keep it unless the box shows something else
 	if (m_text_size_px_per_mm > 0 && TextSizeBox::isUnchanged(ui->m_text_size_sb, m_text_size_px_per_mm, m_properties.text_size, QETApp::diagramTextsFont()))
@@ -535,7 +550,9 @@ void ConductorPropertiesWidget::setMixedTextFields(
 		{WireType,        ui->m_conductor_type_le},
 		{ConductorMultiEdit::Cable,           ui->m_cable_le},
 		{Bus,             ui->m_bus_le},
-		{Length,          ui->m_length_le}};
+		{Length,          ui->m_length_le},
+		{Manufacturer,    ui->m_manufacturer_le},
+		{ManufacturerReference, ui->m_manufacturer_reference_le}};
 
 	for (const auto &edit : edits)
 		edit.second->setPlaceholderText(mixed.contains(edit.first)

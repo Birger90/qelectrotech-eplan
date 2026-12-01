@@ -2327,6 +2327,11 @@ void Conductor::setCableReference(const QString &label,
 		m_properties.m_wire_color.clear();
 		m_properties.m_wire_section.clear();
 		m_properties.m_conductor_type.clear();
+			//What a core is bought as is the cable: its length and
+			//part number are the cable's
+		m_properties.m_length.clear();
+		m_properties.m_manufacturer.clear();
+		m_properties.m_manufacturer_reference.clear();
 	}
 	storeProperties();
 		//Becoming a core of a cable, or ceasing to be one, changes what

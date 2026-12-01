@@ -119,7 +119,15 @@ class ConductorProperties
 			/// "350 mm", like Cable::length(). Empty when not known,
 			/// and only then not saved. It belongs to the drawn line,
 			/// not to its potential: an edit never copies it there.
+			/// A wire has one too: what the parts list adds up to know
+			/// how much of each wire to buy.
 		QString m_length;
+
+			/// Who makes the wire and the number it is ordered by -- the
+			/// same two fields a cable has, under the same names, so the
+			/// parts list can count a wire like a cable. Not drawn
+		QString m_manufacturer;
+		QString m_manufacturer_reference;
 
 			/// The cable of the project this conductor is a core of, null
 			/// when it belongs to no cable. The text shown in m_cable is

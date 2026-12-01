@@ -2399,6 +2399,23 @@ add_test(NAME tst_conductortypefield COMMAND tst_conductortypefield)
 target_include_directories(tst_conductortypefield PRIVATE ${QET_DIR}/sources)
 target_link_libraries(tst_conductortypefield PRIVATE Qt::Test Qt::Widgets Qt::Xml pugixml::pugixml)
 
+# What a wire is bought as (length, manufacturer, part number): written
+# only when set, read back the way it was written, kept by a multi-edit
+# only where the wires agree
+add_executable(
+  tst_conductorpurchasefields
+  tst_conductorpurchasefields.cpp
+  ${QET_DIR}/sources/conductorproperties.cpp
+  ${QET_DIR}/sources/fluid/fluidtypes.cpp
+  ${QET_DIR}/sources/conductordashpattern.cpp
+  ${QET_DIR}/sources/qetinformation.cpp
+  ${QET_DIR}/sources/qet.cpp
+  ${QET_DIR}/sources/qeticons.cpp
+  ${QET_DIR}/sources/shortcutmanager.cpp)
+add_test(NAME tst_conductorpurchasefields COMMAND tst_conductorpurchasefields)
+target_include_directories(tst_conductorpurchasefields PRIVATE ${QET_DIR}/sources)
+target_link_libraries(tst_conductorpurchasefields PRIVATE Qt::Test Qt::Widgets Qt::Xml pugixml::pugixml)
+
 # ConductorProperties::fromSettings() -- the default conductor width is a
 # decimal and comes back as saved (1.4 used to be read as 0).
 add_executable(

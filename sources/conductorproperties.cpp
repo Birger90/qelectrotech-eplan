@@ -346,9 +346,14 @@ QList<QPair<QString, QString>> ConductorProperties::attributes() const
 		add("conductor_type", m_conductor_type);
 	if (m_fluid_line != Fluid::LineKind::None)
 		add("fluid_line", Fluid::lineKindToString(m_fluid_line));
-		//The length of a hose or pipe, only written when known
+		//The length of a wire, hose or pipe, only written when known
 	if (!m_length.isEmpty())
 		add("length", m_length);
+		//What the wire is ordered as, only written when set
+	if (!m_manufacturer.isEmpty())
+		add("manufacturer", m_manufacturer);
+	if (!m_manufacturer_reference.isEmpty())
+		add("manufacturer_reference", m_manufacturer_reference);
 	add("numsize", QString::number(text_size));
 	add("condsize", QString::number(cond_size));
 	add("displaytext", QString::number(m_show_text));
@@ -433,6 +438,11 @@ void ConductorProperties::fromXml(QDomElement &e)
 	m_conductor_type     = e.attribute("conductor_type");
 	m_fluid_line         = Fluid::lineKindFromString(e.attribute("fluid_line"));
 	m_length             = e.attribute("length");
+		//Written as "wire_length" by the fork these fields come from
+	if (m_length.isEmpty())
+		m_length         = e.attribute("wire_length");
+	m_manufacturer       = e.attribute("manufacturer");
+	m_manufacturer_reference = e.attribute("manufacturer_reference");
 	text_size            = e.attribute("numsize", QString::number(9)).toInt();
 	cond_size            = e.attribute("condsize", QString::number(1)).toDouble();
 	m_show_text          = e.attribute("displaytext", QString::number(1)).toInt();
@@ -490,6 +500,11 @@ void ConductorProperties::toSettings(QSettings &settings, const QString &prefix)
 	if (m_fluid_line != Fluid::LineKind::None)
 		settings.setValue(prefix + "fluid_line",
 						  Fluid::lineKindToString(m_fluid_line));
+	if (!m_manufacturer.isEmpty())
+		settings.setValue(prefix + "manufacturer", m_manufacturer);
+	if (!m_manufacturer_reference.isEmpty())
+		settings.setValue(prefix + "manufacturer_reference",
+						  m_manufacturer_reference);
 	settings.setValue(prefix + "conductor_section", m_wire_section);
 	settings.setValue(prefix + "textsize", QString::number(text_size));
 	settings.setValue(prefix + "size", QString::number(cond_size));
@@ -548,6 +563,9 @@ void ConductorProperties::fromSettings(QSettings &settings, const QString &prefi
 	m_conductor_type     = settings.value(prefix + "conductor_type", "").toString();
 	m_fluid_line         = Fluid::lineKindFromString(
 		settings.value(prefix + "fluid_line", "").toString());
+	m_manufacturer       = settings.value(prefix + "manufacturer", "").toString();
+	m_manufacturer_reference = settings.value(prefix + "manufacturer_reference",
+											  "").toString();
 	m_wire_section       = settings.value(prefix + "conductor_section", "").toString();
 	text_size            = settings.value(prefix + "textsize", "7").toInt();
 		// Saved with QString::number(cond_size): a decimal such as 1.4,
@@ -616,6 +634,8 @@ void ConductorProperties::applyForEqualAttributes(QList<ConductorProperties> lis
 		m_conductor_type     = cp.m_conductor_type;
 		m_fluid_line         = cp.m_fluid_line;
 		m_length             = cp.m_length;
+		m_manufacturer       = cp.m_manufacturer;
+		m_manufacturer_reference = cp.m_manufacturer_reference;
 		text_size            = cp.text_size;
 		cond_size            = cp.cond_size;
 		m_show_text          = cp.m_show_text;
@@ -854,6 +874,28 @@ void ConductorProperties::applyForEqualAttributes(QList<ConductorProperties> lis
 	}
 	if (equal)
 		m_length = s_value;
+	equal = true;
+
+		//Manufacturer
+	s_value = clist.first().m_manufacturer;
+	for(const ConductorProperties &cp : clist)
+	{
+		if (cp.m_manufacturer != s_value)
+			equal = false;
+	}
+	if (equal)
+		m_manufacturer = s_value;
+	equal = true;
+
+		//Manufacturer reference
+	s_value = clist.first().m_manufacturer_reference;
+	for(const ConductorProperties &cp : clist)
+	{
+		if (cp.m_manufacturer_reference != s_value)
+			equal = false;
+	}
+	if (equal)
+		m_manufacturer_reference = s_value;
 	equal = true;
 
 
@@ -1205,6 +1247,8 @@ bool ConductorProperties::operator==(const ConductorProperties &other) const
 		other.m_conductor_type == m_conductor_type && \
 		other.m_fluid_line == m_fluid_line && \
 		other.m_length == m_length && \
+		other.m_manufacturer == m_manufacturer && \
+		other.m_manufacturer_reference == m_manufacturer_reference && \
 		other.m_show_text == m_show_text &&\
 		other.text_size == text_size &&\
 		other.cond_size == cond_size &&\

@@ -76,7 +76,7 @@
                 </property>
                </widget>
               </item>
-              <item row="6" column="1">
+              <item row="9" column="1">
                <widget class="QComboBox" name="m_available_autonum_cb"/>
               </item>
               <item row="3" column="1">
@@ -96,7 +96,7 @@
                 </property>
                </widget>
               </item>
-              <item row="6" column="0">
+              <item row="9" column="0">
                <widget class="QLabel" name="m_autonum_label">
                 <property name="text">
                  <string>Auto Numbering</string>
@@ -185,6 +185,47 @@
                 </property>
                </widget>
               </item>
+              <item row="7" column="3">
+               <widget class="QLabel" name="m_manufacturer_label">
+                <property name="text">
+                 <string>Manufacturer</string>
+                </property>
+               </widget>
+              </item>
+              <item row="7" column="4">
+               <widget class="QLineEdit" name="m_manufacturer_le">
+                <property name="clearButtonEnabled">
+                 <bool>true</bool>
+                </property>
+               </widget>
+              </item>
+              <item row="8" column="3">
+               <widget class="QLabel" name="m_manufacturer_reference_label">
+                <property name="text">
+                 <string>Part number</string>
+                </property>
+               </widget>
+              </item>
+              <item row="8" column="4">
+               <widget class="QLineEdit" name="m_manufacturer_reference_le">
+                <property name="toolTip">
+                 <string>The number this wire is ordered by. The parts list counts the wire under it.</string>
+                </property>
+                <property name="clearButtonEnabled">
+                 <bool>true</bool>
+                </property>
+               </widget>
+              </item>
+              <item row="6" column="5" rowspan="3">
+               <widget class="QLabel" name="m_purchase_locked_info">
+                <property name="text">
+                 <string>❗</string>
+                </property>
+                <property name="visible">
+                 <bool>false</bool>
+                </property>
+               </widget>
+              </item>
               <item row="3" column="2">
                <widget class="QCheckBox" name="m_show_text_cb">
                 <property name="toolTip">
@@ -229,7 +270,7 @@
                 </property>
                </widget>
               </item>
-              <item row="12" column="0" colspan="5">
+              <item row="15" column="0" colspan="5">
                <widget class="QCheckBox" name="m_end_labels_cb">
                 <property name="toolTip">
                  <string>The conductor's text is also written at each end of the conductor, along its direction.</string>
@@ -239,7 +280,7 @@
                 </property>
                </widget>
               </item>
-              <item row="9" column="0" colspan="3">
+              <item row="12" column="0" colspan="3">
                <widget class="QCheckBox" name="m_definition_mark_cb">
                 <property name="toolTip">
                  <string>A slanted stroke across the conductor, with its colour above and its section below. Drag it along the conductor to move it.</string>
@@ -249,14 +290,14 @@
                 </property>
                </widget>
               </item>
-              <item row="9" column="3">
+              <item row="12" column="3">
                <widget class="QLabel" name="m_definition_mark_at_label">
                 <property name="text">
                  <string>From the start :</string>
                 </property>
                </widget>
               </item>
-              <item row="9" column="4">
+              <item row="12" column="4">
                <widget class="QSpinBox" name="m_definition_mark_at_sb">
                 <property name="toolTip">
                  <string>Where the stroke stands, as a share of the conductor's length from its start. "Middle": the middle of its longest stretch.</string>
@@ -281,7 +322,7 @@
                 </property>
                </widget>
               </item>
-              <item row="10" column="3" colspan="3">
+              <item row="13" column="3" colspan="3">
                <widget class="QPushButton" name="m_definition_mark_customize_pb">
                 <property name="toolTip">
                  <string>Choose the shapes and texts drawn at the stroke. The drawing is saved with the project as soon as you accept its editor, even if this dialog is cancelled then.</string>
@@ -291,7 +332,7 @@
                 </property>
                </widget>
               </item>
-              <item row="11" column="0" colspan="5">
+              <item row="14" column="0" colspan="5">
                <widget class="QCheckBox" name="m_definition_mark_hides_text_cb">
                 <property name="toolTip">
                  <string>With the stroke shown, the conductor's own text is hidden: the stroke already gives the colour and the section.</string>
@@ -301,7 +342,7 @@
                 </property>
                </widget>
               </item>
-              <item row="8" column="0" colspan="5">
+              <item row="11" column="0" colspan="5">
                <layout class="QGridLayout" name="m_text_angle_gl">
                 <item row="1" column="0">
                  <widget class="QComboBox" name="m_verti_cb">
@@ -343,7 +384,7 @@
                 </item>
                </layout>
               </item>
-              <item row="7" column="0" colspan="2">
+              <item row="10" column="0" colspan="2">
                <layout class="QVBoxLayout" name="m_autonum_layout"/>
               </item>
               <item row="3" column="0">
@@ -383,7 +424,7 @@
                 </property>
                </widget>
               </item>
-              <item row="6" column="2">
+              <item row="9" column="2">
                <widget class="QPushButton" name="m_edit_autonum_pb">
                 <property name="toolTip">
                  <string>Edit numbering</string>
@@ -436,34 +477,34 @@
               <item row="2" column="1">
                <widget class="QLineEdit" name="m_formula_le"/>
               </item>
-              <item row="6" column="3">
+              <item row="9" column="3">
                <widget class="QLabel" name="label_15">
                 <property name="text">
                  <string>cable</string>
                 </property>
                </widget>
               </item>
-              <item row="6" column="4">
+              <item row="9" column="4">
                <widget class="QLineEdit" name="m_cable_le"/>
               </item>
-              <item row="7" column="3">
+              <item row="10" column="3">
                <widget class="QLabel" name="label_16">
                 <property name="text">
                  <string>bus</string>
                 </property>
                </widget>
               </item>
-              <item row="7" column="4">
+              <item row="10" column="4">
                <widget class="QLineEdit" name="m_bus_le"/>
               </item>
-              <item row="11" column="3">
+              <item row="6" column="3">
                <widget class="QLabel" name="m_length_label">
                 <property name="text">
                  <string>Length :</string>
                 </property>
                </widget>
               </item>
-              <item row="11" column="4">
+              <item row="6" column="4">
                <widget class="QLineEdit" name="m_length_le">
                 <property name="toolTip">
                  <string>Length of this hose or pipe, with its unit: 1.5 m, 80 cm or 350 mm. A number without a unit is in metres. The fluid parts list adds the lengths up.</string>

@@ -286,6 +286,8 @@ Nach dem Vorbild von EPLAN EEC Pro, Konzept in [docs/konfigurator.md](docs/konfi
   mit Artikelnummer ergeben je Artikel eine Zeile in Metern mit den eingetragenen Längen addiert; die Leiterliste
   zeigt Länge und Artikelnummer, die Sicht `qet_wires` endet mit `wire_type,length,manufacturer,article`.
   Skript/MCP: `conductor_type`, `manufacturer`, `manufacturer_reference`. Eine Kabelader übernimmt sie vom Kabel.
+  Auch die Stückliste führt Leiter mit Artikelnummer als Meterware, und „Suchen und Ersetzen“ kennt Leitertyp,
+  Länge, Hersteller und Artikelnummer.
 - Daneben entsteht `<Name>_ERP.csv`, ein neutrales Importformat: eine Zeile je Artikel, feste englische
   Spaltennamen (`line;supplier;manufacturer;order_number;description;references;quantity;order_quantity;unit;
   packaging_unit;unit_price;price_unit;currency;total_price;delivery_time;gtin;lifecycle;price_source;article_open`),

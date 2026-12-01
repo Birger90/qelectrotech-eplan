@@ -483,6 +483,10 @@ ConductorProperties SearchAndReplaceWorker::applyChange(
 	new_properties.m_tension_protocol = applyChange(new_properties.m_tension_protocol, change.m_tension_protocol);
 	new_properties.m_wire_color = applyChange(new_properties.m_wire_color, change.m_wire_color);
 	new_properties.m_wire_section = applyChange(new_properties.m_wire_section, change.m_wire_section);
+	new_properties.m_conductor_type = applyChange(new_properties.m_conductor_type, change.m_conductor_type);
+	new_properties.m_length = applyChange(new_properties.m_length, change.m_length);
+	new_properties.m_manufacturer = applyChange(new_properties.m_manufacturer, change.m_manufacturer);
+	new_properties.m_manufacturer_reference = applyChange(new_properties.m_manufacturer_reference, change.m_manufacturer_reference);
 	if(change.m_vertical_alignment == Qt::AlignLeft ||
 	   change.m_vertical_alignment == Qt::AlignRight) {new_properties.m_vertical_alignment = change.m_vertical_alignment;}
 	if(change.m_horizontal_alignment == Qt::AlignTop ||
@@ -609,6 +613,9 @@ ConductorProperties SearchAndReplaceWorker::replaceAdvanced(
 		else if (what == COND_COLOR)            {properties.m_wire_color.replace(rx, replace);}
 		else if (what == COND_SECTION)          {properties.m_wire_section.replace(rx, replace);}
 		else if (what == COND_TYPE)             {properties.m_conductor_type.replace(rx, replace);}
+		else if (what == COND_LENGTH)           {properties.m_length.replace(rx, replace);}
+		else if (what == COND_MANUFACTURER)     {properties.m_manufacturer.replace(rx, replace);}
+		else if (what == COND_MANUFACTURER_REF) {properties.m_manufacturer_reference.replace(rx, replace);}
 	}
 
 	return properties;

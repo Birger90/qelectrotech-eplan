@@ -84,10 +84,13 @@ class tst_searchreplaceconductor : public QObject
 		if (key == COND_COLOR)            return &p.m_wire_color;
 		if (key == COND_SECTION)          return &p.m_wire_section;
 		if (key == COND_TYPE)                return &p.m_conductor_type;
+		if (key == COND_LENGTH)           return &p.m_length;
+		if (key == COND_MANUFACTURER)     return &p.m_manufacturer;
+		if (key == COND_MANUFACTURER_REF) return &p.m_manufacturer_reference;
 		return nullptr;
 	}
 
-		// A wire whose seven text fields all hold "A1"
+		// A wire whose text fields all hold "A1"
 	static ConductorProperties wire()
 	{
 		ConductorProperties p;

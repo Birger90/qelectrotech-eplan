@@ -3,6 +3,18 @@
 Neuere Versionen stehen oben. Das Schema erklärt [VERSIONIERUNG.md](VERSIONIERUNG.md). Die Änderungen des
 Original-QElectroTech stehen in `ChangeLog*`.
 
+## 1.74.0 – 01.12.2026 – Leiter in Stückliste und Suchen/Ersetzen, Upstream nachgezogen
+
+- Stückliste (gruppiert, auch Projektberichte): Leiter mit Artikelnummer ergeben je Artikel eine Zeile in Metern,
+  Längen addiert wie in der Einkaufsliste (Zahl mit mm, cm, m oder ohne Einheit = m), Drahtnummern als Verweise;
+  leere oder unlesbare Längen zählen nicht. Auch beim Zählen statt Addieren bleibt die Menge eines Leiters seine
+  Länge. Abschaltbar über `GroupedOptions::wires`. Test `tst_groupedbom`.
+- Suchen und Ersetzen: Leitertyp, Länge, Hersteller und Artikelnummer im Dialog „Leiter ersetzen“ (mit Löschen),
+  im erweiterten Ersetzen (regulärer Ausdruck) und als Suchbegriffe. Test `tst_searchreplaceconductor` deckt
+  jedes angebotene Feld ab.
+- Upstream nachgezogen: #2053 (Brücken verbinden Potentiale, Projekteinstellung), #2064 (verknüpfter Kontakt im
+  Klemmenplan nach seiner Spule benannt), #2036 (Formatpinsel für Formen, Kabel und Texte).
+
 ## 1.73.0 – 01.12.2026 – Länge, Hersteller und Artikelnummer am Leiter
 
 - Übernommen aus gonzaguegenet/qelectrotech-source-mirror, Branch `fils-longueur-reference` (GPL-2+): ein Leiter

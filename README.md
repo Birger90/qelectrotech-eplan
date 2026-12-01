@@ -228,6 +228,8 @@
 >   Wires with a part number make one line per article in metres, the typed lengths added up; the wire list shows
 >   length and part number, the view `qet_wires` ends with `wire_type,length,manufacturer,article`. Script/MCP:
 >   `conductor_type`, `manufacturer`, `manufacturer_reference`. A cable core takes these from its cable.
+>   The parts list lists wires with a part number by the metre too, and Search and replace knows the conductor
+>   type, length, manufacturer and part number.
 > - Beside it `<name>_ERP.csv`, a neutral import format: one record per article, fixed English column names
 >   (`line;supplier;manufacturer;order_number;description;references;quantity;order_quantity;unit;packaging_unit;
 >   unit_price;price_unit;currency;total_price;delivery_time;gtin;lifecycle;price_source;article_open`), `;`

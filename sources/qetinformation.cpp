@@ -128,7 +128,10 @@ QStringList QETInformation::conductorInfoKeys()
 						  COND_TENSION_PROTOCOL,
 						  COND_COLOR,
 						  COND_SECTION,
-						 COND_TYPE };
+						 COND_TYPE,
+						  COND_LENGTH,
+						  COND_MANUFACTURER,
+						  COND_MANUFACTURER_REF };
 	return  list;
 }
 
@@ -462,6 +465,9 @@ QString QETInformation::translatedInfoKey(const QString &info)
 	else if (info == COND_COLOR)                       return QObject::tr("Wire color");
 	else if (info == COND_SECTION)                     return QObject::tr("Wire section");
 	else if (info == COND_TYPE)                        return QObject::tr("Conductor type");
+	else if (info == COND_LENGTH)                      return QObject::tr("Length");
+	else if (info == COND_MANUFACTURER)                return QObject::tr("Wire manufacturer");
+	else if (info == COND_MANUFACTURER_REF)            return QObject::tr("Wire article number");
 	else if (info == COND_TEXT)                        return QObject::tr("Text");
 	else if (info == COND_FORMULA)                     return QObject::tr("Text Formula");
 	else if (info == ELMT_AUX1)                        return QObject::tr("Auxiliary block 1");

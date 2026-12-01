@@ -28644,6 +28644,18 @@ Möchten Sie sie ersetzen?</translation>
         <translation>Leitertyp</translation>
     </message>
     <message>
+        <source>Length</source>
+        <translation>Länge</translation>
+    </message>
+    <message>
+        <source>Wire manufacturer</source>
+        <translation>Hersteller des Leiters</translation>
+    </message>
+    <message>
+        <source>Wire article number</source>
+        <translation>Artikelnummer des Leiters</translation>
+    </message>
+    <message>
         <source>Auxiliary block 1</source>
         <translation>Zusatzinfo Zusatzartikel 1</translation>
     </message>
@@ -31477,6 +31489,22 @@ Es wurde nichts geändert.</translation>
 </context>
 <context>
     <name>ReplaceConductorDialog</name>
+    <message>
+        <source>Conductor type</source>
+        <translation>Leitertyp</translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation>Länge</translation>
+    </message>
+    <message>
+        <source>Manufacturer</source>
+        <translation>Hersteller</translation>
+    </message>
+    <message>
+        <source>Article number</source>
+        <translation>Artikelnummer</translation>
+    </message>
     <message>
         <source>Type</source>
         <translation>Typ</translation>

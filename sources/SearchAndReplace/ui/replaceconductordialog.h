@@ -55,6 +55,10 @@ class ReplaceConductorDialog : public QDialog
 		void on_m_erase_tension_protocol_cb_clicked();
 		void on_m_erase_m_wire_color_cb_clicked();
 		void on_m_erase_m_wire_section_cb_clicked();
+		void on_m_erase_conductor_type_cb_clicked();
+		void on_m_erase_length_cb_clicked();
+		void on_m_erase_manufacturer_cb_clicked();
+		void on_m_erase_manufacturer_reference_cb_clicked();
 		void on_m_earth_cb_toggled(bool checked);
 		void on_m_neutral_cb_toggled(bool checked);
 		void on_m_update_preview_pb_clicked();

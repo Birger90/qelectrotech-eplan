@@ -140,8 +140,10 @@ QString BomExport::defaultQuery(bool include_slaves, bool include_junctions)
 	one (#1883). Written with at most four decimals, like the fields
 	themselves.
 	@param options
+	With options.wires, the wires with a part number too, one line per
+	part in metres (unit "m"), their wire numbers as references.
 	@return the SQL, to run on element_nomenclature_view (and qet_cables
-	when options.cables says so)
+	when options.cables says so, qet_wires when options.wires does)
 */
 QString BomExport::groupedQuery(const GroupedOptions &options)
 {
@@ -171,6 +173,7 @@ QString BomExport::groupedQuery(const GroupedOptions &options)
 			"COALESCE(NULLIF(TRIM(description%1), ''), designation%1, '') AS name, "
 			"label, TRIM(COALESCE(unity%1, '')) AS unit, "
 			"CAST(REPLACE(COALESCE(NULLIF(TRIM(quantity%1), ''), '1'), ',', '.') AS REAL) AS qty, "
+			"0 AS is_wire, "
 			"%2"
 			"'row:' || CAST(ROW_NUMBER() OVER () AS TEXT) || ':%1' AS item_key "
 			"FROM element_nomenclature_view "
@@ -205,14 +208,47 @@ QString BomExport::groupedQuery(const GroupedOptions &options)
 			"designation AS label, '' AS unit, 1.0 AS qty, ")
 			//A cable has no price or time of its own either
 			+ (options.costing ? QStringLiteral("NULL AS price, NULL AS labour, ") : QString())
-			+ QStringLiteral("'cable:' || cable_uuid AS item_key "
+			+ QStringLiteral("0 AS is_wire, 'cable:' || cable_uuid AS item_key "
 			"FROM qet_cables WHERE TRIM(COALESCE(article, '')) <> ''");
+	}
+		//A wire with a part number is bought by the metre, as the purchase
+		//list buys it: its length is free text, read like
+		//FluidBom::lengthInMm() reads it (a number, then mm, cm, m or no
+		//unit for metres). A wire whose length is empty or not a plain
+		//length adds nothing: a diagram is not drawn to scale. Its wire
+		//number is its reference.
+	if (options.wires)
+	{
+		const QString text = QStringLiteral("LOWER(REPLACE(TRIM(COALESCE(length, '')), ',', '.'))");
+		const QString unit = QStringLiteral(
+			"CASE WHEN %1 GLOB '*mm' THEN 2 WHEN %1 GLOB '*cm' THEN 2 "
+			"WHEN %1 GLOB '*m' THEN 1 ELSE 0 END").arg(text);
+		const QString digits = QStringLiteral("TRIM(SUBSTR(%1, 1, LENGTH(%1) - (%2)))").arg(text, unit);
+		const QString factor = QStringLiteral(
+			"CASE WHEN %1 GLOB '*mm' THEN 0.001 WHEN %1 GLOB '*cm' THEN 0.01 ELSE 1.0 END").arg(text);
+		const QString metres = QStringLiteral(
+			"CASE WHEN %1 GLOB '[0-9]*' AND %1 GLOB '*[0-9]' AND %1 NOT GLOB '*[^0-9.]*' "
+			"AND %1 NOT GLOB '*.*.*' THEN CAST(%1 AS REAL) * (%2) ELSE 0.0 END").arg(digits, factor);
+		source += QStringLiteral(
+			" UNION ALL SELECT TRIM(COALESCE(manufacturer, '')) AS manufacturer, "
+			"TRIM(article) AS article, "
+			"TRIM(COALESCE(wire_type, '')) AS name, "
+			"NULLIF(TRIM(COALESCE(wire_number, '')), '') AS label, 'm' AS unit, ")
+			+ metres + QStringLiteral(" AS qty, ")
+			+ (options.costing ? QStringLiteral("NULL AS price, NULL AS labour, ") : QString())
+			+ QStringLiteral("1 AS is_wire, 'wire:' || wire_uuid AS item_key "
+			"FROM qet_wires WHERE TRIM(COALESCE(article, '')) <> ''");
 	}
 
 		//How many of an element one line counts: its quantity field, or
 		//one when the rows are counted rather than added up
 	const QString times = options.sum_quantity ? QStringLiteral("qty * ")
 											   : QString();
+		//A wire's quantity is its length, added up even when the rows are
+		//counted: a count of wires is no amount of wire to buy
+	const QString quantity = options.sum_quantity
+			? QStringLiteral("ROUND(SUM(qty), 4)")
+			: QStringLiteral("ROUND(SUM(CASE WHEN is_wire = 1 THEN qty ELSE 1 END), 4)");
 		//The same unit value on every element of the part, or nothing
 	const auto same = [](const QString &field) {
 		return QStringLiteral(
@@ -230,8 +266,7 @@ QString BomExport::groupedQuery(const GroupedOptions &options)
 		"GROUP_CONCAT(DISTINCT label) AS refs%3 FROM (%2) "
 		"GROUP BY manufacturer, article, unit, "
 		"CASE WHEN TRIM(article) = '' THEN COALESCE(label, '') || item_key ELSE '' END")
-			.arg(options.sum_quantity ? QStringLiteral("SUM(qty)") : QStringLiteral("COUNT(*)"),
-				 source, grouped_costing);
+			.arg(quantity, source, grouped_costing);
 
 	QStringList columns;
 	if (options.numbering) {

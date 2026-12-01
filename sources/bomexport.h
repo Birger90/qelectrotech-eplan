@@ -50,6 +50,9 @@ namespace BomExport
 			/// The cables which have a part number are parts too, one
 			/// each, read from qet_cables
 		bool cables = true;
+			/// The wires which have a part number are parts too, one
+			/// line per part in metres, read from qet_wires
+		bool wires = true;
 	};
 	QString groupedQuery(const GroupedOptions &options = GroupedOptions());
 		/// One CSV record: every field quoted, ';' between them, '\n'

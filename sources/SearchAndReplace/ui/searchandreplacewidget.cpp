@@ -927,6 +927,10 @@ QStringList SearchAndReplaceWidget::searchTerms(Conductor *conductor)
 	list.append(properties.m_tension_protocol);
 	list.append(properties.m_wire_color);
 	list.append(properties.m_wire_section);
+	list.append(properties.m_conductor_type);
+	list.append(properties.m_length);
+	list.append(properties.m_manufacturer);
+	list.append(properties.m_manufacturer_reference);
 
 	return list;
 }

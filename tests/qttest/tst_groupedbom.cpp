@@ -94,6 +94,8 @@ class tst_groupedbom : public QObject
 				"description_auxiliary4, quantity_auxiliary4, unity_auxiliary4)")));
 			QVERIFY(q.exec(QStringLiteral(
 				"CREATE TABLE qet_cables (designation, type, manufacturer, article, cable_uuid)")));
+			QVERIFY(q.exec(QStringLiteral(
+				"CREATE TABLE qet_wires (wire_number, wire_type, manufacturer, article, length, wire_uuid)")));
 		}
 
 		void cleanup()
@@ -181,6 +183,36 @@ class tst_groupedbom : public QObject
 			QCOMPARE(rows.at(1), (QStringList{"1", "Contactor", "A9", "K1", "ABB", ""}));
 			QCOMPARE(rows.at(2), (QStringList{"2", "INSTRUMENT 12PR", "CAB-0001", "W1,W2", "Maker A", ""}));
 			o.cables = false;
+			QCOMPARE(run(o).size(), 1);
+		}
+
+		void wiresWithAPartNumberAreBoughtByTheMetre()
+		{
+			QSqlQuery q(m_db);
+			QVERIFY(q.exec(QStringLiteral(
+				"INSERT INTO qet_wires VALUES "
+				"('101', 'H07V-K 1.5 BK', 'Maker B', 'WIRE-15 ', '2,5 m', '{1}'), "
+				"('102', 'H07V-K 1.5 BK', 'Maker B', 'WIRE-15', '500mm', '{2}'), "
+				"('103', 'H07V-K 1.5 BK', 'Maker B', 'WIRE-15', '30 CM', '{3}'), "
+				"('104', 'H07V-K 1.5 BK', 'Maker B', 'WIRE-15', '', '{4}'), "
+				"('105', 'H07V-K 1.5 BK', 'Maker B', 'WIRE-15', 'about 2 m', '{5}'), "
+				"('106', 'H07V-K 1.5 BK', 'Maker B', 'WIRE-15', '1.2.3', '{6}'), "
+				"('107', 'H05V-K 0.75 BU', '', '', '4', '{7}')")));
+			add("K1", "ABB", "A9", "Contactor");
+			BomExport::GroupedOptions o;
+			o.numbering = false;
+				// quantity, name, part_number, references, manufacturer, unit
+			QList<QStringList> rows = run(o);
+			QCOMPARE(rows.size(), 2);
+			QCOMPARE(rows.at(0), (QStringList{"1", "Contactor", "A9", "K1", "ABB", ""}));
+				// 2.5 + 0.5 + 0.3 m; an empty or unreadable length adds nothing
+			QCOMPARE(rows.at(1), (QStringList{"3.3", "H07V-K 1.5 BK", "WIRE-15",
+											  "101,102,103,104,105,106", "Maker B", "m"}));
+				// counting the rows still gives the metres of a wire
+			o.sum_quantity = false;
+			rows = run(o);
+			QCOMPARE(rows.at(1).at(0), QStringLiteral("3.3"));
+			o.wires = false;
 			QCOMPARE(run(o).size(), 1);
 		}
 

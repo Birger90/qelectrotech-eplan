@@ -137,6 +137,12 @@ namespace QETInformation
 	static QString COND_COLOR                = "conductor_color";
 	static QString COND_SECTION              = "conductor_section";
 	static QString COND_TYPE                 = "conductor_type";
+		//What the wire is bought as; the names are the ones of the
+		//conductor's properties, with "conductor_" in front where an
+		//element information has the same name
+	static QString COND_LENGTH               = "length";
+	static QString COND_MANUFACTURER         = "conductor_manufacturer";
+	static QString COND_MANUFACTURER_REF     = "conductor_manufacturer_reference";
 	static QString COND_FORMULA              = "formula";
 	static QString COND_TEXT                 = "text";
 

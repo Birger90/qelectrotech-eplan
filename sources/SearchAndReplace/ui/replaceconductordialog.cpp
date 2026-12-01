@@ -93,6 +93,10 @@ void ReplaceConductorDialog::setProperties(const ConductorProperties &properties
 	sarw::setupLineEdit(ui->m_tension_protocol_le, ui->m_erase_tension_protocol_cb, m_properties.m_tension_protocol);
 	sarw::setupLineEdit(ui->m_wire_color_le, ui->m_erase_wire_color_cb, m_properties.m_wire_color);
 	sarw::setupLineEdit(ui->m_wire_section_le,ui->m_erase_wire_section_cb,m_properties.m_wire_section);
+	sarw::setupLineEdit(ui->m_conductor_type_le, ui->m_erase_conductor_type_cb, m_properties.m_conductor_type);
+	sarw::setupLineEdit(ui->m_length_le, ui->m_erase_length_cb, m_properties.m_length);
+	sarw::setupLineEdit(ui->m_manufacturer_le, ui->m_erase_manufacturer_cb, m_properties.m_manufacturer);
+	sarw::setupLineEdit(ui->m_manufacturer_reference_le, ui->m_erase_manufacturer_reference_cb, m_properties.m_manufacturer_reference);
 	switch (m_properties.m_vertical_alignment) {
 		case Qt::AlignLeft: ui->m_vertical_align_cb->setCurrentIndex(1);break;
 		case Qt::AlignRight: ui->m_vertical_align_cb->setCurrentIndex(2);break;
@@ -152,6 +156,10 @@ ConductorProperties ReplaceConductorDialog::properties() const
 	properties_.m_tension_protocol = ui->m_tension_protocol_le->text();
 	properties_.m_wire_color =ui->m_wire_color_le->text();
 	properties_.m_wire_section =ui->m_wire_section_le->text();
+	properties_.m_conductor_type = ui->m_conductor_type_le->text();
+	properties_.m_length = ui->m_length_le->text();
+	properties_.m_manufacturer = ui->m_manufacturer_le->text();
+	properties_.m_manufacturer_reference = ui->m_manufacturer_reference_le->text();
 	switch (ui->m_vertical_align_cb->currentIndex()) {
 		case 0: properties_.m_vertical_alignment = Qt::AlignAbsolute; break;
 		case 1: properties_.m_vertical_alignment = Qt::AlignLeft;     break;
@@ -303,6 +311,38 @@ void ReplaceConductorDialog::on_m_erase_m_wire_section_cb_clicked()
 				       : QString());
 	ui->m_wire_section_le->setDisabled(
 				ui->m_erase_wire_section_cb->isChecked());
+}
+
+void ReplaceConductorDialog::on_m_erase_conductor_type_cb_clicked()
+{
+	ui->m_conductor_type_le->setText(ui->m_erase_conductor_type_cb->isChecked()
+				? SearchAndReplaceWorker::eraseText()
+				: QString());
+	ui->m_conductor_type_le->setDisabled(ui->m_erase_conductor_type_cb->isChecked());
+}
+
+void ReplaceConductorDialog::on_m_erase_length_cb_clicked()
+{
+	ui->m_length_le->setText(ui->m_erase_length_cb->isChecked()
+				? SearchAndReplaceWorker::eraseText()
+				: QString());
+	ui->m_length_le->setDisabled(ui->m_erase_length_cb->isChecked());
+}
+
+void ReplaceConductorDialog::on_m_erase_manufacturer_cb_clicked()
+{
+	ui->m_manufacturer_le->setText(ui->m_erase_manufacturer_cb->isChecked()
+				? SearchAndReplaceWorker::eraseText()
+				: QString());
+	ui->m_manufacturer_le->setDisabled(ui->m_erase_manufacturer_cb->isChecked());
+}
+
+void ReplaceConductorDialog::on_m_erase_manufacturer_reference_cb_clicked()
+{
+	ui->m_manufacturer_reference_le->setText(ui->m_erase_manufacturer_reference_cb->isChecked()
+				? SearchAndReplaceWorker::eraseText()
+				: QString());
+	ui->m_manufacturer_reference_le->setDisabled(ui->m_erase_manufacturer_reference_cb->isChecked());
 }
 
 void ReplaceConductorDialog::on_m_earth_cb_toggled(bool checked)

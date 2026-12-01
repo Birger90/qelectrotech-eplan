@@ -86,6 +86,7 @@ class DataPortalDialog : public QDialog
 		int m_total = 0;                   ///< parts matching it
 		QHash<QString, QPixmap> m_pictures; ///< loaded pictures by URL
 		QLineEdit *m_category = nullptr;
+		QCheckBox *m_graphics = nullptr;  ///< also the manufacturer's drawing
 		QCheckBox *m_terms = nullptr;
 		QLabel *m_status = nullptr;
 		QPushButton *m_import = nullptr;

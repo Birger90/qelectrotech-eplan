@@ -3078,17 +3078,27 @@ int run(const QStringList &args)
 		return r.conflicts.isEmpty() ? 0 : 3;
 	}
 
-	// --import-eplan turns manufacturer EPLAN DXF data into elements of a
-	// collection folder, as the part import of the menu does.
+	// --import-eplan turns manufacturer data in EPLAN formats into elements
+	// of a collection folder, as Part import > Import part... does: by
+	// default the technical data with a generic symbol, the manufacturer's
+	// own drawing only with --manufacturer-graphics.
 	if (format == "importeplan") {
 		QStringList positional;
 		QHash<QString, QString> opts;
 		bool force = false;
+		bool graphics = false;
+		AasxImportOptions aasx_options;
 		QStringList types;   // --type may be given several times (macro package)
 		for (int i = 0; i < rest.size(); ++i) {
 			const QString &a = rest.at(i);
 			if (a == "--force") {
 				force = true;
+			} else if (a == "--manufacturer-graphics") {
+				graphics = true;
+			} else if (a == "--aasx-element") {
+				aasx_options.build_element = true;
+			} else if (a == "--aasx-files") {
+				aasx_options.copy_files = true;
 			} else if (a == "--all") {
 				opts.insert("all", "1");
 			} else if (a.startsWith("--") && i + 1 < rest.size()) {
@@ -3098,13 +3108,18 @@ int run(const QStringList &args)
 				positional << a;
 			}
 		}
+		if (graphics)
+			err << "Warning: --manufacturer-graphics reproduces the manufacturer's own "
+			       "drawings. They are protected by the rights of their owner: you are "
+			       "responsible for the terms of use of the source, and the elements must "
+			       "not be redistributed or published unless the source allows it.\n";
 		// articles out of a manufacturer's macro package: the package is an
 		// option, the collection folder the only positional argument
 		if (opts.contains("macro-package")) {
 			const bool all = opts.contains("all");
 			if (positional.size() != 1 || (types.isEmpty() && !all)) {
 				err << "Usage: qelectrotech --import-eplan <collection_dir> --macro-package <zip | folder> "
-				       "(--type T [--type T2 ...] | --all) [--category C]\n";
+				       "(--type T [--type T2 ...] | --all) [--category C] [--manufacturer-graphics]\n";
 				return 2;
 			}
 			MacroPackage package;
@@ -3117,6 +3132,7 @@ int run(const QStringList &args)
 				for (const MacroPackageArticle &a : package.articles()) types << a.type();
 			}
 			EplanPartImporter importer;
+			importer.setManufacturerGraphics(graphics);
 			const bool ok = importer.importMacroPackage(
 				package, types, opts.value("category"), positional.at(0),
 				[all](int done, int total, const QString &type) {
@@ -3145,15 +3161,22 @@ int run(const QStringList &args)
 		if (positional.size() < 2) {
 			err << "Usage: qelectrotech --import-eplan <package.zip | folder | file.dxf | file.dwg | file.aasx> "
 			       "<collection_dir> [--category C] [--manufacturer M --type T] [--edz part.edz] "
-			       "[--wspak part.wspak] [--force]\n"
+			       "[--wspak part.wspak] [--manufacturer-graphics] [--aasx-element] [--aasx-files] [--force]\n"
 			       "       qelectrotech --import-eplan <collection_dir> --macro-package <zip | folder> "
-			       "--type T [--type T2 ...] [--category C]\n"
+			       "--type T [--type T2 ...] [--category C] [--manufacturer-graphics]\n"
+			       "  --manufacturer-graphics  also reproduce the manufacturer's drawing "
+			       "(DXF, macro); off: generic symbols from the technical data\n"
+			       "  --aasx-element  .aasx: also build the element from its EDZ/DXF/DWG\n"
+			       "  --aasx-files    .aasx: also copy its documents and STEP model; you are\n"
+			       "                  responsible for the manufacturer's terms of use and must\n"
+			       "                  not republish them unless the source allows it\n"
 			       "  --force  also overwrite elements edited since their import\n";
 			return 2;
 		}
 		EplanPartImporter importer;
 		// elements edited since their import are kept unless forced
 		importer.setForce(force);
+		importer.setManufacturerGraphics(graphics);
 		const QString source = positional.at(0);
 		const QString suffix = QFileInfo(source).suffix();
 		const bool single_dxf = suffix.compare("dxf", Qt::CaseInsensitive) == 0;
@@ -3162,8 +3185,14 @@ int run(const QStringList &args)
 		const bool aasx = suffix.compare("aasx", Qt::CaseInsensitive) == 0;
 		bool ok;
 		if (aasx) {
-			// the Digital Nameplate of the package names manufacturer and type
-			ok = importer.importAasx(source, opts.value("category", "Allgemein"), positional.at(1));
+			// the Digital Nameplate of the package names manufacturer and type;
+			// element, documents and 3D model only on request
+			ok = importer.importAasx(source, opts.value("category", "Allgemein"), positional.at(1),
+						 aasx_options);
+			if (aasx_options.copy_files)
+				out << "The copied documents and 3D model are the manufacturer's: you are "
+				       "responsible for their terms of use; do not republish them unless the "
+				       "source allows it.\n";
 		} else if (dwg) {
 			// manufacturer and type may come from the WSCAD Universe package instead
 			ok = importer.importDwg(source, opts.value("wspak"), opts.value("manufacturer"),
@@ -3241,7 +3270,7 @@ int run(const QStringList &args)
 		QSet<QString> switches;
 		for (int i = 0; i < rest.size(); ++i) {
 			const QString &a = rest.at(i);
-			if (a == "--dry-run" || a == "--force" || a == "--no-dataportal")
+			if (a == "--dry-run" || a == "--force" || a == "--no-dataportal" || a == "--manufacturer-graphics")
 				switches.insert(a.mid(2));
 			else if (a.startsWith("--") && i + 1 < rest.size())
 				opts.insert(a.mid(2), rest.at(++i));
@@ -3251,7 +3280,9 @@ int run(const QStringList &args)
 		if (positional.isEmpty()) {
 			err << "Usage: qelectrotech --fetch-parts <list.txt> [--collection DIR] [--raw-dir DIR] "
 			       "[--3d-dir DIR] [--links FILE] [--manufacturer SIE,RIT] [--limit N] [--pause MS] "
-			       "[--dry-run] [--force] [--no-dataportal] [--report FILE] [--json]\n";
+			       "[--dry-run] [--force] [--no-dataportal] [--manufacturer-graphics] [--report FILE] [--json]\n"
+			       "  --manufacturer-graphics  import the manufacturer's drawing (DXF, macro); off: the "
+			       "technical data with a generic symbol\n";
 			return 2;
 		}
 		QString error;
@@ -3273,6 +3304,7 @@ int run(const QStringList &args)
 		options.dry_run = switches.contains("dry-run");
 		options.force = switches.contains("force");
 		options.use_dataportal = !switches.contains("no-dataportal");
+		options.manufacturer_graphics = switches.contains("manufacturer-graphics");
 		PartFetcher fetcher;
 		if (!json)
 			QObject::connect(&fetcher, &PartFetcher::progress, [](int done, int total, const QString &line) {

@@ -42,15 +42,21 @@ Alle Importe auf einen Blick; Einzelheiten stehen in den Abschnitten darunter.
 
 Menü „Bauteil-Import“, ohne Oberfläche: `--import-eplan`
 
+- Wie im Original: standardmäßig nur die technischen Daten (Hersteller, Bestell- und Typnummer, Beschreibung,
+  Anschlüsse, SPS-Kanäle) mit allgemeinem Symbol; die Herstellergrafik (DXF, Makro, Aufbau) nur mit dem Häkchen
+  *Auch die Zeichnung des Herstellers übernehmen* bzw. `--manufacturer-graphics`, eine `.aasx` nur ihr Typenschild,
+  außer mit *Bauteil … erzeugen* / *Dokumente und 3D-Modell kopieren* (`--aasx-element`, `--aasx-files`). Die Dialoge merken sich die letzte Wahl;
+  die Fork-Werkzeuge (MCP `qet_dataportal_import`, `tools/`) fordern die Grafik ausdrücklich an.
+
 - EPLAN-Makros und EDZ-Pakete: Grafik aus DXF, Schaltbild aus `.ema`, Anschlüsse und Artikeldaten; Black-Box-Rahmen,
   Kanalnamen und zerstückelte Linien werden bereinigt. Anschlussbezeichnungen werden zeilenweise geteilt, die
   Anschlussbeschreibung kommt aus der richtigen EPLAN-Eigenschaft. Die Makrografik kommt vollständig mit (Linien,
   Bögen, Texte, eingebettete Zeichnungen), jede allpolige Variante wird ein eigenes Schaltbild.
 - DWG-Zeichnungen (AutoCAD 2004–2018) direkt, ohne Konverter; Aufbauansichten im Maßstab der EPLAN-Aufbaumakros.
 - Artikeldaten aus WSCAD-Paketen (`.wspak`).
-- Verwaltungsschale (`.aasx`, IEC 63278 / IDTA): Hersteller und Bestellnummer aus dem *Digital Nameplate*, das
-  Bauteil aus dem eingebetteten EDZ (sonst DXF/DWG), STEP nach `3D`, Datenblätter und alle Teilmodelle (`aasx.json`)
-  nach `herstellerdaten`.
+- Verwaltungsschale (`.aasx`, IEC 63278 / IDTA): Hersteller und Bestellnummer aus dem *Digital Nameplate*, alle
+  Teilmodelle und die Lizenzangaben des Pakets (`aasx.json`) nach `herstellerdaten`; auf Wunsch das Bauteil aus dem
+  eingebetteten EDZ (sonst DXF/DWG), STEP nach `3D` und die Datenblätter.
 - Hersteller-Makropakete (ZIP oder Ordner mit `.ema` und Artikeldaten, z. B. Beckhoff): Reiter *Herstellerpakete* in
   der Bauteilsammlung, Umwandlung je Typ bei Bedarf; SPS-Karten bekommen ihre Kanaltabelle aus den
   Funktionsschablonen. Ohne Oberfläche: `--import-eplan <sammlung> --macro-package <zip|ordner> --type T`.

@@ -222,7 +222,7 @@ Ab Fork 1.69.0, Konzept `docs/konfigurator.md`. Für Maschinen aus wiederkehrend
     gestrichelt, Lüfterrad) aus `tools/symbole/nachzeichnen_symbole.py: luefter()`; Standard-`motor-mono-2` sieht
     mit Leitungen von oben und unten falsch aus.
   - **Herstellermakro zuerst**: Steckt in der EDZ (P8-Download, z. B. `<HERSTELLER>.<Artikel>.edz`) ein
-    `items/macro/**/*.ema`, erzeugt „Bauteil-Import → EDZ“ (bzw. `--import-eplan … --edz`) daraus
+    `items/macro/**/*.ema`, erzeugt „Bauteil-Import → EDZ“ (bzw. `--import-eplan … --edz --manufacturer-graphics`; Häkchen „Herstellergrafik“ im Dialog, seit 1.72.0 standardmäßig aus) daraus
     `<Typ>_Schaltbild.elmt` mit Original-Grafik (gefüllte Wicklungen, IN/OUT, Technikdaten). Das
     schlägt jede Nachzeichnung; nachzeichnen nur, wenn es kein Makro gibt. Logos werden nicht übernommen.
   - Anschlüsse liegen bei EPLAN-Makros **im** Kasten: Brücken zwischen zwei Anschlüssen laufen

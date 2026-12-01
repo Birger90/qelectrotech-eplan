@@ -107,16 +107,30 @@ MacroPackageDialog::MacroPackageDialog(QWidget *parent) :
 	auto *target_row = new QFormLayout;
 	target_row->addRow(QCoreApplication::translate("EplanImportDialog", "Import into:"), m_target);
 
+	// the manufacturer's own drawing: off by default, shared with the other
+	// part import dialogs, which keep the last choice
+	m_graphics = new QCheckBox(QCoreApplication::translate(
+		"EplanImportDialog", "Also reproduce the manufacturer's drawing (DXF, macro)"), this);
+	m_graphics->setObjectName(QStringLiteral("manufacturer_graphics"));
+	m_graphics->setChecked(settings.value(QStringLiteral("eplanimport/manufacturer_graphics"), false).toBool());
+	m_graphics->setToolTip(QCoreApplication::translate("EplanImportDialog",
+		"Warning: the manufacturer's drawings (DXF files, macros) are protected "
+		"works of their owner. Reproduce them only where the terms of use of the "
+		"source allow it, and do not redistribute or publish the elements made "
+		"from them."));
+
 	// the terms and their check box as in the other part import dialogs
 	auto *terms_label = new QLabel(
 		QCoreApplication::translate("EplanImportDialog",
-			"Manufacturer data from the EPLAN Data Portal or a manufacturer's "
-			"website is subject to the terms of use of that source. By importing "
-			"you confirm that you are authorised to use it here; the import is "
-			"at your own responsibility."),
+			"Manufacturer data (from the EPLAN Data Portal, a manufacturer's website "
+			"or any other source) is subject to the terms of use of that source. You "
+			"are responsible for complying with them. The elements imported from it "
+			"must not be redistributed or published unless the source allows it. "
+			"QElectroTech ships no manufacturer data."),
 		this);
 	terms_label->setWordWrap(true);
-	m_terms = new QCheckBox(QCoreApplication::translate("EplanImportDialog", "I accept these terms."), this);
+	m_terms = new QCheckBox(QCoreApplication::translate(
+		"EplanImportDialog", "I have read this and take the responsibility."), this);
 	connect(m_terms, &QCheckBox::toggled, this, &MacroPackageDialog::updateButtons);
 
 	auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close, this);
@@ -138,6 +152,7 @@ MacroPackageDialog::MacroPackageDialog(QWidget *parent) :
 	layout->addWidget(m_results, 1);
 	layout->addWidget(m_count);
 	layout->addLayout(target_row);
+	layout->addWidget(m_graphics);
 	layout->addWidget(terms_label);
 	layout->addWidget(m_terms);
 	layout->addWidget(buttons);
@@ -233,6 +248,8 @@ void MacroPackageDialog::runImport(bool all)
 	QSettings().setValue(QStringLiteral("macropackage/target"), m_target->currentIndex());
 
 	EplanPartImporter importer;
+	importer.setManufacturerGraphics(m_graphics->isChecked());
+	QSettings().setValue(QStringLiteral("eplanimport/manufacturer_graphics"), m_graphics->isChecked());
 	QProgressDialog progress(tr("Importing the macro package…"), tr("Cancel"), 0, int(types.size()), this);
 	progress.setWindowModality(Qt::WindowModal);
 	progress.setMinimumDuration(all ? 0 : 1500);

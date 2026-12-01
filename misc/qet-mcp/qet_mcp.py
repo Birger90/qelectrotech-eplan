@@ -5073,9 +5073,14 @@ def _collection_elements(root: Path) -> set:
 
 def tool_dataportal_import(binary: str, part_id: str = "", order_number: str = "",
                            manufacturer: str = "", category: str = "",
-                           timeout: int = 180) -> dict:
+                           timeout: int = 180, manufacturer_graphics: bool = True) -> dict:
     """Download a part's DXF package from the Data Portal and import it into
-    the user collection, filed as manufacturer / category / type."""
+    the user collection, filed as manufacturer / category / type.
+
+    QElectroTech itself takes only the technical data with a generic symbol
+    unless --manufacturer-graphics is given; this tool asks for the
+    manufacturer's drawing by default, as it always did, the user having
+    accepted the terms of use of the Data Portal for their own collection."""
     part_id = str(part_id or "").strip()
     order_number = (order_number or "").strip()
     if not part_id and not order_number:
@@ -5117,6 +5122,8 @@ def tool_dataportal_import(binary: str, part_id: str = "", order_number: str = "
         package = Path(tmp) / name
         package.write_bytes(body)
         args = ["--import-eplan", str(package), str(user)]
+        if manufacturer_graphics:
+            args.append("--manufacturer-graphics")
         if category.strip():
             args += ["--category", category.strip()]
         run = _run_qet(binary, args, timeout=timeout)
@@ -6799,13 +6806,16 @@ TOOLS = [
                 "order_number": {"type": "string", "description": "instead of part_id: looked up exactly"},
                 "manufacturer": {"type": "string", "description": "short name, when an order number is not unique"},
                 "category": {"type": "string", "description": "folder below the manufacturer; default the part's product group"},
+                "manufacturer_graphics": {"type": "boolean", "default": True,
+                                          "description": "reproduce the manufacturer's drawing (DXF); false: only the technical data with a generic symbol. The drawings are the manufacturer's: for the user's own collection only, not to be published"},
                 "binary": {"type": "string", "description": "the qelectrotech executable; leave it out to use the one this server is configured with. Any other is refused unless its configuration allows it"},
                 "timeout": {"type": "integer", "default": 180},
             },
         },
         "handler": lambda a: tool_dataportal_import(
             a["binary"], a.get("part_id", ""), a.get("order_number", ""),
-            a.get("manufacturer", ""), a.get("category", ""), a.get("timeout", 180)),
+            a.get("manufacturer", ""), a.get("category", ""), a.get("timeout", 180),
+            a.get("manufacturer_graphics", True)),
     },
     {
         "name": "qet_check",

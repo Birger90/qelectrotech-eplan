@@ -34,6 +34,11 @@
 >   Asset Administration Shells (`.aasx`) and the EPLAN Data Portal (part import below).
 >
 > **Part import** (menu "Part import", headless: `--import-eplan`)
+> - As upstream: by default only the technical data (manufacturer, order and type number, description, terminals,
+>   PLC channels) with a generic symbol; the manufacturer's drawing (DXF, macro, panel layout) only with the tick
+>   *Also reproduce the manufacturer's drawing* or `--manufacturer-graphics`, an `.aasx` only its nameplate unless
+>   *build element* / *copy files* (`--aasx-element`, `--aasx-files`). The dialogs remember the last choice; the
+>   fork's tools (MCP `qet_dataportal_import`, `tools/`) ask for the drawing explicitly.
 > - EPLAN macros and EDZ packages: graphics from DXF, schematic from `.ema`, terminals and article data; black box
 >   frames, channel names and broken lines are cleaned up. Terminal designations are split per line, terminal
 >   descriptions come from the right EPLAN property. The macro graphics come over completely (lines, arcs, texts,
@@ -41,8 +46,8 @@
 > - DWG drawings (AutoCAD 2004–2018) read directly, no converter; mounting views at the scale of the EPLAN macros.
 > - Article data from WSCAD packages (`.wspak`).
 > - Asset Administration Shell (`.aasx`, IEC 63278 / IDTA): manufacturer and order number from the *Digital
->   Nameplate*, the element from the embedded EDZ (else DXF/DWG), STEP into `3D`, datasheets and all submodels
->   (`aasx.json`) into `herstellerdaten`.
+>   Nameplate*, all submodels and the license information of the package (`aasx.json`) into `herstellerdaten`; on
+>   request the element from the embedded EDZ (else DXF/DWG), STEP into `3D` and the datasheets.
 > - Manufacturer macro packages (ZIP or folder of `.ema` and article data, e.g. Beckhoff): tab *Manufacturer
 >   packages* in the collection, converted per type when needed; PLC cards get their channel table from the
 >   function templates. Headless: `--import-eplan <collection> --macro-package <zip|folder> --type T`.

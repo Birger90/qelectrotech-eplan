@@ -20,6 +20,7 @@
 
 #include <QDialog>
 
+class AasxPackage;
 class QCheckBox;
 class QComboBox;
 class QDragEnterEvent;
@@ -29,10 +30,12 @@ class QLineEdit;
 class QPushButton;
 
 /**
-	@brief Dialog of the "Part import" menu: imports manufacturer EPLAN data
-	(Data Portal DXF package as ZIP or folder, single DXF, .edz part) into
-	an element collection, sorted into manufacturer / category / type
-	folders. The kind of source is told by the file itself; a file or
+	@brief Dialog of the "Part import" menu: imports manufacturer data in
+	EPLAN formats (DXF package from the EPLAN Data Portal as ZIP or folder,
+	single DXF, .edz part) into an element collection, sorted into
+	manufacturer / category / type folders. By default only the technical
+	data is taken over, with a generic symbol; the manufacturer's drawing
+	is a separate option, off by default and shown with a warning. The kind of source is told by the file itself; a file or
 	folder may also be dropped onto the dialog.
 */
 class EplanImportDialog : public QDialog
@@ -63,6 +66,8 @@ class EplanImportDialog : public QDialog
 		void readEdz(const QString &path);
 		void readWspak(const QString &path);
 		void updateButtons();
+		void showAasx(const AasxPackage &aasx);
+		static QString aasxTerms();
 		void runImport();
 		QString targetDir();
 
@@ -74,7 +79,15 @@ class EplanImportDialog : public QDialog
 		QLineEdit *m_edz = nullptr;
 		QPushButton *m_edz_button = nullptr;
 		QComboBox *m_target = nullptr;
+		QCheckBox *m_graphics = nullptr;	///< also the manufacturer's drawing
+		QLabel *m_graphics_warning = nullptr;
 		QCheckBox *m_terms = nullptr;
+		QLabel *m_terms_label = nullptr;
+		QString m_eplan_terms;         ///< the terms of the EPLAN sources
+		QWidget *m_aasx_box = nullptr; ///< what an .aasx import takes, shown for one only
+		QLabel *m_aasx_license = nullptr;
+		QCheckBox *m_aasx_element = nullptr;
+		QCheckBox *m_aasx_files = nullptr;
 		QLabel *m_missing = nullptr;   ///< what still has to be filled in
 		QPushButton *m_import = nullptr;
 		QString m_other_dir;

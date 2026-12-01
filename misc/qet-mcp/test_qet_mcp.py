@@ -339,8 +339,14 @@ class DataPortal(unittest.TestCase):
         self.assertEqual(self.runs[0][0], "--import-eplan")
         self.assertTrue(self.runs[0][1].endswith("MAC_TST.K-100.zip"))
         self.assertEqual(self.runs[0][2], str(self.collection))
+        # the manufacturer's drawing, as before the import took the technical data only
+        self.assertIn("--manufacturer-graphics", self.runs[0])
         downloads = [r for r in self.requests if "/download/" in r[0]]
         self.assertEqual(downloads, [("/api/download/dxf_data/part/1001", "Bearer PAT:secret-test-token")])
+        # on request the technical data only, with a generic symbol
+        m.tool_dataportal_import(TRUE, part_id="1001", manufacturer_graphics=False)
+        self.assertEqual(self.runs[-1][0], "--import-eplan")
+        self.assertNotIn("--manufacturer-graphics", self.runs[-1])
 
     def test_token_never_in_a_result(self):
         """The token is the user's: a result goes into the conversation."""

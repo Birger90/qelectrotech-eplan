@@ -47,6 +47,9 @@ struct FetchOptions
 	bool dry_run = false;      ///< only say what would be done
 	bool force = false;        ///< import again what is there
 	bool use_dataportal = true;
+	/// reproduce the manufacturer's drawing (DXF, macro); off: the
+	/// technical data with a generic symbol, as the part import does
+	bool manufacturer_graphics = false;
 };
 
 /// what came of one part

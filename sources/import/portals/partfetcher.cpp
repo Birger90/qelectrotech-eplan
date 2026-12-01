@@ -479,6 +479,7 @@ FetchResult PartFetcher::fetch(const FetchItem &item, const FetchOptions &option
 				has_symbol = true;
 			} else {
 				EplanPartImporter importer;
+				importer.setManufacturerGraphics(options.manufacturer_graphics);
 				if (importer.importMacroPackage(package, {order}, QString(), collection)
 				    && (!importer.writtenPaths().isEmpty() || importer.skippedCount() > 0)) {
 					r.written << importer.writtenPaths();
@@ -550,6 +551,7 @@ FetchResult PartFetcher::fetch(const FetchItem &item, const FetchOptions &option
 			else if (!part_id.isEmpty()) r.notes << tr("would load the Data Portal package into %1").arg(cat);
 		} else {
 			EplanPartImporter importer;
+			importer.setManufacturerGraphics(options.manufacturer_graphics);
 			for (const QString &f : std::as_const(edz)) {
 				if (importer.importEdz(f, safeName(r.maker), cat, order, collection)) {
 					r.written << importer.writtenPaths();

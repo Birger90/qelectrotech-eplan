@@ -76,7 +76,10 @@ Enter it once in QElectroTech, **Part import → From the EPLAN Data Portal…**
 with "Remember the token" ticked: the server reads it from QElectroTech's
 settings (or from `QET_DATAPORTAL_TOKEN` in its environment) and never
 returns it in a result. `QET_DATAPORTAL_URL` points both tools at another
-server, for tests.
+server, for tests. `qet_dataportal_import` passes `--manufacturer-graphics`
+(the manufacturer's drawing) unless `manufacturer_graphics` is false; then
+QElectroTech takes only the technical data with a generic symbol. The
+drawings are the manufacturer's: for your own collection, not to publish.
 
 Only parts with DXF data can be fetched. The API offers no `.edz` or EPLAN
 macro download: for a part that has only those, download the `.edz` from

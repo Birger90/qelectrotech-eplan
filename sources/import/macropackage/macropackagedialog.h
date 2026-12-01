@@ -62,6 +62,7 @@ class MacroPackageDialog : public QDialog
 		QLabel *m_count = nullptr;
 		QTreeWidget *m_results = nullptr;
 		QComboBox *m_target = nullptr;
+		QCheckBox *m_graphics = nullptr;  ///< also the manufacturer's drawing
 		QCheckBox *m_terms = nullptr;
 		QPushButton *m_import = nullptr;
 		QPushButton *m_import_all = nullptr;

@@ -3,6 +3,29 @@
 Neuere Versionen stehen oben. Das Schema erklärt [VERSIONIERUNG.md](VERSIONIERUNG.md). Die Änderungen des
 Original-QElectroTech stehen in `ChangeLog*`.
 
+## 1.72.0 – 01.12.2026 – Bauteil-Import wie upstream: technische Daten zuerst, Herstellergrafik auf Wunsch
+
+- Übernommen aus den Review-Änderungen der Upstream-PRs #2025 (EPLAN-Bauteilimport) und #2027 (`.aasx`):
+  standardmäßig nur die technischen Daten (Hersteller, Bestell-/Typnummer, Beschreibung, Anschlüsse mit
+  Beschreibung, SPS-Kanäle) mit einem allgemeinen, von QET gezeichneten Symbol
+  (`EplanElementBuilder::genericSymbol()`); Zeichnungen ohne Anschlüsse (Übersicht, Aufbau) entfallen. Die
+  Herstellergrafik (DXF, Makro-Schaltbild, Aufbau) ist eine eigene Option mit Warnung: Häkchen im Dialog,
+  `--manufacturer-graphics` auf der Kommandozeile. Neuer Hinweistext (Verantwortung für die Nutzungsbedingungen der
+  Quelle, keine Weitergabe), Wortlaut „Daten in EPLAN-Formaten“, `sources/import/eplandxf/README.md`.
+- `.aasx`: standardmäßig nur das Typenschild mit allen Teilmodellen und den Lizenzangaben des Pakets
+  (`AasxPackage::licenseInfo()`, LicenseModel nach IDTA 02005) in `aasx.json`; Bauteil und Dateien nur auf Wunsch
+  (`AasxImportOptions`, Häkchen im Dialog, `--aasx-element`, `--aasx-files`), eigener Hinweistext.
+- Die Häkchen *Auch die Zeichnung des Herstellers übernehmen*, *Bauteil … erzeugen* und *Dokumente und 3D-Modell
+  kopieren* merken sich den letzten Stand
+  (`eplanimport/manufacturer_graphics`, `eplanimport/aasx_element`, `eplanimport/aasx_files`; erstmals aus).
+  Data-Portal-Dialog, Makropaket-Dialog und -Reiter sowie *Bauteile holen* nutzen dieselbe Einstellung.
+- Fork-eigene Wege folgen derselben Regel: Makropakete und DWG geben ohne Herstellergrafik allgemeine Symbole,
+  `--fetch-parts` und `--import-eplan --macro-package` kennen `--manufacturer-graphics`, die Skript-API
+  `importPartFromDataPortal(..., manufacturerGraphics)` und `fetchParts/fetchPart` (`manufacturer_graphics`).
+- Fork-Werkzeuge behalten ihr Verhalten: MCP `qet_dataportal_import` (beide Kopien) übergibt
+  `--manufacturer-graphics` (abschaltbar mit `manufacturer_graphics: false`), `tools/eplan_import` fordert die Grafik
+  an, Skills und `tools/herstellerportale/README.md` nennen den Schalter.
+
 ## 1.71.1 – 01.12.2026 – Elektroplanung-Import: Schienen über Blätter, Schriftfeld, Hersteller, Kontaktzustand
 
 - Sammelschienen, die auf mehreren Blättern einer Anlage liegen (im Programm eine Schiene je Anlage), sind jetzt

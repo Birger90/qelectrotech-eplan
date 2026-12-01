@@ -153,15 +153,34 @@ DataPortalDialog::DataPortalDialog(QWidget *parent) :
 	import_form->addRow(QCoreApplication::translate("EplanImportDialog", "Category:"), m_category);
 	import_form->addRow(QCoreApplication::translate("EplanImportDialog", "Import into:"), target);
 
+	// the manufacturer's own drawing: a choice of its own, off by default and
+	// shared with the import from a file, which keeps the last one
+	m_graphics = new QCheckBox(QCoreApplication::translate(
+		"EplanImportDialog", "Also reproduce the manufacturer's drawing (DXF, macro)"), this);
+	m_graphics->setObjectName(QStringLiteral("manufacturer_graphics"));
+	m_graphics->setChecked(settings.value(QStringLiteral("eplanimport/manufacturer_graphics"), false).toBool());
+	auto *graphics_warning = new QLabel(QCoreApplication::translate("EplanImportDialog",
+		"Warning: the manufacturer's drawings (DXF files, macros) are protected "
+		"works of their owner. Reproduce them only where the terms of use of the "
+		"source allow it, and do not redistribute or publish the elements made "
+		"from them."),
+		this);
+	graphics_warning->setWordWrap(true);
+	graphics_warning->setStyleSheet(QStringLiteral("color: #c0392b; font-weight: bold;"));
+	graphics_warning->setVisible(m_graphics->isChecked());
+	connect(m_graphics, &QCheckBox::toggled, graphics_warning, &QLabel::setVisible);
+
 	// same terms as the import from a file, in the words of that dialog
 	auto *terms_label = new QLabel(QCoreApplication::translate("EplanImportDialog",
-		"Manufacturer data from the EPLAN Data Portal or a manufacturer's "
-		"website is subject to the terms of use of that source. By importing "
-		"you confirm that you are authorised to use it here; the import is "
-		"at your own responsibility."),
+		"Manufacturer data (from the EPLAN Data Portal, a manufacturer's website "
+		"or any other source) is subject to the terms of use of that source. You "
+		"are responsible for complying with them. The elements imported from it "
+		"must not be redistributed or published unless the source allows it. "
+		"QElectroTech ships no manufacturer data."),
 		this);
 	terms_label->setWordWrap(true);
-	m_terms = new QCheckBox(QCoreApplication::translate("EplanImportDialog", "I accept these terms."), this);
+	m_terms = new QCheckBox(QCoreApplication::translate(
+		"EplanImportDialog", "I have read this and take the responsibility."), this);
 	connect(m_terms, &QCheckBox::toggled, this, &DataPortalDialog::updateButtons);
 
 	m_status = new QLabel(this);
@@ -179,6 +198,8 @@ DataPortalDialog::DataPortalDialog(QWidget *parent) :
 	layout->addLayout(results_row, 1);
 	layout->addLayout(count_row);
 	layout->addLayout(import_form);
+	layout->addWidget(m_graphics);
+	layout->addWidget(graphics_warning);
 	layout->addSpacing(8);
 	layout->addWidget(terms_label);
 	layout->addWidget(m_terms);
@@ -414,6 +435,8 @@ void DataPortalDialog::importPackage(const QByteArray &data, const QString &file
 	file.close();
 
 	EplanPartImporter importer;
+	importer.setManufacturerGraphics(m_graphics->isChecked());
+	QSettings().setValue(QStringLiteral("eplanimport/manufacturer_graphics"), m_graphics->isChecked());
 	QGuiApplication::setOverrideCursor(Qt::WaitCursor);
 	const bool ok = importer.importPackage(path, m_category->text().trimmed(),
 					       QETApp::customElementsDir());

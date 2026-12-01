@@ -73,10 +73,10 @@ namespace CLIExport {
 		  qelectrotech --export-device-types-brief <project.qet> <output.csv>
 		  qelectrotech --info           <project.qet> [output.json]
 		  qelectrotech --check-elements <element.elmt | directory> [--grid]
-		  qelectrotech --import-eplan   <package.zip | folder | file.dxf> <collection_dir> [--category C] [--manufacturer M --type T] [--edz part.edz]
-		  qelectrotech --import-eplan   <collection_dir> --macro-package <zip | folder> (--type T [--type T2 ...] | --all) [--category C]
+		  qelectrotech --import-eplan   <package.zip | folder | file.dxf | file.edz | file.dwg | file.aasx> <collection_dir> [--category C] [--manufacturer M --type T] [--edz part.edz] [--wspak part.wspak] [--manufacturer-graphics] [--aasx-element] [--aasx-files] [--force]
+		  qelectrotech --import-eplan   <collection_dir> --macro-package <zip | folder> (--type T [--type T2 ...] | --all) [--category C] [--manufacturer-graphics]
 		  qelectrotech --list-macro-package <zip | folder> [--find TEXT]
-		  qelectrotech --fetch-parts    <list.txt> [--collection DIR] [--raw-dir DIR] [--3d-dir DIR] [--links FILE] [--manufacturer SIE,RIT] [--limit N] [--dry-run] [--force] [--report FILE] [--json]
+		  qelectrotech --fetch-parts    <list.txt> [--collection DIR] [--raw-dir DIR] [--3d-dir DIR] [--links FILE] [--manufacturer SIE,RIT] [--limit N] [--dry-run] [--force] [--manufacturer-graphics] [--report FILE] [--json]
 		  qelectrotech --portal-status  [--json]
 		  qelectrotech --portal-login   <portal> [--user NAME]   (password or token on stdin)
 		  qelectrotech --portal-logout  <portal>
@@ -157,10 +157,33 @@ namespace CLIExport {
 		info: structural project summary as JSON (stdout, or a file) —
 		      per-page element / conductor counts and unconnected terminals.
 		check-elements: validate .elmt file(s) against the element schema.
-		import-eplan: build elements from manufacturer EPLAN DXF data (an
-		      EPLAN Data Portal DXF package, or a single DXF with
-		      --manufacturer and --type) into
-		      <collection_dir>/<manufacturer>/<category>/<type>/.
+		import-eplan: build elements from manufacturer data in EPLAN formats
+		      into <collection_dir>/<manufacturer>/<category>/<type>/: a DXF
+		      package from the EPLAN Data Portal (ZIP or unpacked folder,
+		      manufacturer and type from its commercialdata.csv), or a
+		      single DXF or a part in EPLAN format (.edz) with
+		      --manufacturer and --type. --edz gives a single DXF its part
+		      data. A DWG (e.g. WSCAD Universe) takes manufacturer and type
+		      from --wspak where they are not given. By default only the
+		      technical data is taken over (manufacturer, order and type
+		      number, description, terminals, PLC channels) with a generic
+		      symbol; --manufacturer-graphics also reproduces the
+		      manufacturer's drawing, which is subject to the terms of use
+		      of its source. An Asset Administration Shell package (.aasx)
+		      names manufacturer and type in its Digital Nameplate; its part
+		      data and the license information it states go to
+		      <raw folder>/<maker>/<order>/aasx.json. Only on request:
+		      --aasx-element builds the element from its EDZ/DXF/DWG,
+		      --aasx-files copies its documents and its STEP model (the user
+		      is responsible for the manufacturer's terms of use and must
+		      not republish the files unless the source allows it).
+		      With --macro-package: articles out of a manufacturer's macro
+		      package (all EPLAN macros of a manufacturer in one ZIP, e.g.
+		      Beckhoff), by type or order number, or --all of them. An
+		      article whose type folder exists is left as it is. An element
+		      edited since its import is kept; --force overwrites it.
+		list-macro-package: the articles of such a package, tab-separated
+		      (type, order number, category, description, macro).
 		--grid: check-elements also warns about a symbol that does not line
 		      up with the folio grid: its insertion point on no connection
 		      point, its frame (hotspot, width, height) or a connection
@@ -170,12 +193,6 @@ namespace CLIExport {
 		      kind, type, class letter (from the nearest qet_labels.xml),
 		      terminals and their names, the labels a macro places, and why
 		      a file could not be read.
-		      With --macro-package: articles out of a manufacturer's macro
-		      package (all EPLAN macros of a manufacturer in one ZIP, e.g.
-		      Beckhoff), by type or order number, or --all of them. An
-		      article whose type folder exists is left as it is.
-		list-macro-package: the articles of such a package, tab-separated
-		      (type, order number, category, description, macro).
 		resave: load and rewrite the project XML (round-trip integrity).
 		--ignore-lock: resave and set-titleblock leave a file alone when a lock
 		      file beside it (.~<name>.lock, made by a QElectroTech that has

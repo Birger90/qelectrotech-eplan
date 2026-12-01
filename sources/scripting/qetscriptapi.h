@@ -415,14 +415,18 @@ class QetScriptApi : public QObject
 		Q_INVOKABLE QString resizePanelDevice(int folioIndex, const QString &elementUuid, double widthMm, double heightMm);
 			// a part of the EPLAN Data Portal, by its order number, imported as
 			// elements into a collection folder (as the part import of the
-			// menu does); returns a JSON summary {ok, written[], error}
+			// menu does: the technical data with a generic symbol, the
+			// manufacturer's drawing with manufacturerGraphics); returns a JSON
+			// summary {ok, written[], error}
 		Q_INVOKABLE QString importPartFromDataPortal(const QString &orderNumber, const QString &manufacturer,
-													 const QString &collectionDir, const QString &category = QString());
+													 const QString &collectionDir, const QString &category = QString(),
+													 bool manufacturerGraphics = false);
 			// manufacturer portals (Part import > Manufacturer portals): status of
 			// the accounts as JSON (no secrets), the 3Dfindit request limit, and
 			// fetching missing parts (EPLAN macro, DXF, STEP) into the own data;
 			// options: JSON {collection, raw_dir, model_dir, links, manufacturers,
-			// limit, dry_run, force, use_dataportal, pause_ms}. Logging in is
+			// limit, dry_run, force, use_dataportal, pause_ms, manufacturer_graphics}.
+			// Logging in is
 			// only possible in the dialog or with --portal-login.
 		Q_INVOKABLE QString portalStatus() const;
 		Q_INVOKABLE bool portalLoggedIn(const QString &portal) const;

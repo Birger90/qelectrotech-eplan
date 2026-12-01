@@ -589,7 +589,8 @@ QString QetScriptApi::resizePanelDevice(int folioIndex, const QString &elementUu
 }
 
 QString QetScriptApi::importPartFromDataPortal(const QString &orderNumber, const QString &manufacturer,
-											 const QString &collectionDir, const QString &category)
+											 const QString &collectionDir, const QString &category,
+											 bool manufacturerGraphics)
 {
 	QJsonObject result;
 	auto finish = [&](const QString &error) {
@@ -650,6 +651,7 @@ QString QetScriptApi::importPartFromDataPortal(const QString &orderNumber, const
 		return finish(QStringLiteral("the package cannot be stored"));
 	file.close();
 	EplanPartImporter importer;
+	importer.setManufacturerGraphics(manufacturerGraphics);
 	if (!importer.importPackage(path, category.trimmed().isEmpty() ? QStringLiteral("Allgemein") : category.trimmed(),
 								collectionDir))
 		return finish(importer.errorString());
@@ -679,6 +681,7 @@ FetchOptions fetchOptions(const QString &json)
 	o.dry_run = j.value(QStringLiteral("dry_run")).toBool();
 	o.force = j.value(QStringLiteral("force")).toBool();
 	o.use_dataportal = j.value(QStringLiteral("use_dataportal")).toBool(true);
+	o.manufacturer_graphics = j.value(QStringLiteral("manufacturer_graphics")).toBool();
 	return o;
 }
 }

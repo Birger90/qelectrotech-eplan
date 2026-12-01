@@ -346,6 +346,9 @@ void PortalsDialog::runList()
 	}
 	FetchOptions options;
 	options.dry_run = m_dry_run->isChecked();
+	// the manufacturer's drawing as last chosen in a part import dialog, off at first
+	options.manufacturer_graphics =
+		QSettings().value(QStringLiteral("eplanimport/manufacturer_graphics"), false).toBool();
 	static const QRegularExpression separator(QStringLiteral("[,;]"));
 	const QStringList makers = m_makers->text().split(separator, Qt::SkipEmptyParts);
 	for (const QString &m : makers) options.makers << m.trimmed();

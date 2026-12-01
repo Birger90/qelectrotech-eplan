@@ -32,7 +32,7 @@ Erzeugen im eigenen Browser mit `sieportal_links.js` (Konsole auf sieportal.siem
 ## Kommandozeile
 
 ```
-qelectrotech --fetch-parts Daten\Fehlende_Komponenten_nach_Hersteller.txt --manufacturer SIE [--dry-run] [--limit 10] [--json] [--report bericht.txt]
+qelectrotech --fetch-parts Daten\Fehlende_Komponenten_nach_Hersteller.txt --manufacturer SIE --manufacturer-graphics [--dry-run] [--limit 10] [--json] [--report bericht.txt]
 qelectrotech --portal-status [--json]
 echo <token> | qelectrotech --portal-login dataportal
 echo <passwort> | qelectrotech --portal-login siemens --user name@firma.de
@@ -41,7 +41,8 @@ qelectrotech --portal-request 3dfindit 3RT2015-1BB41
 ```
 
 Weitere Optionen von `--fetch-parts`: `--collection`, `--raw-dir`, `--3d-dir`, `--links`, `--pause`,
-`--force`, `--no-dataportal`. Ohne Fenster: `QT_QPA_PLATFORM=offscreen`.
+`--force`, `--no-dataportal`, `--manufacturer-graphics` (Herstellergrafik aus DXF/Makro übernehmen;
+ohne nur die technischen Daten mit allgemeinem Symbol, seit 1.72.0 Standard). Ohne Fenster: `QT_QPA_PLATFORM=offscreen`.
 Für Tests: `QET_CREDENTIAL_PREFIX` (eigener Bereich im Anmeldeinformationsspeicher),
 `QET_PORTAL_DATA_DIR`, `QET_3D_DIR`, `QET_SETTINGS_DIR`, `QET_DATAPORTAL_URL`.
 
@@ -52,8 +53,8 @@ qet.portalStatus()                       // JSON, ohne Geheimnisse
 qet.portalLoggedIn("dataportal")
 qet.portalRequestsLeft("3dfindit")
 qet.portalCountRequest("3dfindit", "3RT2015-1BB41")
-qet.fetchParts(listPath, JSON.stringify({manufacturers: "SIE", dry_run: true}))
-qet.fetchPart("3RV2011-0FA10", "SIE", "{}")
+qet.fetchParts(listPath, JSON.stringify({manufacturers: "SIE", dry_run: true, manufacturer_graphics: true}))
+qet.fetchPart("3RV2011-0FA10", "SIE", JSON.stringify({manufacturer_graphics: true}))
 ```
 
 Anmelden geht bewusst nur im Dialog oder mit `--portal-login`, nicht aus Skripten.

@@ -10220,6 +10220,99 @@ Geschrieben nach %4</translation>
         <source>EPLAN DXF</source>
         <translation type="vanished">EPLAN-DXF</translation>
     </message>
+    <message>
+        <source>Unpacked DXF package from the EPLAN Data Portal (folder)</source>
+        <translation>Entpacktes DXF-Paket aus dem EPLAN Data Portal (Ordner)</translation>
+    </message>
+    <message>
+        <source>The elements are stored in manufacturer / category / type folders. By default only the technical data of the part is taken over (manufacturer, order and type number, description, terminals, PLC channels), with a generic symbol drawn by QElectroTech.</source>
+        <translation>Die Bauteile werden in Ordnern Hersteller / Kategorie / Typ abgelegt. Standardmäßig werden nur die technischen Daten des Bauteils übernommen (Hersteller, Bestell- und Typnummer, Beschreibung, Anschlüsse, SPS-Kanäle), mit einem von QElectroTech gezeichneten allgemeinen Symbol.</translation>
+    </message>
+    <message>
+        <source>Manufacturer data (from the EPLAN Data Portal, a manufacturer&apos;s website or any other source) is subject to the terms of use of that source. You are responsible for complying with them. The elements imported from it must not be redistributed or published unless the source allows it. QElectroTech ships no manufacturer data.</source>
+        <translation>Herstellerdaten (aus dem EPLAN Data Portal, von einer Herstellerseite oder aus einer anderen Quelle) unterliegen den Nutzungsbedingungen dieser Quelle. Sie sind dafür verantwortlich, sie einzuhalten. Die daraus importierten Bauteile dürfen nicht weitergegeben oder veröffentlicht werden, sofern die Quelle das nicht erlaubt. QElectroTech liefert keine Herstellerdaten mit.</translation>
+    </message>
+    <message>
+        <source>I have read this and take the responsibility.</source>
+        <translation>Ich habe das gelesen und übernehme die Verantwortung.</translation>
+    </message>
+    <message>
+        <source>Also reproduce the manufacturer&apos;s drawing (DXF, macro)</source>
+        <translation>Auch die Zeichnung des Herstellers übernehmen (DXF, Makro)</translation>
+    </message>
+    <message>
+        <source>Warning: the manufacturer&apos;s drawings (DXF files, macros) are protected works of their owner. Reproduce them only where the terms of use of the source allow it, and do not redistribute or publish the elements made from them.</source>
+        <translation>Achtung: Die Zeichnungen des Herstellers (DXF-Dateien, Makros) sind geschützte Werke ihres Inhabers. Übernehmen Sie sie nur, wenn die Nutzungsbedingungen der Quelle das erlauben, und geben Sie die daraus erzeugten Bauteile nicht weiter und veröffentlichen Sie sie nicht.</translation>
+    </message>
+    <message>
+        <source>DXF package from the EPLAN Data Portal (*.zip)</source>
+        <translation>DXF-Paket aus dem EPLAN Data Portal (*.zip)</translation>
+    </message>
+    <message>
+        <source>Parts in EPLAN format (*.edz)</source>
+        <translation>Bauteile im EPLAN-Format (*.edz)</translation>
+    </message>
+    <message>
+        <source>Unpacked DXF package from the EPLAN Data Portal</source>
+        <translation>Entpacktes DXF-Paket aus dem EPLAN Data Portal</translation>
+    </message>
+    <message>
+        <source>This is no DXF package from the EPLAN Data Portal:
+%1</source>
+        <translation>Das ist kein DXF-Paket aus dem EPLAN Data Portal:
+%1</translation>
+    </message>
+    <message>
+        <source>Part in EPLAN format</source>
+        <translation>Bauteil im EPLAN-Format</translation>
+    </message>
+    <message>
+        <source>Asset Administration Shell package</source>
+        <translation>Verwaltungsschalen-Paket</translation>
+    </message>
+    <message>
+        <source>The part data of the Digital Nameplate (manufacturer, order number, type, designation) is always written to manufacturer_data/ next to the collection.</source>
+        <translation>Die Artikeldaten des Digitalen Typenschilds (Hersteller, Bestellnummer, Typ, Bezeichnung) werden immer nach manufacturer_data/ neben der Sammlung geschrieben.</translation>
+    </message>
+    <message>
+        <source>Build the element from the EPLAN part, DXF or DWG of the package</source>
+        <translation>Bauteil aus dem EPLAN-Artikel, der DXF oder DWG des Pakets erzeugen</translation>
+    </message>
+    <message>
+        <source>Copy the documents and the 3D model (data sheets, manuals, pictures, STEP)</source>
+        <translation>Dokumente und 3D-Modell kopieren (Datenblätter, Handbücher, Bilder, STEP)</translation>
+    </message>
+    <message>
+        <source>These files are the manufacturer&apos;s. You are responsible for respecting the manufacturer&apos;s terms of use, and must not republish them unless the source allows it.</source>
+        <translation>Diese Dateien gehören dem Hersteller. Du bist für die Einhaltung seiner Nutzungsbedingungen verantwortlich und darfst sie nicht erneut veröffentlichen, sofern die Quelle es nicht erlaubt.</translation>
+    </message>
+    <message>
+        <source>An Asset Administration Shell package comes from a manufacturer or a distributor and is subject to the terms of use of that source; QElectroTech cannot determine them. By importing you confirm that you are authorised to use its data here and that you are responsible for the terms of its source; elements and files taken from it must not be published or redistributed unless the source allows it. The import is at your own risk and responsibility.</source>
+        <translation>Ein Verwaltungsschalen-Paket stammt von einem Hersteller oder Händler und unterliegt den Nutzungsbedingungen dieser Quelle; QElectroTech kann sie nicht ermitteln. Mit dem Import bestätigst du, dass du seine Daten hier verwenden darfst und für die Bedingungen der Quelle verantwortlich bist; daraus übernommene Bauteile und Dateien dürfen nicht veröffentlicht oder weitergegeben werden, sofern die Quelle es nicht erlaubt. Der Import erfolgt auf eigenes Risiko und eigene Verantwortung.</translation>
+    </message>
+    <message>
+        <source>The package states no license or terms of use. The manufacturer&apos;s terms apply: check them before using or passing on its files.</source>
+        <translation>Das Paket nennt keine Lizenz und keine Nutzungsbedingungen. Es gelten die Bedingungen des Herstellers: Prüfe sie, bevor du seine Dateien verwendest oder weitergibst.</translation>
+    </message>
+    <message>
+        <source>License information in the package:
+%1</source>
+        <translation>Lizenzangaben im Paket:
+%1</translation>
+    </message>
+    <message>
+        <source>Part data written to
+%1</source>
+        <translation>Artikeldaten geschrieben nach
+%1</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n element(s) imported</source>
+        <translation>
+            <numerusform>%n Bauteil importiert</numerusform>
+            <numerusform>%n Bauteile importiert</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>EplanProject</name>
@@ -26166,6 +26259,10 @@ Hier ist das Projekt ab sofort nur zum Lesen offen. Eigene Änderungen sichern S
     <message>
         <source>Reads an Elektroplanung project (sheets, symbols, wires, terminal strips, cross references) as an editable QElectroTech project</source>
         <translation>Liest ein Elektroplanung-Projekt (Blätter, Symbole, Leitungen, Klemmleisten, Verweise) als bearbeitbares QElectroTech-Projekt</translation>
+    </message>
+    <message>
+        <source>Builds elements from manufacturer data: a DXF package from the EPLAN Data Portal, a DXF or a part in EPLAN format (.edz)</source>
+        <translation>Erzeugt Bauteile aus Herstellerdaten: einem DXF-Paket aus dem EPLAN Data Portal, einer DXF oder einem Bauteil im EPLAN-Format (.edz)</translation>
     </message>
 </context>
 <context>

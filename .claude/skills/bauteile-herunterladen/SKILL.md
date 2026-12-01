@@ -21,15 +21,20 @@ Schaltbild- und Aufbau-Makro; der Fork importiert sie vollständig.
 ## Import in die Sammlung (Fork-Kommandozeile)
 
 ```
-QElectroTech.exe --import-eplan <datei.edz|datei.dxf|paket.zip> <Daten\elements-company> --manufacturer <Hersteller> --type <Bestellnr> [--category <Kategorie>] [--edz teil.edz]
+QElectroTech.exe --import-eplan <datei.edz|datei.dxf|paket.zip> <Daten\elements-company> --manufacturer <Hersteller> --type <Bestellnr> [--category <Kategorie>] [--edz teil.edz] --manufacturer-graphics
 ```
 EDZ und Einzel-DXF brauchen `--manufacturer` und `--type`. Ausgabe `-> <pfad>` je geschriebenem Element.
+Seit 1.72.0 (wie upstream) übernimmt der Import ohne Schalter nur die technischen Daten mit allgemeinem Symbol
+(Ansichten ohne Anschlüsse, z. B. Aufbau, entfallen). Für die Firmensammlung immer `--manufacturer-graphics`
+anhängen (Herstellergrafik aus DXF/Makro, auch Aufbau-Elemente); gilt auch für `--macro-package`. `.aasx`:
+ohne Schalter nur Typenschild nach `herstellerdaten\<H>\<Nr>\aasx.json`; `--aasx-element` baut das Element,
+`--aasx-files` kopiert Dokumente und STEP. Im Dialog merken sich die Häkchen den letzten Stand.
 Ohne Fenster: `QT_QPA_PLATFORM=offscreen` (qoffscreen.dll liegt in build\deploy\platforms).
 
 ## Automatisch mit dem Fork (Branch feature/herstellerportale, ab 09.11.2026)
 
 ```
-QElectroTech.exe --fetch-parts Daten\Fehlende_Komponenten_nach_Hersteller.txt --manufacturer SIE [--dry-run] [--limit N] [--json]
+QElectroTech.exe --fetch-parts Daten\Fehlende_Komponenten_nach_Hersteller.txt --manufacturer SIE --manufacturer-graphics [--dry-run] [--limit N] [--json]
 QElectroTech.exe --portal-status
 ```
 Holt je Teil: Rohdateien aus `herstellerdaten\<H>\<Nr>\`, Siemens-Links aus

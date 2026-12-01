@@ -127,12 +127,13 @@ class Sammlung:
 
     def data_portal(self, artikel, qet_exe, protokoll=None, timeout=1800):
         """artikel: [(bestellnr, herstellerkürzel, kategorie)] über die Fork-Skript-API in die Sammlung holen
-        (Token aus den QET-Einstellungen). Liefert {bestellnr: Ergebnis}."""
+        (Token aus den QET-Einstellungen), mit Herstellergrafik (letztes Argument true; ohne nur
+        technische Daten mit allgemeinem Symbol). Liefert {bestellnr: Ergebnis}."""
         if not artikel:
             return {}
         js = ("var J=" + json.dumps([[b, HERSTELLER.get(h, h), k] for b, h, k in artikel], ensure_ascii=False) +
               ";\nfor (var i=0;i<J.length;i++){ var r=qet.importPartFromDataPortal(J[i][0],J[i][1]," +
-              json.dumps(self.wurzel.replace("\\", "/")) + ",J[i][2]); qet.log('IMP\\t'+J[i][0]+'\\t'+r); }\n")
+              json.dumps(self.wurzel.replace("\\", "/")) + ",J[i][2],true); qet.log('IMP\\t'+J[i][0]+'\\t'+r); }\n")
         with tempfile.TemporaryDirectory(prefix="eplan-dp-") as tmp:
             skript = os.path.join(tmp, "dp.js")
             open(skript, "w", encoding="utf-8").write(js)

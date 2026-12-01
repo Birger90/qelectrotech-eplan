@@ -25,8 +25,9 @@ Freeware „Elektroplanung“ (Version 6.1 `EP11`, 6.4 `EP16`). Format vollstän
 | OBJ 0 Klemme + KLM/KFO | Klemme (link_type terminal) in QET-Klemmleiste, Reihenfolge KFO |
 | OBJ 1 Sammelschiene | Bauteil „Sammelschiene“ mit Anschluss am Anfang; gleiche SMS auf mehreren Blättern → Kette verknüpfter Folienverweise |
 | BTL Artikel | designation/model/Artikelnummern; Hersteller (@16) und Ordner (@8) über Gruppen.tfi der Bibliothek |
-| OBJ 2 Verweis (Gegenverweis @48) | verknüpfte Folio-Verweise; Text = Gerät-Anschluss am Gegenverweis |
-| ZCN | Blattlinien, -texte, Tabellen, Bilder |
+| OBJ 2 Verweis (Gegenverweis @48) | verknüpfte Folio-Verweise; Text = Titel (`%O` = Gerät-Anschluss bzw. `X1-6` am Gegenverweis), darunter klein „Blatt/Pfad“; Pfeilspitze nach @60 (1 = zum Anschluss) |
+| VSY/ALT (EP16) | eigener Text dieses Symbols statt Text Nr. der Definition (Anschlussnamen 1/2 statt 11/12) |
+| ZCN | Blattlinien, -texte (Feld ungedreht, Drehung um die linke obere Ecke), Tabellen, Bilder (Rahmen @20, @21 Bit 0 proportional, sonst gezogen) |
 
 Maßstab 4 px/mm (docs/mm-scale.md). Ergebnisse prüfen mit `qet_plan_check`/`qet_layout_check`; offene Punkte
 stehen in `<ziel>_offene_Fragen.txt`.
@@ -39,7 +40,14 @@ stehen in `<ziel>_offene_Fragen.txt`.
 - Anschluss mit Kreis (GRS @40 = 1) und Klemmen: Leitung endet 0,8 mm vor dem Punkt.
 - Symbolmaßstab VSY @76 (z. B. 0,79) gilt auch für die Anschlusslagen.
 - Klemmen ohne KFO-Eintrag (gelöschte Leiste) bleiben ohne Klemmleiste.
-- Schriftgrößen der Anlage (ANL @184 ff.) haben keine Einheit in der Datei („Pixel“, Anleitung 2.1) → 96 dpi.
+- Schriftgrößen der Anlage (ANL @184 ff.) sind Pixel bei 96 dpi (am Original-PDF bestätigt: 10 → 7,5 pt).
+- Mehrteilige Blöcke (Bilder > 64 KB): 4 Byte Teilkopf außerhalb von Länge und Prüfsumme, auch im letzten Teil.
+- EP16-BLT (140 Byte): `%Geändert` @120, nicht @112.
+- Drahtbeschriftung: gezeichnet bei Lage + Versatz (BZD @0/@4); Lage = linke untere Ecke.
+- Verweise ohne Gegenverweis mit festem Titel („Schaltschrank“) sind Hinweise, kein Fehler.
+- Das Programm verschiebt keine Texte; der Import auch nicht (früheres Ausweichen brachte Klemmentexte weg).
+- Abgleich mit einem Original-PDF: beide Seiten wortweise (pymupdf `get_text("words")`) in Papier-mm vergleichen,
+  QET-Seite über die Spaltenköpfe 1 und 8 abbilden; so fallen Anker- und Namensfehler sofort auf.
 - QET zeichnet um jede Schriftfeldzelle einen Rahmen → Zellen = Flächen zwischen den FUS-Linien, nie Zusatzzellen.
 - setConductorProperty lehnt Anschlüsse mit mehreren Leitern ab → Eigenschaften je Netz über einen Anschluss mit
   genau einem Leiter setzen.

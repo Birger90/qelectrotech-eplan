@@ -8,6 +8,7 @@ Schaltplanblättern mit Spule, Kontakt (Querverweis), Klemme, Verweispaar, Abzwe
 der Leser (Längen, Komplement, Prüfsumme, mehrteilige Blöcke, Felder, Makros) und die Umsetzung in
 QElectroTech-Operationen. Mit QET_BINARY=<QElectroTech> läuft zusätzlich der ganze Import.
 """
+import base64
 import os
 import struct
 import sys
@@ -220,19 +221,34 @@ class Blockebene(unittest.TestCase):
         with self.assertRaises(E.FormatFehler):
             E.lesen_baum(b"EP11" + block("PRJ", feld(152))[:-4])
 
+    @staticmethod
+    def teile(tag, daten):
+        """Mehrteiliger Block wie in einer echten EP16-Datei: je Teil Längenfeld (0xFFFF/Komplement 0, der letzte
+        seine Länge), 4 Byte Teilkopf außerhalb von Länge und Prüfsumme (Teil, Anzahl, Länge des letzten Teils),
+        Nutzdaten, Prüfsumme nur über die Nutzdaten; ein END für alle."""
+        stuecke = [daten[i:i + 0xFFFF] for i in range(0, len(daten), 0xFFFF)]
+        aus = b""
+        for k, st in enumerate(stuecke, 1):
+            n = len(st) if k == len(stuecke) else 0xFFFF
+            aus += (b"\x99" + tag.encode() + struct.pack("<HH", n, n ^ 0xFFFF)
+                    + bytes([k, len(stuecke)]) + struct.pack("<H", len(stuecke[-1])) + st
+                    + struct.pack("<I", E.pruefsumme(st)))
+        return aus
+
     def test_mehrteiliger_block(self):
-        teil1 = bytes([1, 2]) + struct.pack("<H", 3) + bytes(range(256)) * 255 + bytes(251)
-        self.assertEqual(len(teil1), 0xFFFF)
-        kopf = b"\x99JPG" + struct.pack("<HH", 0xFFFF, 0) + teil1 + struct.pack("<I", E.pruefsumme(teil1))
-        rest = b"abc"
-        kopf2 = b"\x99JPG" + struct.pack("<HH", 3, 3 ^ 0xFFFF) + rest + struct.pack("<I", E.pruefsumme(rest))
-        d = b"EP16" + b"\x99BLD" + struct.pack("<HH", 28, 28 ^ 0xFFFF) + bytes(28) + struct.pack("<I", 0) \
-            + kopf + kopf2 + b"\x99END" + b"\x99END"
+        daten = bytes(range(256)) * 600 + b"abc"                     # 153 603 Byte -> 3 Teile
+        d = b"EP16" + block("BLD", bytes(28), ) [:-4] + self.teile("JPG", daten) + b"\x99END" + b"\x99END"
         w, kennung, fehler = E.lesen_baum(d)
         jpg = w.eins("BLD").eins("JPG")
         self.assertEqual(kennung, "EP16")
-        self.assertEqual(len(jpg.daten), 0xFFFF - 4 + 3)
-        self.assertTrue(jpg.daten.endswith(b"abc"))
+        self.assertEqual(fehler, [])
+        self.assertEqual(jpg.daten, daten)
+
+    def test_mehrteiliger_block_falscher_teil(self):
+        d = bytearray(b"EP16" + self.teile("JPG", bytes(70000)) + b"\x99END")
+        d[4 + 4 + 4 + 4 + 0xFFFF + 4 + 8] = 3                         # zweiter Teilkopf: Teil 3 statt 2
+        with self.assertRaises(E.FormatFehler):
+            E.lesen_baum(bytes(d))
 
 
 class Modell(unittest.TestCase):
@@ -405,12 +421,20 @@ class OffenePunkte(unittest.TestCase):
         self.assertEqual(oben.find("label/translation").text, "Erstellt")
         self.assertEqual(oben.find("value/translation").text, "%{epr_erstellt}")
         self.assertEqual(felder[("0", "1")].get("rowspan"), "1")
-        self.assertEqual(felder[("0", "1")].find("value/translation").text, "%{projecttitle}")
+        self.assertEqual(felder[("0", "1")].find("value/translation").text, "%{epr_projekt}")
         self.assertEqual(felder[("1", "0")].find("value/translation").text, "%{title}")
         werte = Q.schriftfeld_variablen(p, a, s)
         iso = E.zeitpunkt(struct.pack("<d", 46001.0), 0)
         self.assertEqual(werte["epr_erstellt"], f"{iso[8:10]}.{iso[5:7]}.{iso[0:4]}")
         self.assertEqual((werte["epr_vor"], werte["epr_nach"], werte["epr_anzahl"]), ("0", "2", "3"))
+        self.assertEqual(werte["epr_projekt"], "Testprojekt")
+        # ohne Blatt davor/danach schreibt das Programm „---“
+        self.assertEqual(Q.schriftfeld_variablen(p, a, a.blaetter[2])["epr_nach"], "---")
+        self.assertEqual(Q.schriftfeld_variablen(p, a, a.blaetter[0])["epr_vor"], "---")
+        # ein im ganzen Projekt leeres Makro (%Projekt ohne Projektnamen) entfällt aus der Vorlage
+        xml, _ = Q.schriftfeld_aus_fus(p.schriftfeld, 1000, Q.ZEILENKOPF, u.schrift, leer=["Projekt"])
+        self.assertNotIn("epr_projekt", xml)
+        self.assertIn("%{title}", xml)
         qet = ('<project><diagram order="2" title="x"><properties><property show="1" name="epr_znr"/>'
                '</properties></diagram></project>')
         aus = Q.folio_eigenschaften(qet, {1: {"epr_znr": "Z-1"}})
@@ -429,6 +453,120 @@ class OffenePunkte(unittest.TestCase):
         kz = E.Kennzeichen(p, p.anlagen[0])
         kontakt = p.anlagen[0].blaetter[1].symbole[1]
         self.assertEqual(sorted(kz.gezeichnete_anschluesse(kontakt)), ["14", "23"])
+
+
+class EP16(unittest.TestCase):
+    """Befunde an einem EP16-Projekt mit Original-PDF (synthetisch nachgebildet, keine Kundendaten)."""
+
+    def test_blatt_geaendert_ep16_bei_120(self):
+        b = bytearray(feld(140, o104=46000.0, o112=46000.0, o120=46100.0))
+        b[88] = 3
+        s = E.Blatt(E.Block("BLT", bytes(b)), None)
+        self.assertEqual(s.erstellt[:10], E.zeitpunkt(struct.pack("<d", 46000.0), 0)[:10])
+        self.assertEqual(s.geaendert, E.zeitpunkt(struct.pack("<d", 46100.0), 0))
+        b11 = bytearray(feld(132, o104=46000.0, o112=46050.0))                     # EP11: @112
+        self.assertEqual(E.Blatt(E.Block("BLT", bytes(b11)), None).geaendert,
+                         E.zeitpunkt(struct.pack("<d", 46050.0), 0))
+
+    def test_eigene_texte_am_symbol(self):
+        """VSY/ALT (Textnummer, 1) mit STR ersetzt einen Text der Definition nur an diesem Symbol."""
+        alt = block("ALT", struct.pack("<ii", 1, 1), block("STR", b"1"))
+        w, _, _ = E.lesen_baum(b"EP16" + vsy(70, SCHLIESSER, (0, 0), "", owr=None)[:-4] + alt + b"\x99END")
+        v = E.Platziert(w.eins("VSY"))
+        self.assertEqual(v.texte_eigen, {1: "1"})
+        p = E.Projekt(*E.lesen_baum(projekt()))
+        d = p.symbole[E.kennung(kid(SCHLIESSER), 0)]
+        self.assertEqual(d.text(1, 0, v.texte_eigen), "1")
+        self.assertEqual(d.text(2, 0, v.texte_eigen), "14")
+
+    def test_drahtbeschriftung_versatz(self):
+        bzd = block("BZD", feld(44, o0=-72, o4=79, o12=1077, o16=1109, o20=1067, o24=1109),
+                    block("STR", b"(or)"))
+        c = E.Verbindung(E.lesen_baum(b"EP16" + block("VBG", bytes(60), bzd))[0].eins("VBG"))
+        self.assertEqual(c.beschriftung[0]["pos"], (1077, 1109))
+        self.assertEqual(c.beschriftung[0]["versatz"], (-72, 79))
+
+    def test_verweis_felder(self):
+        b = bytearray(feld(64, o56=900))
+        b[20], b[19], b[60] = 2, 1, 1
+        o = E.Objekt(E.Block("OBJ", bytes(b)))
+        self.assertTrue(o.kommend)
+        self.assertTrue(o.text_senkrecht)
+        self.assertEqual(o.richtung, 900)
+
+    def test_bildfelder(self):
+        z = E.Zeichen(zeichen(12, [(0, 0), (100, 50)], o16=7, b20=1, b21=2))
+        self.assertTrue(z.rahmen)
+        self.assertFalse(z.proportional)
+        self.assertTrue(E.Zeichen(zeichen(12, [(0, 0), (1, 1)], b21=1)).proportional)
+
+    def test_verweistext(self):
+        self.assertEqual(Q.verweis_zeilen("%O", "X9-25", "12/4"), ("X9-25", "12/4"))
+        self.assertEqual(Q.verweis_zeilen("%O (Motor)", "X9-24", "12/4"), ("X9-24", "12/4 (Motor)"))
+        self.assertEqual(Q.verweis_zeilen("Schaltschrank", "", ""), ("Schaltschrank", ""))
+        self.assertEqual(Q.verweis_zeilen("", "K1-A1", "3/2"), ("K1-A1", "3/2"))
+        p = E.Projekt(*E.lesen_baum(projekt()))
+        a = p.anlagen[0]
+        kz = E.Kennzeichen(p, a)
+        self.assertEqual(Q.klemme_text(kz, a.blaetter[1].objekte[0].id), "X1-1")   # Kennzeichen X1.1
+
+    def test_querverweis_ganzzahlige_pfadbreite(self):
+        p = E.Projekt(*E.lesen_baum(projekt()))
+        a = p.anlagen[0]
+        s = a.blaetter[1]
+        # Querformat 2970 − 50 − 50 = 2870, 8 Pfade: 2870 // 8 = 358 (nicht 358,75)
+        for x, pfad in ((2556, 8), (2550, 7), (452, 2), (1479, 4)):
+            o = E.Objekt(E.Block("OBJ", feld(64, o24=x, o28=500)))
+            self.assertEqual(Q.verweis_querverweis((None, o, s, 0, 0, a)), f"1/{pfad}", x)
+
+    def test_verweispfeil_kommend(self):
+        p = E.Projekt(*E.lesen_baum(projekt()))
+        with tempfile.TemporaryDirectory() as tmp, Q.S.nur_im_projekt(tmp):
+            u = Q.Umsetzung(p, tmp)
+            for innen, spitze in ((True, (0, 0)), (False, (0, -12))):
+                bt = u.verweis_bauteil(900, not innen, innen)
+                r = ET.parse(Q.S.datei(bt.pfad)).getroot()
+                poly = r.find("description/polygon")
+                pts = [(float(poly.get(f"x{i}")), float(poly.get(f"y{i}"))) for i in (1, 2, 3)]
+                self.assertEqual(pts[1], spitze)                       # Spitze am Anschluss bzw. 3 mm davor
+                self.assertIsNone(r.find("description/line"))
+
+    def test_blatttext_gedreht_um_ecke(self):
+        """Typ 6, 90°: das Rechteck ist das ungedrehte Feld, der Text läuft ab der linken oberen Ecke nach oben."""
+        p = E.Projekt(*E.lesen_baum(projekt()))
+        a = p.anlagen[0]
+        u = Q.Umsetzung(p, ".")
+        u.belegung = []
+        rahmen = Q.Rahmen(a, a.blaetter[1])
+        aus = u.text_im_rechteck_blatt("Antrieb A", (1715, 610), (1836, 667), 0, 90, rahmen)
+        el = ET.fromstring(aus[0])
+        x0, y0 = rahmen.p((1715, 610))
+        self.assertEqual(el.get("rotation"), "270")
+        self.assertGreaterEqual(float(el.get("x")) + Q.QET_RAND, x0 - 0.01)       # rechts der Ecke
+        self.assertLessEqual(float(el.get("x")), x0 + (667 - 610) * Q.K)
+        self.assertAlmostEqual(float(el.get("y")) - Q.QET_RAND, y0, delta=0.01)    # beginnt an der Ecke
+        # ohne Deckel durch die Titelschrift: ein hohes Feld gibt größere Schrift als 10 „Pixel“
+        gross = ET.fromstring(u.text_im_rechteck_blatt("X1", (0, 0), (300, 100), 0, 0, rahmen)[0])
+        pt = float(gross.get("font").split(",")[1])
+        self.assertGreater(pt, u._em(a.schrift_titel) * 0.75)
+
+    def test_bild_gezogen_und_proportional(self):
+        try:
+            import io
+            from PIL import Image
+        except ImportError:
+            self.skipTest("Pillow fehlt")
+        buf = io.BytesIO()
+        Image.new("RGB", (40, 20), "white").save(buf, "JPEG")
+        jpg = buf.getvalue()
+        p = E.Projekt(*E.lesen_baum(projekt()))
+        u = Q.Umsetzung(p, ".")
+        gezogen = ET.fromstring(u.bild_xml(jpg, (0, 0), (100, 100), False, 1.5))
+        bild = Image.open(io.BytesIO(base64.b64decode(gezogen.text)))
+        self.assertEqual(bild.size, (40, 40))                         # auf das quadratische Rechteck gezogen
+        self.assertEqual(gezogen.get("z"), "1.5000")
+        prop = ET.fromstring(u.bild_xml(jpg, (0, 0), (100, 100), True))
+        self.assertAlmostEqual(float(prop.get("size")), 2.5)          # 40 × 20 in 100 × 100: Breite füllt
 
 
 @unittest.skipUnless(os.environ.get("QET_BINARY") and os.path.isfile(os.environ["QET_BINARY"]),

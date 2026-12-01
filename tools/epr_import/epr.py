@@ -75,9 +75,11 @@ class Block:
 
 def lesen_baum(daten):
     """-> (Wurzel, Kennung, Prüfsummenfehler). Längenfeld und Komplement müssen passen, sonst FormatFehler;
-    Prüfsummenfehler werden gesammelt (die Datei bleibt lesbar). Mehrteilige Blöcke (Längenfeld 0xFFFF, vor den
-    Nutzdaten 1 Byte Teilnummer, 1 Byte Teilanzahl, 2 Byte Länge des letzten Teils; die Folgeteile direkt danach
-    mit gleichem Tag) werden zu einem Block zusammengesetzt."""
+    Prüfsummenfehler werden gesammelt (die Datei bleibt lesbar). Mehrteilige Blöcke (Bilder über 65 534 Byte)
+    werden zu einem Block zusammengesetzt: jeder Teil ist ein eigener Block mit gleichem Tag, zwischen Längenfeld
+    und Nutzdaten stehen 4 Byte außerhalb der Länge und der Prüfsumme (Teilnummer ab 1, Teilanzahl, Länge des
+    letzten Teils); alle Teile außer dem letzten haben das Längenfeld 0xFFFF (Komplement 0) und 65 535 Byte, der
+    letzte seine echte Länge. Die Teile teilen sich ein END (an einer EP16-Datei geprüft)."""
     kennung = bytes(daten[:4])
     if kennung not in KENNUNGEN:
         raise FormatFehler(f"keine Elektroplanung-Projektdatei (Kennung {kennung!r})")
@@ -97,22 +99,22 @@ def lesen_baum(daten):
                 raise FormatFehler(f"END ohne offenen Block bei 0x{lage:x}")
             stapel.pop()
             continue
-        laenge, kompl, pos, nutz, summe_ok = _ein_teil(daten, pos, tag, lage)
+        laenge, kopf, pos, nutz, summe_ok = _ein_teil(daten, pos, tag, lage, erster=True)
         if not summe_ok:
             fehler.append(f"Prüfsumme {tag} bei 0x{lage:x}")
-        if laenge == TEIL_LAENGE and len(nutz) >= 4:
-            teil, anzahl = nutz[0], nutz[1]
-            stuecke = [nutz[4:]]
+        if kopf is not None:
+            teil, anzahl, _ = kopf
+            stuecke = [nutz]
             while teil < anzahl:
                 if pos + 4 > n or daten[pos] != MARKE or bytes(daten[pos + 1:pos + 4]).decode("latin1") != tag:
                     raise FormatFehler(f"Folgeteil von {tag} fehlt bei 0x{pos:x}")
                 l2 = pos
-                laenge2, _, pos, nutz2, ok2 = _ein_teil(daten, pos + 4, tag, l2)
+                _, kopf2, pos, nutz2, ok2 = _ein_teil(daten, pos + 4, tag, l2, erster=False)
                 if not ok2:
                     fehler.append(f"Prüfsumme {tag} (Teil) bei 0x{l2:x}")
+                if kopf2[0] != teil + 1 or kopf2[1] != anzahl:
+                    raise FormatFehler(f"Teil {kopf2[0]}/{kopf2[1]} von {tag} bei 0x{l2:x} statt {teil + 1}/{anzahl}")
                 teil += 1
-                if laenge2 == TEIL_LAENGE or (len(nutz2) >= 4 and nutz2[0] == teil and nutz2[1] == anzahl):
-                    nutz2 = nutz2[4:]
                 stuecke.append(nutz2)
             nutz = b"".join(stuecke)
         knoten = Block(tag, nutz, lage)
@@ -123,18 +125,27 @@ def lesen_baum(daten):
     return wurzel, kennung.decode("ascii"), fehler
 
 
-def _ein_teil(daten, pos, tag, lage):
+def _ein_teil(daten, pos, tag, lage, erster):
+    """Einen Block ab dem Längenfeld lesen -> (Länge, Teilkopf oder None, neue Lage, Nutzdaten, Prüfsumme ok).
+    Teilkopf (Teilnummer, Teilanzahl, Länge des letzten Teils) bei Längenfeld 0xFFFF und bei jedem Folgeteil."""
     if pos + 4 > len(daten):
         raise FormatFehler(f"Längenfeld von {tag} bei 0x{lage:x} abgeschnitten")
     laenge, kompl = struct.unpack_from("<HH", daten, pos)
     if laenge ^ kompl != 0xFFFF:
         raise FormatFehler(f"Längenfeld von {tag} bei 0x{lage:x} defekt (Komplement passt nicht)")
-    if pos + 4 + laenge + 4 > len(daten):
+    pos += 4
+    kopf = None
+    if laenge == TEIL_LAENGE or not erster:
+        if pos + 4 > len(daten):
+            raise FormatFehler(f"Teilkopf von {tag} bei 0x{lage:x} abgeschnitten")
+        kopf = (daten[pos], daten[pos + 1], u16(daten, pos + 2))
+        pos += 4
+    if pos + laenge + 4 > len(daten):
         raise FormatFehler(f"Block {tag} bei 0x{lage:x} reicht über das Dateiende")
-    nutz = bytes(daten[pos + 4:pos + 4 + laenge])
-    pos += 4 + laenge
+    nutz = bytes(daten[pos:pos + laenge])
+    pos += laenge
     gespeichert, = struct.unpack_from("<I", daten, pos)
-    return laenge, kompl, pos + 4, nutz, gespeichert == pruefsumme(nutz)
+    return laenge, kopf, pos + 4, nutz, gespeichert == pruefsumme(nutz)
 
 
 # ---------------------------------------------------------------- Feldhelfer
@@ -231,6 +242,14 @@ class Zeichen:
     def pin_name(self):              # Anschluss: Nummer des Namens im STR-Block (0 = keiner)
         return i32(self.roh, 20)
 
+    @property
+    def rahmen(self):                # Bild (Typ 12): Rahmen um das Bildrechteck
+        return u8(self.roh, 20)
+
+    @property
+    def proportional(self):          # Bild (Typ 12): Seitenverhältnis halten (Bit 0), sonst auf das Rechteck ziehen
+        return bool(u8(self.roh, 21) & 1)
+
     def gilt(self, variante, optionen):
         """Wird der Satz in Variante/Optionen eines platzierten Symbols gezeichnet? (OpenECraft-Regel, an den
         Dateien geprüft: Modus 0 nur diese Variante, 1 ab dieser, 2 bis zu dieser; Optionen über Maske.)"""
@@ -279,8 +298,11 @@ class Symbol:
     def anschluesse(self):
         return [z for z in self.zeichen if z.typ == Z_ANSCHLUSS]
 
-    def text(self, nr, alt_satz=0):
-        """Text nr (1-basiert), in einem Alternativsatz ersetzt (ALT: Textnummer, Satz)."""
+    def text(self, nr, alt_satz=0, eigen=None):
+        """Text nr (1-basiert): eigener Text des platzierten Symbols (VSY/ALT), sonst aus dem Alternativsatz
+        (SYM ALT: Textnummer, Satz), sonst der Text der Definition."""
+        if eigen and nr in eigen:
+            return eigen[nr]
         if alt_satz and (nr, alt_satz) in self.alternativen:
             return self.alternativen[(nr, alt_satz)]
         return self.texte[nr - 1] if 0 < nr <= len(self.texte) else ""
@@ -334,6 +356,9 @@ class Platziert:
         self.titel = blk.text("TIT")
         self.wert = blk.text("WRT")
         self.funktion = blk.text("FKT")
+        # eigene Texte dieses Symbols (VSY/ALT, 8 Byte: Textnummer, 1; Kind STR), z. B. Anschlussnamen „1“, „2“ statt
+        # „11“, „12“ der Definition (am Original-PDF eines EP16-Projekts geprüft)
+        self.texte_eigen = {i32(k.daten, 0): k.text("STR") for k in blk.alle("ALT") if len(k.daten) >= 4}
         self.parameter = {}
         for s in blk.alle("SPA"):
             self.parameter[i32(s.daten, 0)] = s.text("STR")
@@ -365,6 +390,7 @@ class Objekt:
         self.id = kennung(b, 0)
         self.text_lage = (i32(b, 8), i32(b, 12))
         self.text_ausr = u8(b, 18)                   # 0 links, 1 Mitte, 2 rechts (wie VSY @50)
+        self.text_senkrecht = u8(b, 19) == 1         # Text um 90° gegen den Uhrzeigersinn gedreht (EP16 belegt)
         self.art = u8(b, 20)
         self.pos = (i32(b, 24), i32(b, 28))
         self.titel = blk.text("TIT")
@@ -376,6 +402,9 @@ class Objekt:
         # Verweis: Zielanlage, Zielblatt, Gegenverweis (EP11, am Programm bestätigt), Pfeilrichtung (1/10 Grad)
         self.ziel_anlage, self.ziel_blatt, self.gegen = kennung(b, 32), kennung(b, 40), kennung(b, 48)
         self.richtung = i32(b, 56)
+        # Verweis: 1 = Pfeilspitze zeigt auf den Anschluss (kommend), 0 = vom Anschluss weg (gehend); bei Paaren
+        # fast immer entgegengesetzt (am Original-PDF eines EP16-Projekts geprüft)
+        self.kommend = u8(b, 60) == 1
         self.kontakte = [s.daten.split(b"\0", 1)[0].decode(KODIERUNG) for s in blk.alle("STB")]
 
 
@@ -394,8 +423,10 @@ class Verbindung:
         self.beschriftung = []
         for z in blk.alle("BZD"):
             zb = z.daten
+            # Lage @12/@16 (dazu der Punkt auf der Leitung @20/@24), Versatz des gezeichneten Texts dazu @0/@4
+            # (verschobene Beschriftung; am Original-PDF eines EP16-Projekts bestätigt)
             self.beschriftung.append({"text": z.text("STR"), "pos": (i32(zb, 12), i32(zb, 16)),
-                                      "senkrecht": u8(zb, 11)})
+                                      "versatz": (i32(zb, 0), i32(zb, 4)), "senkrecht": u8(zb, 11)})
 
 
 class Zeichnung:
@@ -422,9 +453,11 @@ class Blatt:
         self.nummer = u16(b, 93)
         self.hoehe = i32(b, 96)
         self.pfade = i32(b, 100)
-        # Erstellt @104, letzte Änderung @112 (TDateTime, ganze Tage; 0 = nie geändert): @104 ist bei allen
-        # Blättern der Testdateien der Tag der Blattkennung, @112 liegt danach (Anleitung 11.2: %Erstellt, %Geändert)
-        self.erstellt, self.geaendert = zeitpunkt(b, 104), zeitpunkt(b, 112)
+        # Erstellt @104, letzte Änderung (TDateTime, ganze Tage; 0 = nie geändert; Anleitung 11.2: %Erstellt,
+        # %Geändert): EP11 (132 Byte) @112, EP16 (140 Byte) @120 – dort ist @112 eine Kopie von @104 (am
+        # Original-PDF eines EP16-Projekts geprüft: %Geändert = @120)
+        self.erstellt = zeitpunkt(b, 104)
+        self.geaendert = zeitpunkt(b, 120) if len(b) >= 140 else zeitpunkt(b, 112)
         self.symbole = [Platziert(k) for k in blk.alle("VSY")]
         self.objekte = [Objekt(k) for k in blk.alle("OBJ")]
         self.verbindungen = [Verbindung(k) for k in blk.alle("VBG")]
@@ -739,7 +772,9 @@ class Kennzeichen:
         z = next((z for z in kand if z.gilt(v.variante, v.optionen)), kand[0] if kand else None)
         if z is None:
             return None
-        return text_makros(d.text(z.pin_name, v.alt_satz), d, v.optionen, v.parameter) if z.pin_name else ""
+        if not z.pin_name:
+            return ""
+        return text_makros(d.text(z.pin_name, v.alt_satz, v.texte_eigen), d, v.optionen, v.parameter)
 
     def gezeichnete_anschluesse(self, v):
         """Namen der Anschlüsse, die das Symbol in seiner Variante mit seinen Optionen zeigt."""
@@ -751,7 +786,8 @@ class Kennzeichen:
             if z.pin in gesehen or not z.gilt(v.variante, v.optionen):
                 continue
             gesehen.add(z.pin)
-            aus.append(text_makros(d.text(z.pin_name, v.alt_satz), d, v.optionen, v.parameter) if z.pin_name else "")
+            aus.append(text_makros(d.text(z.pin_name, v.alt_satz, v.texte_eigen), d, v.optionen, v.parameter)
+                       if z.pin_name else "")
         return aus
 
     def ende(self, art, oid, pin):

@@ -56,7 +56,7 @@ ZEILENKOPF = 20.0                           # Breite der (ausgeblendeten) Zeilen
 SPALTENKOPF = 20.0                          # Höhe der Spaltenleiste (QET, fest)
 QET_RAND = 4.0                              # Innenrand eines QGraphicsTextItem (Kennzeichen, Blatttexte)
 KREIS = 8                                   # Anschluss-/Klemmenkreis 0,8 mm: Leitungen enden auf ihm
-PIXEL_MM = 25.4 / 96                        # Schriftgrößen der Anlage („Pixel“) -> mm, Annahme 96 dpi
+PIXEL_MM = 25.4 / 96                        # Schriftgrößen der Anlage („Pixel“) -> mm, 96 dpi (Original-PDF)
 SCHRIFT_VORGABE = "Times New Roman"         # Anleitung 2.1: ohne Projektschrift Times New Roman
 SCHRIFTFELD = "Elektroplanung_Import"
 TITELBLOECKE = os.environ.get("QET_TITLEBLOCKS_DIR") or (
@@ -299,16 +299,16 @@ class Rahmen:
 
 # ---------------------------------------------------------------- Blattgrafik (Szene)
 
-def _shape(typ, pts, strich="SolidLine", geschlossen=False, gefuellt=False, farbe="#000000", breite=1.0):
+def _shape(typ, pts, strich="SolidLine", geschlossen=False, gefuellt=False, farbe="#000000", breite=1.0, z=1.0):
     pen = f'<pen style="{strich}" color="{farbe}" widthF="{_f(breite)}"/>'
     brush = f'<brush style="{"SolidPattern" if gefuellt else "NoBrush"}" color="{farbe}"/>'
     if typ == "Polygon":
         punkte = "".join(f'<point x="{_f(x)}" y="{_f(y)}"/>' for x, y in pts)
         return (f'<shape uuid="{{{uuid.uuid4()}}}" type="Polygon" is_movable="0" closed="{int(geschlossen)}" '
-                f'z="1">{pen}{brush}<points>{punkte}</points></shape>')
+                f'z="{z:.4f}">{pen}{brush}<points>{punkte}</points></shape>')
     (x1, y1), (x2, y2) = pts
     return (f'<shape uuid="{{{uuid.uuid4()}}}" type="{typ}" is_movable="0" closed="0" x1="{_f(x1)}" '
-            f'y1="{_f(y1)}" x2="{_f(x2)}" y2="{_f(y2)}" z="1">{pen}{brush}</shape>')
+            f'y1="{_f(y1)}" x2="{_f(x2)}" y2="{_f(y2)}" z="{z:.4f}">{pen}{brush}</shape>')
 
 
 def _input(t, x, y, font, drehung=0.0):
@@ -321,6 +321,21 @@ def _bezier(p, n=12):
     a, b, c, d = p
     return [tuple((1 - t) ** 3 * a[i] + 3 * (1 - t) ** 2 * t * b[i] + 3 * (1 - t) * t * t * c[i] + t ** 3 * d[i]
                   for i in (0, 1)) for t in (k / n for k in range(n + 1))]
+
+
+def _jpeg_ziehen(jpg, breite, verhaeltnis):
+    """JPEG auf Breite × Breite·verhaeltnis neu rechnen -> (JPEG, (w, h)); None ohne Pillow oder bei Fehler."""
+    try:
+        import io
+        from PIL import Image
+        bild = Image.open(io.BytesIO(jpg))
+        bild.load()
+        neu = (max(1, int(breite)), max(1, round(breite * verhaeltnis)))
+        aus = io.BytesIO()
+        bild.convert("RGB").resize(neu, Image.LANCZOS).save(aus, "JPEG", quality=92)
+        return aus.getvalue(), neu
+    except Exception:
+        return None
 
 
 def _jpeg_groesse(daten):
@@ -363,7 +378,9 @@ class Umsetzung:
         if schluessel not in self._vorlage_je_fus:
             logo = next(((f"{b['name'].strip()}.jpg", b["jpg"]) for b in self.p.bilder.values()
                          if b["name"].strip().lower() == "logo" and b["jpg"]), None)
-            xml, zerlegt = schriftfeld_aus_fus(fus, breite, ZEILENKOPF, self.schrift, logo)
+            leer = [m for m, w in (("Projekt", self.p.name), ("Owner", self.p.eigentuemer),
+                                   ("Kunde", self.p.kunde)) if not w.strip()]
+            xml, zerlegt = schriftfeld_aus_fus(fus, breite, ZEILENKOPF, self.schrift, logo, leer)
             if zerlegt:
                 self.stat["schriftfeld_zerlegt"] += zerlegt
                 self.frage(f"Schriftfeld: {zerlegt} Flächen sind keine Rechtecke und wurden in Rechtecke zerlegt "
@@ -375,23 +392,13 @@ class Umsetzung:
         return self._vorlage_je_fus[schluessel]
 
     def frei(self, r):
-        """Erstes Rechteck aus r und seinen Ausweichlagen (darüber, darunter, links, rechts), das keinen schon
-        belegten Text bzw. Pfeil des Blatts überdeckt; belegt es. Ohne freie Lage bleibt r (gezählt)."""
-        bel = self.belegung
-        w, h = r[2] - r[0], r[3] - r[1]
-        kand = [r]
-        for k in (1, 2, 3):
-            kand += [(r[0], r[1] - k * (h + 1), r[2], r[3] - k * (h + 1)),
-                     (r[0], r[1] + k * (h + 1), r[2], r[3] + k * (h + 1))]
-        kand += [(r[0] - w - 2, r[1], r[2] - w - 2, r[3]), (r[0] + w + 2, r[1], r[2] + w + 2, r[3])]
-        wahl = next((q for q in kand if not any(_ueberlappt(q, b) for b in bel)), None)
-        if wahl is None:
-            wahl = r
+        """Text an seiner gespeicherten Lage r belegen und r zurückgeben. Das Programm verschiebt keine Texte, auch
+        wenn sie sich überdecken (Original-PDF eines EP16-Projekts; frühere Ausweichlagen brachten Texte weg von ihrer
+        Klemme bzw. ihrem Symbol); Überdeckungen werden nur gezählt."""
+        if any(_ueberlappt(r, b) for b in self.belegung):
             self.stat["text_ueberlappt"] += 1
-        elif wahl is not r:
-            self.stat["text_verlegt"] += 1
-        bel.append(wahl)
-        return wahl
+        self.belegung.append(r)
+        return r
 
     def frage(self, t):
         if t not in self.fragen:
@@ -413,8 +420,8 @@ class Umsetzung:
         return max(1, px_anlage) * PIXEL_MM * 10 * K           # „Pixel“ der Anlage -> Szenen-px (Geviert)
 
     def symbol_bauteil(self, anlage, v, d, rolle):
-        schluessel = ("sym", v.symbol_id, v.variante, v.optionen, v.alt_satz, v.lage, round(v.massstab, 4), rolle,
-                      anlage.schrift_titel, anlage.schrift_wert)
+        schluessel = ("sym", v.symbol_id, v.variante, v.optionen, v.alt_satz, tuple(sorted(v.texte_eigen.items())),
+                      v.lage, round(v.massstab, 4), rolle, anlage.schrift_titel, anlage.schrift_wert)
         if schluessel in self.cache:
             return self.cache[schluessel]
         m = v.massstab if v.massstab and 0.05 < v.massstab < 50 else 1.0
@@ -453,9 +460,15 @@ class Umsetzung:
                 a, b = tf(pts[0]), tf(pts[1])
                 z_.ellipse(a[0], a[1], b[0], b[1], bool(z.gefuellt == 1), strich)
             elif z.typ == E.Z_TEXT:
-                t = E.text_makros(d.text(z.textnr, v.alt_satz), d, v.optionen, v.parameter)
+                t = E.text_makros(d.text(z.textnr, v.alt_satz, v.texte_eigen), d, v.optionen, v.parameter)
                 if t.strip() and not re.fullmatch(r"(%[A-Z]|[^%])*%[SCOBRAP].*", t):
-                    mitte = tf(((pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2))
+                    # das Rechteck ist das ungedrehte Textfeld; ein gedrehter Text dreht mit ihm um dessen linke obere
+                    # Ecke (wie Blatttexte, am Original-PDF geprüft)
+                    bw, bh = abs(pts[1][0] - pts[0][0]), abs(pts[1][1] - pts[0][1])
+                    wa = math.radians(round(z.winkel / 900) * 90)
+                    ecke = (min(pts[0][0], pts[1][0]), min(pts[0][1], pts[1][1]))
+                    mitte = tf((ecke[0] + bw / 2 * math.cos(wa) + bh / 2 * math.sin(wa),
+                                ecke[1] - bw / 2 * math.sin(wa) + bh / 2 * math.cos(wa)))
                     self._text_im_rechteck(z_, t, mitte, abs(pts[1][0] - pts[0][0]) * m * K,
                                            abs(pts[1][1] - pts[0][1]) * m * K, z, v)
             elif z.typ == E.Z_ANSCHLUSS:
@@ -469,7 +482,7 @@ class Umsetzung:
                     z_.ellipse(p0[0] - rk, p0[1] - rk, p0[0] + rk, p0[1] + rk)
                     sx, sy = RICHTUNG_SCHRITT[r]
                     lage = (p0[0] + sx * rk, p0[1] + sy * rk)
-                name = E.text_makros(d.text(z.pin_name, v.alt_satz), d, v.optionen, v.parameter) \
+                name = E.text_makros(d.text(z.pin_name, v.alt_satz, v.texte_eigen), d, v.optionen, v.parameter) \
                     if z.pin_name else ""
                 if z.pin in anschluesse:
                     continue
@@ -482,8 +495,10 @@ class Umsetzung:
         p9 = t9.p[0] if t9 else (0, -40)
         p10 = t10.p[0] if t10 else (0, -10)
         il = z_.info_text("label", p9[0] * K - QET_RAND, (p9[1] - 15) * K - QET_RAND, 0, em_t, str(schluessel))
-        iw = z_.info_text("description", p10[0] * K - QET_RAND, (p10[1] - 15) * K - QET_RAND, 0, em_w,
-                          str(schluessel))
+        iw = None
+        if not (rolle and rolle.startswith("slave")):   # ein Kontakt zeigt keinen Wert (QET: sonst den der Spule)
+            iw = z_.info_text("description", p10[0] * K - QET_RAND, (p10[1] - 15) * K - QET_RAND, 0, em_w,
+                              str(schluessel))
         link, art = "simple", None
         if rolle == "master":
             link, art = "master", [("type", "coil")]
@@ -491,7 +506,8 @@ class Umsetzung:
             link, art = "slave", [("type", "simple"), ("state", rolle.split(":")[1]), ("number", "1")]
         name = d.name + (f" ({d.varianten[v.variante]})" if 0 < v.variante < len(d.varianten) else "")
         pfad = self._schreiben(z_.xml(name, link, art), name)
-        b = Bauteil(pfad, anschluesse, {"label": il, "description": iw}, z_.textrechtecke)
+        b = Bauteil(pfad, anschluesse, {"label": il, **({"description": iw} if iw is not None else {})},
+                    z_.textrechtecke)
         self.cache[schluessel] = b
         return b
 
@@ -550,25 +566,27 @@ class Umsetzung:
             self.cache[schluessel] = Bauteil(self._schreiben(xml, "Klemme"), an, {"label": il})
         return self.cache[schluessel]
 
-    def verweis_bauteil(self, richtung, gehend):
-        """Verweis: Pfeil in Richtung @56 (1/10 Grad, 0 rechts, 900 oben, 1800 links, 2700 unten) ab dem Anschluss.
-        Die Pfeilform selbst speichert die Datei nicht (das Programm zeichnet sie): einfacher Pfeil 4 mm."""
+    def verweis_bauteil(self, richtung, gehend, spitze_innen=None):
+        """Verweis: gefülltes Dreieck (3 mm lang, 2 mm breit) in Richtung @56 (1/10 Grad, 0 rechts, 900 oben, 1800
+        links, 2700 unten) ab dem Anschluss; die Spitze zeigt vom Anschluss weg, bei OBJ @60 = 1 auf ihn (kommend).
+        Die Pfeilform speichert die Datei nicht, das Programm zeichnet sie so (am Original-PDF eines EP16-Projekts
+        gesehen). gehend = QET-Rolle (next_report/previous_report) für die Verknüpfung."""
         r = round((richtung or 0) / 900) % 4
-        schluessel = ("verweis", r, gehend)
+        innen = (not gehend) if spitze_innen is None else bool(spitze_innen)
+        schluessel = ("verweis", r, gehend, innen)
         if schluessel not in self.cache:
             z_ = Zeichner(self.schrift)
             a = math.radians(r * 90)
             ux, uy = math.cos(a), -math.sin(a)
             nx, ny = -uy, ux
             L, B = PFEIL_LAENGE * K, PFEIL_BREITE * K
-            spitze = (ux * L, uy * L)
-            basis = (ux * L * 0.5, uy * L * 0.5)
-            z_.linie((0, 0), basis)
+            weit = (ux * L, uy * L)
+            spitze, basis = ((0, 0), weit) if innen else (weit, (0, 0))
             z_.polygon([(basis[0] + nx * B, basis[1] + ny * B), spitze, (basis[0] - nx * B, basis[1] - ny * B)],
                        True, True)
             rt = {0: "w", 1: "s", 2: "e", 3: "n"}[r]
-            u = z_.anschluss("", 0, 0, rt, f"epr/verweis/{r}/{gehend}")
-            xml = z_.xml(f"Verweis {'gehend' if gehend else 'kommend'} {r * 90}°",
+            u = z_.anschluss("", 0, 0, rt, f"epr/verweis/{r}/{gehend}/{innen}")
+            xml = z_.xml(f"Verweis {'gehend' if gehend else 'kommend'} {r * 90}°{' Spitze innen' if innen else ''}",
                          "next_report" if gehend else "previous_report")
             self.cache[schluessel] = Bauteil(self._schreiben(xml, "Verweis"), {0: (u, 0, 0, rt)}, {})
         return self.cache[schluessel]
@@ -607,47 +625,49 @@ class Umsetzung:
         return aus
 
     def text_im_rechteck_blatt(self, t, a, b, ausr, winkel, rahmen):
-        """Blatttext (ZCN Typ 6, Tabellenzelle) im Rechteck a–b (1/10 mm) eingepasst, mit 10 % Rand und höchstens
-        in der Titelschrift der Anlage (self.em_blatt): die Datei speichert keine Größe, und ein ganz ausgefülltes
-        Rechteck stößt an Nachbartexte und Zellränder (an den Testdateien gemessen)."""
+        """Blatttext (ZCN Typ 6, Tabellenzelle) im Rechteck a–b (1/10 mm). Das Rechteck ist das ungedrehte Textfeld;
+        ein gedrehter Text (Winkel gegen den Uhrzeigersinn) dreht mit ihm um dessen linke obere Ecke. Der Text steht
+        darin senkrecht mittig, waagerecht nach der Ausrichtung, so groß, wie das Feld in Höhe und Breite zulässt
+        (10 % Rand; die Datei speichert keine Größe). Am Original-PDF eines EP16-Projekts geprüft: Lage, Drehung um
+        die Ecke und Größe (bis über die Titelschrift der Anlage hinaus)."""
         (x0, y0), (x1, y1) = rahmen.p(a), rahmen.p(b)
         x0, x1 = sorted((x0, x1))
         y0, y1 = sorted((y0, y1))
         winkel = round(winkel / 90) * 90 % 360
-        senkrecht = winkel in (90, 270)
-        lang, quer = ((y1 - y0), (x1 - x0)) if senkrecht else ((x1 - x0), (y1 - y0))
+        lang, quer = x1 - x0, y1 - y0
         zeilen = t.replace("\r\n", "\n").split("\n")
         zelle = quer / max(1, len(zeilen))
         em = 0.9 * zelle / self.schrift.zelle
         breitest = max(self.schrift.breite(zl, 1.0) for zl in zeilen) or 1
         if lang > 0:
             em = min(em, 0.9 * lang / breitest)
-        if getattr(self, "em_blatt", None):
-            em = min(em, self.em_blatt)
         if em <= 0.5:
             return []
         spalte = min(2, ausr)
-        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
         ar = math.radians(winkel)
-        ux, uy = math.cos(ar), -math.sin(ar)
-        nx, ny = math.sin(ar), math.cos(ar)
-        versatz = (-lang / 2, 0, lang / 2)[spalte]
-        oben = -(em * self.schrift.zelle * len(zeilen)) / 2
-        ax, ay = cx + ux * versatz + nx * oben, cy + uy * versatz + ny * oben
+        ux, uy = math.cos(ar), -math.sin(ar)          # Leserichtung (Szene, y nach unten)
+        nx, ny = math.sin(ar), math.cos(ar)           # „nach unten“ im Textsystem
+        versatz = (0, lang / 2, lang)[spalte]
+        oben = (quer - em * self.schrift.zelle * len(zeilen)) / 2
+        ax, ay = x0 + ux * versatz + nx * oben, y0 + uy * versatz + ny * oben
         if winkel == 0:
             w = max(self.schrift.breite(zl, em) for zl in zeilen)
             r = (ax - w * (0, 0.5, 1)[spalte], ay, ax - w * (0, 0.5, 1)[spalte] + w,
                  ay + em * self.schrift.zelle * len(zeilen))
-            q = self.frei(r)
-            ax, ay = ax + q[0] - r[0], ay + q[1] - r[1]
+            self.belegung.append(r)                   # bleibt, wo das Programm ihn zeichnet (auch bei Berührung)
         else:
-            self.belegung.append((x0, y0, x1, y1))
+            ecken = [(x0 + ux * p + nx * q_, y0 + uy * p + ny * q_) for p in (0, lang) for q_ in (0, quer)]
+            self.belegung.append((min(e[0] for e in ecken), min(e[1] for e in ecken),
+                                  max(e[0] for e in ecken), max(e[1] for e in ecken)))
         return self.blatt_text("\n".join(zeilen), ax, ay, em, spalte, winkel)
 
-    def zeichnung(self, zc, rahmen, shapes, inputs, bilder):
+    def zeichnung(self, zc, rahmen, shapes, inputs, bilder, nr=0):
+        """Zeichenobjekt nr des Blatts: Grafik und Bilder liegen in der Reihenfolge der Datei übereinander (ein Bild
+        verdeckt, was davor gezeichnet ist, wie im Original), alle unter Bauteilen (z 10) und Leitern (z 11)."""
         z = zc.z
         if z is None:
             return
+        zz = 1 + min(nr, 8000) / 1000
         pts = [rahmen.p(q) for q in z.p]
         stift = self.p.stifte.get(z.stift, {})
         strich = BLATT_STRICH.get(z.stift, BLATT_STRICH.get(stift.get("stil", 0), "SolidLine"))
@@ -655,19 +675,20 @@ class Umsetzung:
                                    (stift.get("farbe", 0) >> 16) & 0xFF)
         breite = max(1.0, stift.get("breite", 0) * K) if stift else 1.0
         if z.typ == E.Z_LINIE:
-            shapes.append(_shape("Line", pts[:2], strich, farbe=farbe, breite=breite))
+            shapes.append(_shape("Line", pts[:2], strich, farbe=farbe, breite=breite, z=zz))
         elif z.typ == E.Z_BEZIER:
-            shapes.append(_shape("Polygon", [rahmen.p(q) for q in _bezier(z.p)], strich, farbe=farbe, breite=breite))
+            shapes.append(_shape("Polygon", [rahmen.p(q) for q in _bezier(z.p)], strich, farbe=farbe, breite=breite,
+                                 z=zz))
         elif z.typ in (E.Z_VIERECK, E.Z_DREIECK):
             n = 4 if z.typ == E.Z_VIERECK else 3
-            shapes.append(_shape("Polygon", pts[:n], strich, True, z.gefuellt == 1, farbe, breite))
+            shapes.append(_shape("Polygon", pts[:n], strich, True, z.gefuellt == 1, farbe, breite, z=zz))
         elif z.typ == E.Z_ELLIPSE:
             if z.p[0][0] == z.p[1][0] or z.p[0][1] == z.p[1][1]:
                 self.stat["ellipse_ohne_flaeche"] += 1
                 return
             shapes.append(_shape("Ellipse", [(min(pts[0][0], pts[1][0]), min(pts[0][1], pts[1][1])),
                                              (max(pts[0][0], pts[1][0]), max(pts[0][1], pts[1][1]))],
-                                 strich, farbe=farbe, breite=breite))
+                                 strich, gefuellt=z.gefuellt == 1, farbe=farbe, breite=breite, z=zz))
         elif z.typ == E.Z_TEXT:                          # EP11: Blatttext Typ 6 mit STR
             if zc.text.strip():
                 inputs += self.text_im_rechteck_blatt(zc.text, z.p[0], z.p[1], z.ausrichtung, z.winkel / 10, rahmen)
@@ -681,10 +702,14 @@ class Umsetzung:
         elif z.typ == E.Z_BILD:
             bild = self.p.bilder.get(E.i32(z.roh, 16))
             if bild and bild["jpg"]:
-                bx = self.bild_xml(bild["jpg"], pts[0], pts[1])
+                bx = self.bild_xml(bild["jpg"], pts[0], pts[1], z.proportional, zz)
                 if bx:
                     bilder.append(bx)
                     self.stat["bilder"] += 1
+                if z.rahmen:                             # @20: Rahmen um das Bildrechteck (Original: dünn schwarz)
+                    (bx0, by0), (bx1, by1) = pts[0], pts[1]
+                    shapes.append(_shape("Polygon", [(bx0, by0), (bx1, by0), (bx1, by1), (bx0, by1)], "SolidLine",
+                                         True, z=zz + 0.0005))
             else:
                 self.frage(f"Bild Nr. {E.i32(z.roh, 16)} einer Zeichnung fehlt im Projekt (BLD).")
         elif z.typ == E.Z_TABELLE:
@@ -709,18 +734,27 @@ class Umsetzung:
             self.stat[f"zeichnung_typ_{z.typ}"] += 1
             self.frage(f"Zeichenobjekt Typ {z.typ} auf einem Blatt ist nicht entschlüsselt und fehlt.")
 
-    def bild_xml(self, jpg, a, b):
+    def bild_xml(self, jpg, a, b, proportional=True, z=0.0):
+        """Bild im Rechteck a–b (Szene): proportional (ZCN @21 Bit 0) mittig eingepasst, sonst auf das Rechteck
+        gezogen (QET skaliert Bilder nur gleichmäßig: das JPEG wird dafür neu gerechnet, ohne Pillow eingepasst)."""
         g = _jpeg_groesse(jpg)
         if not g:
             return None
         w, h = g
         links, rechts = sorted((a[0], b[0]))
         oben, unten = sorted((a[1], b[1]))
+        if not proportional and rechts > links and unten > oben:
+            gezogen = _jpeg_ziehen(jpg, w, (unten - oben) / (rechts - links))
+            if gezogen:
+                jpg, (w, h) = gezogen
+            else:
+                self.stat["bild_nicht_gezogen"] += 1
+                self.frage("Bilder, die das Programm auf ihr Rechteck zieht, sind nur eingepasst (Pillow fehlt).")
         skala = min((rechts - links) / w, (unten - oben) / h)
         x = (links + rechts) / 2 - w / 2
         y = (oben + unten) / 2 - h / 2
-        return (f'<image uuid="{{{uuid.uuid4()}}}" x="{_f(x)}" y="{_f(y)}" z="0" rotation="0" size="{skala:.6f}" '
-                f'is_movable="false">{base64.b64encode(jpg).decode()}</image>')
+        return (f'<image uuid="{{{uuid.uuid4()}}}" x="{_f(x)}" y="{_f(y)}" z="{z:.4f}" rotation="0" '
+                f'size="{skala:.6f}" is_movable="false">{base64.b64encode(jpg).decode()}</image>')
 
 
 # ---------------------------------------------------------------- Leitungswege
@@ -836,7 +870,7 @@ def kontakt_zustand(anschlussnamen, symbolname):
 
 
 # Textmakros des Schriftfelds (Anleitung 11.2) -> QET-Variablen; epr_* setzt der Import je Folio (Folio-Eigenschaften)
-FUS_MAKROS = {"Projekt": "%{projecttitle}", "Name": "%{title}", "Seite": "%{folio}", "Anlage": "%{plant}",
+FUS_MAKROS = {"Projekt": "%{epr_projekt}", "Name": "%{title}", "Seite": "%{folio}", "Anlage": "%{plant}",
               "Ort": "%{locmach}", "Von": "%{author}", "Datum": "%{printdate}", "Erstellt": "%{epr_erstellt}",
               "Geändert": "%{epr_geaendert}", "Anzahl": "%{epr_anzahl}", "Max": "%{epr_max}", "Prev": "%{epr_vor}",
               "Next": "%{epr_nach}", "ZNR": "%{epr_znr}", "Owner": "%{epr_eigentuemer}", "Kunde": "%{epr_kunde}",
@@ -868,7 +902,7 @@ def _naechster(liste, w):
     return min(liste, key=lambda q: abs(q - w))
 
 
-def schriftfeld_aus_fus(fus, breite_innen, kopf, schrift, logo=None):
+def schriftfeld_aus_fus(fus, breite_innen, kopf, schrift, logo=None, leer=()):
     """FUS (Linien, Texte Typ 6, Logo Typ 12) -> QET-Schriftfeldvorlage (XML mit „{NAME}“ statt des Namens) und
     Zahl der Flächen, die zerlegt werden mussten. Die Linien des Felds teilen es in Flächen; jede Fläche wird eine
     Zelle (QET zeichnet um jede Zelle einen Rahmen, so entstehen genau die Linien des Felds), über mehrere
@@ -876,7 +910,9 @@ def schriftfeld_aus_fus(fus, breite_innen, kopf, schrift, logo=None):
     Feldbeschriftung, sonst Zeilen untereinander. Schriftgröße wie im Programm so groß, wie das Textrechteck
     zulässt (OpenECraft; Anleitung 8.1), die Breite passt QET an (hadjust). Spalten in px: die erste schließt die
     (ausgeblendete) Zeilenleiste ein, damit die Linien über denselben Stellen des Blatts liegen wie im Programm.
-    logo = (Name, JPEG) des Bilds „Logo“ (Anleitung 9.2) oder None."""
+    logo = (Name, JPEG) des Bilds „Logo“ (Anleitung 9.2) oder None. leer = Makros, die im ganzen Projekt leer
+    sind (z. B. „Projekt“ ohne Projektnamen): ihre Texte entfallen, damit ein Nachbartext derselben Fläche so groß
+    wird wie im Programm (dort zeichnet ein leerer Text nichts; Original-PDF: Blattname groß allein)."""
     hoehe = max(1, fus.hoehe) * K
     senk, waag = [], []                       # (x, y0, y1) / (y, x0, x1) in 0 … 10 000
     for z in fus.zeichen:
@@ -960,7 +996,8 @@ def schriftfeld_aus_fus(fus, breite_innen, kopf, schrift, logo=None):
         c = zelle_bei((x0 + x1) / 2, (y0 + y1) / 2)
         if c is None:
             continue
-        if z.typ == E.Z_TEXT and fus.text(z.textnr).strip():
+        t_ = fus.text(z.textnr).strip()
+        if z.typ == E.Z_TEXT and t_ and t_ not in {"%" + m for m in leer}:
             texte[c].append(z)
         elif z.typ == E.Z_BILD:
             logos.add(c)
@@ -1030,13 +1067,15 @@ def _datum(iso):
 
 def schriftfeld_variablen(P, a, s):
     """Werte der Textmakros, die QET nicht selbst kennt, für ein Blatt (Folio-Eigenschaften epr_*): Erstellt und
-    Geändert des Blatts (BLT @104/@112, Anleitung 11.2), Anzahl und letzte Nummer der Blätter der Anlage, Nummer
-    davor/danach (alle Blätter der Anlage wie im Programm, auch die berechneten), Zeichnungsnummer der Anlage,
-    Eigentümer und Kunde des Projekts. Den Projektstatus hat die Datei nicht erkennbar: leer."""
+    Geändert des Blatts (BLT @104, @112 bzw. EP16 @120, Anleitung 11.2), Anzahl und letzte Nummer der Blätter der
+    Anlage, Nummer davor/danach (alle Blätter der Anlage wie im Programm, auch die berechneten), Zeichnungsnummer der
+    Anlage,
+    Eigentümer und Kunde des Projekts, Projektname (PRJ @0; leer bleibt leer wie im Programm). Ohne Blatt davor
+    bzw. danach schreibt das Programm „---“ (Original-PDF). Den Projektstatus hat die Datei nicht erkennbar: leer."""
     i = next((k for k, x in enumerate(a.blaetter) if x is s), 0)
-    vor = a.blaetter[i - 1].nummer_text if i > 0 else ""
-    nach = a.blaetter[i + 1].nummer_text if i + 1 < len(a.blaetter) else ""
-    return {"epr_erstellt": _datum(s.erstellt), "epr_geaendert": _datum(s.geaendert),
+    vor = a.blaetter[i - 1].nummer_text if i > 0 else "---"
+    nach = a.blaetter[i + 1].nummer_text if i + 1 < len(a.blaetter) else "---"
+    return {"epr_projekt": P.name, "epr_erstellt": _datum(s.erstellt), "epr_geaendert": _datum(s.geaendert),
             "epr_anzahl": str(len(a.blaetter)), "epr_max": a.blaetter[-1].nummer_text if a.blaetter else "",
             "epr_vor": vor, "epr_nach": nach, "epr_znr": a.znr,
             "epr_eigentuemer": P.eigentuemer.replace("\r\n", "\n"), "epr_kunde": P.kunde.replace("\r\n", "\n"),
@@ -1118,7 +1157,6 @@ def aufbauen(P, plan, u):
             stat["blaetter"] += 1
             shapes, inputs, bilder = [], [], []
             em_t, em_w, em_v = u._em(a.schrift_titel), u._em(a.schrift_wert), u._em(a.schrift_verbindung)
-            u.em_blatt = em_t
             u.belegung = u.belegung_je_folio.setdefault(b.folio, [])
             for o in s.objekte:
                 if o.art == E.OBJ_VERWEIS:
@@ -1146,8 +1184,11 @@ def aufbauen(P, plan, u):
                 x, y = rahmen.p(v.pos)
                 label = kz.wert.get(v.id, "")
                 infos = {}
-                if v.wert:
-                    infos["description"] = v.wert
+                # Kontakt mit Hauptsymbol (OWR): das Programm zeigt seinen Wert nicht (er gehört zur Spule; am
+                # Original-PDF geprüft), QET auch nicht
+                wert_ = "" if rolle and rolle.startswith("slave") else v.wert
+                if wert_:
+                    infos["description"] = wert_
                 if v.funktion:
                     infos["function"] = v.funktion
                 btl = P.bauteile.get(v.bauteil_id) if v.bauteil_id else None
@@ -1168,26 +1209,36 @@ def aufbauen(P, plan, u):
                 t = b.setze(bt.pfad, x, y, label=label, infos=infos, label_xy=())
                 for r_ in bt.textrechtecke:
                     u.belegung.append((x + r_[0], y + r_[1], x + r_[2], y + r_[3]))
-                for text_, info_, lage_, ausr_, em_ in ((label, "label", v.titel_lage, v.titel_ausr, em_t),
-                                                        (v.wert, "description", v.wert_lage, v.wert_ausr, em_w)):
+                for text_, info_, lage_, ausr_, senk_, em_ in (
+                        (label, "label", v.titel_lage, v.titel_ausr, v.titel_aufrecht, em_t),
+                        (wert_, "description", v.wert_lage, v.wert_ausr, v.wert_aufrecht, em_w)):
                     if text_:
                         w_ = u.schrift.breite(text_, em_)
-                        lx_ = x + lage_[0] * K - w_ * (0, 0.5, 1)[min(2, ausr_)]
-                        ly_ = y + lage_[1] * K
                         # Slave: QET schreibt seinen Querverweis (/Blatt/Spalte) unter das Kennzeichen
                         zeilen_ = 2 if info_ == "label" and rolle and rolle.startswith("slave") else 1
-                        offen.append((t, bt, info_, (lx_, ly_, lx_ + w_, ly_ + zeilen_ * em_ * u.schrift.zelle),
-                                      x, y))
+                        h_ = zeilen_ * em_ * u.schrift.zelle
+                        ax_, ay_ = x + lage_[0] * K, y + lage_[1] * K
+                        if senk_ == 1:
+                            # senkrecht (VSY @51/@63 = 1, am Original-PDF geprüft): von unten nach oben gelesen,
+                            # die Lage ist die linke Kante, die Ausrichtung gilt in Leserichtung
+                            unten_ = ay_ + w_ * (0, 0.5, 1)[min(2, ausr_)]
+                            offen.append((t, bt, info_, (ax_, unten_ - w_, ax_ + h_, unten_), x, y, True))
+                        else:
+                            lx_ = ax_ - w_ * (0, 0.5, 1)[min(2, ausr_)]
+                            offen.append((t, bt, info_, (lx_, ay_, lx_ + w_, ay_ + h_), x, y, False))
                 teil_je_id[(a.id, v.id)] = Teil(t, bt, x, y)
                 stat["symbole"] += 1
                 stat["anschluesse"] += len(bt.anschluesse)
                 u.geraete.append((label, d.name, v.wert, v.funktion, btl.artikel if btl else "",
                                   btl.name if btl else "", hst, f"{a.kuerzel}/{s.nummer_text}"))
 
-            for t, bt, info_, r_, x, y in offen:
+            for t, bt, info_, r_, x, y, senk_ in offen:
                 q = u.frei(r_)
                 idx_ = _dyn_index_pfad(bt.pfad, info_)
-                for k_, w_ in (("x", q[0] - x - QET_RAND), ("y", q[1] - y - QET_RAND)):
+                werte_ = (("x", q[0] - x - QET_RAND), ("y", q[1] - y - QET_RAND))
+                if senk_:                          # um 270° gedreht: die Textlage ist dann die linke untere Ecke
+                    werte_ = (("x", q[0] - x - QET_RAND), ("y", q[3] - y + QET_RAND), ("rotation", 270))
+                for k_, w_ in werte_:
                     plan.lagen.append({"op": "set_element_text", "folio": b.folio, "element": t.ref,
                                        "index": idx_, "property": k_, "value": _f(w_)})
 
@@ -1255,8 +1306,8 @@ def aufbauen(P, plan, u):
                     u.frage(f"Blatt {s.nummer_text}: Objekt der Art {o.art} ist nicht entschlüsselt und fehlt.")
 
             # Zeichnungen
-            for zc in s.zeichnungen:
-                u.zeichnung(zc, rahmen, shapes, inputs, bilder)
+            for nr_, zc in enumerate(s.zeichnungen):
+                u.zeichnung(zc, rahmen, shapes, inputs, bilder, nr_)
                 stat["zeichnungen"] += 1
             je_blatt[b.folio] = [shapes, inputs, bilder, a, s, b, rahmen, kz]
 
@@ -1271,17 +1322,24 @@ def aufbauen(P, plan, u):
             paare.append(((aid, oid), (aid, o.gegen)))
     gehend = {}
     for p_, q_ in paare:
+        op_, oq_ = verweise[p_][1], verweise[q_][1]
+        if op_.kommend != oq_.kommend:           # OBJ @60: der kommende ist der mit der Spitze zum Anschluss
+            gehend[p_], gehend[q_] = not op_.kommend, not oq_.kommend
+            continue
         fp, fq = verweise[p_][0].folio, verweise[q_][0].folio
         erst = p_ if (fp, verweise[p_][4]) <= (fq, verweise[q_][4]) else q_
         gehend[erst], gehend[q_ if erst == p_ else p_] = True, False
     for key, (b, o, s, x, y, a) in verweise.items():
-        bt = u.verweis_bauteil(o.richtung, gehend.get(key, True))
+        bt = u.verweis_bauteil(o.richtung, gehend.get(key, not o.kommend), o.kommend)
         t = b.setze(bt.pfad, x, y, label="", label_xy=())
         teil_je_id[key] = Teil(t, bt, x, y)
         if key not in gehend:
             stat["verweis_ohne_partner"] += 1
-            u.frage(f"Blatt {s.nummer_text}: Verweis bei ({o.pos[0] / 10:g} mm, {o.pos[1] / 10:g} mm) hat keinen "
-                    "Gegenverweis – unverknüpft übernommen.")
+            if o.titel and "%O" not in o.titel and not o.gegen:
+                stat["verweis_nur_text"] += 1          # Verweis als Hinweis („Schaltschrank“): Text ohne Ziel
+            else:
+                u.frage(f"Blatt {s.nummer_text}: Verweis bei ({o.pos[0] / 10:g} mm, {o.pos[1] / 10:g} mm) hat keinen "
+                        "Gegenverweis – unverknüpft übernommen.")
         stat["verweise"] += 1
 
     # Leitungen je Blatt
@@ -1290,7 +1348,9 @@ def aufbauen(P, plan, u):
         _leitungen(P, u, a, s, b, rahmen, kz, teil_je_id, inputs)
         _fortschritt(75 + 10 * folio / max(1, len(je_blatt)), "verbindungen")
 
-    # Verweistexte (wie das Programm: Gerät-Anschluss am Gegenverweis) und Verknüpfung
+    # Verweistexte wie das Programm (am Original-PDF eines EP16-Projekts geprüft): Titel des Verweises (OBJ TIT), %O
+    # darin = was am Gegenverweis hängt („Gerät-Anschluss“, Klemme „Leiste-Nummer“); darunter kleiner „Blatt/Pfad“
+    # des Gegenverweises und der Rest des Titels hinter %O. Ohne Titel wie %O.
     angeschlossen = collections.defaultdict(list)
     for a in P.anlagen:
         kz = E.Kennzeichen(P, a)
@@ -1303,35 +1363,47 @@ def aufbauen(P, plan, u):
                         angeschlossen[(a.id, e1[1])].append(f"{kz.wert.get(e2[1], '')}-{n}" if n else
                                                             kz.wert.get(e2[1], ""))
                     elif e1[0] == E.ENDE_VERWEIS and e2[0] == E.ENDE_KLEMME:
-                        angeschlossen[(a.id, e1[1])].append(kz.wert.get(e2[1], ""))
-    # Lage der Verweistexte: die gespeicherte (OBJ @8/@12, Ausrichtung @18, obere Kante), wenn sie weder einen
-    # Pfeil noch einen anderen Verweistext des Blatts überdeckt; sonst hinter der Pfeilspitze (die Pfeilform zeichnet
-    # das Programm selbst, wie es die Texte dazu legt, ist nicht belegt – offene Frage)
+                        angeschlossen[(a.id, e1[1])].append(klemme_text(kz, e2[1]))
     belegt = u.belegung_je_folio
     for key, (b, o, s, x, y, a) in sorted(verweise.items(), key=lambda kv: (kv[1][0].folio, kv[1][4], kv[1][3])):
         g = (key[0], o.gegen)
         ziel = [t for t in angeschlossen.get(g, []) if t]
-        text = ziel[0] if ziel else ""
-        if not text:
+        partner = verweise.get(g) if o.gegen else None
+        zeile1, zeile2 = verweis_zeilen(o.titel, ziel[0] if ziel else "",
+                                        verweis_querverweis(partner) if partner else "")
+        if not zeile1.strip():
             u.stat["verweis_ohne_text"] += 1
-            continue
+            if not zeile2.strip():
+                continue
         em = u._em(a.schrift_titel)
-        w, h = u.schrift.breite(text, em), em * u.schrift.zelle
-        kand = _verweistext_lagen(o, x, y, w, h)
-        wahl = next((r for r in kand if not any(_ueberlappt(r, q) for q in belegt.setdefault(b.folio, []))),
-                    None)
-        if wahl is None:
-            wahl = kand[0]
-            stat["verweistext_ueberlappt"] += 1
-            u.frage(f"Blatt {s.nummer_text}: Verweistext „{text}“ findet keinen freien Platz neben seinem Pfeil.")
-        elif wahl is not kand[0]:
-            stat["verweistext_verlegt"] += 1
-        belegt[b.folio].append(wahl)
-        je_blatt[b.folio][1].extend(u.blatt_text(text, wahl[0], wahl[1], em, 0))
-    if stat["verweistext_verlegt"]:
-        u.frage(f"{stat['verweistext_verlegt']} Verweistexte lagen an ihrer gespeicherten Stelle auf einem Pfeil oder "
-                "einem anderen Verweistext und stehen jetzt hinter der Pfeilspitze; wie das Programm sie zeigt, ist "
-                "nicht geprüft.")
+        em2 = em * VERWEIS_KLEIN
+        w = max(u.schrift.breite(zeile1, em), u.schrift.breite(zeile2, em2))
+        h1, h2 = em * u.schrift.zelle, (em2 * u.schrift.zelle if zeile2 else 0)
+        lx, ly = x + o.text_lage[0] * K, y + o.text_lage[1] * K
+        # Lage OBJ @8/@12: der Textblock (Titelzeile, darunter die Querverweiszeile) endet eine Titelzeilenhöhe
+        # unter ihr, d. h. eine einzelne Zeile beginnt auf der Lage (am Original-PDF geprüft, ein- und zweizeilig);
+        # waagerecht nach @18. Das Programm verschiebt nichts, auch wenn sich Texte berühren.
+        oben = -h2
+        if o.text_senkrecht:
+            # um 90° gedreht (OBJ @19), von unten nach oben gelesen, Titelzeile links auf der Lage; die
+            # Querverweiszeile steht klein in derselben Zeile dahinter (Original-PDF)
+            w1 = u.schrift.breite(zeile1, em)
+            w2 = u.schrift.breite(" " + zeile2, em2) if zeile2 else 0
+            start = ly + (w1 + w2) * (0, 0.5, 1)[min(2, o.text_ausr)]
+            belegt.setdefault(b.folio, []).append((lx, start - w1 - w2, lx + h1, start))
+            je_blatt[b.folio][1].extend(u.blatt_text(zeile1, lx, start, em, 0, 90))
+            if zeile2:
+                je_blatt[b.folio][1].extend(u.blatt_text(" " + zeile2, lx + h1 - em2 * u.schrift.zelle,
+                                                         start - w1, em2, 0, 90))
+            continue
+        lx0 = lx - w * (0, 0.5, 1)[min(2, o.text_ausr)]
+        wahl = (lx0, ly + oben, lx0 + w, ly + oben + h1 + h2)
+        belegt.setdefault(b.folio, []).append(wahl)
+        mitte = (wahl[0] + w * (0, 0.5, 1)[min(2, o.text_ausr)])
+        spalte = min(2, o.text_ausr)
+        je_blatt[b.folio][1].extend(u.blatt_text(zeile1, mitte, wahl[1], em, spalte))
+        if zeile2:
+            je_blatt[b.folio][1].extend(u.blatt_text(zeile2, mitte, wahl[1] + h1, em2, spalte))
     if stat["verweis_ohne_text"]:
         u.frage(f"{stat['verweis_ohne_text']} Verweise ohne Text: am Gegenverweis hängt kein Symbolanschluss und "
                 "keine Klemme (meist fehlt der Gegenverweis).")
@@ -1542,8 +1614,13 @@ def _leitungen(P, u, a, s, b, rahmen, kz, teil_je_id, inputs):
             u.frage(f"Leitungsart Nr. {c.leitungsart} fehlt in der Projektliste (LTG).")
         for bz in c.beschriftung:
             if bz["text"].strip():
-                x, y = rahmen.p(bz["pos"])
-                inputs += u.blatt_text(bz["text"], x, y, u._em(a.schrift_verbindung), 0, 90 if bz["senkrecht"] else 0)
+                # gezeichnet bei Lage + Versatz (BZD @0/@4); die Lage ist die linke untere Ecke des Texts
+                x, y = rahmen.p((bz["pos"][0] + bz["versatz"][0], bz["pos"][1] + bz["versatz"][1]))
+                em = u._em(a.schrift_verbindung)
+                hoch = BZD_OBERKANTE * em
+                winkel = 90 if bz["senkrecht"] else 0
+                x, y = (x, y - BZD_SENKRECHT * em) if winkel else (x, y - hoch)
+                inputs += u.blatt_text(bz["text"], x, y, em, 0, winkel)
                 stat["drahtbeschriftung"] += 1
         u.verbindungen.append((kz.ende(*c.von), kz.ende(*c.nach),
                                la["name"] if la else "", _f(la["querschnitt"] / 100) if la else "",
@@ -1588,6 +1665,12 @@ def _eigenschaften_setzen(b, u, anzahl, netz, eigenschaften):
             erledigt.add((g, k_))
             b.ops.append({"op": "set_conductor", "folio": b.folio, "element": ref, "terminal": uu,
                           "property": k_, "value": w_})
+
+
+# Drahtbeschriftung (BZD): Oberkante des Texts 1,45 Geviert über der gespeicherten Lage (am Original-PDF eines
+# EP16-Projekts gemessen; die Lage ist die linke untere Ecke, das Programm lässt darunter etwas Luft)
+BZD_OBERKANTE = 1.45
+BZD_SENKRECHT = 0.57                         # senkrecht: Text rechts der Lage, Anfang 0,57 Geviert darüber (ebenso)
 
 
 def _klemmen_seite(o, punkt, nachbar):
@@ -1683,25 +1766,41 @@ def _pfeil_rechteck_bei(x, y, richtung):
     return (min(x, tx) - abs(uy) * b, min(y, ty) - abs(ux) * b, max(x, tx) + abs(uy) * b, max(y, ty) + abs(ux) * b)
 
 
-def _verweistext_lagen(o, x, y, w, h):
-    """Textrechtecke (links, oben, rechts, unten) zur Auswahl: gespeicherte Lage, hinter der Spitze, daneben."""
-    ax = x + o.text_lage[0] * K - w * (0, 0.5, 1)[min(2, o.text_ausr)]
-    aus = [(ax, y + o.text_lage[1] * K)]
-    ux, uy = _pfeil_richtung(o)
-    tx, ty = x + ux * PFEIL_LAENGE * K, y + uy * PFEIL_LAENGE * K
-    if ux:
-        l0 = tx + ABSTAND if ux > 0 else tx - ABSTAND - w
-        for k in (0, -1, 1, -2, 2):
-            aus.append((l0, y - h / 2 + k * (h + ABSTAND / 2)))
-    else:
-        t0 = ty + ABSTAND if uy > 0 else ty - ABSTAND - h
-        for k in (0, -1, 1, -2, 2):
-            aus.append((x - w / 2 + k * (w + ABSTAND), t0))
-    basis = list(aus)
-    for lx, ly in basis[:2]:                  # dazu dieselben Lagen eine bis drei Zeilen höher bzw. tiefer
-        for k in (1, -1, 2, -2, 3, -3):
-            aus.append((lx, ly + k * (h + 1)))
-    return [(lx, ly, lx + w, ly + h) for lx, ly in aus]
+VERWEIS_KLEIN = 2 / 3                        # Querverweiszeile unter dem Verweistext: 2/3 der Titelschrift (Original)
+
+
+def klemme_text(kz, oid):
+    """Klemme, wie das Programm sie in Verweistexten nennt: „Leiste-Nummer“ (X1-6; als Kennzeichen X1.6)."""
+    k, idx = kz.klemme.get(oid, (None, None))
+    if k is not None and idx is not None and k.kennzeichen:
+        return f"{k.kennzeichen}-{idx}"
+    return kz.wert.get(oid, "")
+
+
+def verweis_zeilen(titel, angeschlossen, querverweis):
+    """-> (erste Zeile, zweite Zeile) eines Verweistexts: %O im Titel = angeschlossen, der Rest hinter %O kommt mit
+    dem Querverweis („Blatt/Pfad“) in die zweite Zeile; ein Titel ohne %O steht allein (zweite Zeile nur der
+    Querverweis); ohne Titel wie „%O“."""
+    t = titel if titel.strip() else "%O"
+    if "%O" in t:
+        vor, nach = t.split("%O", 1)
+        zweite = (querverweis + nach.replace("%O", angeschlossen)).strip()
+        return (vor + angeschlossen).strip(), zweite
+    return t.strip(), querverweis
+
+
+def verweis_querverweis(partner):
+    """„Blatt/Pfad“ eines Verweises (Eintrag aus verweise: Blatt, Objekt, Blattmodell, x, y, Anlage): Blattnummer
+    und Strompfad (Spalte) seiner Lage, gezählt ab 1 bzw. ab 0 (ANL @196). Das Programm rechnet mit ganzzahliger
+    Pfadbreite in 1/10 mm (2870 // 8 = 358): am Original-PDF eines EP16-Projekts an Verweisen nahe einer Pfadgrenze
+    bestätigt (x 2556 -> (2556 − 50) // 358 = 7 -> Pfad 8; mit 358,75 wäre es Pfad 7)."""
+    _, o, s, _, _, a = partner
+    rahmen = Rahmen(a, s)
+    pfade = max(1, rahmen.pfade)
+    breite = (rahmen.b - rahmen.l - rahmen.r) // pfade
+    spalte = int((o.pos[0] - rahmen.l) // breite) if breite > 0 else 0
+    spalte = max(0, min(pfade - 1, spalte)) + (0 if a.pfad_ab_null else 1)
+    return f"{s.nummer_text}/{spalte}"
 
 
 def _ueberlappt(a, b, luft=0.3):
@@ -1922,28 +2021,30 @@ def bericht(u, ziel_qet, fehl):
 
 
 ALLGEMEINE_FRAGEN = [
-    "Schriftgrößen der Anlage (ANL @184 ff.) sind Zahlen ohne Einheit; die Anleitung 2.1 nennt „Pixel“, eine Höhe "
-    "in 1/10 mm steht nicht in der Datei. Umgerechnet mit 96 dpi (10 Pixel = 2,65 mm); passt zu den Symbolen, deren "
-    "Kennzeichen- und Wertvorgabe 2,4 mm auseinander liegen (= halbe Summe 2,65 + 2,12 mm; bei Punkt 3,2 mm).",
+    "Schriftgrößen der Anlage (ANL @184 ff.) sind Pixel bei 96 dpi (10 = 7,5 pt = 2,65 mm; am Original-PDF eines "
+    "EP16-Projekts bestätigt: Kennzeichen 7,44 pt, Wert 6 pt, Drahtbeschriftung 4,44 pt bei 10/8/6).",
     "Kennzeichen- und Wertlage am Symbol (VSY @40/@56) gelten als obere Textkante (alle Dateien: Lage = Vorgabe der "
-    "Definition − 1,5 mm); die Textrichtung am Symbol (VSY @51/@63 „aufrecht“) wird nicht ausgewertet.",
-    "Symbol- und Blatttexte (Typ 6) werden so groß gesetzt, wie ihr Rechteck in Höhe und Breite zulässt (Regel des "
-    "Schriftfelds aus der OpenECraft-Beschreibung) mit 10 % Rand, Blatttexte höchstens in der Titelschrift der "
-    "Anlage; Schriftart = Projektschrift, sonst Times New Roman.",
-    "Kennzeichen, Werte, Klemmen-, Schienen-, Blatt- und Verweistexte, die an ihrer gespeicherten Lage einen anderen "
-    "Text oder einen Verweispfeil überdecken würden, rücken auf die nächste freie Lage (eine Zeile höher/tiefer, "
-    "daneben, bei Verweisen hinter die Pfeilspitze); Leitungen und Symbolgrafik zählen dabei nicht.",
+    "Definition − 1,5 mm); senkrechte Texte (VSY @51/@63 = 1) laufen von unten nach oben.",
+    "Symbol- und Blatttexte (Typ 6) werden so groß gesetzt, wie ihr Rechteck in Höhe und Breite zulässt, mit 10 % "
+    "Rand (das Original füllt im Mittel etwa 94 %); Schriftart = Projektschrift, sonst Times New Roman.",
+    "Texte bleiben an ihrer gespeicherten Lage, auch wenn sie sich überdecken (wie im Programm).",
+    "Ankerpunkte, die nur das Programm kennt, sind am Original-PDF eines EP16-Projekts bestimmt: Drahtbeschriftung "
+    "(Oberkante 1,45 Geviert über der Lage), Verweistext (Block endet eine Titelzeile unter der Lage), Querverweis "
+    "„Blatt/Pfad“ in 2/3 Titelschrift, Pfeil 3 × 2 mm.",
     "Ellipsen ohne Breite oder Höhe (Rechteck 0 × n) werden nicht gezeichnet (QET zeigte sie als Strich).",
     "Kontaktzustand (Schließer/Öffner/Wechsler) hat kein eigenes Feld; er folgt aus den Namen der gezeichneten "
     "Anschlüsse (Funktionsziffern 1-2/5-6 Öffner, 3-4/7-8 Schließer, 1-2-4 Wechsler), sonst aus dem Symbolnamen.",
-    "Die Pfeilform der Verweise zeichnet das Programm selbst; im Import einfacher Pfeil. Das Schriftfeld (FUS) wird "
-    "als QET-Vorlage nachgebaut; den Projektstatus (%Status) hat die Datei nicht erkennbar.",
+    "Das Schriftfeld (FUS) wird als QET-Vorlage nachgebaut; den Projektstatus (%Status: „Projekt wird bearbeitet“ "
+    "bzw. „Projekt ist abgeschlossen“) hat die Datei nicht erkennbar, das Feld bleibt leer.",
+    "Der Querverweis unter einem Verweistext („Blatt/Pfad“) ist fester Text wie im Original; er folgt nicht, wenn der "
+    "Gegenverweis in QET verschoben wird. Kontakte zeigen QETs Querverweis (/Blatt/Spalte), das Original nur /Pfad.",
     "Sammelschienen derselben Kennung auf mehreren Blättern (eine Schiene je Anlage, Anleitung 7.1) sind über eine "
     "Kette verknüpfter Folienverweise verbunden: gehend am rechten Ende, kommend 2,5 mm vor dem Anfang; diese Pfeile "
     "stehen nicht in der Datei. Abgänge laufen auf der Schiene bis zu deren Anfang.",
     "Hersteller und Bauteilordner der Artikel sind Nummern der Programmbibliothek (Datenbank\\Gruppen.tfi); ohne "
     "Bibliothek (--datenbank=, EPR_DATENBANK oder Ordner „Datenbank“ neben dem Projekt) bleibt der Hersteller leer.",
-    "Mehrteilige Blöcke (Bilder > 64 KB) sind nach der OpenECraft-Beschreibung gelesen, an keiner echten Datei geprüft.",
+    "Mehrteilige Blöcke (Bilder > 64 KB) sind an einer echten EP16-Datei geprüft (Teilkopf außerhalb von Länge und "
+    "Prüfsumme).",
 ]
 
 

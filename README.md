@@ -28,7 +28,9 @@
 >   folio per schematic sheet, every symbol with its own drawing, tag and named terminals, wires on their drawn
 >   paths, terminals in their terminal strips, busbars (linked across sheets), linked cross references and
 >   coil/contact links with the contact state, the title block of the file as a title block template, manufacturers
->   from the program library; device and wire lists and the open questions next to the project, also as MCP tool `qet_epr_import`
+>   from the program library, pictures, rotated texts and cross references as the program prints them (6.1 and 6.4
+>   files, checked against an original print); device and wire lists and the open questions next to the project,
+>   also as MCP tool `qet_epr_import`
 >   ([format description](tools/epr_import/FORMATBESCHREIBUNG_EPR.md)).
 > - **Parts**: EPLAN macros and EDZ, manufacturer macro packages (e.g. Beckhoff), DWG, WSCAD article data (`.wspak`),
 >   Asset Administration Shells (`.aasx`) and the EPLAN Data Portal (part import below).

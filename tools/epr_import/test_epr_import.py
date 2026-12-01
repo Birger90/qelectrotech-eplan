@@ -569,6 +569,56 @@ class EP16(unittest.TestCase):
         self.assertAlmostEqual(float(prop.get("size")), 2.5)          # 40 × 20 in 100 × 100: Breite füllt
 
 
+class Restpunkte(unittest.TestCase):
+    """Füllfarbe, Querverweise über QET-Formeln, kein Kontaktspiegel an der Spule (1.72.3)."""
+
+    def test_fuellfarbe(self):
+        grau = E.Zeichen(zeichen(3, [(0, 0), (1, 0), (1, 1), (0, 1)], b40=0x80, b41=0x80, b42=0x80))
+        self.assertEqual(grau.fuellfarbe, (128, 128, 128))
+        self.assertEqual(E.Zeichen(zeichen(5, [(0, 0), (1, 1)], b40=1)).fuellfarbe, (1, 0, 0))
+        self.assertIsNone(E.Zeichen(zeichen(3, [(0, 0), (1, 1)])).fuellfarbe)
+        self.assertEqual(Q.qet_fuellung((128, 128, 128)), "HTMLGrayGray")
+        self.assertEqual(Q.qet_fuellung((1, 0, 0)), "black")
+        self.assertIn(Q.qet_fuellung((255, 255, 164)), Q.QET_FUELLUNGEN)
+        self.assertFalse(Q.qet_fuellung(None))
+        self.assertEqual(Q._hex((128, 128, 128)), "#808080")
+        sh = ET.fromstring(Q._shape("Polygon", [(0, 0), (1, 0), (1, 1)], "SolidLine", True, "#808080"))
+        self.assertEqual(sh.find("brush").get("color"), "#808080")
+        self.assertEqual(sh.find("pen").get("color"), "#000000")
+
+    def test_querverweis_formeln(self):
+        self.assertEqual(Q.XREF_FORMEL, "%=F/%c")
+        self.assertEqual(Q.VERWEIS_FORMEL, "%F/%c")
+        self.assertEqual(Q.verweis_rest("%O (Motor)"), " (Motor)")
+        self.assertEqual(Q.verweis_rest("%O"), "")
+        self.assertEqual(Q.verweis_rest("Hinweis"), "")
+
+    def test_spule_ohne_kontaktspiegel_und_verweis_mit_querverweis(self):
+        p = E.Projekt(*E.lesen_baum(projekt()))
+        a = p.anlagen[0]
+        spule = a.blaetter[1].symbole[0]
+        with tempfile.TemporaryDirectory() as tmp, Q.S.nur_im_projekt(tmp):
+            u = Q.Umsetzung(p, tmp)
+            bt = u.symbol_bauteil(a, spule, p.symbole[spule.symbol_id], "master")
+            dyn = ET.parse(Q.S.datei(bt.pfad)).getroot().findall("description/dynamic_text")
+            self.assertEqual(dyn[0].get("text_from"), "CompositeText")      # kein Kontaktspiegel in QET
+            self.assertEqual(dyn[0].findtext("composite_text"), "%{label}")
+            bt = u.symbol_bauteil(a, spule, p.symbole[spule.symbol_id], None)
+            dyn = ET.parse(Q.S.datei(bt.pfad)).getroot().findall("description/dynamic_text")
+            self.assertEqual(dyn[0].findtext("info_name"), "label")
+            vb = u.verweis_bauteil(900, True, False, (" (Motor)", 7.0))
+            dyn = ET.parse(Q.S.datei(vb.pfad)).getroot().findall("description/dynamic_text")
+            self.assertEqual(dyn[0].findtext("composite_text"), "%{label} (Motor)")
+            plan = Q.Plan("Test", tmp, "Elektroplanung_Import")
+            Q.aufbauen(p, plan, u)
+            lagen = [o for o in plan.lagen if o["op"] == "set_element_text" and o["index"] == 0
+                     and o["property"] == "y"]
+            self.assertTrue(lagen)                                    # Querverweistexte der beiden Verweise
+
+    def test_fuellgrad(self):
+        self.assertAlmostEqual(Q.FUELLGRAD, 0.95)
+
+
 @unittest.skipUnless(os.environ.get("QET_BINARY") and os.path.isfile(os.environ["QET_BINARY"]),
                      "QET_BINARY nicht gesetzt: kein ganzer Import")
 class GanzerImport(unittest.TestCase):

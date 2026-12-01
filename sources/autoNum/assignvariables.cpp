@@ -242,18 +242,26 @@ namespace autonum
 		reference: the plant, with its "=", only when the folio referred to
 		(@a target) belongs to another plant than the folio the reference
 		stands on (@a viewer) -- "/42/1" within a plant, "=DC/38/2" across.
+		"%=F" likewise gives the folio (as "%F") only when the folio
+		referred to is another one than the folio of the reference -- the
+		way the freeware "Elektroplanung" writes a contact's reference:
+		"/4" on the coil's own sheet, "12/4" on another one.
 		Everything else of the formula is left for formulaToLabel().
 	*/
 	QString AssignVariables::forViewer(const QString &formula,
 					   const Diagram *target,
 					   const Diagram *viewer)
 	{
-		if (!formula.contains(QLatin1String("%=M")))
-			return formula;
+		QString out = formula;
+		if (out.contains(QLatin1String("%=F")))
+			out.replace(QLatin1String("%=F"),
+				    (!target || !viewer || target != viewer)
+				    ? QStringLiteral("%F") : QString());
+		if (!out.contains(QLatin1String("%=M")))
+			return out;
 		const bool other = !target || !viewer
 				|| target->border_and_titleblock.plant()
 				   != viewer->border_and_titleblock.plant();
-		QString out = formula;
 		return out.replace(QLatin1String("%=M"),
 				   other ? QStringLiteral("=%M") : QString());
 	}

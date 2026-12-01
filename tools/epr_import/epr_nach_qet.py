@@ -57,6 +57,9 @@ SPALTENKOPF = 20.0                          # Höhe der Spaltenleiste (QET, fest
 QET_RAND = 4.0                              # Innenrand eines QGraphicsTextItem (Kennzeichen, Blatttexte)
 KREIS = 8                                   # Anschluss-/Klemmenkreis 0,8 mm: Leitungen enden auf ihm
 PIXEL_MM = 25.4 / 96                        # Schriftgrößen der Anlage („Pixel“) -> mm, 96 dpi (Original-PDF)
+# Ein eingepasster Text (Symbol- und Blatttext Typ 6) füllt sein Feld im Original zu 90–100 %, im Mittel 95 % der
+# begrenzenden Richtung (Original-PDF eines EP16-Projekts: z. B. 25,4 von 26,6 mm Breite)
+FUELLGRAD = 0.95
 SCHRIFT_VORGABE = "Times New Roman"         # Anleitung 2.1: ohne Projektschrift Times New Roman
 SCHRIFTFELD = "Elektroplanung_Import"
 TITELBLOECKE = os.environ.get("QET_TITLEBLOCKS_DIR") or (
@@ -67,6 +70,59 @@ TITELBLOECKE = os.environ.get("QET_TITLEBLOCKS_DIR") or (
     else os.path.join(os.path.expanduser("~"), ".local", "share", "QElectroTech", "QElectroTech", "titleblocks"))
 STRICH = {0: "normal", 1: "dashed", 2: "dashdotted", 3: "dotted"}       # eingebaute Stifte 0–3 (SIT)
 BLATT_STRICH = {0: "SolidLine", 1: "DashLine", 2: "DashDotLine", 3: "DotLine"}
+# Füllfarben, die ein QET-Bauteil kennt (CustomElementGraphicPart, HTML-Farbnamen); Zeichensätze mit eigener Füllfarbe
+# (@40) bekommen die nächstliegende
+QET_FUELLUNGEN = {
+    "HTMLPinkPink": (255, 192, 203), "HTMLPinkLightPink": (255, 182, 193), "HTMLPinkHotPink": (255, 105, 180),
+    "HTMLPinkDeepPink": (255, 20, 147), "HTMLPinkPaleVioletRed": (219, 112, 147), "HTMLPinkMediumVioletRed": (199,
+    21, 133), "HTMLRedLightSalmon": (255, 160, 122), "HTMLRedSalmon": (250, 128, 114), "HTMLRedDarkSalmon": (233,
+    150, 122), "HTMLRedLightCoral": (240, 128, 128), "HTMLRedIndianRed": (205, 92, 92), "HTMLRedCrimson": (220, 20,
+    60), "HTMLRedFirebrick": (178, 34, 34), "HTMLRedDarkRed": (139, 0, 0), "HTMLRedRed": (255, 0, 0),
+    "HTMLOrangeOrangeRed": (255, 69, 0), "HTMLOrangeTomato": (255, 99, 71), "HTMLOrangeCoral": (255, 127, 80),
+    "HTMLOrangeDarkOrange": (255, 140, 0), "HTMLOrangeOrange": (255, 165, 0), "HTMLYellowYellow": (255, 255, 0),
+    "HTMLYellowLightYellow": (255, 255, 224), "HTMLYellowLemonChiffon": (255, 250, 205),
+    "HTMLYellowLightGoldenrodYellow": (250, 250, 210), "HTMLYellowPapayaWhip": (255, 239, 213),
+    "HTMLYellowMoccasin": (255, 228, 181), "HTMLYellowPeachPuff": (255, 218, 185), "HTMLYellowPaleGoldenrod": (238,
+    232, 170), "HTMLYellowKhaki": (240, 230, 140), "HTMLYellowDarkKhaki": (189, 183, 107), "HTMLYellowGold": (255,
+    215, 0), "HTMLBrownCornsilk": (255, 248, 220), "HTMLBrownBlanchedAlmond": (255, 235, 205), "HTMLBrownBisque":
+    (255, 228, 196), "HTMLBrownNavajoWhite": (255, 222, 173), "HTMLBrownWheat": (245, 222, 179),
+    "HTMLBrownBurlywood": (222, 184, 135), "HTMLBrownTan": (210, 180, 140), "HTMLBrownRosyBrown": (188, 143, 143),
+    "HTMLBrownSandyBrown": (244, 164, 96), "HTMLBrownGoldenrod": (218, 165, 32), "HTMLBrownDarkGoldenrod": (184,
+    134, 11), "HTMLBrownPeru": (205, 133, 63), "HTMLBrownChocolate": (210, 105, 30), "HTMLBrownSaddleBrown": (139,
+    69, 19), "HTMLBrownSienna": (160, 82, 45), "HTMLBrownBrown": (165, 42, 42), "HTMLBrownMaroon": (128, 0, 0),
+    "HTMLGreenDarkOliveGreen": (85, 107, 47), "HTMLGreenOlive": (128, 128, 0), "HTMLGreenOliveDrab": (107, 142, 35),
+    "HTMLGreenYellowGreen": (154, 205, 50), "HTMLGreenLimeGreen": (50, 205, 50), "HTMLGreenLime": (0, 255, 0),
+    "HTMLGreenLawnGreen": (124, 252, 0), "HTMLGreenChartreuse": (127, 255, 0), "HTMLGreenGreenYellow": (173, 255,
+    47), "HTMLGreenSpringGreen": (0, 255, 127), "HTMLGreenMediumSpringGreen": (0, 250, 154), "HTMLGreenLightGreen":
+    (144, 238, 144), "HTMLGreenPaleGreen": (152, 251, 152), "HTMLGreenDarkSeaGreen": (143, 188, 143),
+    "HTMLGreenMediumAquamarine": (102, 205, 170), "HTMLGreenMediumSeaGreen": (60, 179, 113), "HTMLGreenSeaGreen":
+    (46, 139, 87), "HTMLGreenForestGreen": (34, 139, 34), "HTMLGreenGreen": (0, 128, 0), "HTMLGreenDarkGreen": (0,
+    100, 0), "HTMLCyanAqua": (0, 255, 255), "HTMLCyanCyan": (0, 255, 255), "HTMLCyanLightCyan": (224, 255, 255),
+    "HTMLCyanPaleTurquoise": (175, 238, 238), "HTMLCyanAquamarine": (127, 255, 212), "HTMLCyanTurquoise": (64, 224,
+    208), "HTMLCyanMediumTurquoise": (72, 209, 204), "HTMLCyanDarkTurquoise": (0, 206, 209),
+    "HTMLCyanLightSeaGreen": (32, 178, 170), "HTMLCyanCadetBlue": (95, 158, 160), "HTMLCyanDarkCyan": (0, 139, 139),
+    "HTMLCyanTeal": (0, 128, 128), "HTMLBlueLightSteelBlue": (176, 196, 222), "HTMLBluePowderBlue": (176, 224, 230),
+    "HTMLBlueLightBlue": (173, 216, 230), "HTMLBlueSkyBlue": (135, 206, 235), "HTMLBlueLightSkyBlue": (135, 206,
+    250), "HTMLBlueDeepSkyBlue": (0, 191, 255), "HTMLBlueDodgerBlue": (30, 144, 255), "HTMLBlueCornflowerBlue":
+    (100, 149, 237), "HTMLBlueSteelBlue": (70, 130, 180), "HTMLBlueRoyalBlue": (65, 105, 225), "HTMLBlueBlue": (0,
+    0, 255), "HTMLBlueMediumBlue": (0, 0, 205), "HTMLBlueDarkBlue": (0, 0, 139), "HTMLBlueNavy": (0, 0, 128),
+    "HTMLBlueMidnightBlue": (25, 25, 112), "HTMLPurpleLavender": (230, 230, 250), "HTMLPurpleThistle": (216, 191,
+    216), "HTMLPurplePlum": (221, 160, 221), "HTMLPurpleViolet": (238, 130, 238), "HTMLPurpleOrchid": (218, 112,
+    214), "HTMLPurpleFuchsia": (255, 0, 255), "HTMLPurpleMagenta": (255, 0, 255), "HTMLPurpleMediumOrchid": (186,
+    85, 211), "HTMLPurpleMediumPurple": (147, 112, 219), "HTMLPurpleBlueViolet": (138, 43, 226),
+    "HTMLPurpleDarkViolet": (148, 0, 211), "HTMLPurpleDarkOrchid": (153, 50, 204), "HTMLPurpleDarkMagenta": (139, 0,
+    139), "HTMLPurplePurple": (128, 0, 128), "HTMLPurpleIndigo": (75, 0, 130), "HTMLPurpleDarkSlateBlue": (72, 61,
+    139), "HTMLPurpleSlateBlue": (106, 90, 205), "HTMLPurpleMediumSlateBlue": (123, 104, 238), "HTMLWhiteWhite":
+    (255, 255, 255), "HTMLWhiteSnow": (255, 250, 250), "HTMLWhiteHoneydew": (240, 255, 240), "HTMLWhiteMintCream":
+    (245, 255, 250), "HTMLWhiteAzure": (240, 255, 255), "HTMLWhiteAliceBlue": (240, 248, 255),
+    "HTMLWhiteGhostWhite": (248, 248, 255), "HTMLWhiteWhiteSmoke": (245, 245, 245), "HTMLWhiteSeashell": (255, 245,
+    238), "HTMLWhiteBeige": (245, 245, 220), "HTMLWhiteOldLace": (253, 245, 230), "HTMLWhiteFloralWhite": (255, 250,
+    240), "HTMLWhiteIvory": (255, 255, 240), "HTMLWhiteAntiqueWhite": (250, 235, 215), "HTMLWhiteLinen": (250, 240,
+    230), "HTMLWhiteLavenderBlush": (255, 240, 245), "HTMLWhiteMistyRose": (255, 228, 225), "HTMLGrayGainsboro":
+    (220, 220, 220), "HTMLGrayLightGray": (211, 211, 211), "HTMLGraySilver": (192, 192, 192), "HTMLGrayDarkGray":
+    (169, 169, 169), "HTMLGrayGray": (128, 128, 128), "HTMLGrayDimGray": (105, 105, 105), "HTMLGrayLightSlateGray":
+    (119, 136, 153), "HTMLGraySlateGray": (112, 128, 144), "HTMLGrayDarkSlateGray": (47, 79, 79), "HTMLGrayBlack":
+    (0, 0, 0)}
 
 
 def _fortschritt(prozent, schritt):
@@ -143,7 +199,9 @@ class Zeichner:
 
     @staticmethod
     def stil(strich="normal", gefuellt=False, staerke="thin"):
-        return f"line-style:{strich};line-weight:{staerke};filling:{'black' if gefuellt else 'none'};color:black"
+        """gefuellt: False, True (schwarz) oder ein QET-Füllname (qet_fuellung)."""
+        fuellung = gefuellt if isinstance(gefuellt, str) else ("black" if gefuellt else "none")
+        return f"line-style:{strich};line-weight:{staerke};filling:{fuellung};color:black"
 
     def linie(self, a, b, strich="normal", staerke="thin"):
         self._p(*a)
@@ -157,7 +215,7 @@ class Zeichner:
             self._p(*p)
         attr = " ".join(f'x{i + 1}="{_f(x)}" y{i + 1}="{_f(y)}"' for i, (x, y) in enumerate(pts))
         self.teile.append(f'<polygon {attr} closed="{"true" if geschlossen else "false"}" antialias="true" '
-                          f'style="{self.stil(strich, gefuellt and geschlossen)}"/>')
+                          f'style="{self.stil(strich, gefuellt if geschlossen else False)}"/>')
 
     def ellipse(self, x0, y0, x1, y1, gefuellt=False, strich="normal"):
         x0, x1 = sorted((x0, x1))
@@ -191,14 +249,18 @@ class Zeichner:
                                 f'y="{_f(y)}" orientation="{richtung}" type="Generic"/>')
         return "{" + str(u) + "}"
 
-    def info_text(self, info, x, y, spalte, em, kennung):
-        """Elementinformation als Text (dynamic_text); Lage = linke obere Ecke des Textfelds."""
+    def info_text(self, info, x, y, spalte, em, kennung, komposit=None):
+        """Elementinformation als Text (dynamic_text); Lage = linke obere Ecke des Textfelds. komposit: statt der
+        Information ein zusammengesetzter Text („%{label}“ …); QET hängt dann keinen Kontaktspiegel an."""
         u = uuid.uuid5(uuid.NAMESPACE_URL, kennung + "/" + info)
         halign = ("AlignLeft", "AlignHCenter", "AlignRight")[spalte]
+        quelle = (f'text_from="CompositeText" uuid="{{{u}}}" font="{self.schrift.font(em)}"><text></text>'
+                  f'<composite_text>{html.escape(komposit)}</composite_text>' if komposit is not None else
+                  f'text_from="ElementInfo" uuid="{{{u}}}" font="{self.schrift.font(em)}"><text></text>'
+                  f'<info_name>{info}</info_name>')
         self.dyn.append(f'<dynamic_text x="{_f(x)}" y="{_f(y)}" z="3" text_width="-1" Halignment="{halign}" '
                         f'Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="false" '
-                        f'text_from="ElementInfo" uuid="{{{u}}}" font="{self.schrift.font(em)}"><text></text>'
-                        f'<info_name>{info}</info_name></dynamic_text>')
+                        + quelle + '</dynamic_text>')
         return len(self.dyn) - 1
 
     def xml(self, name, link_type="simple", art=None, beschreibung="Aus Elektroplanung übernommen"):
@@ -300,8 +362,10 @@ class Rahmen:
 # ---------------------------------------------------------------- Blattgrafik (Szene)
 
 def _shape(typ, pts, strich="SolidLine", geschlossen=False, gefuellt=False, farbe="#000000", breite=1.0, z=1.0):
+    """gefuellt: False, True (in der Linienfarbe) oder eine Füllfarbe „#rrggbb“."""
     pen = f'<pen style="{strich}" color="{farbe}" widthF="{_f(breite)}"/>'
-    brush = f'<brush style="{"SolidPattern" if gefuellt else "NoBrush"}" color="{farbe}"/>'
+    fuell = gefuellt if isinstance(gefuellt, str) else farbe
+    brush = f'<brush style="{"SolidPattern" if gefuellt else "NoBrush"}" color="{fuell}"/>'
     if typ == "Polygon":
         punkte = "".join(f'<point x="{_f(x)}" y="{_f(y)}"/>' for x, y in pts)
         return (f'<shape uuid="{{{uuid.uuid4()}}}" type="Polygon" is_movable="0" closed="{int(geschlossen)}" '
@@ -309,6 +373,20 @@ def _shape(typ, pts, strich="SolidLine", geschlossen=False, gefuellt=False, farb
     (x1, y1), (x2, y2) = pts
     return (f'<shape uuid="{{{uuid.uuid4()}}}" type="{typ}" is_movable="0" closed="0" x1="{_f(x1)}" '
             f'y1="{_f(y1)}" x2="{_f(x2)}" y2="{_f(y2)}" z="{z:.4f}">{pen}{brush}</shape>')
+
+
+def _hex(rgb):
+    """(r, g, b) -> „#rrggbb“; None -> False (ungefüllt)."""
+    return "#%02x%02x%02x" % rgb if rgb else False
+
+
+def qet_fuellung(rgb):
+    """Füllfarbe (r, g, b) eines Zeichensatzes -> nächstliegende Füllung eines QET-Bauteils; None -> False."""
+    if not rgb:
+        return False
+    if max(rgb) <= 8:                            # 1 = „gefüllt“ der älteren Dateien: schwarz
+        return "black"
+    return min(QET_FUELLUNGEN, key=lambda n: sum((a - b) ** 2 for a, b in zip(QET_FUELLUNGEN[n], rgb)))
 
 
 def _input(t, x, y, font, drehung=0.0):
@@ -448,9 +526,9 @@ class Umsetzung:
             elif z.typ == E.Z_BEZIER:
                 z_.polygon([tf(q) for q in _bezier(pts)], False, strich=strich)
             elif z.typ == E.Z_VIERECK:
-                z_.polygon([tf(q) for q in pts], True, bool(z.gefuellt == 1), strich)
+                z_.polygon([tf(q) for q in pts], True, qet_fuellung(z.fuellfarbe), strich)
             elif z.typ == E.Z_DREIECK:
-                z_.polygon([tf(q) for q in pts[:3]], True, bool(z.gefuellt == 1), strich)
+                z_.polygon([tf(q) for q in pts[:3]], True, qet_fuellung(z.fuellfarbe), strich)
             elif z.typ == E.Z_ELLIPSE:
                 if pts[0][0] == pts[1][0] or pts[0][1] == pts[1][1]:
                     # Ellipse ohne Breite oder Höhe (z. B. RCD mit Rechteck 0 × 25): zeichnete QET als Strich;
@@ -458,7 +536,7 @@ class Umsetzung:
                     self.stat["ellipse_ohne_flaeche"] += 1
                     continue
                 a, b = tf(pts[0]), tf(pts[1])
-                z_.ellipse(a[0], a[1], b[0], b[1], bool(z.gefuellt == 1), strich)
+                z_.ellipse(a[0], a[1], b[0], b[1], qet_fuellung(z.fuellfarbe), strich)
             elif z.typ == E.Z_TEXT:
                 t = E.text_makros(d.text(z.textnr, v.alt_satz, v.texte_eigen), d, v.optionen, v.parameter)
                 if t.strip() and not re.fullmatch(r"(%[A-Z]|[^%])*%[SCOBRAP].*", t):
@@ -494,7 +572,10 @@ class Umsetzung:
         t10 = next((z for z in gilt if z.typ == E.Z_WERT), None)
         p9 = t9.p[0] if t9 else (0, -40)
         p10 = t10.p[0] if t10 else (0, -10)
-        il = z_.info_text("label", p9[0] * K - QET_RAND, (p9[1] - 15) * K - QET_RAND, 0, em_t, str(schluessel))
+        # Spule ohne Kontaktspiegel (OBJ Art 5, in keiner Testdatei vorhanden): das Programm zeigt an ihr keine
+        # Kontakte (Original-PDF) -> Kennzeichen als Komposittext, an dem QET keinen Kontaktspiegel anhängt
+        il = z_.info_text("label", p9[0] * K - QET_RAND, (p9[1] - 15) * K - QET_RAND, 0, em_t, str(schluessel),
+                          "%{label}" if rolle == "master" else None)
         iw = None
         if not (rolle and rolle.startswith("slave")):   # ein Kontakt zeigt keinen Wert (QET: sonst den der Spule)
             iw = z_.info_text("description", p10[0] * K - QET_RAND, (p10[1] - 15) * K - QET_RAND, 0, em_w,
@@ -528,10 +609,10 @@ class Umsetzung:
         winkel = round(winkel / 90) * 90 % 360
         zeilen = t.replace("\r\n", "\n").split("\n")
         zelle = hoehe / max(1, len(zeilen))
-        em = 0.9 * zelle / self.schrift.zelle               # 10 % Rand: Nachbartexte stoßen sonst aneinander
+        em = FUELLGRAD * zelle / self.schrift.zelle
         breitest = max(self.schrift.breite(zl, 1.0) for zl in zeilen) or 1
         if breite > 0:
-            em = min(em, 0.9 * breite / breitest)
+            em = min(em, FUELLGRAD * breite / breitest)
         if em <= 0.3:
             return
         spalte = min(2, z.ausrichtung)
@@ -566,14 +647,14 @@ class Umsetzung:
             self.cache[schluessel] = Bauteil(self._schreiben(xml, "Klemme"), an, {"label": il})
         return self.cache[schluessel]
 
-    def verweis_bauteil(self, richtung, gehend, spitze_innen=None):
+    def verweis_bauteil(self, richtung, gehend, spitze_innen=None, querverweis=None):
         """Verweis: gefülltes Dreieck (3 mm lang, 2 mm breit) in Richtung @56 (1/10 Grad, 0 rechts, 900 oben, 1800
         links, 2700 unten) ab dem Anschluss; die Spitze zeigt vom Anschluss weg, bei OBJ @60 = 1 auf ihn (kommend).
         Die Pfeilform speichert die Datei nicht, das Programm zeichnet sie so (am Original-PDF eines EP16-Projekts
         gesehen). gehend = QET-Rolle (next_report/previous_report) für die Verknüpfung."""
         r = round((richtung or 0) / 900) % 4
         innen = (not gehend) if spitze_innen is None else bool(spitze_innen)
-        schluessel = ("verweis", r, gehend, innen)
+        schluessel = ("verweis", r, gehend, innen, querverweis)
         if schluessel not in self.cache:
             z_ = Zeichner(self.schrift)
             a = math.radians(r * 90)
@@ -586,6 +667,11 @@ class Umsetzung:
                        True, True)
             rt = {0: "w", 1: "s", 2: "e", 3: "n"}[r]
             u = z_.anschluss("", 0, 0, rt, f"epr/verweis/{r}/{gehend}/{innen}")
+            if querverweis is not None:
+                # Querverweis „Blatt/Pfad“ des verknüpften Verweises (QET-Verweisformel %F/%c, folgt beim
+                # Verschieben) und der Rest des Titels; die Lage setzt der Aufrufer
+                z_.info_text("label", 0, 0, 0, querverweis[1], f"epr/verweis/{querverweis[0]}",
+                             "%{label}" + querverweis[0])
             xml = z_.xml(f"Verweis {'gehend' if gehend else 'kommend'} {r * 90}°{' Spitze innen' if innen else ''}",
                          "next_report" if gehend else "previous_report")
             self.cache[schluessel] = Bauteil(self._schreiben(xml, "Verweis"), {0: (u, 0, 0, rt)}, {})
@@ -637,10 +723,10 @@ class Umsetzung:
         lang, quer = x1 - x0, y1 - y0
         zeilen = t.replace("\r\n", "\n").split("\n")
         zelle = quer / max(1, len(zeilen))
-        em = 0.9 * zelle / self.schrift.zelle
+        em = FUELLGRAD * zelle / self.schrift.zelle
         breitest = max(self.schrift.breite(zl, 1.0) for zl in zeilen) or 1
         if lang > 0:
-            em = min(em, 0.9 * lang / breitest)
+            em = min(em, FUELLGRAD * lang / breitest)
         if em <= 0.5:
             return []
         spalte = min(2, ausr)
@@ -681,14 +767,14 @@ class Umsetzung:
                                  z=zz))
         elif z.typ in (E.Z_VIERECK, E.Z_DREIECK):
             n = 4 if z.typ == E.Z_VIERECK else 3
-            shapes.append(_shape("Polygon", pts[:n], strich, True, z.gefuellt == 1, farbe, breite, z=zz))
+            shapes.append(_shape("Polygon", pts[:n], strich, True, _hex(z.fuellfarbe), farbe, breite, z=zz))
         elif z.typ == E.Z_ELLIPSE:
             if z.p[0][0] == z.p[1][0] or z.p[0][1] == z.p[1][1]:
                 self.stat["ellipse_ohne_flaeche"] += 1
                 return
             shapes.append(_shape("Ellipse", [(min(pts[0][0], pts[1][0]), min(pts[0][1], pts[1][1])),
                                              (max(pts[0][0], pts[1][0]), max(pts[0][1], pts[1][1]))],
-                                 strich, gefuellt=z.gefuellt == 1, farbe=farbe, breite=breite, z=zz))
+                                 strich, gefuellt=_hex(z.fuellfarbe), farbe=farbe, breite=breite, z=zz))
         elif z.typ == E.Z_TEXT:                          # EP11: Blatttext Typ 6 mit STR
             if zc.text.strip():
                 inputs += self.text_im_rechteck_blatt(zc.text, z.p[0], z.p[1], z.ausrichtung, z.winkel / 10, rahmen)
@@ -1218,6 +1304,10 @@ def aufbauen(P, plan, u):
                         zeilen_ = 2 if info_ == "label" and rolle and rolle.startswith("slave") else 1
                         h_ = zeilen_ * em_ * u.schrift.zelle
                         ax_, ay_ = x + lage_[0] * K, y + lage_[1] * K
+                        if zeilen_ == 2:
+                            # Kontakt: Kennzeichen und Querverweis darunter bilden einen Block, der wie beim
+                            # Verweistext eine Titelzeile unter der Lage endet (Original-PDF)
+                            ay_ -= em_ * VERWEIS_KLEIN * u.schrift.zelle
                         if senk_ == 1:
                             # senkrecht (VSY @51/@63 = 1, am Original-PDF geprüft): von unten nach oben gelesen,
                             # die Lage ist die linke Kante, die Ausrichtung gilt in Leserichtung
@@ -1329,8 +1419,10 @@ def aufbauen(P, plan, u):
         fp, fq = verweise[p_][0].folio, verweise[q_][0].folio
         erst = p_ if (fp, verweise[p_][4]) <= (fq, verweise[q_][4]) else q_
         gehend[erst], gehend[q_ if erst == p_ else p_] = True, False
+    em_klein = {a.id: u._em(a.schrift_titel) * VERWEIS_KLEIN for a in P.anlagen}
     for key, (b, o, s, x, y, a) in verweise.items():
-        bt = u.verweis_bauteil(o.richtung, gehend.get(key, not o.kommend), o.kommend)
+        qv = (verweis_rest(o.titel), round(em_klein[a.id], 2)) if key in gehend else None
+        bt = u.verweis_bauteil(o.richtung, gehend.get(key, not o.kommend), o.kommend, qv)
         t = b.setze(bt.pfad, x, y, label="", label_xy=())
         teil_je_id[key] = Teil(t, bt, x, y)
         if key not in gehend:
@@ -1392,9 +1484,14 @@ def aufbauen(P, plan, u):
             start = ly + (w1 + w2) * (0, 0.5, 1)[min(2, o.text_ausr)]
             belegt.setdefault(b.folio, []).append((lx, start - w1 - w2, lx + h1, start))
             je_blatt[b.folio][1].extend(u.blatt_text(zeile1, lx, start, em, 0, 90))
-            if zeile2:
-                je_blatt[b.folio][1].extend(u.blatt_text(" " + zeile2, lx + h1 - em2 * u.schrift.zelle,
-                                                         start - w1, em2, 0, 90))
+            if zeile2 and key in gehend:            # QET-Querverweis des Verweises, um 270° gedreht
+                t_ = teil_je_id[key]
+                for k_, w_ in (("x", lx + h1 - h2 - x - QET_RAND),
+                               ("y", start - w1 - u.schrift.breite(" ", em2) - y + QET_RAND), ("rotation", 270)):
+                    plan.lagen.append({"op": "set_element_text", "folio": b.folio, "element": t_.t.ref,
+                                       "index": 0, "property": k_, "value": _f(w_)})
+            elif zeile2:
+                je_blatt[b.folio][1].extend(u.blatt_text(" " + zeile2, lx + h1 - h2, start - w1, em2, 0, 90))
             continue
         lx0 = lx - w * (0, 0.5, 1)[min(2, o.text_ausr)]
         wahl = (lx0, ly + oben, lx0 + w, ly + oben + h1 + h2)
@@ -1402,7 +1499,16 @@ def aufbauen(P, plan, u):
         mitte = (wahl[0] + w * (0, 0.5, 1)[min(2, o.text_ausr)])
         spalte = min(2, o.text_ausr)
         je_blatt[b.folio][1].extend(u.blatt_text(zeile1, mitte, wahl[1], em, spalte))
-        if zeile2:
+        if zeile2 and key in gehend:
+            # „Blatt/Pfad“ als Text des QET-Folioverweises (Formel %F/%c, folgt dem Gegenverweis); Lage wie im
+            # Programm unter der Titelzeile
+            t_ = teil_je_id[key]
+            w2 = u.schrift.breite(zeile2, em2)
+            for k_, w_ in (("x", mitte - w2 * (0, 0.5, 1)[spalte] - x - QET_RAND),
+                           ("y", wahl[1] + h1 - y - QET_RAND)):
+                plan.lagen.append({"op": "set_element_text", "folio": b.folio, "element": t_.t.ref,
+                                   "index": 0, "property": k_, "value": _f(w_)})
+        elif zeile2:
             je_blatt[b.folio][1].extend(u.blatt_text(zeile2, mitte, wahl[1] + h1, em2, spalte))
     if stat["verweis_ohne_text"]:
         u.frage(f"{stat['verweis_ohne_text']} Verweise ohne Text: am Gegenverweis hängt kein Symbolanschluss und "
@@ -1766,6 +1872,9 @@ def _pfeil_rechteck_bei(x, y, richtung):
     return (min(x, tx) - abs(uy) * b, min(y, ty) - abs(ux) * b, max(x, tx) + abs(uy) * b, max(y, ty) + abs(ux) * b)
 
 
+XREF_FORMEL = "%=F/%c"                      # Kontakt -> Spule; QET ab Fork 1.72.3 (%=F)
+XREF_ABSTAND = -8                            # px: hebt QETs Kontaktquerverweis an das Kennzeichen (Original-PDF)
+VERWEIS_FORMEL = "%F/%c"                     # Folioverweis -> Gegenverweis
 VERWEIS_KLEIN = 2 / 3                        # Querverweiszeile unter dem Verweistext: 2/3 der Titelschrift (Original)
 
 
@@ -1787,6 +1896,11 @@ def verweis_zeilen(titel, angeschlossen, querverweis):
         zweite = (querverweis + nach.replace("%O", angeschlossen)).strip()
         return (vor + angeschlossen).strip(), zweite
     return t.strip(), querverweis
+
+
+def verweis_rest(titel):
+    """Was im Verweistitel hinter %O steht (kommt hinter den Querverweis: „%O (Motor)“ -> „ (Motor)“)."""
+    return titel.split("%O", 1)[1].replace("%O", "") if "%O" in titel else ""
 
 
 def verweis_querverweis(partner):
@@ -1917,8 +2031,12 @@ def _umsetzen_in(P, quelle, ziel_qet, pdf, ordner, arbeit):
     fehl = ausfuehren(q, BIN, leer, ops, ziel_qet)
     with open(ziel_qet, encoding="utf-8") as f:
         s = f.read()
-    s = re.sub(r'(master_label|slave_label)="[^"]*"', lambda m: m.group(1) + '="/%F/%c"', s)
-    s = re.sub(r'<report label="[^"]*"', '<report label="/%F/%c"', s)
+    # Querverweise wie im Programm (Original-PDF): Kontakt „/Pfad“ auf dem Blatt der Spule, sonst „Blatt/Pfad“
+    # (%=F: Blatt nur, wenn es ein anderes ist); Verweis „Blatt/Pfad“
+    s = re.sub(r'(master_label|slave_label)="[^"]*"', lambda m: m.group(1) + '="' + XREF_FORMEL + '"', s)
+    # Querverweis des Kontakts direkt unter dem Kennzeichen (QET: unter dessen Textfeld mit Innenrand)
+    s = re.sub(r'slave_offset="[^"]*"', f'slave_offset="{XREF_ABSTAND}"', s)
+    s = re.sub(r'<report label="[^"]*"', '<report label="' + VERWEIS_FORMEL + '"', s)
     s = folio_eigenschaften(s, u.foliovars)
     with open(ziel_qet, "w", encoding="utf-8") as f:
         f.write(s)
@@ -2025,8 +2143,9 @@ ALLGEMEINE_FRAGEN = [
     "EP16-Projekts bestätigt: Kennzeichen 7,44 pt, Wert 6 pt, Drahtbeschriftung 4,44 pt bei 10/8/6).",
     "Kennzeichen- und Wertlage am Symbol (VSY @40/@56) gelten als obere Textkante (alle Dateien: Lage = Vorgabe der "
     "Definition − 1,5 mm); senkrechte Texte (VSY @51/@63 = 1) laufen von unten nach oben.",
-    "Symbol- und Blatttexte (Typ 6) werden so groß gesetzt, wie ihr Rechteck in Höhe und Breite zulässt, mit 10 % "
-    "Rand (das Original füllt im Mittel etwa 94 %); Schriftart = Projektschrift, sonst Times New Roman.",
+    "Symbol- und Blatttexte (Typ 6) füllen ihr Rechteck zu 95 % der begrenzenden Richtung (Original-PDF: 90–100 %, "
+    "Mittel 95 %); Schriftart = Projektschrift, sonst Times New Roman. Die Laufweite rechnet der Import mit den "
+    "Schriftmetriken (fontTools); ohne fontTools nur genähert.",
     "Texte bleiben an ihrer gespeicherten Lage, auch wenn sie sich überdecken (wie im Programm).",
     "Ankerpunkte, die nur das Programm kennt, sind am Original-PDF eines EP16-Projekts bestimmt: Drahtbeschriftung "
     "(Oberkante 1,45 Geviert über der Lage), Verweistext (Block endet eine Titelzeile unter der Lage), Querverweis "
@@ -2036,8 +2155,8 @@ ALLGEMEINE_FRAGEN = [
     "Anschlüsse (Funktionsziffern 1-2/5-6 Öffner, 3-4/7-8 Schließer, 1-2-4 Wechsler), sonst aus dem Symbolnamen.",
     "Das Schriftfeld (FUS) wird als QET-Vorlage nachgebaut; den Projektstatus (%Status: „Projekt wird bearbeitet“ "
     "bzw. „Projekt ist abgeschlossen“) hat die Datei nicht erkennbar, das Feld bleibt leer.",
-    "Der Querverweis unter einem Verweistext („Blatt/Pfad“) ist fester Text wie im Original; er folgt nicht, wenn der "
-    "Gegenverweis in QET verschoben wird. Kontakte zeigen QETs Querverweis (/Blatt/Spalte), das Original nur /Pfad.",
+    "Querverweise rechnet QET (Formeln %F/%c am Verweis, %=F/%c am Kontakt: „/Pfad“ auf dem eigenen Blatt); der Pfad "
+    "kann an einer Pfadgrenze um eins abweichen, weil das Programm mit ganzzahliger Pfadbreite (1/10 mm) zählt.",
     "Sammelschienen derselben Kennung auf mehreren Blättern (eine Schiene je Anlage, Anleitung 7.1) sind über eine "
     "Kette verknüpfter Folienverweise verbunden: gehend am rechten Ende, kommend 2,5 mm vor dem Anfang; diese Pfeile "
     "stehen nicht in der Datei. Abgänge laufen auf der Schiene bis zu deren Anfang.",

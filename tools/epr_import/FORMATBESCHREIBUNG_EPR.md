@@ -94,7 +94,7 @@ PRJ Projekt                      TIT Eigentümer, WRT Kunde, STR Projektschrift
 | Offset | Inhalt |
 |---|---|
 | 0–28 | vier Punkte (x, y) |
-| 40 | gefüllt (Byte); bei Anschlüssen 1 = Anschluss mit Kreis (die Leitung endet 0,8 mm vor dem Punkt, an den Testdateien nachgemessen) |
+| 40 | Füllfarbe @40–@42 (R, G, B; 0 = ungefüllt, 1 = „gefüllt“ = fast schwarz). Belegt am Original-PDF: Viereck 80 80 80 → Grau 128/255, Ellipse 01 00 00 → RGB(1, 0, 0); in Symbolen auch F7 F7 F7 und FF FF A4 (hellgelb). Bei Anschlüssen 1 = Anschluss mit Kreis (die Leitung endet 0,8 mm vor dem Punkt, an den Testdateien nachgemessen) |
 | 52, 56 | Versatz je Variante |
 | 60 | Typ (Byte) |
 | 64 | Stift |
@@ -133,7 +133,11 @@ und dabei um *v* × Versatz verschoben (OpenECraft; an allen Anschlüssen der Te
   ganzzahliger Pfadbreite: (x − Rand links) // ((Breite − Ränder) // Pfade) + 1. Lage OBJ @8/@12: der Textblock
   endet eine Titelzeilenhöhe darunter (eine Zeile beginnt also auf der Lage); senkrecht (@19) steht der
   Querverweis klein in derselben Zeile dahinter. Pfeil: gefülltes Dreieck 3 mm × 2 mm (alles Original-PDF).
-- Kontakte mit Hauptsymbol zeigen keinen Wert; ihr Querverweis heißt im Original `/Pfad` (QET: `/Blatt/Spalte`).
+- Kontakte mit Hauptsymbol zeigen keinen Wert; ihr Querverweis heißt im Original `/Pfad` (Spule auf demselben
+  Blatt; auf einem anderen Blatt wie bei Verweisen `Blatt/Pfad`). Der Import setzt die QET-Formeln `%=F/%c`
+  (Kontakt) und `%F/%c` (Folioverweis), QET rechnet sie mit. Eine Spule zeigt ihre Kontakte nur mit einem
+  Kontaktspiegel (OBJ Art 5); den hat keine der Testdateien, das Original zeigt keinen – der Import schaltet QETs
+  Kontaktspiegel an der Spule ab.
 - In Symboltexten und Anschlussnamen: `%("Option";a;b)` → `a`, wenn die Option gesetzt ist, sonst `b`;
   `%<Name>` → Parameter des Symbols (SPA). Alternativtextsätze (ALT: Textnummer, Satz) ersetzen Texte.
 
@@ -178,13 +182,14 @@ Elternordner @57, Nummer @66 (Int64). Die Herstellernamen der Artikel (BTL @16) 
 - Schriftgrößen der Anlage (ANL @184 ff.) sind **Pixel bei 96 dpi** (Anleitung 2.1), nicht Punkt: im Original-PDF
   10/8/6 → 7,44/6,0/4,44 pt = Zahl × 0,75 (geklärt; OpenECraft nennt „pt“).
 - Ankerpunkte, die nur das Programm kennt, am Original-PDF bestimmt: Drahtbeschriftung Oberkante 1,45 Geviert über
-  der Lage (senkrecht: rechts der Lage, Beginn 0,57 Geviert darüber); Symbol- und Blatttexte füllen ihr Feld im
-  Mittel zu etwa 94 % (Import 90 %).
+  der Lage (senkrecht: rechts der Lage, Beginn 0,57 Geviert darüber); Symbol- und Blatttexte füllen ihr Feld zu
+  90–100 %, im Mittel 95 % (Import 95 %); einzelne Texte liegen daher bis ~1,5 mm anders.
+- Pfadnummer der Querverweise: das Programm zählt mit ganzzahliger Pfadbreite, QET mit der genauen Spaltenbreite;
+  an einer Pfadgrenze (unter 1 mm) kann QET einen Pfad weiter zählen.
 - Pfeilform der Schienenpfeile – nicht in der Datei; die Bedeutung der SMS-Bytes @48/@50 (vermutlich
   „Querverweise“, „mit Pfeilen“, „Durchschleifung“) ist nicht geprüft.
 - Projektstatus (`%Status`) – kein Feld gefunden (PRJ @100 ist in allen Dateien 50, die übrigen Bytes nach dem Namen
   sind Speichermüll oder 0).
-- ZCN Viereck mit „gefüllt“ = 128 (EP16) – im Original grau gefüllt; Bedeutung nicht geklärt, Import ungefüllt.
 - Eine Drahtbeschriftung kann im Original anders lauten als ihr `STR` (einmal `(bk)` statt `(bl)`); Ursache offen.
 - Berechnete Blätter (Deckblatt, Inhalt, Querverweise, Klemmenplan, Sicherungsübersicht, Stückliste) enthalten
   nur ihren BLT-Satz; der Import meldet sie, QET erzeugt sie aus seinen Auswertungen.

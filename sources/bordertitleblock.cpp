@@ -1218,6 +1218,13 @@ DiagramPosition BorderTitleBlock::convertPosition(const QPointF &pos)
 		return (DiagramPosition("", 0));
 
 	QPointF relative_pos = pos - insideBorderRect().topLeft();
+		//The headers are drawn after the (hidden) header of the other
+		//kind too (see draw()): a hidden row header still shifts the
+		//drawn columns by its width, a hidden column header the rows.
+		//Count from where the drawn cells start, as a reader of the
+		//folio does.
+	if (!display_rows_)    relative_pos.rx() -= rows_header_width_;
+	if (!display_columns_) relative_pos.ry() -= columns_header_height_;
 	int row_number    = int(ceil(relative_pos.x() / columnsWidth()));
 	int column_number = int(ceil(relative_pos.y() / rowsHeight()));
 

@@ -86,7 +86,7 @@
 > - Contacts: a placed coil can carry its own contact groups (11/12/14, 21/22/24 …), like the function template of
 >   an EPLAN article; the contacts take their terminal names from it and the contact mirror shows them.
 > - Cross reference formula `%=M`: the plant is shown only when it differs from the sheet's own (`/42/1`,
->   `=DC/38/2`), as in EPLAN.
+>   `=DC/38/2`), as in EPLAN; `%=F` likewise the folio (`/4` on the same sheet, `12/4` on another).
 >
 > **One Check panel, like EPLAN's check run**
 > - *Project > Check project* (also a toolbar button) runs every check at once and lists the findings in one panel,

@@ -101,7 +101,7 @@ In QET und im exportierten PDF:
   Funktionsschablone eines EPLAN-Artikels; die Kontakte übernehmen daraus ihre Anschlussbezeichnungen, der
   Kontaktspiegel zeigt sie.
 - Querverweisformel `%=M`: Die Anlage erscheint nur, wenn sie von der des eigenen Blatts abweicht (`/42/1`,
-  `=DC/38/2`), wie bei EPLAN.
+  `=DC/38/2`), wie bei EPLAN; `%=F` ebenso das Blatt (`/4` auf demselben Blatt, `12/4` auf einem anderen).
 
 ## Ein Prüfpanel wie der EPLAN-Prüflauf
 

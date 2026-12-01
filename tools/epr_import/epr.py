@@ -243,6 +243,13 @@ class Zeichen:
         return i32(self.roh, 20)
 
     @property
+    def fuellfarbe(self):
+        """Füllung (Typ 3/4/5): @40–@42 = Farbe R, G, B; 0 = ungefüllt, 1 (alte „gefüllt“-Kennung) = fast schwarz.
+        Am Original-PDF eines EP16-Projekts belegt: 80 80 80 -> Grau 128/255, 01 00 00 -> RGB(1, 0, 0)."""
+        rgb = (u8(self.roh, 40), u8(self.roh, 41), u8(self.roh, 42))
+        return rgb if any(rgb) else None
+
+    @property
     def rahmen(self):                # Bild (Typ 12): Rahmen um das Bildrechteck
         return u8(self.roh, 20)
 

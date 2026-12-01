@@ -3,6 +3,17 @@
 Neuere Versionen stehen oben. Das Schema erklärt [VERSIONIERUNG.md](VERSIONIERUNG.md). Die Änderungen des
 Original-QElectroTech stehen in `ChangeLog*`.
 
+## 1.72.3 – 01.12.2026 – Elektroplanung-Import: Füllfarben, Querverweise wie im Original
+
+- Füllung von Vierecken, Dreiecken und Ellipsen ist eine Farbe (@40–@42 R, G, B; belegt am Original-PDF: Grau
+  128/255); auf dem Blatt in dieser Farbe, im Bauteil die nächste QET-Füllfarbe.
+- Querverweise rechnet QET wie das Programm: neue Formelvariable `%=F` (Blatt nur, wenn es ein anderes ist; Kontakt
+  „/4“ auf dem Blatt der Spule, sonst „12/4“), am Folioverweis „Blatt/Pfad“ als Text des Verweises statt festem
+  Text. Spulen ohne Kontaktspiegel der Datei zeigen keinen QET-Kontaktspiegel mehr.
+- QET: `%c`/`%l` zählen bei ausgeblendeter Zeilen- bzw. Spaltenleiste ab den gezeichneten Spalten
+  (`BorderTitleBlock::convertPosition`); vorher lag die Zählung um die Breite der ausgeblendeten Leiste daneben.
+- Eingepasste Texte füllen ihr Feld zu 95 % wie im Original (vorher 90 %).
+
 ## 1.72.2 – 01.12.2026 – Elektroplanung-Import: EP16-Projekte mit Bildern, Abgleich am Original-PDF
 
 - Mehrteilige Blöcke (Bilder über 64 KB) werden wie in echten EP16-Dateien gelesen: Teilkopf außerhalb von Länge

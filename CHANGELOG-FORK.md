@@ -3,6 +3,25 @@
 Neuere Versionen stehen oben. Das Schema erklärt [VERSIONIERUNG.md](VERSIONIERUNG.md). Die Änderungen des
 Original-QElectroTech stehen in `ChangeLog*`.
 
+## 1.72.2 – 01.12.2026 – Elektroplanung-Import: EP16-Projekte mit Bildern, Abgleich am Original-PDF
+
+- Mehrteilige Blöcke (Bilder über 64 KB) werden wie in echten EP16-Dateien gelesen: Teilkopf außerhalb von Länge
+  und Prüfsumme, auch beim letzten Teil (vorher brach der Import mit „Folgeteil von JPG fehlt“ ab).
+- An einem EP16-Projekt mit dem vom Programm gedruckten PDF Wort für Wort verglichen (alle Texte auf 1 mm) und
+  danach eingebaut: eigene Texte am Symbol (`VSY/ALT`, z. B. Anschlussnamen 1/2 statt 11/12), `%Geändert` des Blatts
+  bei EP16 aus BLT @120, Blatt- und Symboltexte mit gedrehtem Textfeld (Drehung um die linke obere Ecke, Größe ohne
+  Deckel durch die Titelschrift), senkrechte Kennzeichen/Werte (VSY @51/@63), Drahtbeschriftung mit Versatz
+  (BZD @0/@4) und richtiger Grundlinie, Bilder mit Rahmen (@20) und gezogen oder proportional (@21), Bilder und
+  Grafik in der Reihenfolge der Datei übereinander, gefüllte Ellipsen.
+- Verweise wie im Programm: Text aus dem Titel (`%O` = Anschluss am Gegenverweis, Klemmen als `X1-6`), darunter
+  „Blatt/Pfad“ des Gegenverweises, Hinweis-Verweise ohne Ziel mit ihrem Text, senkrechte Verweistexte (@19),
+  Pfeil als Dreieck mit der Spitze nach @60 (kommend/gehend). Texte bleiben an ihrer gespeicherten Lage.
+- Schriftfeld: `%Projekt` = Projektname (leer bleibt leer), „---“ ohne Blatt davor/danach, ein leerer Text macht
+  seinen Nachbarn in derselben Fläche nicht mehr kleiner. Kontakte zeigen den Wert der Spule nicht mehr.
+- Die Schriftgrößen der Anlage sind am Original als Pixel bei 96 dpi bestätigt. Synthetische Tests für jede Korrektur
+  (`tools/epr_import/test_epr_import.py`), Formatbeschreibung ergänzt; die EP11-Testprojekte ergeben dieselben
+  Verbindungen wie vorher.
+
 ## 1.72.1 – 01.12.2026 – Schaltschrankaufbau: keine geschätzte Plattengröße, Hersteller aus dem Paket
 
 - Fehlt im Gehäusepaket des Data Portals die Montageplatte (Ansicht B), schätzt der Dialog ihr Maß nicht mehr

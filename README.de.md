@@ -33,8 +33,9 @@ Alle Importe auf einen Blick; Einzelheiten stehen in den Abschnitten darunter.
   je Schaltplanblatt ein Folio, jedes Symbol mit eigener Grafik, Kennzeichen und benannten Anschlüssen, Leitungen
   auf ihrem gezeichneten Weg, Klemmen in ihren Klemmleisten, Sammelschienen (über Blätter verknüpft), verknüpfte
   Verweise und Spule/Kontakt-Verknüpfungen mit Kontaktzustand, das Schriftfeld der Datei als Schriftfeldvorlage,
-  Hersteller aus der Programmbibliothek; Geräte- und Verbindungsliste und die offenen Fragen neben dem Projekt, auch als
-  MCP-Werkzeug `qet_epr_import` ([Formatbeschreibung](tools/epr_import/FORMATBESCHREIBUNG_EPR.md)).
+  Hersteller aus der Programmbibliothek, Bilder, gedrehte Texte und Querverweise wie im Ausdruck des Programms
+  (Dateien von 6.1 und 6.4, an einem Original-PDF geprüft); Geräte- und Verbindungsliste und die offenen Fragen
+  neben dem Projekt, auch als MCP-Werkzeug `qet_epr_import` ([Formatbeschreibung](tools/epr_import/FORMATBESCHREIBUNG_EPR.md)).
 - **Bauteile**: EPLAN-Makros und EDZ, Hersteller-Makropakete (z. B. Beckhoff), DWG, WSCAD-Artikeldaten (`.wspak`),
   Verwaltungsschalen (`.aasx`) und das EPLAN Data Portal ([Bauteil-Import](#bauteil-import)).
 

@@ -391,6 +391,11 @@ def _conductor_row(folio: int, c: ET.Element, index: dict | None = None) -> dict
         "section": c.get("conductor_section", ""),
         "type": c.get("type", ""),
         "length": c.get("length", ""),
+        # what the wire is bought as: its kind of wire (H07V-K ...),
+        # manufacturer and part number; "" when not set
+        "wire_type": c.get("conductor_type", ""),
+        "manufacturer": c.get("manufacturer", ""),
+        "article": c.get("manufacturer_reference", ""),
     }
 
 
@@ -2205,10 +2210,14 @@ CONDUCTOR_PROPERTIES = ["num", "formula", "function", "bus", "cable",
                         # pneumatic/hydraulic line kind: none, working, pilot,
                         # exhaust; also sets the style (pilot/exhaust dashed)
                         "fluid_line",
-                        # a fluid line's (hose's) own length, "1.5 m" or
-                        # "350 mm"; the one property that stays on the
+                        # a wire's, hose's or pipe's own length, "1.5 m"
+                        # or "350 mm"; the one property that stays on the
                         # conductor and is not given to its potential
-                        "length"]
+                        "length",
+                        # what the wire is bought as: its kind of wire,
+                        # manufacturer and part number (purchase list)
+                        "conductor_type", "manufacturer",
+                        "manufacturer_reference"]
 
 # A folio's conductor defaults take the same names, plus the folio-wide
 # "one text per potential" switch, which no single conductor carries.

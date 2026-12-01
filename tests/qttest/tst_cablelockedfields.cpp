@@ -50,6 +50,11 @@ class tst_cablelockedfields : public QObject
 			QVERIFY2(!widget.findChild<QLabel *>("m_wire_section_locked_info")
 							  ->toolTip().isEmpty(),
 					 "the sign says why the field is locked");
+				//What it is bought as is the cable's too
+			QVERIFY(locked(widget, "m_length_le"));
+			QVERIFY(locked(widget, "m_manufacturer_le"));
+			QVERIFY(locked(widget, "m_manufacturer_reference_le"));
+			QVERIFY(signShown(widget, "m_purchase_locked_info"));
 		}
 
 		void anOrdinaryWireKeepsItsFields()
@@ -64,6 +69,13 @@ class tst_cablelockedfields : public QObject
 			QVERIFY(!signShown(widget, "m_wire_section_locked_info"));
 			QVERIFY(!signShown(widget, "m_wire_color_locked_info"));
 			QVERIFY(!signShown(widget, "m_conductor_type_locked_info"));
+			QVERIFY(!locked(widget, "m_length_le"));
+			QVERIFY(!locked(widget, "m_manufacturer_le"));
+			QVERIFY(!locked(widget, "m_manufacturer_reference_le"));
+			QVERIFY(!signShown(widget, "m_purchase_locked_info"));
+				//An electric wire has a length too, not only a fluid line
+			QVERIFY(!widget.findChild<QLineEdit *>(
+						QStringLiteral("m_length_le"))->isHidden());
 		}
 
 		void theLockFollowsThePropertiesShown()

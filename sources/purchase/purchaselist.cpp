@@ -20,6 +20,7 @@
 #include "../bomexport.h"
 #include "../container/qetzip.h"
 #include "../dataBase/projectdatabase.h"
+#include "../fluid/fluidbom.h"
 #include "../import/portals/manufacturerportals.h"
 #include "../materiallist/materiallist.h"
 #include "../qetproject.h"
@@ -470,6 +471,7 @@ QList<PurchaseList::Item> PurchaseList::collect(QETProject *project, QString *er
 		Item item;
 		QStringList prices;     ///< as written on each element
 		QStringList suppliers;
+		int wires_without_length = 0;   ///< wires of it nobody gave a length
 	};
 	QHash<QString, int> index;   ///< group key -> position in groups
 	QList<Group> groups;
@@ -529,6 +531,51 @@ QList<PurchaseList::Item> PurchaseList::collect(QETProject *project, QString *er
 		if (!label.isEmpty() && !g.item.references.contains(label)) g.item.references << label;
 		if (main) g.prices << price;
 		if (!supplier.isEmpty() && !g.suppliers.contains(supplier)) g.suppliers << supplier;
+	}
+
+		//The wires (and hoses) with a part number: bought by the metre,
+		//one line per article with the lengths typed into them added up.
+		//A diagram is not drawn to scale, so a wire without a length adds
+		//nothing and the line says how many of them there are.
+	QSqlQuery wires = project->dataBase()->newQuery(QStringLiteral(
+		"SELECT COALESCE(wire_number, ''), TRIM(COALESCE(wire_type, '')), "
+		"TRIM(COALESCE(length, '')), TRIM(COALESCE(manufacturer, '')), "
+		"TRIM(article) FROM qet_wires WHERE TRIM(COALESCE(article, '')) <> ''"), &rejection);
+	if (rejection.isEmpty() && wires.exec()) {
+		const QString metre = QStringLiteral("m");
+		while (wires.next()) {
+			const QString number = wires.value(0).toString().trimmed();
+			const QString type = wires.value(1).toString();
+			const QString manufacturer = wires.value(3).toString();
+			const QString article = wires.value(4).toString();
+			const QString group_key = folded(manufacturer) + QLatin1Char('|') + key(article)
+									  + QLatin1Char('|') + metre;
+			int at = index.value(group_key, -1);
+			if (at < 0) {
+				Group g;
+				g.item.manufacturer = manufacturer;
+				g.item.part_number = article;
+				g.item.unit = metre;
+				at = int(groups.size());
+				groups << g;
+				index.insert(group_key, at);
+			}
+			Group &g = groups[at];
+			if (g.item.name.isEmpty()) g.item.name = type;
+			double mm = 0;
+			if (FluidBom::lengthInMm(wires.value(2).toString(), &mm))
+				g.item.quantity += mm / 1000.0;
+			else
+				++g.wires_without_length;
+			if (!number.isEmpty() && !g.item.references.contains(number))
+				g.item.references << number;
+		}
+	}
+	for (Group &g : groups) {
+		if (!g.wires_without_length) continue;
+		const QString note = tr("%n wire(s) without length", nullptr, g.wires_without_length);
+		g.item.name = g.item.name.isEmpty() ? note
+				: g.item.name + QStringLiteral(" (") + note + QLatin1Char(')');
 	}
 
 	const QHash<QString, ArticleData> cache = byKey(loadArticles(cachePath()));

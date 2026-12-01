@@ -119,7 +119,6 @@ void ConductorPropertiesWidget::setProperties(
 	ui->m_length_le             -> setText    (m_properties.m_length);
 	ui->m_manufacturer_le       -> setText    (m_properties.m_manufacturer);
 	ui->m_manufacturer_reference_le -> setText(m_properties.m_manufacturer_reference);
-	updateLengthVisibility();
 	showTextSize();
 	showCondSize(m_properties.cond_size);
 	ui->m_show_text_cb          -> setChecked (m_properties.m_show_text);
@@ -640,12 +639,10 @@ void ConductorPropertiesWidget::initWidget()
 					 static_cast<int>(Fluid::LineKind::Pilot));
 	ui -> m_fluid_line_cb -> addItem(tr("Exhaust line", "fluid line kind"),
 					 static_cast<int>(Fluid::LineKind::Exhaust));
-	updateLengthVisibility();
 		//Chosen by the user, never when the form is filled: the line
 		//takes the style ISO 1219-1 gives its kind, and that style
 		//can still be changed afterwards
 	connect(ui->m_fluid_line_cb, QOverload<int>::of(&QComboBox::activated), this, [this]() {
-		updateLengthVisibility();
 		const auto kind = static_cast<Fluid::LineKind>(
 				ui->m_fluid_line_cb->currentData().toInt());
 		if (kind == Fluid::LineKind::None)
@@ -849,21 +846,6 @@ void ConductorPropertiesWidget::on_m_neutral_cb_toggled(bool checked) {
 void ConductorPropertiesWidget::on_m_update_preview_pb_clicked()
 {
 	updatePreview();
-}
-
-/**
-	@brief ConductorPropertiesWidget::updateLengthVisibility
-	Show the length field for a fluid line only: an electric conductor
-	has no length of its own here, a cable has one (Cable::length()).
-	A length typed in earlier is kept when the field is hidden.
-*/
-void ConductorPropertiesWidget::updateLengthVisibility()
-{
-	const bool fluid = static_cast<Fluid::LineKind>(
-			ui->m_fluid_line_cb->currentData().toInt())
-			!= Fluid::LineKind::None;
-	ui->m_length_label->setVisible(fluid);
-	ui->m_length_le->setVisible(fluid);
 }
 
 /**

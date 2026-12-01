@@ -223,6 +223,11 @@
 >   quantity, packaging unit, order quantity (rounded up to it), price, price unit, total, delivery time, EAN/GTIN,
 >   lifecycle and price source. Devices without an article come last, marked "Article open". Prices can be filled in
 >   in Excel: order quantity, totals and sums are formulas.
+> - Wires and hoses are bought by the metre: a conductor carries a length, a manufacturer and a part number
+>   (conductor properties, also when editing several at once; based on gonzaguegenet's `fils-longueur-reference`).
+>   Wires with a part number make one line per article in metres, the typed lengths added up; the wire list shows
+>   length and part number, the view `qet_wires` ends with `wire_type,length,manufacturer,article`. Script/MCP:
+>   `conductor_type`, `manufacturer`, `manufacturer_reference`. A cable core takes these from its cable.
 > - Beside it `<name>_ERP.csv`, a neutral import format: one record per article, fixed English column names
 >   (`line;supplier;manufacturer;order_number;description;references;quantity;order_quantity;unit;packaging_unit;
 >   unit_price;price_unit;currency;total_price;delivery_time;gtin;lifecycle;price_source;article_open`), `;`

@@ -57,6 +57,12 @@ class tst_conductorapplychanges : public QObject
 				p.m_wire_section = QStringLiteral("1.%1").arg(v); }},
 			{"length", [](ConductorProperties &p, int v) {
 				p.m_length = QStringLiteral("%1 m").arg(v + 1); }},
+			{"conductor_type", [](ConductorProperties &p, int v) {
+				p.m_conductor_type = QStringLiteral("H0%1V-K").arg(5 + v); }},
+			{"manufacturer", [](ConductorProperties &p, int v) {
+				p.m_manufacturer = QStringLiteral("maker%1").arg(v); }},
+			{"manufacturer_reference", [](ConductorProperties &p, int v) {
+				p.m_manufacturer_reference = QStringLiteral("ref%1").arg(v); }},
 			{"show_text", [](ConductorProperties &p, int v) {
 				p.m_show_text = v == 1; }},
 			{"text_size", [](ConductorProperties &p, int v) {
@@ -161,6 +167,9 @@ class tst_conductorapplychanges : public QObject
 			edited.m_conductor_type = QStringLiteral("H07V-K");
 			edited.m_function = QStringLiteral("24V DC");
 			edited.m_potential_type = QStringLiteral("N");
+			edited.m_length = QStringLiteral("2 m");
+			edited.m_manufacturer = QStringLiteral("Lapp");
+			edited.m_manufacturer_reference = QStringLiteral("4520011");
 
 			ConductorProperties core;
 			core.m_cable_uuid = QUuid::createUuid();
@@ -175,6 +184,10 @@ class tst_conductorapplychanges : public QObject
 			QCOMPARE(core.m_wire_color, own.m_wire_color);
 			QCOMPARE(core.m_wire_section, own.m_wire_section);
 			QCOMPARE(core.m_conductor_type, own.m_conductor_type);
+				//its length and part number are the cable's
+			QCOMPARE(core.m_length, own.m_length);
+			QCOMPARE(core.m_manufacturer, own.m_manufacturer);
+			QCOMPARE(core.m_manufacturer_reference, own.m_manufacturer_reference);
 			QCOMPARE(core.m_cable_uuid, own.m_cable_uuid);
 			QCOMPARE(core.m_cable_slot, own.m_cable_slot);
 				//every other field of the edit reaches it

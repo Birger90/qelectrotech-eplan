@@ -174,6 +174,21 @@ class tst_projectreports : public QObject
 		folio->addItem(conductor);
 		const auto again = ProjectReports::read(&project, ProjectReports::report(QStringLiteral("wires")));
 		QVERIFY(column(again, 4).contains(QStringLiteral("=FACTORY+CP1-X5:1")));
+			//No wire has a length or a part number: no column for them
+		QVERIFY(!again.headers.contains(QStringLiteral("Length")));
+		QVERIFY(!again.headers.contains(QStringLiteral("Part number")));
+			//One has: both columns are there, beside the cable
+		ConductorProperties bought = conductor->properties();
+		bought.m_length = QStringLiteral("0.8 m");
+		bought.m_manufacturer_reference = QStringLiteral("4510011");
+		conductor->setProperties(bought);
+		const auto with_length = ProjectReports::read(&project, ProjectReports::report(QStringLiteral("wires")));
+		QVERIFY2(with_length.error.isEmpty(), qPrintable(with_length.error));
+		const int length_at = int(with_length.headers.indexOf(QStringLiteral("Length")));
+		const int article_at = int(with_length.headers.indexOf(QStringLiteral("Part number")));
+		QVERIFY(length_at > 0 && article_at == length_at + 1);
+		QVERIFY(column(with_length, length_at).contains(QStringLiteral("0.8 m")));
+		QVERIFY(column(with_length, article_at).contains(QStringLiteral("4510011")));
 	}
 
 	void limitedToAPlace()

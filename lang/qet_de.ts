@@ -3821,8 +3821,28 @@ Beheben: %2</translation>
         <translation type="unfinished">Länge:</translation>
     </message>
     <message>
-        <source>Length of this hose or pipe, with its unit: 1.5 m, 80 cm or 350 mm. A number without a unit is in metres. The fluid parts list adds the lengths up.</source>
-        <translation type="unfinished">Länge dieses Schlauchs oder Rohrs mit Einheit: 1,5 m, 80 cm oder 350 mm. Eine Zahl ohne Einheit gilt in Metern. Die Fluid-Stückliste addiert die Längen.</translation>
+        <source>Length of this wire, hose or pipe, with its unit: 1.5 m, 80 cm or 350 mm. A number without a unit is in metres. The purchase list adds the lengths up per part number, the fluid parts list per kind and size.</source>
+        <translation>Länge dieses Leiters, Schlauchs oder Rohrs mit Einheit: 1,5 m, 80 cm oder 350 mm. Eine Zahl ohne Einheit gilt in Metern. Die Einkaufsliste addiert die Längen je Artikelnummer, die Fluid-Stückliste je Art und Größe.</translation>
+    </message>
+    <message>
+        <source>Manufacturer</source>
+        <translation>Hersteller</translation>
+    </message>
+    <message>
+        <source>Part number</source>
+        <translation>Artikelnummer</translation>
+    </message>
+    <message>
+        <source>The number this wire is ordered by. The parts list counts the wire under it.</source>
+        <translation>Die Nummer, unter der dieser Leiter bestellt wird. Die Einkaufsliste zählt den Leiter unter ihr.</translation>
+    </message>
+    <message>
+        <source>This wire is a core of a cable: its length and part number are the cable&apos;s.</source>
+        <translation>Dieser Draht ist eine Ader eines Kabels: Länge und Artikelnummer sind die des Kabels.</translation>
+    </message>
+    <message>
+        <source>This wire is core of cable %1: its length and part number are the cable&apos;s.</source>
+        <translation>Dieser Draht ist Ader des Kabels %1: Länge und Artikelnummer sind die des Kabels.</translation>
     </message>
     <message>
         <source>e.g. 1.5 m</source>
@@ -22922,6 +22942,13 @@ Wenn Sie darüber speichern, gehen seine Änderungen verloren.</translation>
 </context>
 <context>
     <name>PurchaseList</name>
+    <message numerus="yes">
+        <source>%n wire(s) without length</source>
+        <translation>
+            <numerusform>%n Leiter ohne Länge</numerusform>
+            <numerusform>%n Leiter ohne Länge</numerusform>
+        </translation>
+    </message>
     <message>
         <source>yes</source>
         <comment>article open</comment>

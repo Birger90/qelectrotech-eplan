@@ -3,6 +3,25 @@
 Neuere Versionen stehen oben. Das Schema erklärt [VERSIONIERUNG.md](VERSIONIERUNG.md). Die Änderungen des
 Original-QElectroTech stehen in `ChangeLog*`.
 
+## 1.73.0 – 01.12.2026 – Länge, Hersteller und Artikelnummer am Leiter
+
+- Übernommen aus gonzaguegenet/qelectrotech-source-mirror, Branch `fils-longueur-reference` (GPL-2+): ein Leiter
+  trägt Hersteller (`manufacturer`) und Artikelnummer (`manufacturer_reference`), im Leitereigenschaften-Dialog
+  neben der Länge, auch in der Mehrfachbearbeitung (nur Geändertes wird übernommen, Abweichendes bleibt leer).
+- Die Länge ist die schon vorhandene des Forks (`length`, bisher nur bei Fluidleitungen sichtbar): jetzt für jeden
+  Leiter. Dateien des Ursprungs-Branchs mit `wire_length` werden gelesen. Hersteller und Artikelnummer gehen wie der
+  Leitertyp an das Potential, die Länge bleibt am einzelnen Leiter.
+- Eine Kabelader übernimmt Länge und Artikelnummer vom Kabel: die Felder sind gesperrt (Hinweiszeichen) und keine
+  Bearbeitung schreibt sie über.
+- Einkaufsliste: Leiter und Schläuche mit Artikelnummer ergeben je Artikel eine Zeile in Metern, die Längen addiert,
+  Drahtnummern als Verweise; Leiter ohne Länge werden in der Bezeichnung gezählt.
+- Leiterliste mit Spalten Länge und Artikelnummer (nur wenn belegt); Sicht `qet_wires` am Ende um
+  `wire_type,length,manufacturer,article` erweitert.
+- Skript-API und MCP (`set_conductor`, `qet_conductors`, beide Kopien): `conductor_type`, `manufacturer`,
+  `manufacturer_reference`; `qet_conductors` gibt `length`, `wire_type`, `manufacturer`, `article` aus.
+- Qt-Tests: `tst_conductorpurchasefields` (aus dem Ursprungs-Branch), erweitert `tst_conductorapplychanges`,
+  `tst_cablelockedfields`, `tst_projectreports`, `tst_cliquery`.
+
 ## 1.72.3 – 01.12.2026 – Elektroplanung-Import: Füllfarben, Querverweise wie im Original
 
 - Füllung von Vierecken, Dreiecken und Ellipsen ist eine Farbe (@40–@42 R, G, B; belegt am Original-PDF: Grau

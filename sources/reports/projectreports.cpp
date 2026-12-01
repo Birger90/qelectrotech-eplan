@@ -168,6 +168,8 @@ namespace ProjectReports
 						 {pin(QStringLiteral("from_structure_id"), QStringLiteral("from_terminal")), Text::tr("From")},
 						 {pin(QStringLiteral("to_structure_id"), QStringLiteral("to_terminal")), Text::tr("To")},
 						 {QStringLiteral("cable"), Text::tr("Cable")},
+						 {QStringLiteral("length"), Text::tr("Length"), true},
+						 {QStringLiteral("article"), Text::tr("Part number"), true},
 						 {QStringLiteral("folio_number"), Text::tr("Sheet")}};
 			list << r;
 		}

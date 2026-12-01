@@ -1771,6 +1771,9 @@ QString conductorPropertyValue(const ConductorProperties &p, const QString &name
 	if (name == QLatin1String("conductor_color"))   return p.m_wire_color;
 	if (name == QLatin1String("conductor_section")) return p.m_wire_section;
 	if (name == QLatin1String("length"))            return p.m_length;
+	if (name == QLatin1String("conductor_type"))    return p.m_conductor_type;
+	if (name == QLatin1String("manufacturer"))      return p.m_manufacturer;
+	if (name == QLatin1String("manufacturer_reference")) return p.m_manufacturer_reference;
 	if (name == QLatin1String("color"))             return p.color.name();
 	if (name == QLatin1String("text_color"))        return p.text_color.name();
 	if (name == QLatin1String("color2"))            return p.m_color_2.name();
@@ -1799,6 +1802,9 @@ bool setConductorPropertyValue(ConductorProperties &p, const QString &name, cons
 	if (name == QLatin1String("conductor_color"))   { p.m_wire_color = value; return true; }
 	if (name == QLatin1String("conductor_section")) { p.m_wire_section = value; return true; }
 	if (name == QLatin1String("length"))            { p.m_length = value.trimmed(); return true; }
+	if (name == QLatin1String("conductor_type"))    { p.m_conductor_type = value.trimmed(); return true; }
+	if (name == QLatin1String("manufacturer"))      { p.m_manufacturer = value.trimmed(); return true; }
+	if (name == QLatin1String("manufacturer_reference")) { p.m_manufacturer_reference = value.trimmed(); return true; }
 	// The two real colours are QColor, not free text: an unparseable name
 	// would otherwise be stored as an invalid colour and drawn as black.
 	if (name == QLatin1String("color") || name == QLatin1String("text_color")
@@ -1872,7 +1878,10 @@ const QStringList &conductorPropertyNames()
 		QStringLiteral("bicolor"), QStringLiteral("style"), QStringLiteral("dash-size"),
 		QStringLiteral("condsize"), QStringLiteral("numsize"), QStringLiteral("displaytext"),
 		QStringLiteral("fluid_line"),
-		QStringLiteral("length")};
+		QStringLiteral("length"),
+			//what the wire is bought as
+		QStringLiteral("conductor_type"), QStringLiteral("manufacturer"),
+		QStringLiteral("manufacturer_reference")};
 	return names;
 }
 

@@ -5548,6 +5548,8 @@ QStringList projectDataBase::publicViews()
 	puts them in front (==A1=plant++S1+location-label), and qet_devices
 	gives them last, as higher_plant and higher_location, without their
 	signs ('' for none).
+	qet_wires ends with what a wire is bought as: wire_type, length (as
+	typed, with its unit), manufacturer and article (its part number).
 	The links are kept once each: coil to contact,
 	going arrow to coming arrow.
 
@@ -5699,8 +5701,15 @@ QStringList projectDataBase::publicViewStatements()
 							 effectiveStructureSql(QStringLiteral("ei2.location"), QStringLiteral("es2.location"), QStringLiteral("di.locmach")),
 							 QStringLiteral("ei2.label"), QStringLiteral("ei2"), QStringLiteral("es2"),
 							 QStringLiteral("c.diagram_uuid"))
-			+ QStringLiteral(" AS to_structure_id "
-			"FROM conductor c "
+			+ QStringLiteral(" AS to_structure_id, ")
+				//What the wire is bought as, added last: its type, its
+				//length as typed (free text with its unit) and the
+				//number it is ordered by; '' or NULL when not set
+			+ property(QStringLiteral("conductor_type"), QStringLiteral("wire_type")) + QStringLiteral(", ")
+			+ property(QStringLiteral("length"), QStringLiteral("length")) + QStringLiteral(", ")
+			+ property(QStringLiteral("manufacturer"), QStringLiteral("manufacturer")) + QStringLiteral(", ")
+			+ property(QStringLiteral("manufacturer_reference"), QStringLiteral("article"))
+			+ QStringLiteral(" FROM conductor c "
 			"LEFT JOIN terminal t1 ON t1.uuid = c.terminal1_uuid AND t1.element_uuid = c.terminal1_element_uuid "
 			"LEFT JOIN terminal t2 ON t2.uuid = c.terminal2_uuid AND t2.element_uuid = c.terminal2_element_uuid "
 			"LEFT JOIN element_info ei1 ON ei1.element_uuid = c.terminal1_element_uuid "

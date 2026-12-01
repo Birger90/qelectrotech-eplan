@@ -507,7 +507,7 @@
               <item row="6" column="4">
                <widget class="QLineEdit" name="m_length_le">
                 <property name="toolTip">
-                 <string>Length of this hose or pipe, with its unit: 1.5 m, 80 cm or 350 mm. A number without a unit is in metres. The fluid parts list adds the lengths up.</string>
+                 <string>Length of this wire, hose or pipe, with its unit: 1.5 m, 80 cm or 350 mm. A number without a unit is in metres. The purchase list adds the lengths up per part number, the fluid parts list per kind and size.</string>
                 </property>
                 <property name="placeholderText">
                  <string>e.g. 1.5 m</string>

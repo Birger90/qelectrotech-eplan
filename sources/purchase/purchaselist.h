@@ -35,6 +35,9 @@ class QETProject;
 	however many elements use it, as BomExport::groupedQuery() groups the
 	parts list; and one line per device that has no article yet, marked
 	"article open", so nothing is left out of the order.
+	A wire or hose with a part number is bought by the metre: one line
+	per article, the lengths typed into its wires added up (unit "m"),
+	its wire numbers as references.
 
 	The commercial data of an article come from three places, the later
 	overriding the earlier:

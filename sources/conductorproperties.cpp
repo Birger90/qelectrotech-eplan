@@ -1067,17 +1067,19 @@ void ConductorProperties::applyChanges(const ConductorProperties &before,
 	take(m_function,             before.m_function,             after.m_function);
 	take(m_potential_type,       before.m_potential_type,       after.m_potential_type);
 	take(m_tension_protocol,     before.m_tension_protocol,     after.m_tension_protocol);
-		//A core of a cable takes its section, colour and type from its
-		//cable: no edit writes over those three, the way a potential and
-		//the conductor dialog leave a core alone
+		//A core of a cable takes its section, colour, type, length and
+		//part number from its cable: no edit writes over those, the way
+		//a potential and the conductor dialog leave a core alone
 		//(@see Conductor::setPropertyToPotential)
 	if (m_cable_uuid.isNull()) {
 		take(m_wire_color,       before.m_wire_color,       after.m_wire_color);
 		take(m_wire_section,     before.m_wire_section,     after.m_wire_section);
 		take(m_conductor_type,   before.m_conductor_type,   after.m_conductor_type);
+		take(m_length,           before.m_length,           after.m_length);
+		take(m_manufacturer,     before.m_manufacturer,     after.m_manufacturer);
+		take(m_manufacturer_reference, before.m_manufacturer_reference, after.m_manufacturer_reference);
 	}
 	take(m_fluid_line,           before.m_fluid_line,           after.m_fluid_line);
-	take(m_length,               before.m_length,               after.m_length);
 	take(m_show_text,            before.m_show_text,            after.m_show_text);
 	take(text_size,              before.text_size,              after.text_size);
 	take(cond_size,              before.cond_size,              after.cond_size);

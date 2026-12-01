@@ -129,6 +129,28 @@ class tst_conductorpurchasefields : public QObject
 					 QStringLiteral("55A0811-18-9"));
 		}
 
+		void anEditOfSeveralWiresAppliesThem()
+		{
+			//The Selection properties panel applies only what the user
+			//changed: each wire keeps its own length when only the part
+			//number is edited, and takes the length when it is
+			const ConductorProperties before;
+			ConductorProperties after = before;
+			after.m_manufacturer = QStringLiteral("TE");
+			after.m_manufacturer_reference = QStringLiteral("55A0811-18-9");
+			ConductorProperties wire = bought(QStringLiteral("0.4 m"),
+											  QString(), QString());
+			wire.applyChanges(before, after);
+			QCOMPARE(wire.m_length, QStringLiteral("0.4 m"));
+			QCOMPARE(wire.m_manufacturer, QStringLiteral("TE"));
+			QCOMPARE(wire.m_manufacturer_reference,
+					 QStringLiteral("55A0811-18-9"));
+
+			after.m_length = QStringLiteral("0.6 m");
+			wire.applyChanges(before, after);
+			QCOMPARE(wire.m_length, QStringLiteral("0.6 m"));
+		}
+
 		void theDefaultWireKeepsThem()
 		{
 			//The properties of new wires, saved in the settings

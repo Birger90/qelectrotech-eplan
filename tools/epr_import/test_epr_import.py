@@ -281,15 +281,14 @@ class Umsetzung(unittest.TestCase):
             self.assertIn(("color", "#ff0000"), props)
             # Spule als Master, Kontakt als Slave; Anschlussnamen in der Bauteildatei
             pfade = {o["path"] for o in ops if o["op"] == "add_element"}
-            arten = {}
+            arten = {}                     # Name -> {(Art, Anschlussnamen)}; die Spule gibt es zweimal
             for pf in pfade:
                 r = ET.parse(Q.S.datei(pf)).getroot()
-                arten[r.find("names/name").text] = (r.get("link_type"),
-                                                     sorted(t.get("name") for t in r.iter("terminal")))
-            self.assertEqual(arten["Relais"][0], "master")
-            self.assertEqual(arten["Relais"][1], ["A1", "A2"])
-            self.assertEqual(arten["Schließer"], ("slave", ["14", "23"]))
-            self.assertEqual(arten["Klemme (Elektroplanung)"][0], "terminal")
+                arten.setdefault(r.find("names/name").text, set()).add(
+                    (r.get("link_type"), tuple(sorted(t.get("name") for t in r.iter("terminal")))))
+            self.assertEqual(arten["Relais"], {("master", ("A1", "A2")), ("simple", ("A1", "A2"))})
+            self.assertEqual(arten["Schließer"], {("slave", ("14", "23"))})
+            self.assertEqual({a for a, _ in arten["Klemme (Elektroplanung)"]}, {"terminal"})
             self.assertTrue(je_blatt[0][1])                            # Blatttext „Hinweis“
 
     def test_gedrehtes_symbol(self):

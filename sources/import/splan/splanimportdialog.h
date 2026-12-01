@@ -40,11 +40,16 @@ class QPushButton;
 	  (Database/WSCAD6.db and the .wsELD schematic pages, WSCAD ELECTRIX /
 	  SUITE 6.x and later) into an editable QElectroTech project with the
 	  same sheets, symbols, wires and cross references
-	  (tools/wscad_import/wscad_nach_qet.py).
+	  (tools/wscad_import/wscad_nach_qet.py);
+	- "File > Import Elektroplanung project": turns a project of the
+	  freeware Elektroplanung (.epr) into an editable QElectroTech project:
+	  every schematic sheet a folio, every symbol a part with its drawing
+	  and terminals, the wires, terminal strips, busbars and linked cross
+	  references (tools/epr_import/epr_nach_qet.py).
 
 	The dialog finds the program and a Python that can run it, starts it as
 	a QProcess, moves the progress bar with its FORTSCHRITT lines and hands
-	back the written .qet, which the editor then opens. Both imports share
+	back the written .qet, which the editor then opens. The imports share
 	this one dialog; Kind picks the texts, the program and the settings.
 */
 class SplanImportDialog : public QDialog
@@ -53,25 +58,25 @@ class SplanImportDialog : public QDialog
 
 	public:
 		/// which import the dialog runs
-		enum class Kind { Splan, Wscad };
+		enum class Kind { Splan, Wscad, Epr };
 
 		explicit SplanImportDialog(QWidget *parent = nullptr, Kind kind = Kind::Splan);
 		~SplanImportDialog() override;
 
-		/// asks for the schematic (sPlan) or the project folder (WSCAD); false
-		/// when the user cancels
+		/// asks for the schematic (sPlan), the project folder (WSCAD) or the
+		/// project file (Elektroplanung); false when the user cancels
 		bool chooseSource();
 		/// takes @p path as the schematic or project to import
 		void setSource(const QString &path);
 		/// the .qet the last import wrote, empty while there is none
 		QString resultPath() const { return m_result; }
 
-		/// splan_nach_qet.py or wscad_nach_qet.py, or empty when it is nowhere
-		/// to be found
+		/// splan_nach_qet.py, wscad_nach_qet.py or epr_nach_qet.py, or empty
+		/// when it is nowhere to be found
 		static QString findScript(const QString &application_dir, Kind kind = Kind::Splan);
-		/// sPlan: <folder of the schematic>/QET/<name>.qet; WSCAD:
-		/// <project folder>/QET/<project>_WSCAD_Import.qet, as the programs
-		/// name them
+		/// sPlan and Elektroplanung: <folder of the file>/QET/<name>.qet;
+		/// WSCAD: <project folder>/QET/<project>_WSCAD_Import.qet, as the
+		/// programs name them
 		static QString defaultTarget(const QString &source, Kind kind = Kind::Splan);
 		/// the command line for the program; @p collection: keep the
 		/// elements the import makes in the company collection

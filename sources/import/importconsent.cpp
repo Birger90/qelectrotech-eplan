@@ -33,6 +33,8 @@ QString ImportConsent::title(Source source)
 			return tr("Warning — Importing an sPlan schematic (.spl8)");
 		case Source::EplanProject:
 			return tr("Warning — Importing an EPLAN project (.zw1, .epdz)");
+		case Source::Epr:
+			return tr("Warning — Importing an Elektroplanung project (.epr)");
 	}
 	return QString();
 }
@@ -56,6 +58,11 @@ QString ImportConsent::text(Source source)
 				  ".epdz) you choose and converts it into a "
 				  "QElectroTech project, "
 				  "with elements built from its symbols.");
+			break;
+		case Source::Epr:
+			what = tr("QElectroTech reads the Elektroplanung project (.epr) "
+				  "you choose and converts it into a QElectroTech "
+				  "project, with elements built from its symbols.");
 			break;
 	}
 	return what + QLatin1Char('\n')

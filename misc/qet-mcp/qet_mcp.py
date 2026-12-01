@@ -1583,6 +1583,65 @@ def tool_fluidsim_import(binary: str, circuit: str, output: str, timeout: int = 
             result["stderr"] = _keep_tail(r.stderr or r.stdout, 4000)
         return result
 
+def _epr_program() -> Path | None:
+    """epr_nach_qet.py: next to an installed QElectroTech (<data>/epr_import, beside this
+    server's mcp folder) or in the source tree (tools/epr_import)."""
+    here = Path(__file__).resolve().parent
+    env = os.environ.get("QET_EPR_IMPORT", "").strip()
+    for c in ([Path(env)] if env else []) + [here.parent / "epr_import" / "epr_nach_qet.py",
+                                            here.parents[1] / "tools" / "epr_import" / "epr_nach_qet.py"]:
+        if c.is_file():
+            return c
+    return None
+
+
+def tool_epr_import(binary: str, project: str, output: str, pdf: bool = False,
+                    collection: bool = False, timeout: int = 1800) -> dict:
+    """Import a project of the freeware Elektroplanung (.epr) as an editable QElectroTech project."""
+    src = Path(project).expanduser()
+    if not src.is_file():
+        raise ValueError(f"no such Elektroplanung project: {src}")
+    if src.suffix.lower() not in (".epr", ".bak"):
+        raise ValueError("project must be an Elektroplanung project (.epr, or its backup .bak)")
+    out = Path(output).expanduser()
+    if out.suffix.lower() != ".qet":
+        raise ValueError("output must end in .qet")
+    if os.environ.get("QET_ENABLE_SCRIPTING") != "1":
+        raise ValueError(
+            "the import writes the project through QElectroTech's scripting, so it "
+            "needs the same consent as editing a project: QET_ENABLE_SCRIPTING=1 in "
+            "the environment this server is started in.")
+    program = _epr_program()
+    if program is None:
+        raise ValueError("the Elektroplanung import program (epr_import/epr_nach_qet.py) is not "
+                         "installed next to this server; set QET_EPR_IMPORT to its path")
+    args = [sys.executable, "-u", str(program), str(src), str(out)]
+    if pdf:
+        args.append("--pdf")
+    if collection:
+        args.append("--collection")
+    env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1", QET_BINARY=str(binary),
+               QET_EXE=str(binary), QET_MCP=str(Path(__file__).resolve()))
+    try:
+        r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           timeout=timeout, env=env)
+    except subprocess.TimeoutExpired:
+        return {"ok": False, "timed_out": True}
+    lines = [l for l in (r.stdout or "").splitlines() if not l.startswith("FORTSCHRITT ")]
+    done = [l[len("fertig: "):].strip() for l in lines if l.startswith("fertig: ")]
+    base = out.with_suffix("")
+    result = {"ok": r.returncode == 0 and bool(done) and out.is_file(), "output": str(out),
+              "report": next((l for l in lines if l.startswith("Blätter ")), ""),
+              "devices_csv": str(base) + "_Geraete.csv", "wires_csv": str(base) + "_Verbindungen.csv",
+              "open_questions": str(base) + "_offene_Fragen.txt"}
+    if pdf:
+        result["pdf"] = str(out.with_suffix(".pdf"))
+    if not result["ok"]:
+        result["exit_code"] = r.returncode
+        result["stderr"] = _keep_tail((r.stderr or "") + "\n".join(lines), 4000)
+    return result
+
+
 
 # --------------------------------------------------------------------------
 # qet_element_build: author a .elmt definition
@@ -6171,6 +6230,31 @@ TOOLS = [
                                                   a.get("timeout", 600)),
     },
     {
+        "name": "qet_epr_import",
+        "description": "Import a project of the German freeware Elektroplanung (.epr) as an editable "
+                       "QElectroTech project: one folio per schematic sheet (name, number, plant, location "
+                       "in the title block), every placed symbol a part with its own drawing, tag and "
+                       "named terminals, the wires on their drawn paths, terminals in their terminal "
+                       "strips, busbars, linked folio reports and coil/contact links. Writes the device "
+                       "and wire lists (CSV) and the open questions next to the project. Needs "
+                       "QET_ENABLE_SCRIPTING=1.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "binary": {"type": "string", "description": "the qelectrotech executable; leave it out to use the one this server is configured with"},
+                "project": {"type": "string", "description": "the Elektroplanung project (.epr or .bak)"},
+                "output": {"type": "string", "description": "the project to write (.qet)"},
+                "overwrite": {"type": "boolean", "default": False},
+                "pdf": {"type": "boolean", "default": False, "description": "also export a PDF next to it"},
+                "collection": {"type": "boolean", "default": False, "description": "keep the elements built from the symbols in the company collection (otherwise they live only in the project)"},
+                "timeout": {"type": "integer", "default": 1800},
+            },
+            "required": ["project", "output"],
+        },
+        "handler": lambda a: tool_epr_import(a["binary"], a["project"], a["output"], a.get("pdf", False),
+                                             a.get("collection", False), a.get("timeout", 1800)),
+    },
+    {
         "name": "qet_product_rules",
         "description": "Product numbers of the configurator (rules files <family>.product.json in the "
                        "template folders, e.g. MS-400-7K5-D: family, segments, each code a value set, rules "
@@ -7351,6 +7435,7 @@ _DATA_PATHS = {
     "qet_generate_from_config": {"read": ("table",), "write": ("output",)},
     "qet_product_rules": {"read": ("rules",)},
     "qet_fluidsim_import": {"read": ("circuit",), "write": ("output",)},
+    "qet_epr_import":     {"read": ("project",), "write": ("output",)},
     "qet_edit":           {"read": ("project",), "write": ("output",)},
     "qet_query":          {"read": ("project",)},
     "qet_continuity":     {"read": ("project",)},
@@ -7378,7 +7463,7 @@ _DATA_PATHS = {
 }
 
 # Tools that launch QElectroTech, and so take "binary" and "elements_dir".
-_LAUNCHES_QET = {"qet_generate_from_config", "qet_product_rules", "qet_simulate", "qet_simulate_reference", "qet_fluidsim_import", "qet_export", "qet_edit", "qet_query", "qet_continuity",
+_LAUNCHES_QET = {"qet_generate_from_config", "qet_product_rules", "qet_simulate", "qet_simulate_reference", "qet_fluidsim_import", "qet_epr_import", "qet_export", "qet_edit", "qet_query", "qet_continuity",
                  "qet_check", "qet_plan_check", "qet_layout_check", "qet_project_new", "qet_script_api",
                  "qet_script_test", "qet_recording_check", "qet_live_layout_check",
                  "qet_dataportal_import", "qet_folio_text_apply"}

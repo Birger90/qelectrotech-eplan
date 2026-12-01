@@ -45,6 +45,7 @@ it the `.qetz` itself, and write one when the output path ends in `.qetz`.
 | `qet_simulate` | simulate a project headlessly: pneumatics, hydraulics, electric control, PLC programs (`sim_program`), GRAFCET; events press buttons or actuate valves; returns events, PLC/GRAFCET variables, errors, optional CSV and pictures |
 | `qet_simulate_reference` | check the simulation core against analytical solutions and OpenModelica reference runs |
 | `qet_fluidsim_import` | import FluidSIM 6 circuits (.circ, or a folder) as a project ready to simulate: flow paths, parameters, electric roles, GRAFCET; returns the push buttons and valves to use as events |
+| `qet_epr_import` | import a project of the freeware Elektroplanung (.epr) as an editable project: sheets, symbols with their own drawing and named terminals, wires on their paths, terminal strips, busbars, linked folio reports, coil/contact links; device and wire lists (CSV) and the open questions beside it |
 | `qet_edit` | **change a project** — place, move, rotate, label, wire, number, cross-reference, add text, shapes and images, restyle a symbol's text fields, delete; then diff the result |
 | `qet_element_build` | **author a `.elmt`** — draw a new symbol, with terminals to wire it by |
 | `qet_project_new` | **start from nothing** — an empty project with a title and folios |
@@ -218,7 +219,7 @@ clicked, and stop working until it is turned on:
 
 | | |
 |---|---|
-| need `QET_ENABLE_SCRIPTING=1` | `qet_query`, `qet_continuity`, `qet_check`, `qet_layout_check`, `qet_project_new`, `qet_edit`, `qet_fluidsim_import`, `qet_script_api`, `qet_script_test`, `qet_script_install`, `qet_script_remove` |
+| need `QET_ENABLE_SCRIPTING=1` | `qet_query`, `qet_continuity`, `qet_check`, `qet_layout_check`, `qet_project_new`, `qet_edit`, `qet_fluidsim_import`, `qet_epr_import`, `qet_script_api`, `qet_script_test`, `qet_script_install`, `qet_script_remove` |
 | unaffected | everything else — they read the `.qet` directly, or, in `qet_export`'s case, use a plain CLI flag |
 
 The variable goes in the environment this server is started in, which for an

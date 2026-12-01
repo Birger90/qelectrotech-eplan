@@ -24,6 +24,11 @@
 >   linked report arrows and master/slave; the parts live in the project, and with the box *keep in the company
 >   collection* they and missing articles go sorted into the company collection
 >   ([format description](tools/wscad_import/FORMATBESCHREIBUNG_WSCAD.md)).
+> - **Elektroplanung project** (`.epr`, the German freeware): File > *Import Elektroplanung project (.epr)* -- one
+>   folio per schematic sheet, every symbol with its own drawing, tag and named terminals, wires on their drawn
+>   paths, terminals in their terminal strips, busbars, linked cross references and coil/contact links; device and
+>   wire lists and the open questions next to the project, also as MCP tool `qet_epr_import`
+>   ([format description](tools/epr_import/FORMATBESCHREIBUNG_EPR.md)).
 > - **Parts**: EPLAN macros and EDZ, manufacturer macro packages (e.g. Beckhoff), DWG, WSCAD article data (`.wspak`),
 >   Asset Administration Shells (`.aasx`) and the EPLAN Data Portal (part import below).
 >

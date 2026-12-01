@@ -2767,6 +2767,23 @@ void QETDiagramEditor::setUpMenu()
 		if (m_element_collection_widget) m_element_collection_widget->reload();
 		openAndAddProject(dialog.resultPath());
 	});
+		//A project of the freeware Elektroplanung (.epr) as an editable
+		//QElectroTech project; same dialog as the sPlan and WSCAD imports
+	QAction *import_epr = menu_fichier->addAction(
+		QET::Icons::DocumentOpen, tr("Import Elektroplanung project (.epr)…"));
+	import_epr->setObjectName(QStringLiteral("import_epr"));
+	import_epr->setStatusTip(tr("Reads an Elektroplanung project (sheets, symbols, wires, terminal strips, "
+				    "cross references) as an editable QElectroTech project"));
+	connect(import_epr, &QAction::triggered, this, [this]() {
+		if (!ImportConsent::confirm(this, ImportConsent::Source::Epr)) return;
+		SplanImportDialog dialog(this, SplanImportDialog::Kind::Epr);
+		QTimer::singleShot(0, &dialog, [&dialog]() { dialog.chooseSource(); });
+		if (dialog.exec() != QDialog::Accepted || dialog.resultPath().isEmpty()) return;
+		// with its box ticked, the import keeps the elements built from the
+		// Elektroplanung symbols in the company collection (Elektroplanung-Import)
+		if (m_element_collection_widget) m_element_collection_widget->reload();
+		openAndAddProject(dialog.resultPath());
+	});
 	menu_fichier -> addSeparator();
 	menu_fichier -> addAction(m_export_to_images);
 	menu_fichier -> addAction(m_export_to_pdf);

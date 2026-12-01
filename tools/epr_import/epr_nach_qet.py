@@ -1,0 +1,1427 @@
+"""Elektroplanung-Projekt (.epr) -> bearbeitbares QElectroTech-Projekt.
+
+    python epr_nach_qet.py <projekt.epr> [ziel.qet] [--pdf] [--collection]
+
+Auch über Datei > Importieren > Elektroplanung (.epr) (QET-Dialog; die FORTSCHRITT-Zeilen speisen den Balken).
+
+Übersetzung (Format: FORMATBESCHREIBUNG_EPR.md, Leser: epr.py):
+- je Schaltplanblatt (BLT Art 3) ein Folio mit Name, Nummer, Anlage (=) und Ort (+) im Schriftfeld; berechnete
+  Blätter (Deckblatt, Inhalt, Querverweise, Klemmenplan, Stückliste …) entstehen in QET aus den Auswertungen und
+  werden nur gemeldet. Rahmen: Strompfade der Anlage als Spalten, Maßstab 4 px je mm (Modul 2,5 mm = 10 px).
+- jedes platzierte Symbol (VSY) wird ein Bauteil mit der Grafik seiner Definition (SYM/GRD/GRS: Linien,
+  Bézierkurven, Vier-/Dreiecke, Ellipsen, Texte) in seiner Variante, mit seinen Optionen und Alternativtexten,
+  gedreht/gespiegelt (VSY @72) und skaliert (VSY @76), und mit den Anschlüssen (Typ 7) samt Namen.
+  Kennzeichen aus dem Titel mit aufgelösten Makros; Kontakte mit Querverweis (OWR) werden Slave ihres
+  Hauptsymbols (Master), Wert (WRT) und Funktionstext (FKT) als Elementinformation, Artikel (BTL) dazu.
+- Leitungen (VBG/VBP) als QET-Leiter auf dem gezeichneten Weg zwischen den Anschlüssen. Ein Abzweig (Ende auf einer
+  anderen Leitung) und ein Anschluss an eine Sammelschiene laufen wie in QET üblich auf der anderen Leitung bis zu
+  deren Anschluss weiter; QET zeichnet den Abzweigpunkt. Leitungsart (LTG) gibt Farbe, Querschnitt und Strichart,
+  die Drahtbeschriftung (BZD) wird Blatttext und, wenn eindeutig, Leiternummer.
+- Klemmen (OBJ Art 0) als QET-Klemmen in ihrer Klemmleiste (KLM, Reihenfolge KFO), Sammelschienen (Art 1) als
+  Schiene mit Anschluss, Verweise (Art 2) als verknüpfte Folio-Verweise (Gegenverweis @48), Zeichnungen (ZCN) als
+  Blattgrafik und -text, Bilder (BLD/JPG) als Blattbild.
+Daneben <ziel>_Geraete.csv, <ziel>_Verbindungen.csv und <ziel>_offene_Fragen.txt (alles, was die Datei nicht
+sicher hergibt). Die Bauteile leben nur im Projekt (planvorlagen/symbole.nur_im_projekt); mit --collection bleiben
+sie in der Firmensammlung (Elektroplanung-Import/).
+"""
+import base64
+import collections
+import csv
+import functools
+import hashlib
+import html
+import math
+import os
+import re
+import shutil
+import struct
+import sys
+import tempfile
+import uuid
+
+HIER = os.path.dirname(os.path.abspath(__file__))
+EPLAN = os.path.join(HIER, "..", "eplan_import")
+sys.path.insert(0, HIER)
+sys.path.insert(0, EPLAN)
+sys.path.insert(0, os.path.join(EPLAN, "eplan_zw1"))
+
+import epr as E                                                # noqa: E402
+from planvorlagen import Plan                                  # noqa: E402
+from planvorlagen import symbole as S                         # noqa: E402
+
+ORDNER = "Elektroplanung-Import"            # erzeugte Bauteile (company://…), mit --collection dauerhaft
+K = 0.4                                     # px je 1/10 mm: 4 px/mm (docs/mm-scale.md, 10-px-Raster = 2,5 mm)
+RAND = 5.0                                  # Diagram::margin: Rahmen beginnt bei Szene (5, 5)
+ZEILENKOPF = 20.0                           # Breite der (ausgeblendeten) Zeilenleiste, zählt im Rahmen mit
+SPALTENKOPF = 20.0                          # Höhe der Spaltenleiste (QET, fest)
+QET_RAND = 4.0                              # Innenrand eines QGraphicsTextItem (Kennzeichen, Blatttexte)
+KREIS = 8                                   # Anschluss-/Klemmenkreis 0,8 mm: Leitungen enden auf ihm
+PIXEL_MM = 25.4 / 96                        # Schriftgrößen der Anlage („Pixel“) -> mm, Annahme 96 dpi
+SCHRIFT_VORGABE = "Times New Roman"         # Anleitung 2.1: ohne Projektschrift Times New Roman
+SCHRIFTFELD = "Elektroplanung_Import"
+TITELBLOECKE = os.environ.get("QET_TITLEBLOCKS_DIR") or (
+    os.path.join(os.environ.get("APPDATA") or os.path.join(os.path.expanduser("~"), "AppData", "Roaming"),
+                 "QElectroTech", "QElectroTech", "titleblocks") if os.name == "nt"
+    else os.path.join(os.path.expanduser("~"), "Library", "Application Support", "QElectroTech", "QElectroTech",
+                      "titleblocks") if sys.platform == "darwin"
+    else os.path.join(os.path.expanduser("~"), ".local", "share", "QElectroTech", "QElectroTech", "titleblocks"))
+STRICH = {0: "normal", 1: "dashed", 2: "dashdotted", 3: "dotted"}       # eingebaute Stifte 0–3 (SIT)
+BLATT_STRICH = {0: "SolidLine", 1: "DashLine", 2: "DashDotLine", 3: "DotLine"}
+
+
+def _fortschritt(prozent, schritt):
+    print(f"FORTSCHRITT {int(prozent)} {schritt}", flush=True)
+
+
+def _f(v):
+    return f"{v:.2f}".rstrip("0").rstrip(".") if abs(v) >= 0.005 else "0"
+
+
+# ---------------------------------------------------------------- Schrift
+
+class Schrift:
+    """Schriftart und Laufweiten (fontTools, wenn die Schriftdatei da ist; sonst 0,5 Geviert je Zeichen) für
+    Ausrichtung und Einpassen in Textrechtecke."""
+
+    DATEIEN = {"times new roman": "times.ttf", "arial": "arial.ttf", "tahoma": "tahoma.ttf",
+               "courier new": "cour.ttf", "verdana": "verdana.ttf", "liberation sans": "LiberationSans-Regular.ttf"}
+
+    def __init__(self, familie):
+        self.familie = familie or SCHRIFT_VORGABE
+        self.weiten, self.ober, self.unter = {}, 0.891, 0.216
+        datei = self._datei()
+        if datei:
+            try:
+                from fontTools.ttLib import TTFont
+                f = TTFont(datei, lazy=True)
+                upm, hm = f["head"].unitsPerEm, f["hmtx"]
+                self.weiten = {cp: hm[g][0] / upm for cp, g in f.getBestCmap().items()}
+                self.ober, self.unter = f["hhea"].ascent / upm, -f["hhea"].descent / upm
+            except Exception:                        # fontTools fehlt oder Datei unlesbar: Näherung
+                self.weiten = {}
+
+    def _datei(self):
+        name = self.DATEIEN.get(self.familie.lower(), self.familie.replace(" ", "") + ".ttf")
+        for ordner in (os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts"),
+                       os.path.join(os.environ.get("LOCALAPPDATA", ""), "Microsoft", "Windows", "Fonts"),
+                       "/usr/share/fonts/truetype/msttcorefonts", "/Library/Fonts"):
+            p = os.path.join(ordner, name)
+            if os.path.isfile(p):
+                return p
+        return None
+
+    def breite(self, text, em):
+        if not self.weiten:
+            return 0.5 * em * len(text)
+        vorgabe = self.weiten.get(ord("n"), 0.5)
+        return sum(self.weiten.get(ord(c), vorgabe) for c in text) * em
+
+    @property
+    def zelle(self):
+        return self.ober + self.unter
+
+    def font(self, em_px):
+        """QFont-Text; QET rechnet 96 dpi: pt = px · 0,75."""
+        pt = max(1.0, em_px * 0.75)
+        return f"{self.familie},{_f(pt)},-1,5,50,0,0,0,0,0,Regular"
+
+
+# ---------------------------------------------------------------- Bauteile (.elmt)
+
+class Zeichner:
+    """Sammelt die Teile eines QET-Bauteils in px relativ zum Einfügepunkt."""
+
+    def __init__(self, schrift):
+        self.schrift, self.teile, self.dyn = schrift, [], []
+        self.xs, self.ys = [0.0], [0.0]
+        self.anschluesse = []
+
+    def _p(self, x, y):
+        self.xs.append(x)
+        self.ys.append(y)
+
+    @staticmethod
+    def stil(strich="normal", gefuellt=False, staerke="thin"):
+        return f"line-style:{strich};line-weight:{staerke};filling:{'black' if gefuellt else 'none'};color:black"
+
+    def linie(self, a, b, strich="normal", staerke="thin"):
+        self._p(*a)
+        self._p(*b)
+        self.teile.append(f'<line x1="{_f(a[0])}" y1="{_f(a[1])}" x2="{_f(b[0])}" y2="{_f(b[1])}" length1="1.5" '
+                          f'length2="1.5" end1="none" end2="none" style="{self.stil(strich, staerke=staerke)}" '
+                          f'antialias="true"/>')
+
+    def polygon(self, pts, geschlossen, gefuellt=False, strich="normal"):
+        for p in pts:
+            self._p(*p)
+        attr = " ".join(f'x{i + 1}="{_f(x)}" y{i + 1}="{_f(y)}"' for i, (x, y) in enumerate(pts))
+        self.teile.append(f'<polygon {attr} closed="{"true" if geschlossen else "false"}" antialias="true" '
+                          f'style="{self.stil(strich, gefuellt and geschlossen)}"/>')
+
+    def ellipse(self, x0, y0, x1, y1, gefuellt=False, strich="normal"):
+        x0, x1 = sorted((x0, x1))
+        y0, y1 = sorted((y0, y1))
+        self._p(x0, y0)
+        self._p(x1, y1)
+        self.teile.append(f'<ellipse x="{_f(x0)}" y="{_f(y0)}" width="{_f(x1 - x0)}" height="{_f(y1 - y0)}" '
+                          f'style="{self.stil(strich, gefuellt)}" antialias="true"/>')
+
+    def text(self, t, x, y, drehung, spalte, em):
+        """Fester Text, (x, y) = Grundlinie links bzw. Mitte/rechts (anchor="alignment")."""
+        ausr = ('', ' Halignment="AlignHCenter" anchor="alignment"', ' Halignment="AlignRight" anchor="alignment"')
+        w = self.schrift.breite(t, em)
+        self._p(x - w * (0, 0.5, 1)[spalte], y - em)
+        self._p(x + w * (1, 0.5, 0)[spalte], y + em * 0.3)
+        self.teile.append(f'<text text="{html.escape(t, quote=True)}" x="{_f(x)}" y="{_f(y)}" '
+                          f'rotation="{_f(drehung % 360)}"{ausr[spalte]} font="{self.schrift.font(em)}" '
+                          f'color="#000000"/>')
+
+    def anschluss(self, name, x, y, richtung, kennung):
+        u = uuid.uuid5(uuid.NAMESPACE_URL, kennung)
+        self._p(x, y)
+        self.anschluesse.append(f'<terminal uuid="{{{u}}}" name="{html.escape(name, quote=True)}" x="{_f(x)}" '
+                                f'y="{_f(y)}" orientation="{richtung}" type="Generic"/>')
+        return "{" + str(u) + "}"
+
+    def info_text(self, info, x, y, spalte, em, kennung):
+        """Elementinformation als Text (dynamic_text); Lage = linke obere Ecke des Textfelds."""
+        u = uuid.uuid5(uuid.NAMESPACE_URL, kennung + "/" + info)
+        halign = ("AlignLeft", "AlignHCenter", "AlignRight")[spalte]
+        self.dyn.append(f'<dynamic_text x="{_f(x)}" y="{_f(y)}" z="3" text_width="-1" Halignment="{halign}" '
+                        f'Valignment="AlignTop" frame="false" rotation="0" keep_visual_rotation="false" '
+                        f'text_from="ElementInfo" uuid="{{{u}}}" font="{self.schrift.font(em)}"><text></text>'
+                        f'<info_name>{info}</info_name></dynamic_text>')
+        return len(self.dyn) - 1
+
+    def xml(self, name, link_type="simple", art=None, beschreibung="Aus Elektroplanung übernommen"):
+        x0 = math.floor(min(self.xs) / 10) * 10 - 10
+        x1 = math.ceil(max(self.xs) / 10) * 10 + 10
+        y0 = math.floor(min(self.ys) / 10) * 10 - 10
+        y1 = math.ceil(max(self.ys) / 10) * 10 + 10
+        u = uuid.uuid5(uuid.NAMESPACE_URL, "epr/" + name + "/" + "".join(self.teile + self.anschluesse))
+        kind = ""
+        if art:
+            kind = "    <kindInformations>" + "".join(
+                f'<kindInformation name="{k}">{html.escape(v)}</kindInformation>' for k, v in art) + \
+                "</kindInformations>\n"
+        n = html.escape(name)
+        return (f'<definition version="0.100.0" type="element" link_type="{link_type}" width="{x1 - x0}" '
+                f'height="{y1 - y0}" hotspot_x="{-x0}" hotspot_y="{-y0}">\n'
+                f'    <uuid uuid="{{{u}}}"/>\n    <names>\n        <name lang="de">{n}</name>\n'
+                f'        <name lang="en">{n}</name>\n    </names>\n{kind}'
+                f'    <informations>{html.escape(beschreibung)}</informations>\n    <description>\n        '
+                + "\n        ".join(self.teile + self.anschluesse + self.dyn) + "\n    </description>\n</definition>\n")
+
+
+class Bauteil:
+    """Ein geschriebenes Bauteil: Pfad, Anschlüsse {Schlüssel: (uuid, x, y, Richtung)}, Index der Infotexte."""
+
+    def __init__(self, pfad, anschluesse, infotexte):
+        self.pfad, self.anschluesse, self.infotexte = pfad, anschluesse, infotexte
+
+
+def _dateiname(t):
+    return re.sub(r"[^A-Za-z0-9ÄÖÜäöüß_+-]+", "_", t).strip("_")[:40] or "Symbol"
+
+
+def _richtung(dx, dy, vorgabe="s"):
+    if dx == 0 and dy == 0:
+        return vorgabe
+    if abs(dx) >= abs(dy):
+        return "e" if dx > 0 else "w"
+    return "s" if dy > 0 else "n"
+
+
+RICHTUNG_SCHRITT = {"n": (0, -1), "e": (1, 0), "s": (0, 1), "w": (-1, 0)}
+
+
+# ---------------------------------------------------------------- Blattlage
+
+class Rahmen:
+    """Blatt (1/10 mm, y nach unten, Ursprung Papierecke oben links) -> QET-Szene. Die Ränder der Anlage gelten fürs
+    Hochformat; im Querformat ist das Blatt 90° im Uhrzeigersinn gedreht (Anleitung 2.1: Rand „Links“ = oben).
+    Der Rahmen links/oben liegt auf dem Beginn der ersten Spalte bzw. der Spaltenleiste von QET."""
+
+    def __init__(self, anlage, blatt):
+        pw, ph = anlage.papier if all(anlage.papier) else (2100, 2970)
+        oben, unten, links, rechts = anlage.raender
+        kurz, lang = sorted((pw, ph))
+        self.hoch = blatt.hoehe > kurz
+        if self.hoch:
+            self.b, self.h = kurz, lang
+            self.l, self.o, self.r, self.u = links, oben, rechts, unten
+        else:
+            self.b, self.h = lang, kurz
+            self.l, self.o, self.r, self.u = unten, links, oben, rechts
+        self.pfade = blatt.pfade if blatt.pfade >= 0 else anlage.pfade
+        self.spalten_breite = (self.b - self.l - self.r) * K / max(1, self.pfade)
+        innen = (self.h - self.o - self.u) * K - SPALTENKOPF
+        self.zeilen = max(1, round(innen / 180))
+        self.zeilen_hoehe = innen / self.zeilen
+
+    def auf_papier(self, p):
+        return 0 <= p[0] <= self.b and 0 <= p[1] <= self.h
+
+    def x(self, x):
+        return round(RAND + ZEILENKOPF + (x - self.l) * K, 2)
+
+    def y(self, y):
+        return round(RAND + (y - self.o) * K, 2)
+
+    def p(self, pt):
+        return self.x(pt[0]), self.y(pt[1])
+
+    def ops(self, folio):
+        o = [{"op": "set_folio_border", "folio": folio, "property": "display-rows", "value": "false"},
+             {"op": "set_folio_border", "folio": folio, "property": "rows", "value": str(self.zeilen)},
+             {"op": "set_folio_border", "folio": folio, "property": "row-height", "value": _f(self.zeilen_hoehe)}]
+        if self.pfade > 0:
+            o += [{"op": "set_folio_border", "folio": folio, "property": "columns", "value": str(self.pfade)},
+                  {"op": "set_folio_border", "folio": folio, "property": "column-width",
+                   "value": _f(self.spalten_breite)},
+                  {"op": "set_folio_border", "folio": folio, "property": "display-columns", "value": "true"}]
+        else:
+            o += [{"op": "set_folio_border", "folio": folio, "property": "columns", "value": "1"},
+                  {"op": "set_folio_border", "folio": folio, "property": "column-width",
+                   "value": _f((self.b - self.l - self.r) * K)},
+                  {"op": "set_folio_border", "folio": folio, "property": "display-columns", "value": "false"}]
+        return o
+
+
+# ---------------------------------------------------------------- Blattgrafik (Szene)
+
+def _shape(typ, pts, strich="SolidLine", geschlossen=False, gefuellt=False, farbe="#000000", breite=1.0):
+    pen = f'<pen style="{strich}" color="{farbe}" widthF="{_f(breite)}"/>'
+    brush = f'<brush style="{"SolidPattern" if gefuellt else "NoBrush"}" color="{farbe}"/>'
+    if typ == "Polygon":
+        punkte = "".join(f'<point x="{_f(x)}" y="{_f(y)}"/>' for x, y in pts)
+        return (f'<shape uuid="{{{uuid.uuid4()}}}" type="Polygon" is_movable="0" closed="{int(geschlossen)}" '
+                f'z="1">{pen}{brush}<points>{punkte}</points></shape>')
+    (x1, y1), (x2, y2) = pts
+    return (f'<shape uuid="{{{uuid.uuid4()}}}" type="{typ}" is_movable="0" closed="0" x1="{_f(x1)}" '
+            f'y1="{_f(y1)}" x2="{_f(x2)}" y2="{_f(y2)}" z="1">{pen}{brush}</shape>')
+
+
+def _input(t, x, y, font, drehung=0.0):
+    inhalt = html.escape(t).replace("\n", "<br/>")
+    return (f'<input uuid="{{{uuid.uuid4()}}}" x="{_f(x)}" y="{_f(y)}" rotation="{_f(drehung % 360)}" '
+            f'font="{font}" text="{html.escape(inhalt, quote=True)}"/>')
+
+
+def _bezier(p, n=12):
+    a, b, c, d = p
+    return [tuple((1 - t) ** 3 * a[i] + 3 * (1 - t) ** 2 * t * b[i] + 3 * (1 - t) * t * t * c[i] + t ** 3 * d[i]
+                  for i in (0, 1)) for t in (k / n for k in range(n + 1))]
+
+
+def _jpeg_groesse(daten):
+    """Breite, Höhe eines JPEG (SOF-Marke); None, wenn keine gefunden."""
+    i = 2
+    while i + 9 < len(daten):
+        if daten[i] != 0xFF:
+            i += 1
+            continue
+        m = daten[i + 1]
+        if m in (0xC0, 0xC1, 0xC2, 0xC3):
+            h, w = struct.unpack(">HH", daten[i + 5:i + 9])
+            return w, h
+        if m in (0xD8, 0x01) or 0xD0 <= m <= 0xD7:
+            i += 2
+            continue
+        i += 2 + struct.unpack(">H", daten[i + 2:i + 4])[0]
+    return None
+
+
+# ---------------------------------------------------------------- Umsetzung
+
+class Umsetzung:
+    def __init__(self, projekt, arbeit):
+        self.p, self.arbeit = projekt, arbeit
+        self.schrift = Schrift(projekt.schrift)
+        self.cache, self.stat, self.fragen = {}, collections.Counter(), []
+        self.geraete, self.verbindungen = [], []
+
+    def frage(self, t):
+        if t not in self.fragen:
+            self.fragen.append(t)
+
+    # --- Bauteildateien ---------------------------------------------------------------------------
+    def _schreiben(self, xml, name):
+        sig = hashlib.sha1(re.sub(r'uuid="\{[^}]*\}"', "", xml).encode("utf-8")).hexdigest()[:10]
+        rel = f"{ORDNER}/{_dateiname(name)}_{sig}.elmt"
+        ziel = os.path.join(S.COMPANY, *rel.split("/"))
+        if not os.path.exists(ziel):
+            os.makedirs(os.path.dirname(ziel), exist_ok=True)
+            with open(ziel, "w", encoding="utf-8") as f:
+                f.write(xml)
+            self.stat["bauteile_neu"] += 1
+        return S.U + rel
+
+    def _em(self, px_anlage):
+        return max(1, px_anlage) * PIXEL_MM * 10 * K           # „Pixel“ der Anlage -> Szenen-px (Geviert)
+
+    def symbol_bauteil(self, anlage, v, d, rolle):
+        schluessel = ("sym", v.symbol_id, v.variante, v.optionen, v.alt_satz, v.lage, round(v.massstab, 4), rolle,
+                      anlage.schrift_titel, anlage.schrift_wert)
+        if schluessel in self.cache:
+            return self.cache[schluessel]
+        m = v.massstab if v.massstab and 0.05 < v.massstab < 50 else 1.0
+
+        def tf(pt):
+            x, y = pt[0] * m, pt[1] * m
+            for _ in range(v.drehung // 90):
+                x, y = -y, x
+            if v.spiegel_y:
+                y = -y
+            if v.spiegel_x:
+                x = -x
+            return x * K, y * K
+
+        z_ = Zeichner(self.schrift)
+        anschluesse = {}
+        gilt = [z for z in d.zeichen if z.gilt(v.variante, v.optionen)]
+        for z in gilt:
+            dx, dy = v.variante * z.versatz[0], v.variante * z.versatz[1]
+            pts = [(x + dx, y + dy) for x, y in z.p]
+            strich = STRICH.get(z.stift, "normal")
+            if z.typ == E.Z_LINIE:
+                z_.linie(tf(pts[0]), tf(pts[1]), strich)
+            elif z.typ == E.Z_BEZIER:
+                z_.polygon([tf(q) for q in _bezier(pts)], False, strich=strich)
+            elif z.typ == E.Z_VIERECK:
+                z_.polygon([tf(q) for q in pts], True, bool(z.gefuellt == 1), strich)
+            elif z.typ == E.Z_DREIECK:
+                z_.polygon([tf(q) for q in pts[:3]], True, bool(z.gefuellt == 1), strich)
+            elif z.typ == E.Z_ELLIPSE:
+                a, b = tf(pts[0]), tf(pts[1])
+                z_.ellipse(a[0], a[1], b[0], b[1], bool(z.gefuellt == 1), strich)
+            elif z.typ == E.Z_TEXT:
+                t = E.text_makros(d.text(z.textnr, v.alt_satz), d, v.optionen, v.parameter)
+                if t.strip() and not re.fullmatch(r"(%[A-Z]|[^%])*%[SCOBRAP].*", t):
+                    mitte = tf(((pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2))
+                    self._text_im_rechteck(z_, t, mitte, abs(pts[1][0] - pts[0][0]) * m * K,
+                                           abs(pts[1][1] - pts[0][1]) * m * K, z, v)
+            elif z.typ == E.Z_ANSCHLUSS:
+                p0, p1 = tf(pts[0]), tf(pts[1])
+                if p0 != p1:
+                    z_.linie(p0, p1)
+                r = _richtung(p0[0] - p1[0], p0[1] - p1[1])
+                lage = p0
+                if z.roh[40] == 1:                     # Anschluss mit Kreis: die Leitung endet auf dem Kreis
+                    rk = KREIS * K
+                    z_.ellipse(p0[0] - rk, p0[1] - rk, p0[0] + rk, p0[1] + rk)
+                    sx, sy = RICHTUNG_SCHRITT[r]
+                    lage = (p0[0] + sx * rk, p0[1] + sy * rk)
+                name = E.text_makros(d.text(z.pin_name, v.alt_satz), d, v.optionen, v.parameter) \
+                    if z.pin_name else ""
+                if z.pin in anschluesse:
+                    continue
+                u = z_.anschluss(name or "", lage[0], lage[1], r, f"epr/{v.symbol_id}/{schluessel}/{z.pin}")
+                anschluesse[z.pin] = (u, lage[0], lage[1], r)
+        # Kennzeichen- und Wertlage aus der Definition (Typ 9/10); die Lage je Symbol setzt der Aufrufer
+        em_t, em_w = self._em(anlage.schrift_titel), self._em(anlage.schrift_wert)
+        t9 = next((z for z in gilt if z.typ == E.Z_TITEL), None)
+        t10 = next((z for z in gilt if z.typ == E.Z_WERT), None)
+        p9 = t9.p[0] if t9 else (0, -40)
+        p10 = t10.p[0] if t10 else (0, -10)
+        il = z_.info_text("label", p9[0] * K - QET_RAND, (p9[1] - 15) * K - QET_RAND, 0, em_t, str(schluessel))
+        iw = z_.info_text("description", p10[0] * K - QET_RAND, (p10[1] - 15) * K - QET_RAND, 0, em_w,
+                          str(schluessel))
+        link, art = "simple", None
+        if rolle == "master":
+            link, art = "master", [("type", "coil")]
+        elif rolle and rolle.startswith("slave"):
+            link, art = "slave", [("type", "simple"), ("state", rolle.split(":")[1]), ("number", "1")]
+        name = d.name + (f" ({d.varianten[v.variante]})" if 0 < v.variante < len(d.varianten) else "")
+        pfad = self._schreiben(z_.xml(name, link, art), name)
+        b = Bauteil(pfad, anschluesse, {"label": il, "description": iw})
+        self.cache[schluessel] = b
+        return b
+
+    def _text_im_rechteck(self, z_, t, mitte, breite, hoehe, z, v):
+        """Text eines Symbols im Rechteck der Definition (Breite × Höhe, Szenen-px) um die gedrehte Mitte: so groß,
+        wie das Rechteck in Höhe (je Zeile) und Breite zulässt (OpenECraft-Regel des Schriftfelds, hier auch für
+        Symboltexte angenommen; die Datei speichert keine Schriftgröße)."""
+        w_def = z.winkel / 10.0
+        r = v.drehung
+        if z.drehen == 2:
+            winkel = w_def - r
+        elif z.drehen == 1:
+            winkel = (w_def - r) % 360
+            if 90 < winkel <= 270:
+                winkel -= 180
+        else:
+            winkel = w_def
+        winkel = round(winkel / 90) * 90 % 360
+        zeilen = t.replace("\r\n", "\n").split("\n")
+        zelle = hoehe / max(1, len(zeilen))
+        em = zelle / self.schrift.zelle
+        breitest = max(self.schrift.breite(zl, 1.0) for zl in zeilen) or 1
+        if breite > 0:
+            em = min(em, breite / breitest)
+        if em <= 0.3:
+            return
+        spalte = min(2, z.ausrichtung)
+        cx, cy = mitte
+        a = math.radians(winkel)
+        ux, uy = math.cos(a), -math.sin(a)            # Leserichtung (Szene, y nach unten)
+        nx, ny = math.sin(a), math.cos(a)             # „nach unten“ im Textsystem
+        versatz = (-breite / 2, 0, breite / 2)[spalte]
+        for k, zl in enumerate(zeilen):
+            if not zl.strip():
+                continue
+            unten = -hoehe / 2 + zelle * k + (zelle - em * self.schrift.zelle) / 2 + em * self.schrift.ober
+            x = cx + ux * versatz + nx * unten
+            y = cy + uy * versatz + ny * unten
+            z_.text(zl, x, y, -winkel, spalte, em)
+
+    def klemme_bauteil(self, em, seiten):
+        """Klemme: Kreis 0,8 mm; je Seite, an der eine Leitung endet, ein Anschluss auf dem Kreis (ohne Leitung:
+        oben und unten)."""
+        seiten = tuple(r for r in RICHTUNG_SCHRITT if r in (seiten or {"n", "s"}))
+        schluessel = ("klemme", round(em, 2), seiten)
+        if schluessel not in self.cache:
+            z_ = Zeichner(self.schrift)
+            rk = KREIS * K
+            z_.ellipse(-rk, -rk, rk, rk)
+            an = {}
+            for r in seiten:
+                sx, sy = RICHTUNG_SCHRITT[r]
+                an[r] = (z_.anschluss("", sx * rk, sy * rk, r, f"epr/klemme/{r}"), sx * rk, sy * rk, r)
+            il = z_.info_text("label", 0, -rk - 2 * em, 0, em, "epr/klemme")
+            xml = z_.xml("Klemme (Elektroplanung)", "terminal", [("type", "generic"), ("function", "generic")])
+            self.cache[schluessel] = Bauteil(self._schreiben(xml, "Klemme"), an, {"label": il})
+        return self.cache[schluessel]
+
+    def verweis_bauteil(self, richtung, gehend):
+        """Verweis: Pfeil in Richtung @56 (1/10 Grad, 0 rechts, 900 oben, 1800 links, 2700 unten) ab dem Anschluss.
+        Die Pfeilform selbst speichert die Datei nicht (das Programm zeichnet sie): einfacher Pfeil 4 mm."""
+        r = round((richtung or 0) / 900) % 4
+        schluessel = ("verweis", r, gehend)
+        if schluessel not in self.cache:
+            z_ = Zeichner(self.schrift)
+            a = math.radians(r * 90)
+            ux, uy = math.cos(a), -math.sin(a)
+            nx, ny = -uy, ux
+            L, B = 30 * K, 10 * K
+            spitze = (ux * L, uy * L)
+            basis = (ux * L * 0.5, uy * L * 0.5)
+            z_.linie((0, 0), basis)
+            z_.polygon([(basis[0] + nx * B, basis[1] + ny * B), spitze, (basis[0] - nx * B, basis[1] - ny * B)],
+                       True, True)
+            rt = {0: "w", 1: "s", 2: "e", 3: "n"}[r]
+            u = z_.anschluss("", 0, 0, rt, f"epr/verweis/{r}/{gehend}")
+            xml = z_.xml(f"Verweis {'gehend' if gehend else 'kommend'} {r * 90}°",
+                         "next_report" if gehend else "previous_report")
+            self.cache[schluessel] = Bauteil(self._schreiben(xml, "Verweis"), {0: (u, 0, 0, rt)}, {})
+        return self.cache[schluessel]
+
+    def schiene_bauteil(self, laenge):
+        schluessel = ("schiene", laenge)
+        if schluessel not in self.cache:
+            z_ = Zeichner(self.schrift)
+            z_.linie((0, 0), (laenge * K, 0), staerke="normal")
+            u = z_.anschluss("", 0, 0, "w", f"epr/schiene/{laenge}")
+            xml = z_.xml("Sammelschiene (Elektroplanung)")
+            self.cache[schluessel] = Bauteil(self._schreiben(xml, "Sammelschiene"), {0: (u, 0, 0, "w")}, {})
+        return self.cache[schluessel]
+
+    def ende_bauteil(self):
+        if ("ende",) not in self.cache:
+            z_ = Zeichner(self.schrift)
+            z_.ellipse(-2, -2, 2, 2, True)
+            an = {r: (z_.anschluss("", 0, 0, r, f"epr/ende/{r}"), 0, 0, r) for r in RICHTUNG_SCHRITT}
+            self.cache[("ende",)] = Bauteil(self._schreiben(z_.xml("Leitungsende (Elektroplanung)"), "Ende"), an, {})
+        return self.cache[("ende",)]
+
+    # --- Texte auf dem Blatt ----------------------------------------------------------------------
+    def blatt_text(self, t, x, y, em, spalte=0, winkel=0):
+        """Text mit Anker (x, y) = obere Kante links/Mitte/rechts (Szene), winkel in Grad gegen den Uhrzeigersinn."""
+        aus = []
+        zeilen = t.replace("\r\n", "\n").split("\n")
+        a = math.radians(winkel)
+        c, s_ = math.cos(-a), math.sin(-a)
+        for k, zl in enumerate(zeilen):
+            if not zl.strip():
+                continue
+            lx = -self.schrift.breite(zl, em) * (0, 0.5, 1)[spalte] - QET_RAND
+            ly = k * em * self.schrift.zelle - QET_RAND
+            aus.append(_input(zl, x + lx * c - ly * s_, y + lx * s_ + ly * c, self.schrift.font(em), -winkel))
+        return aus
+
+    def text_im_rechteck_blatt(self, t, a, b, ausr, winkel, rahmen):
+        """Blatttext (ZCN Typ 6) im Rechteck a–b (1/10 mm) eingepasst."""
+        (x0, y0), (x1, y1) = rahmen.p(a), rahmen.p(b)
+        x0, x1 = sorted((x0, x1))
+        y0, y1 = sorted((y0, y1))
+        winkel = round(winkel / 90) * 90 % 360
+        senkrecht = winkel in (90, 270)
+        lang, quer = ((y1 - y0), (x1 - x0)) if senkrecht else ((x1 - x0), (y1 - y0))
+        zeilen = t.replace("\r\n", "\n").split("\n")
+        zelle = quer / max(1, len(zeilen))
+        em = zelle / self.schrift.zelle
+        breitest = max(self.schrift.breite(zl, 1.0) for zl in zeilen) or 1
+        if lang > 0:
+            em = min(em, lang / breitest)
+        if em <= 0.5:
+            return []
+        spalte = min(2, ausr)
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        ar = math.radians(winkel)
+        ux, uy = math.cos(ar), -math.sin(ar)
+        nx, ny = math.sin(ar), math.cos(ar)
+        versatz = (-lang / 2, 0, lang / 2)[spalte]
+        oben = -(em * self.schrift.zelle * len(zeilen)) / 2
+        return self.blatt_text("\n".join(zeilen), cx + ux * versatz + nx * oben, cy + uy * versatz + ny * oben, em,
+                               spalte, winkel)
+
+    def zeichnung(self, zc, rahmen, shapes, inputs, bilder):
+        z = zc.z
+        if z is None:
+            return
+        pts = [rahmen.p(q) for q in z.p]
+        stift = self.p.stifte.get(z.stift, {})
+        strich = BLATT_STRICH.get(z.stift, BLATT_STRICH.get(stift.get("stil", 0), "SolidLine"))
+        farbe = "#%02x%02x%02x" % ((stift.get("farbe", 0) & 0xFF), (stift.get("farbe", 0) >> 8) & 0xFF,
+                                   (stift.get("farbe", 0) >> 16) & 0xFF)
+        breite = max(1.0, stift.get("breite", 0) * K) if stift else 1.0
+        if z.typ == E.Z_LINIE:
+            shapes.append(_shape("Line", pts[:2], strich, farbe=farbe, breite=breite))
+        elif z.typ == E.Z_BEZIER:
+            shapes.append(_shape("Polygon", [rahmen.p(q) for q in _bezier(z.p)], strich, farbe=farbe, breite=breite))
+        elif z.typ in (E.Z_VIERECK, E.Z_DREIECK):
+            n = 4 if z.typ == E.Z_VIERECK else 3
+            shapes.append(_shape("Polygon", pts[:n], strich, True, z.gefuellt == 1, farbe, breite))
+        elif z.typ == E.Z_ELLIPSE:
+            shapes.append(_shape("Ellipse", [(min(pts[0][0], pts[1][0]), min(pts[0][1], pts[1][1])),
+                                             (max(pts[0][0], pts[1][0]), max(pts[0][1], pts[1][1]))],
+                                 strich, farbe=farbe, breite=breite))
+        elif z.typ == E.Z_TEXT:                          # EP11: Blatttext Typ 6 mit STR
+            if zc.text.strip():
+                inputs += self.text_im_rechteck_blatt(zc.text, z.p[0], z.p[1], z.ausrichtung, z.winkel / 10, rahmen)
+        elif z.typ == E.Z_BLATTTEXT:                     # EP16: Typ 11 mit STL, Größe in pt @16
+            if zc.text.strip():
+                pt = i if (i := E.i32(z.roh, 16)) > 0 else 10
+                em = pt / 72 * 25.4 * 10 * K
+                spalte = min(2, E.u8(z.roh, 24))
+                x = (pts[0][0], (pts[0][0] + pts[1][0]) / 2, pts[1][0])[spalte]
+                inputs += self.blatt_text(zc.text, x, min(pts[0][1], pts[1][1]), em, spalte, E.i32(z.roh, 20))
+        elif z.typ == E.Z_BILD:
+            bild = self.p.bilder.get(E.i32(z.roh, 16))
+            if bild and bild["jpg"]:
+                bx = self.bild_xml(bild["jpg"], pts[0], pts[1])
+                if bx:
+                    bilder.append(bx)
+                    self.stat["bilder"] += 1
+            else:
+                self.frage(f"Bild Nr. {E.i32(z.roh, 16)} einer Zeichnung fehlt im Projekt (BLD).")
+        elif z.typ == E.Z_TABELLE:
+            sp, ze = max(1, E.i32(z.roh, 16)), max(1, E.i32(z.roh, 20))
+            (x0, y0), (x1, y1) = pts[0], pts[1]
+            x0, x1 = sorted((x0, x1))
+            y0, y1 = sorted((y0, y1))
+            for k in range(sp + 1):
+                xx = x0 + (x1 - x0) * k / sp
+                shapes.append(_shape("Line", [(xx, y0), (xx, y1)]))
+            for k in range(ze + 1):
+                yy = y0 + (y1 - y0) * k / ze
+                shapes.append(_shape("Line", [(x0, yy), (x1, yy)]))
+            for n, t in enumerate(zc.zellen[:sp * ze]):
+                if t.strip():
+                    zr, zs = divmod(n, sp)
+                    a = (z.p[0][0] + (z.p[1][0] - z.p[0][0]) * zs / sp, z.p[0][1] + (z.p[1][1] - z.p[0][1]) * zr / ze)
+                    b = (z.p[0][0] + (z.p[1][0] - z.p[0][0]) * (zs + 1) / sp,
+                         z.p[0][1] + (z.p[1][1] - z.p[0][1]) * (zr + 1) / ze)
+                    inputs += self.text_im_rechteck_blatt(t, a, b, 0, 0, rahmen)
+        else:
+            self.stat[f"zeichnung_typ_{z.typ}"] += 1
+            self.frage(f"Zeichenobjekt Typ {z.typ} auf einem Blatt ist nicht entschlüsselt und fehlt.")
+
+    def bild_xml(self, jpg, a, b):
+        g = _jpeg_groesse(jpg)
+        if not g:
+            return None
+        w, h = g
+        links, rechts = sorted((a[0], b[0]))
+        oben, unten = sorted((a[1], b[1]))
+        skala = min((rechts - links) / w, (unten - oben) / h)
+        x = (links + rechts) / 2 - w / 2
+        y = (oben + unten) / 2 - h / 2
+        return (f'<image uuid="{{{uuid.uuid4()}}}" x="{_f(x)}" y="{_f(y)}" z="0" rotation="0" size="{skala:.6f}" '
+                f'is_movable="false">{base64.b64encode(jpg).decode()}</image>')
+
+
+# ---------------------------------------------------------------- Leitungswege
+
+def _sauber(punkte):
+    """Doppelte und auf einer Geraden liegende Zwischenpunkte entfernen."""
+    aus = []
+    for p in punkte:
+        if aus and abs(aus[-1][0] - p[0]) < 1e-6 and abs(aus[-1][1] - p[1]) < 1e-6:
+            continue
+        aus.append(p)
+    k = 1
+    while k < len(aus) - 1:
+        a, b, c = aus[k - 1], aus[k], aus[k + 1]
+        if (abs(a[0] - b[0]) < 1e-6 and abs(b[0] - c[0]) < 1e-6) or (abs(a[1] - b[1]) < 1e-6
+                                                                      and abs(b[1] - c[1]) < 1e-6):
+            aus.pop(k)
+            continue
+        k += 1
+    return aus
+
+
+def _anpassen(weg, anfang, ende):
+    """Weg (Szene) zwischen zwei Anschlüssen: Endpunkte auf die Anschlüsse, die Nachbarecke so mitziehen, dass
+    der erste/letzte Abschnitt waagerecht bzw. senkrecht bleibt (Anschlusskreis 0,8 mm, Rundung)."""
+    w = [list(p) for p in weg]
+    if len(w) < 2:
+        return [anfang, ende]
+    for i, ziel, nb in ((0, anfang, 1), (len(w) - 1, ende, len(w) - 2)):
+        alt = w[i]
+        if len(w) > 2:
+            n = w[nb]
+            if abs(alt[0] - n[0]) < 0.5:          # senkrechter Abschnitt
+                n[0] = ziel[0]
+            elif abs(alt[1] - n[1]) < 0.5:        # waagerechter Abschnitt
+                n[1] = ziel[1]
+        w[i] = list(ziel)
+    return _sauber([tuple(p) for p in w])
+
+
+def _laenge(pts):
+    return sum(math.dist(pts[i], pts[i + 1]) for i in range(len(pts) - 1))
+
+
+def _auf_strecke(p, a, b, tol=1.5):
+    """Liegt p auf der Strecke a–b? -> Parameter 0..1 oder None."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    l2 = dx * dx + dy * dy
+    if l2 == 0:
+        return 0.0 if math.dist(p, a) <= tol else None
+    t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2
+    if t < -1e-6 or t > 1 + 1e-6:
+        return None
+    q = (a[0] + t * dx, a[1] + t * dy)
+    return t if math.dist(p, q) <= tol else None
+
+
+# ---------------------------------------------------------------- Projekt umsetzen
+
+def textzelle(wert):
+    s = "" if wert is None else str(wert)
+    return "'" + s if s[:1] in ("=", "+", "-", "@", "\t", "\r", "\n") else s
+
+
+def schriftfeld_vorlage():
+    """Schriftfeld des Imports: Projekt, Blattname, Anlage (=), Ort (+), Blatt x/y, erstellt von."""
+    os.makedirs(TITELBLOECKE, exist_ok=True)
+    felder = [(0, 0, "%{projecttitle}", "Projekt", 1), (0, 1, "%title", "Blatt", 1),
+              (0, 2, "=%plant", "Anlage", 1), (1, 2, "+%locmach", "Ort", 1),
+              (0, 3, "%folio / %{folio-total}", "Blatt", 1), (1, 3, "%author", "Erstellt von", 1),
+              (1, 0, "Elektroplanung-Import", "", 0), (1, 1, "", "", 0)]
+    xml = [f'<titleblocktemplate name="{SCHRIFTFELD}">',
+           "<information>Schriftfeld der importierten Elektroplanung-Projekte (epr_nach_qet.py)</information>",
+           "<logos/>", '<grid rows="30;30;" cols="t25%;t40%;t17%;r100%;">']
+    for zeile, spalte, wert, beschr, zeigen in felder:
+        xml.append(f'<field row="{zeile}" col="{spalte}" name="f{zeile}{spalte}" '
+                   f'displaylabel="{"true" if zeigen and beschr else "false"}" align="left" valign="center" '
+                   f'fontsize="9" hadjust="true"><value><translation lang="de">{html.escape(wert)}</translation>'
+                   f'<translation lang="en">{html.escape(wert)}</translation></value>'
+                   f'<label><translation lang="de">{html.escape(beschr)}</translation></label></field>')
+    xml += ["</grid>", "</titleblocktemplate>", ""]
+    with open(os.path.join(TITELBLOECKE, SCHRIFTFELD + ".titleblock"), "w", encoding="utf-8") as f:
+        f.write("\n".join(xml))
+    return SCHRIFTFELD
+
+
+def schlie_ser_zustand(name):
+    """QET braucht für einen Kontakt den Zustand; die Datei speichert ihn nicht. Aus dem Symbolnamen: Öffner NC,
+    Wechsler SW, sonst NO (offene Frage)."""
+    n = name.lower()
+    if "ffner" in n or "oeffner" in n:
+        return "NC"
+    if "wechsler" in n:
+        return "SW"
+    return "NO"
+
+
+class Teil:
+    """Ein gesetztes QET-Bauteil (Plan-Teil) mit seinem Bauteil und der Szenenlage."""
+
+    def __init__(self, t, bauteil, x, y):
+        self.t, self.b, self.x, self.y = t, bauteil, x, y
+
+    def an(self, schluessel):
+        u, ax, ay, r = self.b.anschluesse[schluessel]
+        return u, (round(self.x + ax, 2), round(self.y + ay, 2)), r
+
+
+def umsetzen(quelle, ziel_qet, pdf=False, collection=False):
+    _fortschritt(2, "lesen")
+    os.makedirs(os.path.dirname(os.path.abspath(ziel_qet)), exist_ok=True)
+    if collection:
+        return _umsetzen(quelle, ziel_qet, pdf)
+    with S.nur_im_projekt(os.path.dirname(os.path.abspath(ziel_qet))):
+        return _umsetzen(quelle, ziel_qet, pdf)
+
+
+def aufbauen(P, plan, u):
+    """Modell -> Plan-Operationen. Gibt (je_blatt-Grafik, Verknüpfungs-Operationen) zurück; zählt in u.stat."""
+    stat = u.stat
+    je_blatt, spaet = {}, []
+    teil_je_id = {}                                  # (Anlage-Kennung, Objekt-Kennung) -> Teil
+    leisten = {}                                     # (Anlage, Leiste) -> [(Index, folio, Teil)]
+    verweise = {}                                    # (Anlage, OBJ-Kennung) -> (folio, Teil, Objekt, Blatt)
+
+    for a in P.anlagen:
+        kz = E.Kennzeichen(P, a)
+        haupt = {v.haupt[0] for s in a.blaetter for v in s.symbole if v.haupt}
+        schiene = {sm.id: sm for sm in a.sammelschienen}
+        for s in a.blaetter:
+            if not s.schaltplan:
+                stat["blatt_berechnet"] += 1
+                u.frage(f"Blatt {s.nummer_text} „{s.name}“ ist ein {E.BLATTART.get(s.art, s.art)} – in QET aus "
+                        "den Auswertungen (Bestellliste, Klemmenplan, Inhaltsverzeichnis) neu erzeugen.")
+                continue
+            _fortschritt(5 + 70 * len(plan.blaetter) / max(1, sum(len(x.blaetter) for x in P.anlagen)), "blatt")
+            b = plan.blatt(s.name or f"Blatt {s.nummer_text}", a.kuerzel, s.ort, s.nummer_text)
+            b.ops.append({"op": "set_folio", "folio": b.folio, "property": "author", "value": a.von})
+            rahmen = Rahmen(a, s)
+            b.ops += rahmen.ops(b.folio)
+            stat["blaetter"] += 1
+            shapes, inputs, bilder = [], [], []
+            em_t, em_w, em_v = u._em(a.schrift_titel), u._em(a.schrift_wert), u._em(a.schrift_verbindung)
+
+            # Symbole
+            for v in s.symbole:
+                d = P.symbole.get(v.symbol_id)
+                if d is None:
+                    stat["symbol_ohne_definition"] += 1
+                    u.frage(f"Blatt {s.nummer_text}: Symbol „{v.name}“ ohne Definition im Projekt – fehlt.")
+                    continue
+                rolle = None
+                if v.id in haupt:
+                    rolle = "master"
+                elif v.haupt and v.haupt[0]:
+                    rolle = "slave:" + schlie_ser_zustand(d.name)
+                bt = u.symbol_bauteil(a, v, d, rolle)
+                x, y = rahmen.p(v.pos)
+                label = kz.wert.get(v.id, "")
+                infos = {}
+                if v.wert:
+                    infos["description"] = v.wert
+                if v.funktion:
+                    infos["function"] = v.funktion
+                btl = P.bauteile.get(v.bauteil_id) if v.bauteil_id else None
+                if btl:
+                    infos.update({"designation": btl.name, "model": btl.typ, "manufacturer_reference": btl.artikel,
+                                  "machine_manufacturer_reference": btl.intern})
+                    stat["artikel"] += 1
+                elif v.bauteil_id:
+                    u.frage(f"Blatt {s.nummer_text}: Bauteil {label or v.name} verweist auf einen Artikel, den das "
+                            "Projekt nicht enthält.")
+                lx = x + v.titel_lage[0] * K
+                ly = y + v.titel_lage[1] * K
+                w = u.schrift.breite(label, em_t)
+                t = b.setze(bt.pfad, x, y, label=label, infos=infos,
+                            label_xy=(round(lx - QET_RAND - w * (0, 0.5, 1)[min(2, v.titel_ausr)] - x, 2),
+                                      round(ly - QET_RAND - y, 2)))
+                if v.wert:
+                    ww = u.schrift.breite(v.wert, em_w)
+                    wx = x + v.wert_lage[0] * K - QET_RAND - ww * (0, 0.5, 1)[min(2, v.wert_ausr)]
+                    wy = y + v.wert_lage[1] * K - QET_RAND
+                    sym = S.symbol(bt.pfad)
+                    dyn_idx = _dyn_index(sym, "description")
+                    for k_, w_ in (("x", wx - x), ("y", wy - y)):
+                        plan.lagen.append({"op": "set_element_text", "folio": b.folio, "element": t.ref,
+                                           "index": dyn_idx, "property": k_, "value": _f(w_)})
+                teil_je_id[(a.id, v.id)] = Teil(t, bt, x, y)
+                stat["symbole"] += 1
+                stat["anschluesse"] += len(bt.anschluesse)
+                u.geraete.append((label, d.name, v.wert, v.funktion, btl.artikel if btl else "",
+                                  btl.name if btl else "", f"{a.kuerzel}/{s.nummer_text}"))
+
+            # Seiten der Klemmen, an denen Leitungen enden
+            obj_je_id = {o.id: o for o in s.objekte}
+            klemmseiten = collections.defaultdict(set)
+            for c in s.verbindungen:
+                if not c.punkte:
+                    continue
+                for e_, pt_, nb_ in ((c.von, c.punkte[0], c.punkte[1] if len(c.punkte) > 1 else None),
+                                     (c.nach, c.punkte[-1], c.punkte[-2] if len(c.punkte) > 1 else None)):
+                    if e_[0] == E.ENDE_KLEMME and e_[1] in obj_je_id:
+                        klemmseiten[e_[1]].add(_klemmen_seite(obj_je_id[e_[1]], pt_, nb_))
+
+            # Objekte
+            for o in s.objekte:
+                x, y = rahmen.p(o.pos)
+                if o.art == E.OBJ_KLEMME:
+                    bt = u.klemme_bauteil(em_t, klemmseiten.get(o.id))
+                    label = kz.wert.get(o.id, "")
+                    leiste, idx = kz.klemme.get(o.id, (kz.leiste_je_nr.get(o.leiste_nr), o.klemme_nr))
+                    infos = {"terminal_strip": leiste.kennzeichen} if leiste else {}
+                    w = u.schrift.breite(label, em_t) * (0, 0.5, 1)[min(2, o.text_ausr)]
+                    t = b.setze(bt.pfad, x, y, label=label, infos=infos,
+                                label_xy=(round(o.text_lage[0] * K - QET_RAND - w, 2),
+                                          round(o.text_lage[1] * K - QET_RAND, 2)))
+                    teil_je_id[(a.id, o.id)] = Teil(t, bt, x, y)
+                    if leiste:
+                        leisten.setdefault((a.id, leiste.kennzeichen, a.kuerzel), []).append((idx or 0, b.folio, t))
+                    else:
+                        u.frage(f"Blatt {s.nummer_text}: Klemme {label} gehört zu keiner Klemmleiste der Anlage.")
+                    stat["klemmen"] += 1
+                elif o.art == E.OBJ_SCHIENE:
+                    if not rahmen.auf_papier(o.pos):
+                        stat["sammelschiene_ausserhalb"] += 1
+                        u.frage(f"Blatt {s.nummer_text}: Sammelschiene außerhalb des Papiers ({o.pos[0] / 10:g} mm, "
+                                f"{o.pos[1] / 10:g} mm) weggelassen; Abgänge laufen zur sichtbaren Schiene gleichen "
+                                "Namens.")
+                        continue
+                    laenge = max(0, o.laenge)
+                    bt = u.schiene_bauteil(laenge)
+                    t = b.setze(bt.pfad, x, y, label="", label_xy=())
+                    teil_je_id[(a.id, o.id)] = Teil(t, bt, x, y)
+                    sm = schiene.get(o.schiene_id)
+                    name = sm.kuerzel if sm else ""
+                    if name:
+                        inputs += u.blatt_text(name, x + o.text_lage[0] * K, y + o.text_lage[1] * K, em_t,
+                                               min(2, o.text_ausr))
+                    if sm is None:
+                        u.frage(f"Blatt {s.nummer_text}: Sammelschiene ohne Eintrag in der Anlage (SMS).")
+                    stat["sammelschienen"] += 1
+                elif o.art == E.OBJ_VERWEIS:
+                    verweise[(a.id, o.id)] = (b, o, s, x, y, a)
+                elif o.art == E.OBJ_KONTAKTSPIEGEL:
+                    stat["kontaktspiegel"] += 1
+                else:
+                    stat[f"objekt_art_{o.art}"] += 1
+                    u.frage(f"Blatt {s.nummer_text}: Objekt der Art {o.art} ist nicht entschlüsselt und fehlt.")
+
+            # Zeichnungen
+            for zc in s.zeichnungen:
+                u.zeichnung(zc, rahmen, shapes, inputs, bilder)
+                stat["zeichnungen"] += 1
+            je_blatt[b.folio] = [shapes, inputs, bilder, a, s, b, rahmen, kz]
+
+    # Verweise: Paare über den Gegenverweis (@48); gehend ist der auf dem früheren Folio
+    paare, gesehen = [], set()
+    for (aid, oid), (b, o, s, x, y, a) in verweise.items():
+        if (aid, oid) in gesehen:
+            continue
+        g = verweise.get((aid, o.gegen)) if o.gegen else None
+        if g is not None and g[1].gegen == oid:
+            gesehen |= {(aid, oid), (aid, o.gegen)}
+            paare.append(((aid, oid), (aid, o.gegen)))
+    gehend = {}
+    for p_, q_ in paare:
+        fp, fq = verweise[p_][0].folio, verweise[q_][0].folio
+        erst = p_ if (fp, verweise[p_][4]) <= (fq, verweise[q_][4]) else q_
+        gehend[erst], gehend[q_ if erst == p_ else p_] = True, False
+    for key, (b, o, s, x, y, a) in verweise.items():
+        bt = u.verweis_bauteil(o.richtung, gehend.get(key, True))
+        t = b.setze(bt.pfad, x, y, label="", label_xy=())
+        teil_je_id[key] = Teil(t, bt, x, y)
+        if key not in gehend:
+            stat["verweis_ohne_partner"] += 1
+            u.frage(f"Blatt {s.nummer_text}: Verweis bei ({o.pos[0] / 10:g} mm, {o.pos[1] / 10:g} mm) hat keinen "
+                    "Gegenverweis – unverknüpft übernommen.")
+        stat["verweise"] += 1
+
+    # Leitungen je Blatt
+    for folio, eintrag in je_blatt.items():
+        shapes, inputs, bilder, a, s, b, rahmen, kz = eintrag
+        _leitungen(P, u, a, s, b, rahmen, kz, teil_je_id, inputs)
+        _fortschritt(75 + 10 * folio / max(1, len(je_blatt)), "verbindungen")
+
+    # Verweistexte (wie das Programm: Gerät-Anschluss am Gegenverweis) und Verknüpfung
+    angeschlossen = collections.defaultdict(list)
+    for a in P.anlagen:
+        kz = E.Kennzeichen(P, a)
+        for s in a.blaetter:
+            for c in s.verbindungen:
+                for e1, e2 in ((c.von, c.nach), (c.nach, c.von)):
+                    if e1[0] == E.ENDE_VERWEIS and e2[0] == E.ENDE_SYMBOL:
+                        sv = kz.symbol_je_id.get(e2[1])
+                        n = kz.anschlussname(sv[1], e2[2]) if sv else None
+                        angeschlossen[(a.id, e1[1])].append(f"{kz.wert.get(e2[1], '')}-{n}" if n else
+                                                            kz.wert.get(e2[1], ""))
+                    elif e1[0] == E.ENDE_VERWEIS and e2[0] == E.ENDE_KLEMME:
+                        angeschlossen[(a.id, e1[1])].append(kz.wert.get(e2[1], ""))
+    for key, (b, o, s, x, y, a) in verweise.items():
+        g = (key[0], o.gegen)
+        ziel = [t for t in angeschlossen.get(g, []) if t]
+        text = ziel[0] if ziel else ""
+        if not text:
+            u.stat["verweis_ohne_text"] += 1
+        if text:
+            em = u._em(a.schrift_titel)
+            je_blatt[b.folio][1].extend(u.blatt_text(text, x + o.text_lage[0] * K, y + o.text_lage[1] * K, em,
+                                                     min(2, o.text_ausr)))
+    for p_, q_ in paare:
+        tp, tq = teil_je_id[p_], teil_je_id[q_]
+        if not gehend[p_]:
+            tp, tq = tq, tp
+        spaet.append({"op": "link_elements", "folio": tp.t.blatt.folio, "element": tp.t.ref,
+                      "to_folio": tq.t.blatt.folio, "to": tq.t.ref})
+        stat["verweise_verknuepft"] += 1
+
+    # Master/Slave
+    for a in P.anlagen:
+        for s in a.blaetter:
+            for v in s.symbole:
+                if not v.haupt or not v.haupt[0]:
+                    continue
+                ts, tm = teil_je_id.get((a.id, v.id)), teil_je_id.get((a.id, v.haupt[0]))
+                if ts is None or tm is None:
+                    stat["querverweis_ohne_haupt"] += 1
+                    u.frage(f"Blatt {s.nummer_text}: Kontakt „{v.name}“ verweist auf ein Hauptsymbol, das es "
+                            "nicht (mehr) gibt.")
+                    continue
+                spaet.append({"op": "link_elements", "folio": ts.t.blatt.folio, "element": ts.t.ref,
+                              "to_folio": tm.t.blatt.folio, "to": tm.t.ref})
+                stat["kontakte_verknuepft"] += 1
+
+    # Klemmleisten (QET-Klemmleiste je KLM, Klemmen in der Reihenfolge der Leiste)
+    for n, ((aid, name, anl), klemmen) in enumerate(sorted(leisten.items(), key=lambda kv: kv[0][1])):
+        ident = f"leiste{n}"
+        spaet.append({"op": "add_terminal_strip", "installation": anl, "location": "", "name": name, "id": ident})
+        for idx, folio, t in sorted(klemmen, key=lambda k: (k[0], k[1])):
+            spaet.append({"op": "add_to_strip", "strip": "$" + ident, "folio": folio, "element": t.ref})
+        stat["klemmleisten"] += 1
+    return je_blatt, spaet
+
+
+@functools.lru_cache(maxsize=None)
+def _dyn_index_pfad(pfad, info):
+    import xml.etree.ElementTree as ET
+    root = ET.parse(S.datei(pfad)).getroot()
+    dyn = list(root.iter("dynamic_text"))
+    return next((i for i, t in enumerate(dyn) if (t.findtext("info_name") or "") == info), 0)
+
+
+def _dyn_index(sym, info):
+    return _dyn_index_pfad(sym.pfad, info)
+
+
+def _leitungen(P, u, a, s, b, rahmen, kz, teil_je_id, inputs):
+    """Verbindungen eines Blatts als QET-Leiter. Endet eine Leitung auf einer anderen (Art 3) oder auf einer
+    Sammelschiene (Art 2), läuft der QET-Leiter auf deren Weg bis zu einem Anschluss weiter (QET verbindet Leiter
+    nur an Anschlüssen; den Abzweigpunkt zeichnet es selbst)."""
+    stat = u.stat
+    leitung = {c.id: c for c in s.verbindungen}
+    objekt = {o.id: o for o in s.objekte}
+    paare = set()
+    anzahl, netz, eigenschaften = collections.Counter(), _Vereinigung(), []
+
+    def anker(art, oid, pin, punkt, nachbar, c, besucht):
+        """-> (Teil, Anschlussschlüssel, Zusatzweg in 1/10 mm vom Endpunkt weg) oder None."""
+        if art == E.ENDE_SYMBOL:
+            t = teil_je_id.get((a.id, oid))
+            if t is None or pin not in t.b.anschluesse:
+                return None
+            return t, pin, []
+        if art == E.ENDE_KLEMME:
+            t = teil_je_id.get((a.id, oid))
+            if t is None:
+                return None
+            o = objekt.get(oid)
+            r = _klemmen_seite(o, punkt, nachbar) if o else "s"
+            if r not in t.b.anschluesse:
+                r = next(iter(t.b.anschluesse))
+                stat["klemme_seite_ersetzt"] += 1
+            return t, r, []
+        if art == E.ENDE_VERWEIS:
+            t = teil_je_id.get((a.id, oid))
+            return (t, 0, []) if t is not None else None
+        if art == E.ENDE_SCHIENE:
+            o = objekt.get(oid)
+            t = teil_je_id.get((a.id, oid))
+            if t is None or o is None or not _auf_schiene(punkt, o):
+                # Kennung einer gelöschten/verschobenen Schiene: die sichtbare Schiene, auf der der Punkt liegt,
+                # sonst die gleichen Namens, die über/unter dem Punkt durchläuft
+                kand = [x for x in s.objekte if x.art == E.OBJ_SCHIENE and (a.id, x.id) in teil_je_id
+                        and x.pos[0] - 2 <= punkt[0] <= x.pos[0] + x.laenge + 2]
+                auf = [x for x in kand if _auf_schiene(punkt, x)]
+                gleich = [x for x in kand if o is not None and x.schiene_id == o.schiene_id]
+                if t is not None and o is not None and not auf:
+                    pass                                   # Ende kurz vor der Schiene: senkrecht verlängern
+                elif auf or gleich:
+                    o = (auf or sorted(gleich, key=lambda x: abs(x.pos[1] - punkt[1])))[0]
+                    t = teil_je_id[(a.id, o.id)]
+                    stat["schiene_ueber_namen"] += 1
+                else:
+                    return None
+            yb = o.pos[1]
+            zusatz = [] if punkt[1] == yb else [(punkt[0], yb)]
+            return t, 0, zusatz + [o.pos]
+        if art == E.ENDE_LEITUNG:
+            return abzweig(oid, punkt, c, besucht)
+        return None
+
+    def abzweig(oid, punkt, c, besucht):
+        ziel = leitung.get(oid)
+        kandidaten = [ziel] if ziel is not None else []
+        if not kandidaten or _auf_weg(punkt, ziel.punkte) is None:
+            kandidaten = [w for w in s.verbindungen if w is not c and _auf_weg(punkt, w.punkte)] or kandidaten
+        for w in kandidaten:
+            if w.id in besucht:
+                continue
+            seg = _auf_weg(punkt, w.punkte)
+            if seg is None:
+                continue
+            i = seg
+            zum_anfang = [punkt] + list(reversed(w.punkte[:i + 1]))
+            zum_ende = [punkt] + list(w.punkte[i + 1:])
+            wahl = []
+            for weg, ende, nb in ((zum_anfang, w.von, w.punkte[1] if len(w.punkte) > 1 else None),
+                                  (zum_ende, w.nach, w.punkte[-2] if len(w.punkte) > 1 else None)):
+                r = anker(ende[0], ende[1], ende[2], weg[-1], nb, w, besucht | {w.id, c.id})
+                if r is not None:
+                    wahl.append((_laenge(weg + r[2]), r[0], r[1], weg[1:] + r[2]))
+            if wahl:
+                wahl.sort(key=lambda k: k[0])
+                return wahl[0][1], wahl[0][2], wahl[0][3]
+        return None
+
+    for c in s.verbindungen:
+        if not c.punkte:
+            stat["leitung_ohne_punkte"] += 1
+            continue
+        p0, pn = c.punkte[0], c.punkte[-1]
+        nb0 = c.punkte[1] if len(c.punkte) > 1 else None
+        nbn = c.punkte[-2] if len(c.punkte) > 1 else None
+        r1 = anker(c.von[0], c.von[1], c.von[2], p0, nb0, c, {c.id})
+        r2 = anker(c.nach[0], c.nach[1], c.nach[2], pn, nbn, c, {c.id})
+        if r1 is None or r2 is None:
+            for r_, e_, p_ in ((r1, c.von, p0), (r2, c.nach, pn)):
+                if r_ is None:
+                    stat["ende_offen"] += 1
+                    u.frage(f"Blatt {s.nummer_text}: Leitungsende bei ({p_[0] / 10:g} mm, {p_[1] / 10:g} mm) "
+                            f"(Art {e_[0]}) findet keinen Anschluss – als offenes Ende gezeichnet.")
+            bt = u.ende_bauteil()
+            if r1 is None:
+                x, y = rahmen.p(p0)
+                t = b.setze(bt.pfad, x, y, label="", label_xy=())
+                r1 = (Teil(t, bt, x, y), _richtung(*((nb0[0] - p0[0], nb0[1] - p0[1]) if nb0 else (0, 1))), [])
+            if r2 is None:
+                x, y = rahmen.p(pn)
+                t = b.setze(bt.pfad, x, y, label="", label_xy=())
+                r2 = (Teil(t, bt, x, y), _richtung(*((nbn[0] - pn[0], nbn[1] - pn[1]) if nbn else (0, -1))), [])
+        (t1, k1, z1), (t2, k2, z2) = r1, r2
+        u1, a1, _ = t1.an(k1)
+        u2, a2, _ = t2.an(k2)
+        weg = list(reversed(z1)) + list(c.punkte) + list(z2)
+        if (t1 is t2 and k1 == k2) or (len(weg) <= 2 and a1 == a2):
+            stat["leitung_in_sich"] += 1
+            continue
+        paar = frozenset(((t1.t.ref, u1), (t2.t.ref, u2)))
+        if paar in paare:
+            stat["leitung_doppelt"] += 1
+            continue
+        paare.add(paar)
+        anzahl[(t1.t.ref, u1)] += 1
+        anzahl[(t2.t.ref, u2)] += 1
+        netz.vereine((t1.t.ref, u1), (t2.t.ref, u2))
+        szene = _anpassen([rahmen.p(q) for q in weg], a1, a2)
+        b.ops.append({"op": "add_conductor", "folio": b.folio, "from": t1.t.ref, "from_terminal": u1,
+                      "to": t2.t.ref, "to_terminal": u2})
+        ecken = szene[1:-1]
+        if ecken:
+            b.ops.append({"op": "set_conductor_path", "folio": b.folio, "from": t1.t.ref, "from_terminal": u1,
+                          "to": t2.t.ref, "to_terminal": u2,
+                          "corners": ";".join(f"{_f(x)},{_f(y)}" for x, y in ecken)})
+        gerade = all(abs(szene[i][0] - szene[i + 1][0]) < 0.01 or abs(szene[i][1] - szene[i + 1][1]) < 0.01
+                     for i in range(len(szene) - 1))
+        stat["leitungen"] += 1
+        stat["leitungen_gerade" if gerade else "leitungen_schraeg"] += 1
+        la = P.leitungsarten.get(c.leitungsart)
+        if la:
+            farbe = la["farbe"]
+            props = []
+            if farbe:
+                props.append(("color", "#%02x%02x%02x" % (farbe & 0xFF, (farbe >> 8) & 0xFF, (farbe >> 16) & 0xFF)))
+            if la["querschnitt"]:
+                props.append(("conductor_section", _f(la["querschnitt"] / 100)))
+            if la["stil"] in (1, 2, 3):
+                props.append(("style", {1: "dashed", 2: "dashdotted", 3: "dashed"}[la["stil"]]))
+            if props:
+                eigenschaften.append(((t1.t.ref, u1), props))
+        elif c.leitungsart not in (0,):
+            u.frage(f"Leitungsart Nr. {c.leitungsart} fehlt in der Projektliste (LTG).")
+        for bz in c.beschriftung:
+            if bz["text"].strip():
+                x, y = rahmen.p(bz["pos"])
+                inputs += u.blatt_text(bz["text"], x, y, u._em(a.schrift_verbindung), 0, 90 if bz["senkrecht"] else 0)
+                stat["drahtbeschriftung"] += 1
+        u.verbindungen.append((kz.ende(*c.von), kz.ende(*c.nach),
+                               la["name"] if la else "", _f(la["querschnitt"] / 100) if la else "",
+                               "; ".join(bz["text"] for bz in c.beschriftung), f"{a.kuerzel}/{s.nummer_text}"))
+    _eigenschaften_setzen(b, u, anzahl, netz, eigenschaften)
+
+
+class _Vereinigung:
+    def __init__(self):
+        self.p = {}
+
+    def finde(self, a):
+        self.p.setdefault(a, a)
+        while self.p[a] != a:
+            self.p[a] = self.p[self.p[a]]
+            a = self.p[a]
+        return a
+
+    def vereine(self, a, b):
+        a, b = self.finde(a), self.finde(b)
+        if a != b:
+            self.p[b] = a
+
+
+def _eigenschaften_setzen(b, u, anzahl, netz, eigenschaften):
+    """Farbe, Querschnitt, Strichart gelten in QET für das ganze Potential und werden über einen Anschluss mit genau
+    einem Leiter gesetzt (setConductorProperty lehnt mehrdeutige ab): je Netz des Blatts einmal."""
+    einzeln = collections.defaultdict(list)
+    for e, n in anzahl.items():
+        if n == 1:
+            einzeln[netz.finde(e)].append(e)
+    erledigt = set()
+    for e, props in eigenschaften:
+        g = netz.finde(e)
+        if not einzeln[g]:
+            u.stat["eigenschaft_ohne_anschluss"] += 1
+            continue
+        ref, uu = einzeln[g][0]
+        for k_, w_ in props:
+            if (g, k_) in erledigt:
+                continue
+            erledigt.add((g, k_))
+            b.ops.append({"op": "set_conductor", "folio": b.folio, "element": ref, "terminal": uu,
+                          "property": k_, "value": w_})
+
+
+def _klemmen_seite(o, punkt, nachbar):
+    """Seite (n/e/s/w), auf der eine Leitung die Klemme erreicht: Endpunkt auf dem Kreis, sonst der Nachbarpunkt."""
+    dx, dy = punkt[0] - o.pos[0], punkt[1] - o.pos[1]
+    if dx == 0 and dy == 0 and nachbar is not None:
+        dx, dy = nachbar[0] - o.pos[0], nachbar[1] - o.pos[1]
+    return _richtung(dx, dy)
+
+
+def _auf_schiene(p, o):
+    return abs(p[1] - o.pos[1]) <= 1.5 and o.pos[0] - 2 <= p[0] <= o.pos[0] + o.laenge + 2
+
+
+def _auf_weg(p, punkte):
+    """Index des Abschnitts von punkte, auf dem p liegt, oder None."""
+    for i in range(len(punkte) - 1):
+        if _auf_strecke(p, punkte[i], punkte[i + 1]) is not None:
+            return i
+    if len(punkte) == 1 and math.dist(p, punkte[0]) <= 1.5:
+        return 0
+    return None
+
+
+# ---------------------------------------------------------------- Erzeugen
+
+def _ersetzen(op, werte):
+    neu = {}
+    for k, v in op.items():
+        if isinstance(v, str) and v.startswith("$") and v[1:] in werte:
+            v = werte[v[1:]]
+        neu[k] = v
+    return neu
+
+
+def _refs(op):
+    return {v[1:] for k, v in op.items() if isinstance(v, str) and v.startswith("$") and k != "id"}
+
+
+def ausfuehren(q, binary, leer, ops, ziel, versuche=40):
+    """Operationen ausführen; eine abgelehnte Operation hält den Rest nicht auf: der Lauf geht mit dem gespeicherten
+    Zwischenstand und den Ergebnissen der bisherigen Operationen ($-Namen) weiter."""
+    werte, fehl, quelle, rest = {}, [], leer, list(ops)
+    tmp = ziel + ".zwischen.qet"
+    while rest and versuche > 0:
+        versuche -= 1
+        bekannt = set(werte)
+        definiert = set()
+        gefiltert = []
+        for op in rest:
+            if _refs(op) - bekannt - definiert:
+                fehl.append((op, "Bezug auf ein nicht angelegtes Objekt"))
+                continue
+            if op.get("id"):
+                definiert.add(op["id"])
+            gefiltert.append(op)
+        if not gefiltert:
+            break
+        try:
+            r = q.tool_edit(binary, quelle, gefiltert, ziel, timeout=3000)
+        except Exception as e:                      # Skript nicht erzeugbar (z. B. Wert ungültig)
+            fehl.append(({}, f"Bearbeitung abgebrochen: {e}"))
+            break
+        recs = r.get("operations", [])
+        for rec in recs:
+            i = rec.get("index")
+            if rec.get("succeeded") and i is not None and gefiltert[i].get("id"):
+                werte[gefiltert[i]["id"]] = rec.get("result")
+        schlecht = [rec for rec in recs if not rec.get("succeeded")]
+        if not schlecht:
+            if len(recs) < len(gefiltert) and not r.get("ok", True):
+                fehl.append((gefiltert[len(recs)] if len(recs) < len(gefiltert) else {}, r.get("hint") or "Abbruch"))
+            break
+        k = schlecht[0]["index"]
+        fehl.append((gefiltert[k], schlecht[0].get("note") or "abgelehnt"))
+        rest = [_ersetzen(o, werte) for o in gefiltert[k + 1:]]
+        shutil.copyfile(ziel, tmp)
+        quelle = tmp
+    if os.path.exists(tmp):
+        os.remove(tmp)
+    return fehl
+
+
+def _umsetzen(quelle, ziel_qet, pdf):
+    os.environ.setdefault("QET_SCRIPT_TIMEOUT_MS", "900000")
+    os.environ.setdefault("QET_COMPANY_ELEMENTS_DIR", S.COMPANY)
+    P = E.laden(quelle)
+    ordner = os.path.dirname(os.path.abspath(ziel_qet))
+    arbeit = tempfile.mkdtemp(prefix="_epr_import_", dir=ordner)
+    try:
+        return _umsetzen_in(P, quelle, ziel_qet, pdf, ordner, arbeit)
+    finally:
+        shutil.rmtree(arbeit, ignore_errors=True)
+
+
+def _umsetzen_in(P, quelle, ziel_qet, pdf, ordner, arbeit):
+    u = Umsetzung(P, arbeit)
+    if P.pruefsummenfehler:
+        u.frage(f"{len(P.pruefsummenfehler)} Blöcke mit falscher Prüfsumme (trotzdem gelesen): "
+                + ", ".join(P.pruefsummenfehler[:5]))
+    titel = P.name or os.path.splitext(os.path.basename(quelle))[0]
+    plan = Plan(titel, ordner, schriftfeld_vorlage(), autor=(P.anlagen[0].von if P.anlagen else "") or "")
+    je_blatt, spaet = aufbauen(P, plan, u)
+    if not plan.blaetter:
+        raise SystemExit("keine Schaltplanblätter im Projekt")
+    _fortschritt(86, "schreiben")
+    q, BIN = qet_werkzeuge()
+    ops = [{"op": "embed_title_block_template", "name": plan.schriftfeld}]
+    for b in plan.blaetter:
+        ops += b.ops
+    ops += spaet + plan.lagen
+    leer = os.path.join(arbeit, "_leer.qet")
+    q.tool_project_new(BIN, leer, title=titel, folios=min(200, len(plan.blaetter)), author=plan.autor,
+                       overwrite=True)
+    if len(plan.blaetter) > 200:
+        ops = ops[:1] + [{"op": "add_folio"}] * (len(plan.blaetter) - 200) + ops[1:]
+    fehl = ausfuehren(q, BIN, leer, ops, ziel_qet)
+    with open(ziel_qet, encoding="utf-8") as f:
+        s = f.read()
+    s = re.sub(r'(master_label|slave_label)="[^"]*"', lambda m: m.group(1) + '="/%F/%c"', s)
+    s = re.sub(r'<report label="[^"]*"', '<report label="/%F/%c"', s)
+    with open(ziel_qet, "w", encoding="utf-8") as f:
+        f.write(s)
+    import eplan_grafik as G
+    G.in_projekt_einfuegen(ziel_qet, {f: (e[0], e[1], e[2]) for f, e in je_blatt.items()})
+    _fortschritt(94, "listen")
+    for op, grund in fehl:
+        was = ", ".join(f"{k}={v}" for k, v in op.items() if k in ("op", "property", "value", "label", "name"))
+        u.frage(f"QElectroTech hat eine Operation abgelehnt ({was}): {grund}")
+    listen(u, ziel_qet)
+    bericht(u, ziel_qet, fehl)
+    if pdf:
+        _fortschritt(97, "pdf")
+        print("pdf:", q.tool_export(BIN, ziel_qet, "pdf", os.path.splitext(ziel_qet)[0] + ".pdf").get("ok"))
+    return ziel_qet
+
+
+def qet_werkzeuge():
+    """qet_mcp (Bearbeiten, Export) und das QElectroTech-Programm. qet_mcp.py: QET_MCP, neben einer installierten
+    QElectroTech (<daten>/mcp) oder im Quellbaum (misc/qet-mcp); Programm: QET_BINARY bzw. QET_EXE (setzt der
+    Importdialog). Fehlt beides, wie die übrigen Fork-Importer über qet_direkt."""
+    import importlib.util
+    os.environ["QET_ENABLE_SCRIPTING"] = "1"
+    kandidaten = [os.environ.get("QET_MCP", ""), os.path.join(HIER, "..", "mcp", "qet_mcp.py"),
+                  os.path.join(HIER, "..", "..", "misc", "qet-mcp", "qet_mcp.py")]
+    pfad = next((k for k in kandidaten if k and os.path.isfile(k)), None)
+    binary = os.environ.get("QET_BINARY") or os.environ.get("QET_EXE")
+    if pfad and binary:
+        spec = importlib.util.spec_from_file_location("qet_mcp", pfad)
+        q = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(q)
+        return q, binary
+    from qet_direkt import q, BIN
+    return q, BIN
+
+
+def listen(u, ziel_qet):
+    basis = os.path.splitext(ziel_qet)[0]
+    with open(basis + "_Geraete.csv", "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f, delimiter=";")
+        w.writerow(["Kennzeichen", "Symbol", "Wert", "Funktion", "Artikelnummer", "Artikel", "Blatt"])
+        for z in sorted(u.geraete, key=lambda z: (z[0] or "", z[6])):
+            w.writerow([textzelle(x) for x in z])
+    with open(basis + "_Verbindungen.csv", "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f, delimiter=";")
+        w.writerow(["Quelle", "Ziel", "Leitungsart", "Querschnitt mm²", "Beschriftung", "Blatt"])
+        for z in u.verbindungen:
+            w.writerow([textzelle(x) for x in z])
+
+
+def bericht(u, ziel_qet, fehl):
+    st = u.stat
+    zeile = (f"Blätter {st['blaetter']}, Symbole {st['symbole']} (Anschlüsse {st['anschluesse']}, Bauteile neu "
+             f"{st['bauteile_neu']}), Leitungen {st['leitungen']} (gerade {st['leitungen_gerade']}, mit Knick/schräg "
+             f"{st['leitungen_schraeg']}, offene Enden {st['ende_offen']}, doppelt {st['leitung_doppelt']}), "
+             f"Klemmen {st['klemmen']} in {st['klemmleisten']} Leisten, Sammelschienen {st['sammelschienen']}, "
+             f"Verweise {st['verweise']} (verknüpft {st['verweise_verknuepft']} Paare, ohne Partner "
+             f"{st['verweis_ohne_partner']}), Kontakte verknüpft {st['kontakte_verknuepft']}, Zeichnungen "
+             f"{st['zeichnungen']}, Artikel {st['artikel']}, abgelehnte Operationen {len(fehl)}")
+    print(zeile)
+    pfad = os.path.splitext(ziel_qet)[0] + "_offene_Fragen.txt"
+    with open(pfad, "w", encoding="utf-8") as f:
+        f.write("Offene Fragen zum Elektroplanung-Import\n" + "=" * 40 + "\n\n" + zeile + "\n\n")
+        f.write("Was die Projektdatei nicht sicher hergibt (Annahmen des Imports):\n")
+        for t in ALLGEMEINE_FRAGEN:
+            f.write(f"- {t}\n")
+        if u.fragen:
+            f.write("\nIn diesem Projekt:\n")
+            for t in u.fragen:
+                f.write(f"- {t}\n")
+    return zeile
+
+
+ALLGEMEINE_FRAGEN = [
+    "Schriftgrößen der Anlage stehen in „Pixel“ (Anleitung 2.1); umgerechnet mit 96 dpi (10 Pixel = 2,65 mm).",
+    "Kennzeichen- und Wertlage am Symbol (VSY @40/@56) gelten als obere Textkante (alle Dateien: Lage = Vorgabe der "
+    "Definition − 1,5 mm); die Textrichtung am Symbol (VSY @51/@63 „aufrecht“) wird nicht ausgewertet.",
+    "Symbol- und Blatttexte (Typ 6) werden so groß gesetzt, wie ihr Rechteck in Höhe und Breite zulässt (Regel des "
+    "Schriftfelds aus der OpenECraft-Beschreibung); Schriftart = Projektschrift, sonst Times New Roman.",
+    "Kontaktzustand (Schließer/Öffner/Wechsler) speichert die Datei nicht; für QET aus dem Symbolnamen abgeleitet.",
+    "Die Pfeilform der Verweise und Rahmen/Schriftfeld (FUS) zeichnet das Programm selbst; im Import einfacher Pfeil "
+    "und QET-Schriftfeld mit Projekt, Blatt, Anlage, Ort.",
+    "Sammelschienen gleichen Namens auf verschiedenen Blättern sind in QET nicht verbunden (das Programm verbindet sie "
+    "über den Namen); Abgänge laufen auf der Schiene bis zu deren Anfang.",
+    "Mehrteilige Blöcke (Bilder > 64 KB) sind nach der OpenECraft-Beschreibung gelesen, an keiner echten Datei geprüft.",
+]
+
+
+def standard_ziel(quelle):
+    name = re.sub(r"[^A-Za-z0-9ÄÖÜäöüß_.+-]+", "_", os.path.splitext(os.path.basename(quelle))[0])
+    return os.path.join(os.path.dirname(os.path.abspath(quelle)), "QET", name + ".qet")
+
+
+def haupt(argv):
+    args = [a for a in argv if not a.startswith("--")]
+    if not args:
+        print(__doc__)
+        return None
+    quelle = args[0]
+    ziel = args[1] if len(args) > 1 else standard_ziel(quelle)
+    erg = umsetzen(quelle, ziel, pdf="--pdf" in argv, collection="--collection" in argv)
+    _fortschritt(100, "fertig")
+    print("fertig:", erg)
+    return erg
+
+
+if __name__ == "__main__":
+    haupt(sys.argv[1:])

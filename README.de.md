@@ -29,6 +29,11 @@ Alle Importe auf einen Blick; Einzelheiten stehen in den Abschnitten darunter.
   behalten* kommen sie und fehlende Artikel sortiert in die Firmensammlung
   ([EPLAN-Projekte](#eplan-projekte-und-eingebauter-assistent),
   [Formatbeschreibung](tools/wscad_import/FORMATBESCHREIBUNG_WSCAD.md)).
+- **Elektroplanung-Projekt** (`.epr`, die deutsche Freeware): Datei > *Elektroplanung-Projekt importieren (.epr)* –
+  je Schaltplanblatt ein Folio, jedes Symbol mit eigener Grafik, Kennzeichen und benannten Anschlüssen, Leitungen
+  auf ihrem gezeichneten Weg, Klemmen in ihren Klemmleisten, Sammelschienen, verknüpfte Verweise und
+  Spule/Kontakt-Verknüpfungen; Geräte- und Verbindungsliste und die offenen Fragen neben dem Projekt, auch als
+  MCP-Werkzeug `qet_epr_import` ([Formatbeschreibung](tools/epr_import/FORMATBESCHREIBUNG_EPR.md)).
 - **Bauteile**: EPLAN-Makros und EDZ, Hersteller-Makropakete (z. B. Beckhoff), DWG, WSCAD-Artikeldaten (`.wspak`),
   Verwaltungsschalen (`.aasx`) und das EPLAN Data Portal ([Bauteil-Import](#bauteil-import)).
 

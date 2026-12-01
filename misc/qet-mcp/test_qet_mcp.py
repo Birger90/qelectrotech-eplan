@@ -200,7 +200,7 @@ class ToolRegistry(unittest.TestCase):
         self.assertEqual({t["name"] for t in m.TOOLS}, {
             "qet_project_info", "qet_elements", "qet_conductors", "qet_diff",
             "qet_scan", "qet_element_info", "qet_export", "qet_simulate",
-            "qet_simulate_reference", "qet_generate_from_config", "qet_product_rules", "qet_fluidsim_import", "qet_edit", "qet_query",
+            "qet_simulate_reference", "qet_generate_from_config", "qet_product_rules", "qet_fluidsim_import", "qet_epr_import", "qet_edit", "qet_query",
             "qet_project_new", "qet_element_search", "qet_check", "qet_plan_check", "qet_element_build",
             "qet_continuity", "qet_items", "qet_script_api", "qet_script_test",
         "qet_script_install", "qet_script_list", "qet_script_read",
@@ -398,6 +398,37 @@ class FluidSimImportValidation(unittest.TestCase):
         self.assertIsNotNone(program)
         self.assertEqual(program.name, "fluidsim_plan.py")
 
+
+class EprImportValidation(unittest.TestCase):
+    """qet_epr_import refuses before it starts the import program, and finds it in the source tree."""
+
+    def test_refusals(self):
+        with tempfile.TemporaryDirectory() as d:
+            project = Path(d) / "a.epr"
+            project.write_bytes(b"EP11")
+            with mock.patch.dict(os.environ, {"QET_ENABLE_SCRIPTING": "1"}):
+                with self.assertRaisesRegex(ValueError, "no such Elektroplanung project"):
+                    m.tool_epr_import("/no/qet", str(Path(d) / "missing.epr"), str(Path(d) / "o.qet"))
+                other = Path(d) / "a.txt"
+                other.write_bytes(b"")
+                with self.assertRaisesRegex(ValueError, "Elektroplanung project"):
+                    m.tool_epr_import("/no/qet", str(other), str(Path(d) / "o.qet"))
+                with self.assertRaisesRegex(ValueError, "must end in .qet"):
+                    m.tool_epr_import("/no/qet", str(project), str(Path(d) / "o.pdf"))
+            with mock.patch.dict(os.environ, {"QET_ENABLE_SCRIPTING": "0"}):
+                with self.assertRaisesRegex(ValueError, "QET_ENABLE_SCRIPTING=1"):
+                    m.tool_epr_import("/no/qet", str(project), str(Path(d) / "o.qet"))
+
+    def test_the_program_is_found_in_the_source_tree(self):
+        with mock.patch.dict(os.environ, {"QET_EPR_IMPORT": ""}):
+            program = m._epr_program()
+        self.assertIsNotNone(program)
+        self.assertEqual(program.name, "epr_nach_qet.py")
+
+    def test_launches_qet_and_checks_paths(self):
+        self.assertIn("qet_epr_import", m._LAUNCHES_QET)
+        tool = next(t for t in m.TOOLS if t["name"] == "qet_epr_import")
+        self.assertEqual(tool["inputSchema"]["required"], ["project", "output"])
 
 class EditValidation(unittest.TestCase):
     """Every argument error must be raised before QElectroTech is launched.

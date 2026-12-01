@@ -45,23 +45,44 @@
 namespace {
 	using Kind = SplanImportDialog::Kind;
 
-	/// the settings of each import apart: "splanimport/dir", "wscadimport/dir" ...
+	/// the settings of each import apart: "splanimport/dir", "wscadimport/dir",
+	/// "eprimport/dir" ...
 	QString key(Kind kind, const char *name)
 	{
-		return QStringLiteral("%1/%2").arg(kind == Kind::Wscad ? QStringLiteral("wscadimport")
-								      : QStringLiteral("splanimport"),
-						   QLatin1String(name));
+		const QString group = kind == Kind::Wscad ? QStringLiteral("wscadimport")
+				    : kind == Kind::Epr   ? QStringLiteral("eprimport")
+							  : QStringLiteral("splanimport");
+		return QStringLiteral("%1/%2").arg(group, QLatin1String(name));
 	}
 
 	QString scriptName(Kind kind)
 	{
-		return kind == Kind::Wscad ? QStringLiteral("wscad_nach_qet.py") : QStringLiteral("splan_nach_qet.py");
+		return kind == Kind::Wscad ? QStringLiteral("wscad_nach_qet.py")
+		     : kind == Kind::Epr   ? QStringLiteral("epr_nach_qet.py")
+					   : QStringLiteral("splan_nach_qet.py");
 	}
 
 	/// the folder of the program, beside an installed QElectroTech and in tools/
 	QString scriptFolder(Kind kind)
 	{
-		return kind == Kind::Wscad ? QStringLiteral("wscad_import/") : QStringLiteral("splan_import/");
+		return kind == Kind::Wscad ? QStringLiteral("wscad_import/")
+		     : kind == Kind::Epr   ? QStringLiteral("epr_import/")
+					   : QStringLiteral("splan_import/");
+	}
+
+	/// the environment variable that names the program
+	const char *scriptVariable(Kind kind)
+	{
+		return kind == Kind::Wscad ? "QET_WSCAD_IMPORT"
+		     : kind == Kind::Epr   ? "QET_EPR_IMPORT"
+					   : "QET_SPLAN_IMPORT";
+	}
+
+	/// an Elektroplanung project file (.epr, or its backup .bak)
+	bool isEprFile(const QString &path)
+	{
+		return path.endsWith(QStringLiteral(".epr"), Qt::CaseInsensitive)
+			|| path.endsWith(QStringLiteral(".bak"), Qt::CaseInsensitive);
 	}
 
 	/// what the program needs besides the arguments: this QElectroTech
@@ -103,7 +124,10 @@ SplanImportDialog::SplanImportDialog(QWidget *parent, Kind kind) :
 	m_kind(kind)
 {
 	const bool wscad = m_kind == Kind::Wscad;
-	setWindowTitle(wscad ? tr("Import a WSCAD project") : tr("Import an sPlan schematic"));
+	const bool epr = m_kind == Kind::Epr;
+	setWindowTitle(wscad ? tr("Import a WSCAD project")
+		     : epr   ? tr("Import an Elektroplanung project")
+			     : tr("Import an sPlan schematic"));
 	setAcceptDrops(true);
 	resize(760, 560);
 
@@ -114,6 +138,13 @@ SplanImportDialog::SplanImportDialog(QWidget *parent, Kind kind) :
 		     "every symbol a part with its terminals, the wires of the WSCAD connection list, "
 		     "linked cross references and coil/contact links. Device and wire lists (CSV) are "
 		     "written next to the project.")
+		: epr
+		? tr("Reads a project of the freeware Elektroplanung (.epr) and turns it into an editable "
+		     "QElectroTech project: every schematic sheet a folio, every symbol a part with its "
+		     "drawing, tag and terminals, the wires on their drawn paths, terminals in their "
+		     "terminal strips, busbars, linked cross references and coil/contact links. Device "
+		     "and wire lists (CSV) and the open questions of the import are written next to the "
+		     "project.")
 		: tr("Reads an sPlan 8 schematic (.spl8) and draws it anew as a QElectroTech "
 		     "project: the same devices and connections on the grid, with cross references "
 		     "between coils and contacts. What the schematic leaves open is listed in "
@@ -123,18 +154,21 @@ SplanImportDialog::SplanImportDialog(QWidget *parent, Kind kind) :
 	auto *form = new QFormLayout;
 	QPushButton *source_button = nullptr, *target_button = nullptr,
 		*script_button = nullptr, *python_button = nullptr;
-	m_source = pathRow(this, form, wscad ? tr("WSCAD project folder:") : tr("sPlan schematic (.spl8):"),
+	m_source = pathRow(this, form, wscad ? tr("WSCAD project folder:")
+				     : epr   ? tr("Elektroplanung project (.epr):")
+					     : tr("sPlan schematic (.spl8):"),
 			   &source_button);
 	m_target = pathRow(this, form, tr("Save as:"), &target_button);
 
 	QSettings settings;
-	m_pdf = new QCheckBox(wscad ? tr("Also write a PDF")
-				    : tr("Also write a PDF and a comparison with the original"), this);
+	m_pdf = new QCheckBox(wscad || epr ? tr("Also write a PDF")
+					   : tr("Also write a PDF and a comparison with the original"), this);
 	m_pdf->setChecked(settings.value(key(m_kind, "pdf"), false).toBool());
 	form->addRow(QString(), m_pdf);
 		// the elements the import makes live in the project; in the company
 		// collection only when asked for
 	m_collection = new QCheckBox(wscad ? tr("Keep the elements made from the WSCAD symbols in the company collection")
+				   : epr   ? tr("Keep the elements made from the Elektroplanung symbols in the company collection")
 					   : tr("Keep the elements made by the import in the company collection"), this);
 	m_collection->setChecked(settings.value(key(m_kind, "keep_elements"), false).toBool());
 	form->addRow(QString(), m_collection);
@@ -210,14 +244,15 @@ SplanImportDialog::~SplanImportDialog()
 
 /**
 	The program in this order: the environment variable QET_SPLAN_IMPORT
-	(QET_WSCAD_IMPORT), the path chosen earlier, next to an installed
-	QElectroTech (splan_import/, wscad_import/), and in the source tree a
-	build/deploy folder lies in (tools/splan_import/, tools/wscad_import/).
+	(QET_WSCAD_IMPORT, QET_EPR_IMPORT), the path chosen earlier, next to an
+	installed QElectroTech (splan_import/, wscad_import/, epr_import/), and
+	in the source tree a build/deploy folder lies in (tools/splan_import/,
+	tools/wscad_import/, tools/epr_import/).
 */
 QString SplanImportDialog::findScript(const QString &application_dir, Kind kind)
 {
 	QStringList candidates;
-	const QString env = qEnvironmentVariable(kind == Kind::Wscad ? "QET_WSCAD_IMPORT" : "QET_SPLAN_IMPORT").trimmed();
+	const QString env = qEnvironmentVariable(scriptVariable(kind)).trimmed();
 	if (!env.isEmpty()) candidates << env;
 	const QString chosen = QSettings().value(key(kind, "script")).toString();
 	if (!chosen.isEmpty()) candidates << chosen;
@@ -274,7 +309,7 @@ QStringList SplanImportDialog::arguments(const QString &script, const QString &s
 	const QString from = kind == Kind::Wscad ? wscadProjectFolder(source) : source;
 	QStringList args{QStringLiteral("-u"), QDir::toNativeSeparators(script),
 			 QDir::toNativeSeparators(from.isEmpty() ? source : from), QDir::toNativeSeparators(target)};
-	if (pdf && kind == Kind::Wscad) {
+	if (pdf && (kind == Kind::Wscad || kind == Kind::Epr)) {
 		args << QStringLiteral("--pdf");
 	} else if (pdf) {
 		args << QStringLiteral("--pdf");
@@ -306,11 +341,17 @@ QString SplanImportDialog::progressText(const QString &line, int *percent, Kind 
 	if (percent) *percent = qBound(0, m.captured(1).toInt(), 100);
 	const QString step = m.captured(2);
 	if (step == QLatin1String("lesen"))
-		return kind == Kind::Wscad ? tr("Reading the WSCAD project") : tr("Reading the sPlan schematic");
+		return kind == Kind::Wscad ? tr("Reading the WSCAD project")
+		     : kind == Kind::Epr   ? tr("Reading the Elektroplanung project")
+					   : tr("Reading the sPlan schematic");
 	if (step == QLatin1String("seiten"))       return tr("Reading the schematic pages and their symbols");
 	if (step == QLatin1String("verweise"))     return tr("Pairing the cross reference arrows");
-	if (step == QLatin1String("verbindungen")) return tr("Drawing the wires of the connection list");
+	if (step == QLatin1String("verbindungen"))
+		return kind == Kind::Epr ? tr("Drawing the wires on their paths")
+					 : tr("Drawing the wires of the connection list");
 	if (step == QLatin1String("listen"))       return tr("Writing the device and wire lists");
+	if (step == QLatin1String("blatt") && kind == Kind::Epr)
+		return tr("Converting the sheets, symbols, terminals and cross references");
 	if (step == QLatin1String("blatt"))     return tr("Recognising devices and connections, laying out the sheets");
 	if (step == QLatin1String("schreiben")) return tr("Writing the QElectroTech project");
 	if (step == QLatin1String("pruefen"))   return tr("Checking and tidying the layout");
@@ -331,8 +372,11 @@ bool SplanImportDialog::chooseSource()
 		setSource(folder);
 		return true;
 	}
-	const QString path = QFileDialog::getOpenFileName(this, tr("Import an sPlan schematic"), dir,
-		tr("sPlan 8 schematics (*.spl8);;All files (*)"));
+	const QString path = m_kind == Kind::Epr
+		? QFileDialog::getOpenFileName(this, tr("Import an Elektroplanung project"), dir,
+			tr("Elektroplanung projects (*.epr *.bak);;All files (*)"))
+		: QFileDialog::getOpenFileName(this, tr("Import an sPlan schematic"), dir,
+			tr("sPlan 8 schematics (*.spl8);;All files (*)"));
 	if (path.isEmpty()) return false;
 	setSource(path);
 	return true;
@@ -385,11 +429,14 @@ void SplanImportDialog::updateButtons()
 	QString missing;
 	if (source.isEmpty())
 		missing = m_kind == Kind::Wscad ? tr("Choose the WSCAD project folder.")
+			: m_kind == Kind::Epr   ? tr("Choose the Elektroplanung project (.epr).")
 						: tr("Choose the sPlan schematic (.spl8).");
 	else if (m_kind == Kind::Wscad && wscadProjectFolder(source).isEmpty())
 		missing = tr("%1 is not a WSCAD project folder (Database/WSCAD6.db is missing).").arg(source);
 	else if (m_kind == Kind::Splan && !QFileInfo(source).isFile())
 		missing = tr("The sPlan schematic %1 does not exist.").arg(source);
+	else if (m_kind == Kind::Epr && !QFileInfo(source).isFile())
+		missing = tr("The Elektroplanung project %1 does not exist.").arg(source);
 	else if (m_target->text().trimmed().isEmpty())
 		missing = tr("Choose where the QElectroTech project is to be saved.");
 	else if (!QFileInfo(m_script->text().trimmed()).isFile())
@@ -407,12 +454,14 @@ void SplanImportDialog::updateButtons()
 	Whether @p python imports the program with everything it needs (sPlan:
 	Pillow for the pictures, pymupdf for the comparison PDF; WSCAD:
 	cryptography for the pages, pymupdf for the pictures, fontTools for the
-	text widths).
+	text widths; Elektroplanung: only the program, fontTools is used when it
+	is there).
 */
 bool SplanImportDialog::pythonRuns(const QString &python, const QString &script, QString *error)
 {
 	const QString dir = QFileInfo(script).absolutePath();
 	const QString modules = m_kind == Kind::Wscad ? QStringLiteral("wscad_nach_qet, cryptography, pymupdf, fontTools")
+			      : m_kind == Kind::Epr   ? QStringLiteral("epr_nach_qet")
 						       : QStringLiteral("splan_nach_qet, PIL, pymupdf");
 	const QString code = QStringLiteral("import sys; sys.path[:0] = [sys.argv[1]]; import %1").arg(modules);
 	QProcess p;
@@ -488,6 +537,9 @@ QString SplanImportDialog::usablePython(const QString &script)
 			       + (m_kind == Kind::Wscad
 				  ? tr("Install what is missing, e.g. \"py -m pip install cryptography pymupdf fonttools\", "
 				       "or choose another Python.")
+				  : m_kind == Kind::Epr
+				  ? tr("The import needs Python 3.8 or later (fontTools, if installed, sets the texts "
+				       "more exactly: \"py -m pip install fonttools\"); or choose another Python.")
 				  : tr("Install what is missing, e.g. \"py -m pip install pillow pymupdf\", "
 				       "or choose another Python.")));
 	return QString();
@@ -633,6 +685,7 @@ void SplanImportDialog::dragEnterEvent(QDragEnterEvent *event)
 	if (m_process || urls.size() != 1 || !urls.first().isLocalFile()) return;
 	const QString path = urls.first().toLocalFile();
 	if (m_kind == Kind::Wscad ? !wscadProjectFolder(path).isEmpty()
+	    : m_kind == Kind::Epr ? isEprFile(path)
 				  : path.endsWith(QStringLiteral(".spl8"), Qt::CaseInsensitive))
 		event->acceptProposedAction();
 }

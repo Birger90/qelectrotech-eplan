@@ -41,7 +41,7 @@ class ImportConsent
 
 	public:
 		/// what is imported
-		enum class Source { Wscad, Splan, EplanProject };
+		enum class Source { Wscad, Splan, EplanProject, Epr };
 
 		/// the window title of the notice
 		static QString title(Source source);

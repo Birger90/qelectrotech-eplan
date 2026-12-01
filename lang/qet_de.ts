@@ -14240,6 +14240,14 @@ Mit dem Import dieser Datei bestätigen Sie, dass:
         <source>Import</source>
         <translation>Importieren</translation>
     </message>
+    <message>
+        <source>Warning — Importing an Elektroplanung project (.epr)</source>
+        <translation>Warnung — Import eines Elektroplanung-Projekts (.epr)</translation>
+    </message>
+    <message>
+        <source>QElectroTech reads the Elektroplanung project (.epr) you choose and converts it into a QElectroTech project, with elements built from its symbols.</source>
+        <translation>QElectroTech liest das gewählte Elektroplanung-Projekt (.epr) und wandelt es in ein QElectroTech-Projekt um, mit Bauteilen aus seinen Symbolen.</translation>
+    </message>
 </context>
 <context>
     <name>ImportElementDialog</name>
@@ -26151,6 +26159,14 @@ Hier ist das Projekt ab sofort nur zum Lesen offen. Eigene Änderungen sichern S
         <source>Reads FluidSIM circuits with their parts, wires, links, values and GRAFCET and opens them as a QElectroTech project</source>
         <translation>Liest FluidSIM-Schaltungen mit Bauteilen, Leitungen, Verknüpfungen, Kennwerten und GRAFCET und öffnet sie als QElectroTech-Projekt</translation>
     </message>
+    <message>
+        <source>Import Elektroplanung project (.epr)…</source>
+        <translation>Elektroplanung-Projekt importieren (.epr)…</translation>
+    </message>
+    <message>
+        <source>Reads an Elektroplanung project (sheets, symbols, wires, terminal strips, cross references) as an editable QElectroTech project</source>
+        <translation>Liest ein Elektroplanung-Projekt (Blätter, Symbole, Leitungen, Klemmleisten, Verweise) als bearbeitbares QElectroTech-Projekt</translation>
+    </message>
 </context>
 <context>
     <name>QETElementEditor</name>
@@ -33362,6 +33378,50 @@ Andere Felder werden nicht verwendet.</translation>
     <message>
         <source>Install Python 3.10 or newer and the package cryptography (&quot;py -m pip install cryptography&quot;), or choose another Python.</source>
         <translation type="unfinished">Python 3.10 oder neuer und das Paket cryptography installieren („py -m pip install cryptography“) oder ein anderes Python wählen.</translation>
+    </message>
+    <message>
+        <source>Import an Elektroplanung project</source>
+        <translation>Elektroplanung-Projekt importieren</translation>
+    </message>
+    <message>
+        <source>Reads a project of the freeware Elektroplanung (.epr) and turns it into an editable QElectroTech project: every schematic sheet a folio, every symbol a part with its drawing, tag and terminals, the wires on their drawn paths, terminals in their terminal strips, busbars, linked cross references and coil/contact links. Device and wire lists (CSV) and the open questions of the import are written next to the project.</source>
+        <translation>Liest ein Projekt der Freeware Elektroplanung (.epr) und macht daraus ein bearbeitbares QElectroTech-Projekt: jedes Schaltplanblatt ein Folio, jedes Symbol ein Bauteil mit Grafik, Kennzeichen und Anschlüssen, die Leitungen auf ihrem gezeichneten Weg, Klemmen in ihren Klemmleisten, Sammelschienen, verknüpfte Verweise und Spule/Kontakt-Verknüpfungen. Geräte- und Verbindungsliste (CSV) und die offenen Fragen des Imports liegen danach neben dem Projekt.</translation>
+    </message>
+    <message>
+        <source>Elektroplanung project (.epr):</source>
+        <translation>Elektroplanung-Projekt (.epr):</translation>
+    </message>
+    <message>
+        <source>Keep the elements made from the Elektroplanung symbols in the company collection</source>
+        <translation>Bauteile aus den Elektroplanung-Symbolen in der Firmensammlung behalten</translation>
+    </message>
+    <message>
+        <source>Reading the Elektroplanung project</source>
+        <translation>Elektroplanung-Projekt lesen</translation>
+    </message>
+    <message>
+        <source>Drawing the wires on their paths</source>
+        <translation>Leitungen auf ihrem Weg zeichnen</translation>
+    </message>
+    <message>
+        <source>Converting the sheets, symbols, terminals and cross references</source>
+        <translation>Blätter, Symbole, Klemmen und Verweise umsetzen</translation>
+    </message>
+    <message>
+        <source>Elektroplanung projects (*.epr *.bak);;All files (*)</source>
+        <translation>Elektroplanung-Projekte (*.epr *.bak);;Alle Dateien (*)</translation>
+    </message>
+    <message>
+        <source>Choose the Elektroplanung project (.epr).</source>
+        <translation>Elektroplanung-Projekt (.epr) wählen.</translation>
+    </message>
+    <message>
+        <source>The Elektroplanung project %1 does not exist.</source>
+        <translation>Das Elektroplanung-Projekt %1 gibt es nicht.</translation>
+    </message>
+    <message>
+        <source>The import needs Python 3.8 or later (fontTools, if installed, sets the texts more exactly: &quot;py -m pip install fonttools&quot;); or choose another Python.</source>
+        <translation>Der Import braucht Python 3.8 oder neuer (mit fontTools stehen die Texte genauer: „py -m pip install fonttools“); oder ein anderes Python wählen.</translation>
     </message>
 </context>
 <context>

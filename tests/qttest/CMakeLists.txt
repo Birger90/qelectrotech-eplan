@@ -2605,6 +2605,12 @@ target_link_libraries(tst_enclosuresize PRIVATE Qt::Core Qt::Test)
 qet_add_app_test(tst_wscadimportdialog tst_wscadimportdialog.cpp)
 target_compile_definitions(tst_wscadimportdialog PRIVATE
   QET_WSCAD_SCRIPT="${QET_DIR}/tools/wscad_import/wscad_nach_qet.py")
+# File > Import Elektroplanung project: the same dialog in its Elektroplanung
+# kind (.epr, target, arguments, progress, menu command, collection box,
+# the notice before the import).
+qet_add_app_test(tst_eprimportdialog tst_eprimportdialog.cpp)
+target_compile_definitions(tst_eprimportdialog PRIVATE
+  QET_EPR_SCRIPT="${QET_DIR}/tools/epr_import/epr_nach_qet.py")
 # File > Import sPlan schematic: the notice before the import and the box
 # that keeps the device boxes in the company collection (off by default).
 qet_add_app_test(tst_splanimportdialog tst_splanimportdialog.cpp)

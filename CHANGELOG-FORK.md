@@ -3,6 +3,27 @@
 Neuere Versionen stehen oben. Das Schema erklärt [VERSIONIERUNG.md](VERSIONIERUNG.md). Die Änderungen des
 Original-QElectroTech stehen in `ChangeLog*`.
 
+## 1.71.0 – 01.12.2026 – Import von Elektroplanung-Projekten (.epr)
+
+- **Datei > Elektroplanung-Projekt importieren (.epr)…** liest Projekte der deutschen Freeware „Elektroplanung“
+  (Version 6.1 `EP11` und 6.4 `EP16`) und macht daraus ein bearbeitbares Projekt: je Schaltplanblatt ein Folio mit
+  Name, Nummer, Anlage und Ort im Schriftfeld (berechnete Blätter wie Inhaltsverzeichnis und Stückliste entstehen
+  aus QETs Auswertungen), Strompfade als Spalten, Maßstab 4 px/mm. Jedes Symbol wird ein Bauteil mit seiner
+  eigenen Grafik (Linien, Bézierkurven, Vier-/Dreiecke, Ellipsen, Texte) in seiner Variante, mit Optionen,
+  Alternativtexten, Drehung, Spiegelung und Maßstab, und mit seinen Anschlüssen samt Namen. Kennzeichen mit
+  aufgelösten Titelmakros; Kontakte mit Querverweis werden Slave ihrer Spule; Wert, Funktionstext und Artikel als
+  Elementinformation.
+- Leitungen auf ihrem gezeichneten Weg; Abzweige und Abgänge von Sammelschienen laufen wie in QET üblich bis zum
+  nächsten Anschluss weiter. Leitungsart gibt Farbe, Querschnitt und Strichart, die Drahtbeschriftung bleibt als
+  Text. Klemmen kommen als QET-Klemmen in ihre Klemmleiste, Verweise werden über den Gegenverweis verknüpft,
+  Zeichnungen, Tabellen und Bilder als Blattgrafik.
+- Daneben `_Geraete.csv`, `_Verbindungen.csv` und `_offene_Fragen.txt` mit allem, was die Datei nicht sicher
+  hergibt. Bauteile leben im Projekt, mit dem Kästchen *in der Firmensammlung behalten* bzw. `--collection` unter
+  `Elektroplanung-Import/`. Hinweis vor dem Import wie bei den übrigen Importen.
+- Leser und Umsetzung in `tools/epr_import` (`epr.py`, `epr_nach_qet.py`, Formatbeschreibung mit Herkunft: eigene,
+  am Programm geprüfte Analyse und die Clean-Room-Beschreibung von OpenECraft, MIT/Apache-2.0). MCP-Werkzeug
+  `qet_epr_import`. Tests: `test_epr_import.py` (selbst gebaute .epr-Datei), `tst_eprimportdialog`.
+
 ## 1.70.0 – 30.11.2026 – Importe: Hinweis vorab, Bauteile standardmäßig nur im Projekt
 
 Gleich gebaut wie im Original (Upstream-PR #2056), damit Fork und Original nicht auseinanderlaufen.

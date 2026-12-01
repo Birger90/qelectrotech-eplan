@@ -113,5 +113,8 @@ Copy-Item (Join-Path $repo "tools\splan_import\*") $ziel -Include "*.py", "*.md"
 $ziel = Join-Path $deploy "wscad_import"
 New-Item -ItemType Directory -Force $ziel | Out-Null
 Copy-Item (Join-Path $repo "tools\wscad_import\*") $ziel -Include "*.py", "*.md" -Force
+$ziel = Join-Path $deploy "epr_import"
+New-Item -ItemType Directory -Force $ziel | Out-Null
+Copy-Item (Join-Path $repo "tools\epr_import\*") $ziel -Include "*.py", "*.md" -Force
 
 Write-Output "build\deploy aktuell: $((& $exe --version | Out-String).Trim())"

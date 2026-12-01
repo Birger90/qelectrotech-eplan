@@ -33,9 +33,9 @@
 	- one folio per page, in the order of the manifest, with its title,
 	  page number and structure (= plant, + location) in the title block
 	  and the page drawn as a picture filling the folio;
-	- beside the .qet: <name>_devices.csv (the functions with their device
+	- beside the .qet: <name>_Geraete.csv (the functions with their device
 	  tag 20001, article 20100 and designation 20193),
-	  <name>_connections.csv (source, target, potential, colour, section,
+	  <name>_Verbindungen.csv (source, target, potential, colour, section,
 	  length of every connection) and the folder <name>_3D with the .e3d
 	  installation spaces.
 	See EpdzManifest for how the archive is read.

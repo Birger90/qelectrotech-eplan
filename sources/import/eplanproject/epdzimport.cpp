@@ -132,7 +132,7 @@ EpdzImport::Result EpdzImport::runUnpacked(const QString &folder, const QString 
 							  QStringLiteral("Article (20100)"), QStringLiteral("Designation (20193)")})};
 		for (const EpdzManifest::Device &dv : std::as_const(m.devices))
 			rows << row({dv.function, dv.designation, dv.article, dv.description});
-		writeText(base + QStringLiteral("_devices.csv"), rows.join(QLatin1Char('\n')) + QLatin1Char('\n'));
+		writeText(base + QStringLiteral("_Geraete.csv"), rows.join(QLatin1Char('\n')) + QLatin1Char('\n'));
 		r.functions = int(m.devices.size());
 	}
 	if (!m.connections.isEmpty()) {
@@ -140,7 +140,7 @@ EpdzImport::Result EpdzImport::runUnpacked(const QString &folder, const QString 
 							  QStringLiteral("Colour"), QStringLiteral("Section"), QStringLiteral("Length")})};
 		for (const EpdzManifest::Connection &c : std::as_const(m.connections))
 			rows << row({c.source, c.target, c.potential, c.colour, c.section, c.length});
-		writeText(base + QStringLiteral("_connections.csv"), rows.join(QLatin1Char('\n')) + QLatin1Char('\n'));
+		writeText(base + QStringLiteral("_Verbindungen.csv"), rows.join(QLatin1Char('\n')) + QLatin1Char('\n'));
 		r.connections = int(m.connections.size());
 	}
 	if (!m.spaces.isEmpty()) {

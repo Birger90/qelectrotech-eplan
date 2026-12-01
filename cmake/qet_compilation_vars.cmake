@@ -117,6 +117,7 @@ set(QET_RES_FILES
   ${QET_DIR}/sources/ui/linksingleelementwidget.ui
   ${QET_DIR}/sources/ui/marginseditdialog.ui
   ${QET_DIR}/sources/ui/masterpropertieswidget.ui
+  ${QET_DIR}/sources/ui/terminalpropertieswidget.ui
   ${QET_DIR}/sources/ui/multipastedialog.ui
   ${QET_DIR}/sources/ui/potentialselectordialog.ui
   ${QET_DIR}/sources/ui/reportpropertiewidget.ui
@@ -213,10 +214,18 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/import/edz/edzimporter.h
   ${QET_DIR}/sources/import/edz/edzsevenzip.cpp
   ${QET_DIR}/sources/import/edz/edzsevenzip.h
+  ${QET_DIR}/sources/import/eplanproject/epdzmanifest.cpp
+  ${QET_DIR}/sources/import/eplanproject/epdzmanifest.h
+  ${QET_DIR}/sources/import/eplanproject/eplanprojectimport.cpp
+  ${QET_DIR}/sources/import/eplanproject/eplanprojectimport.h
   ${QET_DIR}/sources/diagramevent/macrolabels.cpp
   ${QET_DIR}/sources/diagramevent/macrolabels.h
   ${QET_DIR}/sources/ui/macrolabelsdialog.cpp
   ${QET_DIR}/sources/ui/macrolabelsdialog.h
+  ${QET_DIR}/sources/drawinglayers/drawinglayers.cpp
+  ${QET_DIR}/sources/drawinglayers/drawinglayers.h
+  ${QET_DIR}/sources/undocommand/drawinglayerscommand.cpp
+  ${QET_DIR}/sources/undocommand/drawinglayerscommand.h
   ${QET_DIR}/sources/import/edz/lzma/7zAlloc.c
   ${QET_DIR}/sources/import/edz/lzma/7zArcIn.c
   ${QET_DIR}/sources/import/edz/lzma/7zBuf.c
@@ -268,6 +277,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/ui/checkpaneldockwidget.cpp
   ${QET_DIR}/sources/ui/duplicatelabelsdialog.h
   ${QET_DIR}/sources/ui/duplicatelabelsdialog.cpp
+  ${QET_DIR}/sources/ui/layersdialog.cpp
+  ${QET_DIR}/sources/ui/layersdialog.h
   ${QET_DIR}/sources/ui/reportsdialog.h
   ${QET_DIR}/sources/ui/reportsdialog.cpp
   ${QET_DIR}/sources/ui/plantslocationsdialog.h
@@ -466,6 +477,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/qetxml.cpp
   ${QET_DIR}/sources/qetxml.h
   ${QET_DIR}/sources/qetversion.cpp
+  ${QET_DIR}/sources/qetunits.cpp
+  ${QET_DIR}/sources/qetunits.h
   ${QET_DIR}/sources/qetversion.h
   ${QET_DIR}/sources/qfilenameedit.cpp
   ${QET_DIR}/sources/qfilenameedit.h
@@ -580,6 +593,8 @@ set(QET_SRC_FILES
 
   ${QET_DIR}/sources/dataBase/ui/elementquerywidget.cpp
   ${QET_DIR}/sources/dataBase/ui/elementquerywidget.h
+  ${QET_DIR}/sources/dataBase/ui/plcquerywidget.cpp
+  ${QET_DIR}/sources/dataBase/ui/plcquerywidget.h
   ${QET_DIR}/sources/dataBase/ui/summaryquerywidget.cpp
   ${QET_DIR}/sources/dataBase/ui/summaryquerywidget.h
 
@@ -1165,6 +1180,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/ui/marginseditdialog.h
   ${QET_DIR}/sources/ui/masterpropertieswidget.cpp
   ${QET_DIR}/sources/ui/masterpropertieswidget.h
+  ${QET_DIR}/sources/ui/terminalpropertieswidget.cpp
+  ${QET_DIR}/sources/ui/terminalpropertieswidget.h
   ${QET_DIR}/sources/ui/plclinkwidget.cpp
   ${QET_DIR}/sources/ui/plclinkwidget.h
   ${QET_DIR}/sources/ui/multipastedialog.cpp
@@ -1191,6 +1208,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/projectcheck/checksettings.h
   ${QET_DIR}/sources/projectcheck/checkfixes.cpp
   ${QET_DIR}/sources/projectcheck/checkfixes.h
+  ${QET_DIR}/sources/projectcheck/clearancecheck.cpp
+  ${QET_DIR}/sources/projectcheck/clearancecheck.h
   ${QET_DIR}/sources/projectcheck/openwireends.cpp
   ${QET_DIR}/sources/projectcheck/openwireends.h
   ${QET_DIR}/sources/ui/tiatagsdialog.cpp
@@ -1311,6 +1330,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/utils/qetsettings.cpp
   ${QET_DIR}/sources/utils/qetsettings.h
   ${QET_DIR}/sources/utils/qetutils.cpp
+  ${QET_DIR}/sources/utils/textsizebox.cpp
+  ${QET_DIR}/sources/utils/textsizebox.h
   ${QET_DIR}/sources/utils/previousversions.cpp
   ${QET_DIR}/sources/utils/previousversions.h
   ${QET_DIR}/sources/utils/projecttemplates.cpp

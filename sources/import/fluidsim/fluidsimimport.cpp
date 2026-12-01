@@ -176,14 +176,19 @@ QString FluidSimImport::run(QWidget *parent)
 		const QString result = resultFromOutput(output);
 		if (p.exitStatus() == QProcess::NormalExit && p.exitCode() == 0 && !result.isEmpty())
 			return QDir::fromNativeSeparators(result);
-		// a Python without what the program needs: try the next one
-		if (output.contains(QStringLiteral("ModuleNotFoundError"))) { tried += python + QLatin1Char('\n'); continue; }
+			// a Python 2, or one without what the program needs: try the next one
+		if (output.contains(QStringLiteral("SyntaxError"))
+		    || output.contains(QStringLiteral("ModuleNotFoundError"))) {
+			tried += python + QLatin1Char('\n');
+			output.clear();
+			continue;
+		}
 		break;
 	}
 	progress.close();
 	const QStringList lines = output.trimmed().split(QLatin1Char('\n'));
 	QMessageBox::warning(parent, QObject::tr("Import FluidSIM circuit"),
-		output.isEmpty() ? QObject::tr("No Python could run the import program:\n%1").arg(tried)
+		output.isEmpty() ? QObject::tr("No Python 3 could run the import program:\n%1").arg(tried)
 				 : QObject::tr("The import did not finish:\n%1")
 				   .arg(lines.mid(qMax(0, static_cast<int>(lines.size()) - 12)).join(QLatin1Char('\n'))));
 	return QString();

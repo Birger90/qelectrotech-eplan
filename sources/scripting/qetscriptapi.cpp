@@ -2910,9 +2910,9 @@ QString QetScriptApi::routeConductorBetween(int folioIndex,
 	when there is no such conductor or a corner is not x,y
 */
 QString QetScriptApi::setConductorPathBetween(int folioIndex,
-										   const QString &elementUuidA, int terminalIndexA,
-										   const QString &elementUuidB, int terminalIndexB,
-										   const QString &corners)
+											  const QString &elementUuidA, int terminalIndexA,
+											  const QString &elementUuidB, int terminalIndexB,
+											  const QString &corners)
 {
 	if (!m_project) return QString();
 	const QString caller = QStringLiteral("setConductorPathBetween");
@@ -2965,14 +2965,16 @@ QString QetScriptApi::setConductorPathBetween(int folioIndex,
 		//No zero-length steps
 	QList<QPointF> path;
 	for (const QPointF &p : std::as_const(points)) {
-		if (path.isEmpty() || qAbs(path.last().x() - p.x()) > 0.01 || qAbs(path.last().y() - p.y()) > 0.01)
+		if (path.isEmpty() || qAbs(path.last().x() - p.x()) > 0.01
+				|| qAbs(path.last().y() - p.y()) > 0.01)
 			path << p;
 	}
 	if (path.size() < 2) path << b->dockConductor();
 	if (conductor->terminal1 != a) std::reverse(path.begin(), path.end());
 	if (!conductor->setPathPoints(path)) {
-		log(QStringLiteral("qet.%1: the corners do not make horizontal and vertical segments "
-						   "from one terminal to the other; the conductor keeps its path").arg(caller));
+		log(QStringLiteral("qet.%1: the corners do not make horizontal and vertical "
+						   "segments from one terminal to the other; the conductor "
+						   "keeps its path").arg(caller));
 		return QStringLiteral("kept");
 	}
 	return QStringLiteral("set");
@@ -3059,7 +3061,9 @@ bool QetScriptApi::linkElements(int folioIndexA, const QString &elementUuidA,
 	// same choice addConductor() already makes about ConductorCreator's
 	// own ambiguous-potential dialog. Only reports ask (the same condition
 	// LinkElementCommand::redo() checks): a coil and its contact, or a
-	// terminal and its bridge, never do, whatever their conductors carry.
+	// terminal and its bridge, never do, whatever their conductors carry,
+	// and refusing them here left an importer unable to link a master to
+	// a slave whose wires differ in colour or section.
 	if ((a->linkType() & Element::AllReport)
 		&& LinkElementCommand::reportLinkNeedsPotentialChoice(a, b)) {
 		log(QStringLiteral("qet.linkElements: %1 and %2 already carry conductors whose "

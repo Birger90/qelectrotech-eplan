@@ -1,4 +1,4 @@
-﻿/*
+/*
 	Copyright 2006-2026 The QElectroTech Team
 	This file is part of QElectroTech.
 
@@ -61,6 +61,7 @@ class Element : public QetGraphicsItem
 	Q_PROPERTY(bool shownAsDot READ isShownAsDot WRITE setShownAsDot)
 	Q_PROPERTY(bool reportStar READ isReportStar WRITE setReportStar)
 	Q_PROPERTY(QString pairOf READ pairOfText WRITE setPairOfText)
+	Q_PROPERTY(QString layer READ layer WRITE setLayer)
 
 	public:
 			/**
@@ -119,6 +120,10 @@ class Element : public QetGraphicsItem
 		void elementInfoChange(
 				DiagramContext old_info,
 				DiagramContext new_info);
+			/// This copy of the symbol gave one of its terminals a name or
+			/// a drawing of its own, or took it back off -- from the
+			/// properties, from an undo or from anywhere else
+		void terminalLabelsChanged();
 		void textAdded(DynamicElementTextItem *deti);
 		void textRemoved(DynamicElementTextItem *deti);
 		void textsGroupAdded(ElementTextItemGroup *group);
@@ -133,6 +138,7 @@ class Element : public QetGraphicsItem
 
 	public slots:
 		void updateConductorTexts();
+		void updateTerminalStripTexts();
 		void watchConductorText(Conductor *conductor);
 
 	public:
@@ -197,6 +203,8 @@ class Element : public QetGraphicsItem
 			/// @p terminal of this placed symbol
 		void removeTerminalLabel(const QUuid &terminal);
 		void setMovable(bool movable) override;
+		QString layer() const;
+		void setLayer(const QString &layer);
 		//@kind_information_ is used to store more information
 		//about the herited class like contactelement for know
 		// kind of contact (simple tempo) or number of contact show by the element.
@@ -224,6 +232,8 @@ class Element : public QetGraphicsItem
 		QString terminalNumberForDisplay();
 		QString conductorTextForDisplay();
 		QString conductorInfoForDisplay(const QString &info_name);
+		bool showsTerminalStripInfo(const QString &info_name) const;
+		QString terminalStripInfoForDisplay(const QString &info_name) const;
 		void addDisplayValues(DiagramContext &dc);
 		QString infoForDisplay(const QString &info_name,
 							   const Element *drawn_on = nullptr);
@@ -303,6 +313,9 @@ class Element : public QetGraphicsItem
 		bool hasUprightSymbolTexts() const;
 		QTransform symbolTextsTransform() const;
 		void updateSymbolPictures(bool force = false);
+		void updateThinWeight();
+		bool thinWeightInMm() const {return m_thin_px > 0;}
+		qreal thinWeightPx() const {return m_thin_px;}
 		void keepReadable(QGraphicsItem *child) const;
 			/// The drawing the element shows while a simulation runs (a cylinder whose piston
 			/// moved, a valve whose spool moved), in place of its own; a null picture gives
@@ -522,6 +535,9 @@ class Element : public QetGraphicsItem
 
 	ElementsLocation m_location;
 	QList <Terminal *> m_terminals;
+		/// The thin line weight of the symbol in px, 0.18 mm because the
+		/// folio belongs to a project drawn to scale; 0 as always
+	qreal m_thin_px = 0;
 	QPicture m_picture;
 	QPicture m_low_zoom_picture;
 		/// The drawing with its texts kept readable, when the symbol's

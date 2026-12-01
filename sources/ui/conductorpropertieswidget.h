@@ -84,16 +84,37 @@ class ConductorPropertiesWidget : public QWidget
 		void on_m_neutral_cb_toggled(bool checked);
 		void on_m_update_preview_pb_clicked();
 		void on_m_definition_mark_customize_pb_clicked();
+		void potentialTypeChosen(int index);
 
 	private:
+		void showTextSize();
+
 		Ui::ConductorPropertiesWidget *ui;
 		ConductorProperties m_properties;
+			/// The project's potential types, whose core definition a
+			/// conductor is given when one of them is chosen for it
+		PotentialTypes m_potential_types;
 		QTextOrientationSpinBoxWidget *m_verti_select, *m_horiz_select;
 		bool m_text_locked = false;
 			/// The project whose definition mark style the
 			/// "Customize..." button edits; null where there is
 			/// none to edit
 		QETProject *m_project = nullptr;
+			/// The conductor width is shown and typed in mm (the project
+			/// is drawn to scale); the properties keep it in px
+		bool m_size_in_mm = false;
+			/// Pixels per millimetre of the project when the width is in mm
+		qreal m_px_per_mm = 0;
+		QComboBox *m_cond_size_presets = nullptr;
+		void setSizeInMm(qreal px_per_mm);
+		void showCondSize(qreal px);
+		qreal condSizePx() const;
+		void showDashSize(int px);
+		int dashSizePx() const;
+		static int dashSizeMinimumPx();
+		static int dashSizeMaximumPx();
+			/// Whether the text size box takes the capital height in mm
+		qreal m_text_size_px_per_mm = 0;
 };
 
 #endif // CONDUCTORPROPERTIESWIDGET_H

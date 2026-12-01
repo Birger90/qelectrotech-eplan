@@ -298,11 +298,13 @@ void DynamicTextFieldEditor::fillInfoComboBox()
 
 			//Read from the wires, never stored (#1585)
 		if (type == ElementData::Terminal) {
-			strl << QETInformation::terminalConductorInfoKeys(terminalCount());
+			strl << QETInformation::terminalConductorInfoKeys(terminalCount())
+				 << QETInformation::terminalStripInfoKeys(); //#2046
 		}
 
 			//The custom properties this symbol defines (discussion #561)
 		strl << ed.m_custom_info_keys;
+		strl.removeDuplicates();
 	}
 
 	for (int i=0; i<strl.size();++i) {
@@ -474,6 +476,7 @@ void DynamicTextFieldEditor::on_m_composite_text_pb_clicked()
 		const auto ed = elementEditor()->elementScene()->elementData();
 		ctd.addCustomInfo(ed.withCustomInfo(ed.m_informations));
 	}
+	DialogPlacement::placeBelow(&ctd, ui->m_composite_text_pb);
 	if(ctd.exec()) {
 		QString ct = ctd.plainText();
 		for (int i = 0; i < m_parts.length(); i++) {

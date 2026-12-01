@@ -21,6 +21,7 @@
 #include <NameList/nameslist.h>
 #include <bordertitleblock.h>
 #include <exportpropertieswidget.h>
+#include <properties/potentialtypes.h>
 #include <properties/reportproperties.h>
 #include <qetapp.h>
 #include <qeticons.h>
@@ -40,6 +41,18 @@
 #include <utility>
 
 /**
+	@brief NewDiagramPage::setPaperPxPerMm
+	The paper sizes of the new folios follow the drawing scale and the
+	module M picked in the dialog, not the ones of the project as it was
+	when the dialog opened.
+	@param px_per_mm : pixels per millimetre, 0 for 96 dpi
+*/
+void NewDiagramPage::setPaperPxPerMm(qreal px_per_mm)
+{
+	bpw->setPxPerMm(px_per_mm);
+}
+
+/**
 	@brief NewDiagramPage::NewDiagramPage
 	Default constructor
 	@param project : QETProject
@@ -57,6 +70,9 @@ NewDiagramPage::NewDiagramPage(QETProject *project,
 
 	// dimensions by default for diagram
 	bpw = new BorderPropertiesWidget(BorderProperties::defaultProperties());
+	const qreal px_per_mm = m_project ? m_project->paperPxPerMm() : 0;
+	if (px_per_mm > 0)
+		bpw->setPxPerMm(px_per_mm);
 	// default titleblock properties
 	QList <TitleBlockTemplatesCollection *> c;
 	c << QETApp::commonTitleBlockTemplatesCollection()
@@ -181,9 +197,15 @@ NewDiagramPage::NewDiagramPage(QETProject *project,
 		ipw -> setProperties (m_project -> defaultTitleBlockProperties());
 		rpw -> setReportProperties (m_project -> defaultReportProperties());
 		xrefpw -> setProperties (m_project -> defaultXRefProperties());
-		m_ptw = new PotentialTypesWidget(this);
-		m_ptw -> setPotentialTypes(m_project -> potentialTypes());
 	}
+		//The potential types: a project's own, or the ones every new
+		//project starts with (Configure QElectroTech > New project).
+		//Same widget, same words, in both places.
+	m_ptw = new PotentialTypesWidget(this);
+	m_ptw -> setPotentialTypes(m_project
+			? m_project -> potentialTypes()
+			: PotentialTypes::fromSettings(
+				settings, PotentialTypes::settingsKey()));
 
 	connect(ipw, &TitleBlockPropertiesWidget::openAutoNumFolioEditor, this, &NewDiagramPage::changeToAutoFolioTab);
 	bpw -> setTitleBlockSize(ipw -> currentTitleBlockHeight(),
@@ -227,10 +249,7 @@ NewDiagramPage::NewDiagramPage(QETProject *project,
 	tab_widget -> addTab (rpw,            tr("Sheet references"));
 	tab_widget -> addTab (xrefpw,         tr("Cross-references"));
 	tab_widget -> addTab (m_gpw,          tr("Guides"));
-		//Potential types belong to a project: there is no application default
-	if (m_ptw) {
-		tab_widget -> addTab (m_ptw,      tr("Potential types"));
-	}
+	tab_widget -> addTab (m_ptw,          tr("Potential types"));
 
 	// add auto-numbering tab only for global settings (not per project)
 	if (!m_project) {
@@ -363,6 +382,19 @@ void NewDiagramPage::applyConf()
 		// configuration profile, see ConfigProfile::partOf())
 		settings.setValue(QStringLiteral("diagrameditor/defaultterminallabelling"),
 						  m_terminal_label_split_rb -> isChecked());
+
+		// The potential types every new project starts with, kept as the
+		// project keeps them, one key holding the whole XML. Written only
+		// when they differ from the defaults of a new project: confirming
+		// this page untouched must not freeze today's list into the
+		// settings, where a QET with more default types could never
+		// reach a new project again.
+		const PotentialTypes new_project_types = m_ptw -> potentialTypes();
+		if (new_project_types.isDefault())
+			settings.remove(PotentialTypes::settingsKey());
+		else
+			new_project_types.toSettings(settings,
+				PotentialTypes::settingsKey());
 
 		// save global auto-numbering defaults
 		//

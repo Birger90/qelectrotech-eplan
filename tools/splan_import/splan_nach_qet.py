@@ -13,7 +13,7 @@ Aufruf:
     python splan_nach_qet.py <plan.spl8> [<ziel.qet>] [--pdf] [--vergleich <original.pdf>] [--collection]
 Ohne Ziel: <Ordner des Plans>\\QET\\<Name>.qet. Daneben Offene_Fragen.txt.
 Die Gerätekästen, die der Import baut, leben nur im Projekt (QElectroTech bettet sie ein; symbole.nur_im_projekt);
-mit --collection bleiben sie zusätzlich in der Firmensammlung unter sPlan-Import/.
+mit --collection werden sie stattdessen in die Firmensammlung geschrieben, unter sPlan-Import/.
 FORTSCHRITT-Zeilen speisen den Fortschrittsbalken des QET-Dialogs (Datei > sPlan-Plan importieren).
 """
 import hashlib

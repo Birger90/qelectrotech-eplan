@@ -29,6 +29,7 @@
 #include "symboltextplacement.h"
 #include "ui/textclearancedialog.h"
 #include "autoconnect.h"
+#include "qetpalette.h"
 #ifdef QET_HAS_SCRIPTING
 #include "scripting/qetscripting.h"
 #include "scripting/scriptlibrary.h"
@@ -44,6 +45,8 @@
 #include <QTemporaryDir>
 #include <QCoreApplication>
 #include <QToolButton>
+#include <QCheckBox>
+#include <QScrollArea>
 #include <QWidgetAction>
 #include <QGridLayout>
 #include "ElementsCollection/elementscollectionwidget.h"
@@ -124,6 +127,9 @@
 #include "ui/duplicatelabelsdialog.h"
 #include "ui/devicetypecheckdialog.h"
 #include "ui/devicetypesdialog.h"
+#include "drawinglayers/drawinglayers.h"
+#include "undocommand/drawinglayerscommand.h"
+#include "ui/layersdialog.h"
 #include "materiallist/materiallist.h"
 #include "ui/parttypesdialog.h"
 #include "ui/reportsdialog.h"
@@ -1288,6 +1294,19 @@ void QETDiagramEditor::setUpActions()
 			updateSelectionFilterButton();
 		});
 	}
+	m_layers_status_menu = new QMenu(tr("Layers"), this);
+	m_layers_status_menu->setObjectName(QStringLiteral("layers_status_menu"));
+	connect(m_layers_status_menu, &QMenu::aboutToShow, this, &QETDiagramEditor::populateLayersStatusMenu);
+	m_layers_status_button = new QToolButton(this);
+	m_layers_status_button->setObjectName(QStringLiteral("layers_status_button"));
+	m_layers_status_button->setText(tr("Layers"));
+	m_layers_status_button->setMenu(m_layers_status_menu);
+	m_layers_status_button->setPopupMode(QToolButton::InstantPopup);
+	m_layers_status_button->setToolButtonStyle(Qt::ToolButtonTextOnly);
+	m_layers_status_button->setAutoRaise(true);
+	m_layers_status_button->setToolTip(tr("Show or hide drawing layers, or open layer settings"));
+	statusBar()->addPermanentWidget(m_layers_status_button);
+
 	m_selection_filter_button = new QToolButton(this);
 	m_selection_filter_button->setMenu(m_selection_filter_menu);
 	m_selection_filter_button->setPopupMode(QToolButton::InstantPopup);
@@ -1393,6 +1412,18 @@ void QETDiagramEditor::setUpActions()
 		if (ProjectView *view = currentProjectView()) {
 			DeviceTypesDialog dialog(view->project(), this);
 			dialog.exec();
+		}
+	});
+	// Named layers of the free drawing
+	m_layers = new QAction(tr("Layers..."), this);
+	m_layers->setObjectName(QStringLiteral("projectLayers"));
+	m_layers->setStatusTip(tr("Shows and hides the layers of the free drawing, and their groups", "status bar tip"));
+	ShortcutManager::instance().registerAction(m_layers, "diagrameditor.layers", tr("Diagram editors"), QKeySequence());
+	connect(m_layers, &QAction::triggered, this, [this]() {
+		if (ProjectView *view = currentProjectView()) {
+			auto *dialog = new LayersDialog(view->project(), this);
+			dialog->setAttribute(Qt::WA_DeleteOnClose);
+			dialog->show();
 		}
 	});
 	// The project's lists: parts, wires, terminals, cables, PLC
@@ -2894,6 +2925,7 @@ void QETDiagramEditor::setUpMenu()
 	menu_project -> addAction(m_project_export_conductor_num);
 	menu_project -> addAction(m_project_export_wiring_list);
 	menu_project -> addAction(m_project_wiring_list_view);
+	menu_project -> addAction(m_layers);
 	menu_project -> addAction(m_reports);
 	menu_project -> addAction(m_plants_locations);
 	menu_project -> addAction(m_reload_element_drawings);
@@ -2921,11 +2953,12 @@ void QETDiagramEditor::setUpMenu()
 	// menu Listes
 		//Everything which drops a table or a list onto the sheets has
 		//come out of the project menu and sits here together: the
-		//summary, the material list, the terminal strip tools and the
-		//cable list. The CSV exports stay with the other exports in the
-		//project menu, the cable list's among them.
+		//summary, the material list, the SPS list, the terminal strip
+		//tools and the cable list. The CSV exports stay with the other
+		//exports in the project menu, the cable list's among them.
 	menu_lists -> addAction(m_add_summary);
 	menu_lists -> addAction(m_add_nomenclature);
+	menu_lists -> addAction(m_add_plc_list);
 	menu_lists -> addSeparator();
 	menu_lists -> addAction(m_terminal_strip_dialog);
 	menu_lists -> addAction(m_project_terminalBloc);
@@ -2934,7 +2967,6 @@ void QETDiagramEditor::setUpMenu()
 	menu_lists -> addAction(m_add_revision_table);
 	menu_lists -> addAction(m_add_device_list);
 	menu_lists -> addAction(m_add_wiring_table);
-	menu_lists -> addAction(m_add_plc_list);
 	menu_lists -> addAction(m_add_signal_list);
 
 	main_tool_bar         -> toggleViewAction() -> setStatusTip(tr("Display or hide the main toolbar"));
@@ -3055,6 +3087,15 @@ bool QETDiagramEditor::event(QEvent *e)
 	{
 		m_first_show = false;
 		QTimer::singleShot(250, m_element_collection_widget, &ElementsCollectionWidget::reload);
+	}
+	if (e->type() == QEvent::ApplicationPaletteChange || e->type() == QEvent::PaletteChange)
+	{
+		for (ConnectionSymbols::Kind kind : ConnectionSymbols::kinds())
+			updateConnectionAction(kind);
+		if (m_grid_snap)
+			m_grid_snap->setIcon(gridSnapIcon());
+		if (m_snap_status_button)
+			m_snap_status_button->setIcon(magnetIcon());
 	}
 	return(QETMainWindow::event(e));
 }
@@ -4729,6 +4770,8 @@ void QETDiagramEditor::slot_updateActions()
 	m_check_open_wire_ends->setEnabled(opened_project);
 	m_device_types->setEnabled(opened_project);
 	m_check_device_types->setEnabled(opened_project);
+	m_layers->setEnabled(opened_project);
+	if (m_layers_status_button) m_layers_status_button->setEnabled(opened_project);
 	m_part_types->setEnabled(opened_project);
 	m_reports->setEnabled(opened_project);
 	m_plants_locations->setEnabled(opened_project);
@@ -4741,6 +4784,7 @@ void QETDiagramEditor::slot_updateActions()
 	m_clean_project               -> setEnabled(editable_project);
 	m_add_summary                 -> setEnabled(editable_project);
 	m_add_nomenclature            -> setEnabled(editable_project);
+	m_add_plc_list                -> setEnabled(editable_project);
 	m_csv_export                  -> setEnabled(editable_project);
 	m_purchase_export             -> setEnabled(opened_project);
 	m_project_export_conductor_num-> setEnabled(opened_project);
@@ -4753,7 +4797,6 @@ void QETDiagramEditor::slot_updateActions()
 	m_add_revision_table          -> setEnabled(editable_project);
 	m_add_device_list             -> setEnabled(editable_project);
 	m_add_wiring_table            -> setEnabled(editable_project);
-	m_add_plc_list                -> setEnabled(editable_project);
 	m_add_signal_list             -> setEnabled(editable_project);
 	m_export_cable_list           -> setEnabled(editable_project);
 	m_export_marking              -> setEnabled(opened_project);
@@ -6106,7 +6149,21 @@ void QETDiagramEditor::updateConnectionAction(int kind)
 	const auto k = static_cast<ConnectionSymbols::Kind>(kind);
 	const ElementsLocation location = ConnectionSymbols::location(k);
 	const bool chosen = location.exist();
-	action->setIcon(chosen ? location.icon() : QET::Icons::ElementNew);
+	QIcon icon = chosen ? location.icon() : QET::Icons::ElementNew;
+	if (chosen && !icon.isNull() && QET::Palette::isDark(palette()))
+	{
+		QIcon adapted;
+		const QList<QSize> sizes = icon.availableSizes();
+		if (!sizes.isEmpty()) {
+			for (const QSize &sz : sizes)
+				adapted.addPixmap(QET::Palette::forPalette(icon.pixmap(sz), palette()));
+		} else {
+			adapted.addPixmap(QET::Palette::forPalette(icon.pixmap(32, 32), palette()));
+		}
+		if (!adapted.isNull())
+			icon = adapted;
+	}
+	action->setIcon(icon);
 	const QString tip = chosen
 		? tr("%1: place \"%2\". The arrow beside it chooses the symbol.").arg(ConnectionSymbols::title(k), location.name())
 		: tr("%1: no symbol chosen yet. The arrow beside it chooses one.").arg(ConnectionSymbols::title(k));
@@ -6994,6 +7051,87 @@ void QETDiagramEditor::updateSelectionFilterButton()
 		}
 	}
 	m_selection_filter_button->setText(tr("Select: %1").arg(name));
+}
+
+/**
+	@brief QETDiagramEditor::populateLayersStatusMenu
+	Rebuild the status-bar Layers popup with live visibility checkboxes
+	for every layer of the active project and a button to open LayersDialog.
+*/
+void QETDiagramEditor::populateLayersStatusMenu()
+{
+	if (!m_layers_status_menu) return;
+	m_layers_status_menu->clear();
+
+	ProjectView *view = currentProjectView();
+	QETProject *project = view ? view->project() : nullptr;
+	if (!project) return;
+
+	const DrawingLayers::Set &layers_set = project->drawingLayers();
+
+	auto *list_widget = new QWidget(m_layers_status_menu);
+	auto *list_layout = new QVBoxLayout(list_widget);
+	list_layout->setContentsMargins(6, 4, 6, 4);
+	list_layout->setSpacing(2);
+
+	QPointer<QETProject> proj_ptr(project);
+	for (const DrawingLayers::Layer &l : layers_set.layers) {
+		auto *row_widget = new QWidget(list_widget);
+		auto *row_layout = new QHBoxLayout(row_widget);
+		row_layout->setContentsMargins(2, 1, 2, 1);
+		row_layout->setSpacing(6);
+
+		auto *swatch = new QLabel(row_widget);
+		swatch->setFixedSize(12, 12);
+		const QColor c = l.color.isValid() ? l.color : QColor(Qt::black);
+		swatch->setStyleSheet(
+			QStringLiteral("background-color: %1; border: 1px solid #666666; border-radius: 2px;")
+				.arg(c.name()));
+		row_layout->addWidget(swatch);
+
+		const QString label = l.description.isEmpty()
+			? l.name
+			: QStringLiteral("%1 - %2").arg(l.name, l.description);
+		auto *cb = new QCheckBox(label, row_widget);
+		cb->setChecked(l.visible);
+		const QString layer_name = l.name;
+		connect(cb, &QCheckBox::toggled, this, [proj_ptr, layer_name](bool checked) {
+			if (!proj_ptr) return;
+			DrawingLayers::Set set = proj_ptr->drawingLayers();
+			for (auto &layer : set.layers) {
+				if (layer.name == layer_name) {
+					layer.visible = checked;
+					break;
+				}
+			}
+			if (set != proj_ptr->drawingLayers()) {
+				proj_ptr->undoStack()->push(new DrawingLayersCommand(proj_ptr, set));
+			}
+		});
+		row_layout->addWidget(cb, 1);
+		list_layout->addWidget(row_widget);
+	}
+
+	auto *widget_action = new QWidgetAction(m_layers_status_menu);
+	if (layers_set.layers.size() > 12) {
+		auto *scroll = new QScrollArea(m_layers_status_menu);
+		scroll->setFrameShape(QFrame::NoFrame);
+		scroll->setWidgetResizable(true);
+		scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+		scroll->setWidget(list_widget);
+		scroll->setFixedHeight(300);
+		scroll->setMinimumWidth(list_widget->sizeHint().width() + 24);
+		widget_action->setDefaultWidget(scroll);
+	} else {
+		widget_action->setDefaultWidget(list_widget);
+	}
+	m_layers_status_menu->addAction(widget_action);
+
+	m_layers_status_menu->addSeparator();
+	QAction *settings_action = m_layers_status_menu->addAction(tr("Layer settings..."));
+	connect(settings_action, &QAction::triggered, this, [this]() {
+		if (m_layers) m_layers->trigger();
+	});
 }
 
 /**

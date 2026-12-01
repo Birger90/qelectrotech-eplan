@@ -34,12 +34,14 @@ class IndependentTextItem : public DiagramTextItem
 
 	Q_PROPERTY(qreal textWidth READ textWidth WRITE setTextWidth NOTIFY textWidthChanged)
 	Q_PROPERTY(QUuid destination READ destination WRITE setDestination NOTIFY destinationChanged)
+	Q_PROPERTY(QString layer READ layer WRITE setLayer NOTIFY layerChanged)
 		
 		// constructors, destructor
 	signals:
 		void uuidChanged();
 		void textWidthChanged(qreal width);
 		void destinationChanged();
+		void layerChanged();
 
 	public:
 		IndependentTextItem();
@@ -73,6 +75,8 @@ class IndependentTextItem : public DiagramTextItem
 		QUuid destination() const {return m_destination;}
 		void setDestination(const QUuid &folio);
 		Element *destinationElement() const;
+		QString layer() const;
+		void setLayer(const QString &l);
 		
 	protected:
 		void mousePressEvent(QGraphicsSceneMouseEvent *event) override;

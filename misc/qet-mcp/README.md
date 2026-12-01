@@ -52,7 +52,7 @@ it the `.qetz` itself, and write one when the output path ends in `.qetz`.
 | `qet_dataportal_search` | **find a manufacturer part online** in the EPLAN Data Portal by order number or words, for one manufacturer, only those with DXF data |
 | `qet_dataportal_import` | **fetch it** — download the part's DXF package and import it into your user collection (manufacturer / category / type); needs your Data Portal token, see below |
 | `qet_check` | **design-rule checks** — duplicate labels, unlabelled masters, unnumbered conductors, empty folios, terminals with more than four wires, folio reports with several wires |
-| `qet_layout_check` | **does the drawing read well?** — a 0–100 score; wires that jog because two symbols are a few pixels out of line, symbols off the grid, wires through symbols, overlaps, crossings, labels over wires, 4-way junction dots, side branches out of line; and the moves that fix them, ready for `qet_edit` |
+| `qet_layout_check` | **does the drawing read well?** — a 0–100 score; wires that jog because two symbols are a few pixels out of line, symbols off the grid, wires through symbols, overlaps, crossings, labels over wires, 4-way junction dots, side branches out of line, two of the same symbol side by side but out of line, symbol texts far from their symbol or on another side than its label; and the moves that fix them, ready for `qet_edit` |
 | `qet_query` | **ask the project database** — read-only SQL over the views and tables |
 | `qet_about` | **start here** — where QElectroTech keeps things, what is switched on, the stored scripts, the calls a script can make (from `qet-assistant.json`), the installation's standard symbols if it has any, and your house style |
 | `qet_script_api` | **what a script can call** — every `qet.*` call of this build, and the header that makes a script a button |
@@ -218,7 +218,7 @@ clicked, and stop working until it is turned on:
 
 | | |
 |---|---|
-| need `QET_ENABLE_SCRIPTING=1` | `qet_query`, `qet_continuity`, `qet_check`, `qet_layout_check`, `qet_project_new`, `qet_edit`, `qet_script_api`, `qet_script_test`, `qet_script_install`, `qet_script_remove` |
+| need `QET_ENABLE_SCRIPTING=1` | `qet_query`, `qet_continuity`, `qet_check`, `qet_layout_check`, `qet_project_new`, `qet_edit`, `qet_fluidsim_import`, `qet_script_api`, `qet_script_test`, `qet_script_install`, `qet_script_remove` |
 | unaffected | everything else — they read the `.qet` directly, or, in `qet_export`'s case, use a plain CLI flag |
 
 The variable goes in the environment this server is started in, which for an
@@ -694,6 +694,20 @@ Python, plus the hang guard on `addConductor` and the database refresh in
   them, are joined by a straight line however close they are. A
   terminal pointing straight into another symbol has no route, rather
   than one through that symbol.
+- **A wire can be given the path of a source drawing.** `set_conductor_path`
+  takes the conductor joining two terminals (`from`, `from_terminal`, `to`,
+  `to_terminal`, as `add_conductor`) and the corners it runs through,
+  `"corners": "x,y;x,y"` in scene coordinates from the `from` end, as an
+  importer has them. A corner within one unit of the previous point's x or
+  y is put exactly on it. Corners that do not make horizontal and vertical
+  segments leave the path as it was and the op's `note` says so; it is not
+  a failure. Needs `qet.setConductorPathBetween()` in the build.
+- **The collections of a run can be given.** `QET_CUSTOM_ELEMENTS_DIR` and
+  `QET_COMPANY_ELEMENTS_DIR` in the server's environment name the user and
+  company collection the launched QElectroTech uses, before the ones
+  `qet-assistant.json` names: a program that writes the parts it places
+  (the EPLAN import in `tools/eplan_import`) or a test keeps them in a
+  folder of its own.
 - **A terminal can be named by its uuid**: `terminal`, `from_terminal` and
   `to_terminal` take the terminal's uuid (as `qet_element_info` lists it)
   in place of its index, on the op's own element (for `add_conductor`, on

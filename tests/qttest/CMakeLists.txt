@@ -319,6 +319,13 @@ add_test(NAME tst_autosavemanagedfilepath COMMAND tst_autosavemanagedfilepath)
 target_include_directories(tst_autosavemanagedfilepath PRIVATE ${QET_DIR}/sources)
 target_link_libraries(tst_autosavemanagedfilepath PRIVATE qelectrotech_objects Qt::Test)
 
+# The 7-Zip reader of the EDZ import keeps every entry inside the folder it
+# extracts to: an absolute name or one that climbs out with ".." is refused.
+add_executable(tst_sevenzipextract tst_sevenzipextract.cpp)
+add_test(NAME tst_sevenzipextract COMMAND tst_sevenzipextract)
+target_include_directories(tst_sevenzipextract PRIVATE ${QET_DIR}/sources)
+target_link_libraries(tst_sevenzipextract PRIVATE qelectrotech_objects Qt::Test)
+
 # positionorder.h is header-only: the position comparisons behind element
 # renumbering and terminal numbering, as strict weak orderings for std::sort.
 add_executable(tst_positionorder tst_positionorder.cpp)
@@ -527,6 +534,25 @@ function(qet_add_app_test name)
   target_link_libraries(${name} PRIVATE qelectrotech_objects Qt::Test)
 endfunction()
 
+# Like qet_add_app_test(), for several test classes in one program: each
+# program linking the whole application is hundreds of MB in a Debug build.
+# ctest runs each class on its own, named as its file, in a process of its
+# own: <suite> <class> [QTest arguments].
+function(qet_add_app_test_suite suite)
+  set(sources qetapptestsuite.cpp qetapptest.h)
+  foreach(name ${ARGN})
+    list(APPEND sources ${name}.cpp)
+  endforeach()
+  add_executable(${suite} ${sources})
+  target_compile_definitions(${suite} PRIVATE QET_APP_TEST_SUITE)
+  target_include_directories(${suite} PRIVATE ${QET_DIR}/sources)
+  target_link_libraries(${suite} PRIVATE qelectrotech_objects Qt::Test)
+  foreach(name ${ARGN})
+    add_test(NAME ${name} COMMAND ${suite} ${name})
+    set_tests_properties(${name} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+  endforeach()
+endfunction()
+
 # The Connections toolbar: a button per symbol on the wires, a click
 # places it, and the symbol of a button can be changed.
 qet_add_app_test(tst_connectionsymbols tst_connectionsymbols.cpp)
@@ -550,6 +576,20 @@ qet_add_app_test(tst_folioautonumcopy tst_folioautonumcopy.cpp)
 # block variables, kept by .qet and .qetdb, absent from older files.
 qet_add_app_test(tst_foliogroup tst_foliogroup.cpp)
 qet_add_app_test(tst_drawingstandard tst_drawingstandard.cpp)
+# A project drawn to scale (docs/mm-scale.md), one program:
+# tst_mmscale, step 1: the scale and module M of the project;
+# tst_mmscaleprint, step 3: print and --export-pdf to scale;
+# tst_mmscalelines, step 5: line widths in mm;
+# tst_mmscaletext, step 6: text heights in mm;
+# tst_mmscaledimension, step 7: dimensions at 4 px per mm;
+# tst_clearancecheck, step 8: IEC 61082-1 clearance checks in the project check;
+# tst_dxfmm: the DXF in mm.
+qet_add_app_test_suite(tst_mmscalesuite
+  tst_mmscale tst_mmscaleprint tst_mmscalelines tst_mmscaletext
+  tst_mmscaledimension tst_clearancecheck tst_dxfmm)
+add_dependencies(tst_mmscalesuite qelectrotech)
+target_compile_definitions(tst_mmscalesuite PRIVATE
+  "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\"")
 # Project templates (#852, #1878 B13): a new project from a .qet template
 # has its folios, title block, paper size, numbering and drawing standard.
 qet_add_app_test(tst_projecttemplates tst_projecttemplates.cpp)
@@ -559,6 +599,9 @@ qet_add_app_test(tst_documentkind tst_documentkind.cpp)
 qet_add_app_test(tst_revisionlist tst_revisionlist.cpp)
 # The device, wiring, PLC and signal lists as tables on a folio (#1878 B9-B11)
 qet_add_app_test(tst_listtables tst_listtables.cpp)
+# Redoing no work: a text is not written again unchanged, and a clean or
+# dirty turn of the undo stack is not a project information change.
+qet_add_app_test(tst_textrefresh tst_textrefresh.cpp)
 # The project panel lists folios as a tree by folio group and sub-group
 # (#1878 C9); a level shows only where it splits the folios.
 qet_add_app_test(tst_foliotree tst_foliotree.cpp)
@@ -572,6 +615,9 @@ qet_add_app_test(tst_renumberwires tst_renumberwires.cpp)
 qet_add_app_test(tst_macrolabels tst_macrolabels.cpp)
 # qet_plc_io: one row per PLC I/O entry, with the slave linked to it.
 qet_add_app_test(tst_plcio tst_plcio.cpp)
+# qet_plc_list: the SPS list, one row per channel of a PLC master, and
+# its pages broken at the masters.
+qet_add_app_test(tst_plclist tst_plclist.cpp)
 # Device types: parts and their ways to be drawn, kept by .qet, .qetdb and
 # the user's library of .qetdt files.
 qet_add_app_test(tst_devicetype tst_devicetype.cpp)
@@ -605,6 +651,8 @@ qet_add_app_test(tst_partdata tst_partdata.cpp)
 qet_add_app_test(tst_pasteaxislock tst_pasteaxislock.cpp)
 # Split-view materials list dialog with inline editing and creation.
 qet_add_app_test(tst_materiallistedit tst_materiallistedit.cpp)
+# Layers of the free drawing: kept, shown and hidden.
+qet_add_app_test(tst_drawinglayers tst_drawinglayers.cpp)
 # Saying once the device type of a part of the material list.
 qet_add_app_test(tst_parttypes tst_parttypes.cpp)
 # The project's lists: on screen, per place, to CSV and PDF.
@@ -739,6 +787,9 @@ qet_add_app_test(tst_terminalcableauto tst_terminalcableauto.cpp)
 # the whole label.
 qet_add_app_test(tst_terminallabeldisplay tst_terminallabeldisplay.cpp)
 qet_add_app_test(tst_terminalconductortext tst_terminalconductortext.cpp)
+# A terminal symbol shows the name, installation and location of the
+# terminal strip it is assigned to (#2046).
+qet_add_app_test(tst_terminalstriptext tst_terminalstriptext.cpp)
 
 # A symbol's user-defined custom property (#642) can be shown on the
 # drawing (discussion #561): picked as the information of a text, or
@@ -1082,6 +1133,17 @@ add_executable(
 add_test(NAME tst_qetstrings COMMAND tst_qetstrings)
 target_include_directories(tst_qetstrings PRIVATE ${QET_DIR}/sources)
 target_link_libraries(tst_qetstrings PRIVATE Qt::Test Qt::Widgets Qt::Xml pugixml::pugixml)
+
+# The FluidSIM import program itself, on circuits the test builds; with QET_BINARY it
+# also writes a project through the qelectrotech of this build.
+find_package(Python3 QUIET COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+  add_test(NAME tst_fluidsimimport_python
+    COMMAND ${Python3_EXECUTABLE} -m unittest -v test_fluidsim_import
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../../tools/fluidsim_import)
+  set_tests_properties(tst_fluidsimimport_python PROPERTIES TIMEOUT 600
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QET_BINARY=$<TARGET_FILE:qelectrotech>")
+endif()
 
 # CommandSearchPopup: accent-blind matching, ranking, and that Enter runs
 # only the owning window's highlighted, enabled command.
@@ -1628,6 +1690,17 @@ if(QET_HAS_SCRIPTING)
   add_dependencies(tst_scriptconductoruuid qelectrotech)
   target_link_libraries(tst_scriptconductoruuid PRIVATE Qt::Test)
   target_compile_definitions(tst_scriptconductoruuid PRIVATE
+    "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\"")
+
+  # qet.setConductorPathBetween(): a conductor through given corners, as an
+  # importer keeps the path its source drawing had.
+  add_executable(
+    tst_scriptconductorpath
+    tst_scriptconductorpath.cpp)
+  add_test(NAME tst_scriptconductorpath COMMAND tst_scriptconductorpath)
+  add_dependencies(tst_scriptconductorpath qelectrotech)
+  target_link_libraries(tst_scriptconductorpath PRIVATE Qt::Test)
+  target_compile_definitions(tst_scriptconductorpath PRIVATE
     "QET_TEST_BINARY_PATH=\"$<TARGET_FILE:qelectrotech>\"")
 
   # The saved date, time and path of the title block change only when the
@@ -2754,6 +2827,16 @@ qet_add_app_test(tst_dragtextswithoutshift tst_dragtextswithoutshift.cpp)
 # Potential types (#1539): a project that asks for it draws a conductor in the
 # colour, line style and width of its potential type.
 qet_add_app_test(tst_potentialtypes tst_potentialtypes.cpp)
+# The form of a terminal (through terminal, multi-level one...): a second
+# choice beside the function type, saved and loaded apart from it, unset in
+# every symbol written before the list existed.
+qet_add_app_test(tst_terminalform tst_terminalform.cpp)
+# The stage of a terminal within its block (0 at the foot, the PE of a
+# multi-level one): saved with the strip, kept in order foot first, and a
+# number which does not continue the block before it starts a new one.
+qet_add_app_test(tst_terminalstage tst_terminalstage.cpp)
+target_compile_definitions(tst_terminalstage PRIVATE
+  QET_ELEMENTS_DIR="${QET_DIR}/elements")
 # The Check panel (#1878 B1): every check at once, each finding shown on
 # its folio; wires over the limit and repeated terminal names are new.
 qet_add_app_test(tst_projectcheck tst_projectcheck.cpp)

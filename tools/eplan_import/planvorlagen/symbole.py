@@ -12,6 +12,7 @@ import functools
 import os
 import shutil
 import tempfile
+import time
 import xml.etree.ElementTree as ET
 
 DATEN = os.environ.get("QET_DATEN", os.path.join(os.path.expanduser("~"), "Documents", "Code Projekte", "QElectroTech", "Daten"))
@@ -44,6 +45,25 @@ def _aus_firma(rel, ziel):
         shutil.copyfile(quelle, ziel)
 
 
+def _alte_ordner_entfernen(arbeitsordner, hoechstalter=24 * 3600):
+    """Ordner eines früheren Laufs, der abgebrochen wurde, bevor er aufräumen konnte (Abbrechen im
+    Importdialog): gelöscht, wenn sie alt genug sind, um zu keinem laufenden Import zu gehören
+    (Upstream 6c52180e7, qet_sheet/symbols._remove_stale_folders)."""
+    jetzt = time.time()
+    try:
+        namen = os.listdir(arbeitsordner)
+    except OSError:
+        return
+    for name in namen:
+        pfad = os.path.join(arbeitsordner, name)
+        try:
+            if (name.startswith("_import_elements_") and os.path.isdir(pfad)
+                    and jetzt - os.path.getmtime(pfad) > hoechstalter):
+                shutil.rmtree(pfad, ignore_errors=True)
+        except OSError:
+            pass
+
+
 @contextlib.contextmanager
 def nur_im_projekt(arbeitsordner):
     """Im Block ist company:// ein neuer Ordner unter @p arbeitsordner: die Bauteile, die der Import schreibt
@@ -51,6 +71,7 @@ def nur_im_projekt(arbeitsordner):
     ein, danach wird der Ordner gelöscht. Die Firmensammlung bleibt, wie sie war."""
     global COMPANY
     os.makedirs(arbeitsordner, exist_ok=True)
+    _alte_ordner_entfernen(arbeitsordner)
     ordner = tempfile.mkdtemp(prefix="_import_elements_", dir=arbeitsordner)
     alt, alt_env = COMPANY, os.environ.get("QET_COMPANY_ELEMENTS_DIR")
     COMPANY = os.path.abspath(ordner)

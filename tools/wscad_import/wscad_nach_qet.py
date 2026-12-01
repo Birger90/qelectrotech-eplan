@@ -20,7 +20,7 @@ gegen dessen PDF-Export geprüft):
   Partner = nächster gleichnamiger Pfeil); Spule (Art 2) bzw. Master (Art 7) und Kontakte (Art 3) desselben BMK
   werden Master/Slave; WSCADs Querverweistexte bleiben, QETs eigene sind aus (wie beim EPLAN-Import).
 - die Bauteile aus den WSCAD-Symbolen leben nur im Projekt (QElectroTech bettet sie ein; symbole.nur_im_projekt).
-  Mit --collection bleiben sie zusätzlich in der Firmensammlung unter WSCAD-Import/, und Artikel, die die
+  Mit --collection werden sie stattdessen in die Firmensammlung geschrieben (WSCAD-Import/), und Artikel, die die
   Firmensammlung noch nicht kennt (Index nach Bestellnummer, eplan_bibliothek.Sammlung), kommen als sauberes
   Bauteil nach Hersteller/Kategorie/Bestellnummer. --ohne-sammlung (früher) ist die Vorgabe und bleibt erlaubt.
 Daneben <ziel>_Geraete.csv und <ziel>_Verbindungen.csv (Excel-tauglich; Zellen, die mit =, +, - oder @ beginnen,

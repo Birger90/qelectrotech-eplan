@@ -71,10 +71,12 @@ class QetShapeItem : public QetGraphicsItem
 
 	Q_PROPERTY(qreal startAngle READ startAngle WRITE setStartAngle NOTIFY arcChanged)
 	Q_PROPERTY(qreal endAngle READ endAngle WRITE setEndAngle NOTIFY arcChanged)
+	Q_PROPERTY(QString layer READ layer WRITE setLayer NOTIFY layerChanged)
 
 	signals:
 		void penChanged();
 		void brushChanged();
+		void layerChanged();
 		void closeChanged();
 		void XRadiusChanged();
 		void YRadiusChanged();
@@ -178,6 +180,8 @@ class QetShapeItem : public QetGraphicsItem
 			///cabinet layout menu); true when it handled the shape
 		static std::function<bool(QetShapeItem *)> panel_editor;
 		QString name() const override;
+		QString layer() const;
+		void setLayer(const QString &l);
 
 		void setP2      (const QPointF &P2);
 		QLineF line() const{return QLineF(m_P1, m_P2);}

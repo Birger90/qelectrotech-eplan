@@ -1919,6 +1919,10 @@ Bemerkung: diese Optionen verhindern NICHT das automatische Nummerieren.</transl
         <source>. It is larger than A0</source>
         <translation>. Sie ist größer als A0</translation>
     </message>
+    <message>
+        <source>, %1 mm in from each edge of the sheet</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>BridgeCopy</name>
@@ -3435,6 +3439,13 @@ Beheben: %2</translation>
         <source>Fix: %1</source>
         <translation>Beheben: %1</translation>
     </message>
+    <message numerus="yes">
+        <source>%n finding(s). Run the checks again after a change.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>ClickableImageLabel</name>
@@ -4018,6 +4029,25 @@ Gesperrt durch die Option „Nur eine Potenzialbeschriftung je Seite anzeigen“
     <message>
         <source>The conductor&apos;s text is also written at each end of the conductor, along its direction.</source>
         <translation>Der Leitertext steht zusätzlich an beiden Enden des Leiters, in seiner Richtung.</translation>
+    </message>
+    <message>
+        <source> mm</source>
+        <comment>suffix of a width in millimetres</comment>
+        <translation type="unfinished">mm</translation>
+    </message>
+    <message>
+        <source>Line widths of ISO 128-20</source>
+        <comment>tooltip of the conductor width presets</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preset</source>
+        <comment>conductor width presets, nothing chosen</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 mm</source>
+        <translation type="unfinished">%1 mm</translation>
     </message>
 </context>
 <context>
@@ -6842,6 +6872,18 @@ Hold Shift and drag to move this text on its own</source>
         <comment>undo caption</comment>
         <translation>Leitereigenschaften ändern</translation>
     </message>
+    <message>
+        <source>Assign to layer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;None&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unlock layer &quot;%1&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>DialogWaiting</name>
@@ -7047,6 +7089,10 @@ Hold Shift and drag to move this text on its own</source>
         <source> pt</source>
         <translation> pt</translation>
     </message>
+    <message>
+        <source>Calculate automatically (to scale)</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>DimensionPropertiesWidget</name>
@@ -7121,6 +7167,10 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <source>Horizontal</source>
         <translation type="vanished">Horizontal</translation>
+    </message>
+    <message>
+        <source>Automatic calculation (to scale)</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -7751,6 +7801,14 @@ Hold Shift and drag to move this text on its own</source>
         <source>Edit an element text</source>
         <translation>Textfeld eines Bauteils bearbeiten</translation>
     </message>
+    <message>
+        <source>Layer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change the layer of an element text</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>DynamicTextFieldEditor</name>
@@ -7896,6 +7954,10 @@ Hold Shift and drag to move this text on its own</source>
     <message>
         <source>Right</source>
         <translation>Rechtsbündig</translation>
+    </message>
+    <message>
+        <source>%1 mm</source>
+        <translation type="unfinished">%1 mm</translation>
     </message>
 </context>
 <context>
@@ -8996,6 +9058,18 @@ Fortfahren?</translation>
         <source>Ground</source>
         <translation>Erde</translation>
     </message>
+    <message>
+        <source>Default layer:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None (optional, e.g. 70, 80, EDV)</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ElementPropertiesWidget</name>
@@ -9113,6 +9187,14 @@ Fortfahren?</translation>
     <message>
         <source>Element properties</source>
         <translation>Bauteileigenschaften</translation>
+    </message>
+    <message>
+        <source>Layer:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Default (none)</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -10460,6 +10542,74 @@ Geschrieben nach %4</translation>
         <source>The key could not be removed: %1</source>
         <translation type="vanished">Der Schlüssel ließ sich nicht entfernen: %1</translation>
     </message>
+    <message>
+        <source>No Python 3 runs the import program; the reasons are in the output. Import the pages as pictures instead?</source>
+        <translation>Kein Python 3 führt das Importprogramm aus; die Gründe stehen in der Ausgabe. Stattdessen die Seiten als Bilder importieren?</translation>
+    </message>
+    <message>
+        <source>Reads an EPLAN export archive (.epdz) and writes a QElectroTech project with its pages, parts, conductors and interruption points. The import opens in QElectroTech when it is done. Without Python 3 the pages come in as pictures.</source>
+        <translation>Liest ein EPLAN-Exportarchiv (.epdz) und schreibt daraus ein QElectroTech-Projekt mit Seiten, Bauteilen, Leitern und Unterbrechungspunkten. Danach öffnet es sich in QElectroTech. Ohne Python 3 kommen die Seiten als Bilder.</translation>
+    </message>
+    <message>
+        <source>EPLAN export archive (.epdz):</source>
+        <translation>EPLAN-Exportarchiv (.epdz):</translation>
+    </message>
+    <message>
+        <source>Keep the parts made from the EPLAN symbols in the user collection</source>
+        <translation>Aus den EPLAN-Symbolen erzeugte Bauteile in der Benutzersammlung behalten</translation>
+    </message>
+    <message>
+        <source>EPLAN export archives (*.epdz);;All files (*)</source>
+        <translation>EPLAN-Exportarchive (*.epdz);;Alle Dateien (*)</translation>
+    </message>
+    <message>
+        <source>Choose the EPLAN export archive (.epdz).</source>
+        <translation>Wähle das EPLAN-Exportarchiv (.epdz).</translation>
+    </message>
+    <message>
+        <source>The file %1 does not exist.</source>
+        <translation>Die Datei %1 gibt es nicht.</translation>
+    </message>
+    <message>
+        <source>%1 is no EPLAN export archive (.epdz).</source>
+        <translation>%1 ist kein EPLAN-Exportarchiv (.epdz).</translation>
+    </message>
+    <message>
+        <source>No Python 3 was found.</source>
+        <translation>Kein Python 3 gefunden.</translation>
+    </message>
+    <message>
+        <source>The import program (%1) was not found.</source>
+        <translation>Das Importprogramm (%1) wurde nicht gefunden.</translation>
+    </message>
+    <message>
+        <source>This QElectroTech is built without scripting, which the import program needs.</source>
+        <translation>Dieses QElectroTech ist ohne Skripting gebaut, das das Importprogramm braucht.</translation>
+    </message>
+    <message>
+        <source>Unpacking %1 …</source>
+        <translation>Entpacke %1 …</translation>
+    </message>
+    <message>
+        <source>%1 cannot be unpacked: %2</source>
+        <translation>%1 kann nicht entpackt werden: %2</translation>
+    </message>
+    <message>
+        <source>The import failed.</source>
+        <translation>Der Import ist fehlgeschlagen.</translation>
+    </message>
+    <message>
+        <source>Without the import program and a Python 3 that runs it, the pages of %1 come in as pictures; parts and conductors need them.</source>
+        <translation>Ohne das Importprogramm und ein Python 3, das es ausführt, kommen die Seiten von %1 als Bilder; Bauteile und Leiter brauchen beides.</translation>
+    </message>
+    <message>
+        <source>Reading the pages, symbols and connections</source>
+        <translation>Seiten, Symbole und Verbindungen lesen</translation>
+    </message>
+    <message>
+        <source>Device list, connection list and 3D installation spaces</source>
+        <translation>Geräteliste, Verbindungsliste und 3D-Bauräume</translation>
+    </message>
 </context>
 <context>
     <name>ExportConfigPage</name>
@@ -11554,6 +11704,46 @@ Texte und Zahlen sind ebenso erlaubt.</translation>
         <source>Move the selected terminals to the chosen terminal block</source>
         <translation>Die ausgewählten Klemmen an die ausgewählte Klemmenleiste verschieben</translation>
     </message>
+    <message>
+        <source>Not specified</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>2-conductor feed-through terminal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>3-conductor feed-through terminal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>4-conductor feed-through terminal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Multi-level terminal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sectionable terminal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fuse terminal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Terminal block</source>
+        <translation type="unfinished">Klemme</translation>
+    </message>
+    <message>
+        <source>Sensor/actuator terminal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pluggable terminal</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>FreeTerminalModel</name>
@@ -11576,6 +11766,10 @@ Texte und Zahlen sind ebenso erlaubt.</translation>
     <message>
         <source>led</source>
         <translation>LED</translation>
+    </message>
+    <message>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -13950,6 +14144,18 @@ Alle Einstellungen außer „Keine Rundung“ können je nach folgenden Faktoren
         <source>Picture properties</source>
         <translation>Bildeigenschaften</translation>
     </message>
+    <message>
+        <source>Layer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change the layer of an image</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;None&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ImageTransparentColorDialog</name>
@@ -14183,6 +14389,22 @@ Please use the advanced editor for this.</source>
     <message>
         <source>Modify the properties of a text</source>
         <translation>Eigenschaften eines Textfelds ändern</translation>
+    </message>
+    <message>
+        <source>Layer:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change the layer of a text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change the layer of multiple text fields</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;None&gt;</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -15983,6 +16205,14 @@ Ignoriert: %3</translation>
     <message>
         <source>Information</source>
         <translation>Informationen</translation>
+    </message>
+    <message>
+        <source>Layer:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Default (none)</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -19832,6 +20062,26 @@ Folgende Variablen sind inkompatibel:
         <source>Choose a colour</source>
         <translation>Farbe wählen</translation>
     </message>
+    <message>
+        <source>Also give each type a conductor colour, section and type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Three more columns in the table. Choosing a type on a conductor writes them to the conductor: the wire colour, the section and the kind of wire. A column left empty clears the conductor&apos;s value.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Conductor colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Conductor section</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Conductor type</source>
+        <translation type="unfinished">Leitertyp</translation>
+    </message>
 </context>
 <context>
     <name>PrefixConfigurationDialog</name>
@@ -21143,6 +21393,41 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         <source>Pair cross-reference with wires: it is a drawing only, wire the real contact</source>
         <translation>Paarquerverweis mit Leitern: er ist nur Darstellung, den echten Kontakt verdrahten</translation>
     </message>
+    <message>
+        <source>Wire clearances</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Texts on wires</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parallel wires of a folio closer than 1 M where they run side by side, or closer than 2 M with a text between them (IEC 61082-1, 7.1.3.4). Off until the project is drawn to scale: switch it on in Project properties.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wire texts and free texts that cross a wire other than their own (IEC 61082-1, 7.1.3.5). Off until the project is drawn to scale: switch it on in Project properties.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 more on folio %2 are not listed</source>
+        <extracomment>%1 is the number of findings left out, %2 the folio (&quot;3 - Power&quot;)</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 and %2 are %3 mm apart with a text between them, less than 2 M (%4 mm)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 and %2 are %3 mm apart, less than 1 M (%4 mm)</source>
+        <extracomment>%1 and %2 are the wires&apos; numbers, %3 the distance in mm, such as &quot;1.5&quot;, %4 one module M in mm, such as &quot;2.5&quot;</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Text &quot;%1&quot; crosses %2</source>
+        <extracomment>%1 is the text, %2 the wire&apos;s number</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ProjectDBModel</name>
@@ -21257,6 +21542,10 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
     <message>
         <source>Sheet position</source>
         <translation>Seite</translation>
+    </message>
+    <message>
+        <source>Type PLC in full</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -21722,6 +22011,71 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         <comment>hours and minutes of time spent on a project</comment>
         <translation>%1 Std. %2 Min.</translation>
     </message>
+    <message>
+        <source>Drawing scale:</source>
+        <comment>label when configuring</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>As before (pixels)</source>
+        <comment>drawing scale</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Millimetres (10 px grid = M)</source>
+        <comment>drawing scale</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What a pixel of the drawing means on paper. It applies to printing and PDF and DXF export to scale, paper sizes, the widths and text heights shown in mm, dimensions and the clearance checks. Drawings already made do not move. As before keeps the project exactly as it always was.</source>
+        <comment>drawing scale tooltip</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Module M:</source>
+        <comment>label when configuring</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 mm (recommended)</source>
+        <comment>drawing module</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 mm</source>
+        <comment>drawing module</comment>
+        <translation type="unfinished">%1 mm</translation>
+    </message>
+    <message>
+        <source>The module M of IEC 61082-1 (5.7.3.2): the length on paper of the 10 px grid step, which symbols, line widths and clearances are measured in. 2.5 mm is recommended. Only used when the drawing scale is Millimetres. The drawing itself is not resized: only what its pixels mean on paper changes.</source>
+        <comment>drawing module tooltip</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unknown symbol layer:</source>
+        <comment>label when configuring</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ask every time</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Create new layer automatically</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Assign to existing layer:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Place without a layer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Controls what happens when a symbol with a default layer is placed and that layer does not exist in this project yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ProjectPrintWindow</name>
@@ -21904,6 +22258,42 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
     <message>
         <source>File (*.pdf)</source>
         <translation>Datei (*.pdf)</translation>
+    </message>
+    <message>
+        <source>To scale (M = %1 mm)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>If this option is checked, the sheet is printed at its real size: %1 px of the drawing are %2 mm on paper. Printed on paper, a sheet larger than the page is split over several pages, never shrunk; in a PDF each sheet gets a page of its own size, unless it is centred.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Centre on the sheet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>If this option is checked, a sheet printed to scale is centred on the page it fits on. In a PDF, each sheet gets the smallest A-size page that holds it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sheets to print</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Layer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation type="unfinished">Anzeigen</translation>
+    </message>
+    <message>
+        <source>Layers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Layers as shown</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -25723,6 +26113,43 @@ Hier ist das Projekt ab sofort nur zum Lesen offen. Eigene Änderungen sichern S
     <message>
         <source>Draw a plan from a table of drives, valves and sensors with their function templates</source>
         <translation>Einen Plan aus einer Tabelle von Antrieben, Ventilen und Sensoren mit ihren Funktionsvorlagen zeichnen</translation>
+    </message>
+    <message>
+        <source>Import EPLAN project (.epdz)…</source>
+        <translation>EPLAN-Projekt importieren (.epdz)…</translation>
+    </message>
+    <message>
+        <source>Reads an EPLAN export archive and opens it as a QElectroTech project</source>
+        <translation>Liest ein EPLAN-Exportarchiv und öffnet es als QElectroTech-Projekt</translation>
+    </message>
+    <message>
+        <source>Layers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show or hide drawing layers, or open layer settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Layers...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows and hides the layers of the free drawing, and their groups</source>
+        <comment>status bar tip</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export labels for printing...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Layer settings...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reads FluidSIM circuits with their parts, wires, links, values and GRAFCET and opens them as a QElectroTech project</source>
+        <translation>Liest FluidSIM-Schaltungen mit Bauteilen, Leitungen, Verknüpfungen, Kennwerten und GRAFCET und öffnet sie als QElectroTech-Projekt</translation>
     </message>
 </context>
 <context>
@@ -30229,6 +30656,158 @@ Wie möchten Sie sie platzieren?</translation>
         <source>Change the name or the drawing of a terminal</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>No Python 3 could run the import program:
+%1</source>
+        <translation>Kein Python 3 konnte das Importprogramm ausführen:
+%1</translation>
+    </message>
+    <message>
+        <source>Not specified</source>
+        <comment>no terminal form chosen</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>2-conductor feed-through terminal</source>
+        <comment>terminal form</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>3-conductor feed-through terminal</source>
+        <comment>terminal form</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>4-conductor feed-through terminal</source>
+        <comment>terminal form</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Multi-level terminal</source>
+        <comment>terminal form</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sectionable terminal</source>
+        <comment>terminal form</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fuse terminal</source>
+        <comment>terminal form</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Terminal block</source>
+        <comment>terminal form</comment>
+        <translation type="unfinished">Klemme</translation>
+    </message>
+    <message>
+        <source>Sensor/actuator terminal</source>
+        <comment>terminal form</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pluggable terminal</source>
+        <comment>terminal form</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Frame and title block</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wire numbers</source>
+        <translation type="unfinished">Leiternummern</translation>
+    </message>
+    <message>
+        <source>Symbol texts</source>
+        <translation type="unfinished">Symboltexte</translation>
+    </message>
+    <message>
+        <source>Cross-references</source>
+        <translation type="unfinished">Querverweise</translation>
+    </message>
+    <message>
+        <source>Graphics</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pictures</source>
+        <translation type="unfinished">Bilder</translation>
+    </message>
+    <message>
+        <source>Installation symbols</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Building</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Graphics.General</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Graphics.Wide lines</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Graphics.Thin lines</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Graphics.Dimensions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Graphics.Texts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Graphics.Comments</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Graphics.Folio border</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Symbols.Structure boxes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Element texts.Device tags (BMK)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Conductor texts.Wire numbers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Element texts.Cross-references</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Without device tags</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change the layers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right-click to reset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation type="unfinished">Standard</translation>
+    </message>
+    <message>
+        <source>Individual element color (default: #000000)</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>QTextOrientationWidget</name>
@@ -32099,6 +32678,22 @@ Andere Felder werden nicht verwendet.</translation>
         <source>Y radius</source>
         <translation>Radius Y</translation>
     </message>
+    <message>
+        <source>Layer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change the layer of a shape</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change the layer of multiple shapes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;None&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ShortcutBarConfigPage</name>
@@ -32747,6 +33342,26 @@ Andere Felder werden nicht verwendet.</translation>
     <message>
         <source>Install what is missing, e.g. &quot;py -m pip install cryptography pymupdf fonttools&quot;, or choose another Python.</source>
         <translation>Fehlendes installieren, z. B. „py -m pip install cryptography pymupdf fonttools“, oder ein anderes Python wählen.</translation>
+    </message>
+    <message>
+        <source>Reads an sPlan 8 schematic (.spl8) and draws it anew as a QElectroTech project: the same devices and connections on the grid, with cross references between coils and contacts. What the schematic leaves open is listed in a file &lt;name&gt;_open_questions.txt next to the project.</source>
+        <translation type="unfinished">Liest einen sPlan-8-Plan (.spl8) und zeichnet ihn als QElectroTech-Projekt neu: dieselben Geräte und Verbindungen im Raster, mit Querverweisen zwischen Spulen und Kontakten. Was der Plan offen lässt, steht in einer Datei &lt;name&gt;_open_questions.txt neben dem Projekt.</translation>
+    </message>
+    <message>
+        <source>Install Python 3.10 or newer, or choose another Python.</source>
+        <translation type="unfinished">Python 3.10 oder neuer installieren oder ein anderes Python wählen.</translation>
+    </message>
+    <message>
+        <source>Reads a WSCAD project (the project folder with Database/WSCAD6.db and the .wsELD schematic pages, WSCAD ELECTRIX / SUITE 6 and later) and turns it into an editable QElectroTech project: every schematic page a folio with its frame and title block, every symbol an element with its terminals, the wires of the WSCAD connection list, linked cross references and coil/contact links. Device and connection lists (CSV) and &lt;name&gt;_open_questions.txt are written next to the project.</source>
+        <translation type="unfinished">Liest ein WSCAD-Projekt (den Projektordner mit Database/WSCAD6.db und den .wsELD-Schaltplanseiten, WSCAD ELECTRIX / SUITE ab 6) und macht daraus ein bearbeitbares QElectroTech-Projekt: jede Schaltplanseite ein Folio mit Rahmen und Schriftfeld, jedes Symbol ein Bauteil mit seinen Anschlüssen, die Leitungen der WSCAD-Verbindungsliste, verknüpfte Querverweise und Spule/Kontakt-Verknüpfungen. Geräte- und Verbindungslisten (CSV) und &lt;name&gt;_open_questions.txt entstehen neben dem Projekt.</translation>
+    </message>
+    <message>
+        <source>Writing the device and connection lists</source>
+        <translation type="unfinished">Geräte- und Verbindungslisten schreiben</translation>
+    </message>
+    <message>
+        <source>Install Python 3.10 or newer and the package cryptography (&quot;py -m pip install cryptography&quot;), or choose another Python.</source>
+        <translation type="unfinished">Python 3.10 oder neuer und das Paket cryptography installieren („py -m pip install cryptography“) oder ein anderes Python wählen.</translation>
     </message>
 </context>
 <context>
@@ -35154,6 +35769,10 @@ Andere Felder werden nicht verwendet.</translation>
         <source>Assign free terminals</source>
         <translation>Freie Klemmen zuordnen</translation>
     </message>
+    <message>
+        <source>Group the terminals by their stages</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>TerminalStripCreatorDialog</name>
@@ -35531,6 +36150,46 @@ Trotzdem hier festlegen?</translation>
         <source>the selected terminal</source>
         <translation>die ausgewählte Klemme</translation>
     </message>
+    <message>
+        <source>Not specified</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>2-conductor feed-through terminal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>3-conductor feed-through terminal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>4-conductor feed-through terminal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Multi-level terminal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sectionable terminal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fuse terminal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Terminal block</source>
+        <translation type="unfinished">Klemme</translation>
+    </message>
+    <message>
+        <source>Sensor/actuator terminal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pluggable terminal</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>TerminalStripEditorWindow</name>
@@ -35639,6 +36298,38 @@ Diese Aktion kann mit einem einzigen Rückgängig zurückgenommen werden.</trans
             <numerusform>%1 freie Klemme den Klemmleisten hinzugefügt.</numerusform>
             <numerusform>%1 freie Klemmen den Klemmleisten hinzugefügt.</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Add the free terminals to the terminal strips named after their labels (&quot;X1:2&quot; goes to the strip &quot;X1&quot;), creating the strips when needed. Terminals already assigned to a strip are never touched; terminals whose stages continue one another are joined into one block. Asks for confirmation.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Assign the free terminals and also move every terminal whose label prefix or plant and location no longer match its strip. Existing strips are never re-sorted; terminals whose stages continue one another are joined into one block. Asks for confirmation.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>
+
+Terminals whose stages continue one another are joined into one block.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Free terminals will be added to the terminal strips named after their labels, and every terminal whose label prefix or plant and location no longer match its strip will be moved to the right strip.
+
+Terminals you placed by hand in a strip whose name does not match their label will be moved too. Existing strips are never re-sorted.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Every free terminal will be added to the terminal strip named after its label (&quot;X1:2&quot; goes to the strip &quot;X1&quot;), creating the strips when needed.
+
+Terminals that already belong to a strip are not touched and no strip is re-sorted.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>
+
+This action can be undone with a single Undo.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -35910,6 +36601,10 @@ Doppelklick, um zum Bauteil zu gehen</translation>
     <message>
         <source>Number wire</source>
         <translation>Adernummer</translation>
+    </message>
+    <message>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -39500,6 +40195,479 @@ die Variable &quot;volta&quot; kombiniert mit dem Wert &quot;1745&quot; lässt i
     <message>
         <source>What:</source>
         <translation>Was:</translation>
+    </message>
+</context>
+<context>
+    <name>BridgeManager</name>
+    <message>
+        <source>The line crosses terminals of different stages (%1). A bridge lies at one stage only: draw it along one stage.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>EpdzImport</name>
+    <message>
+        <source>No temporary folder</source>
+        <translation>Kein temporärer Ordner</translation>
+    </message>
+    <message>
+        <source>%1 cannot be unpacked: %2</source>
+        <translation>%1 kann nicht entpackt werden: %2</translation>
+    </message>
+    <message>
+        <source>Page %1: no drawing in the archive</source>
+        <translation>Seite %1: keine Zeichnung im Archiv</translation>
+    </message>
+    <message>
+        <source>Page %1: the drawing cannot be read</source>
+        <translation>Seite %1: die Zeichnung ist nicht lesbar</translation>
+    </message>
+    <message>
+        <source>%1 page(s), %2 function(s), %3 connection(s), %4 3D installation space(s)</source>
+        <translation>%1 Seite(n), %2 Funktion(en), %3 Verbindung(en), %4 3D-Bauraum/-räume</translation>
+    </message>
+    <message>
+        <source>The archive holds no manifest.db: it is no EPLAN export archive</source>
+        <translation>Das Archiv enthält keine manifest.db: es ist kein EPLAN-Exportarchiv</translation>
+    </message>
+    <message>
+        <source>manifest.db cannot be read</source>
+        <translation>manifest.db ist nicht lesbar</translation>
+    </message>
+    <message>
+        <source>The manifest lists no page</source>
+        <translation>Das Manifest nennt keine Seite</translation>
+    </message>
+</context>
+<context>
+    <name>LayersDialog</name>
+    <message>
+        <source>Layers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A layer holds lines, shapes, free texts and pictures. What is on a layer switched off is hidden on the screen, in print and in exports.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Filter:</source>
+        <translation type="unfinished">Filter:</translation>
+    </message>
+    <message>
+        <source>Search by name or description...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Layer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Description</source>
+        <translation type="unfinished">Beschreibung</translation>
+    </message>
+    <message>
+        <source>Color</source>
+        <translation type="unfinished">Farbe</translation>
+    </message>
+    <message>
+        <source>Shown</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Print</source>
+        <translation type="unfinished">Drucken</translation>
+    </message>
+    <message>
+        <source>Locked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add new layer...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rename layer...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove layer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add to layer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove from layer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Import...</source>
+        <translation type="unfinished">Importieren...</translation>
+    </message>
+    <message>
+        <source>Export...</source>
+        <translation type="unfinished">Exportieren...</translation>
+    </message>
+    <message>
+        <source>Load standard layers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Elements on selected layer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Folio</source>
+        <translation type="unfinished">Seite</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation type="unfinished">Typ</translation>
+    </message>
+    <message>
+        <source>Element / Text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select all</source>
+        <translation type="unfinished">Alles auswählen</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation type="unfinished">Anzeigen</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="unfinished">Löschen</translation>
+    </message>
+    <message>
+        <source>Layer groups: the layers to show together</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished">Entfernen</translation>
+    </message>
+    <message>
+        <source>Show this group</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Import layers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Layer files (*.csv *.qetlayers *.xml);;CSV files (*.csv);;XML files (*.qetlayers *.xml)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export layers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>CSV files (*.csv);;XML files (*.qetlayers *.xml)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a layer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name of the layer:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There already is a layer of this name.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rename the layer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Layer &quot;%1&quot; still contains %2 element(s).
+Do you really want to remove this layer?
+(The elements will remain on the sheet without a layer.)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a layer group</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name of the group:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There already is a group of this name.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reset to individual color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose color...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Folio %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Frame and title block</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sheet border</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Structure box</source>
+        <translation type="unfinished">Strukturrahmen</translation>
+    </message>
+    <message>
+        <source>Line</source>
+        <translation type="unfinished">Linie</translation>
+    </message>
+    <message>
+        <source>Rectangle</source>
+        <translation type="unfinished">Rechteck</translation>
+    </message>
+    <message>
+        <source>Ellipse</source>
+        <translation type="unfinished">Ellipse</translation>
+    </message>
+    <message>
+        <source>Polygon</source>
+        <translation type="unfinished">Polygon</translation>
+    </message>
+    <message>
+        <source>Path</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shape</source>
+        <translation type="unfinished">Form</translation>
+    </message>
+    <message>
+        <source>Free text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Picture</source>
+        <translation type="unfinished">Bild</translation>
+    </message>
+    <message>
+        <source>Symbol text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wire number</source>
+        <translation type="unfinished">Drahtnummer</translation>
+    </message>
+    <message>
+        <source>Cross-reference</source>
+        <translation type="unfinished">Querverweis</translation>
+    </message>
+    <message>
+        <source>Symbol</source>
+        <translation type="unfinished">Symbol</translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation type="unfinished">Text</translation>
+    </message>
+    <message>
+        <source>Element</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Elements on layer &quot;%1&quot; (%2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete selected layer elements</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose layer color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unable to open file for writing: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Layers exported successfully.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unable to open file for reading: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No valid layers found in file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Successfully imported %1 layers.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unknown layer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The symbol uses layer &quot;%1&quot;, which does not exist in this project yet.
+How would you like to proceed?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Create new layer &quot;%1&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Description:</source>
+        <translation type="unfinished">Beschreibung:</translation>
+    </message>
+    <message>
+        <source>Optional (e.g. Klimatechnik)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Assign to existing layer:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Place without a layer (default)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use this choice as default for further unknown layers in this project (do not ask again)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You can re-enable this prompt anytime in Project &gt; Properties.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PlcQueryWidget</name>
+    <message>
+        <source>Available information</source>
+        <translation type="unfinished">Verfügbare Informationen</translation>
+    </message>
+    <message>
+        <source>Add selection</source>
+        <translation type="unfinished">Auswahl einfügen</translation>
+    </message>
+    <message>
+        <source>Delete selection</source>
+        <translation type="unfinished">Auswahl löschen</translation>
+    </message>
+    <message>
+        <source>go up the selection</source>
+        <translation type="unfinished">Auswahl nach oben verschieben</translation>
+    </message>
+    <message>
+        <source>go down the selection</source>
+        <translation type="unfinished">Auswahl nach unten verschieben</translation>
+    </message>
+    <message>
+        <source>Information to display</source>
+        <translation type="unfinished">Anzuzeigende Informationen</translation>
+    </message>
+    <message>
+        <source>Custom SQL Query</source>
+        <translation type="unfinished">Benutzerdefinierte SQL-Abfrage</translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sheet position</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TerminalPropertiesWidget</name>
+    <message>
+        <source>Terminal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation type="unfinished">Typ</translation>
+    </message>
+    <message>
+        <source>Function</source>
+        <translation type="unfinished">Funktion</translation>
+    </message>
+    <message>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stage</source>
+        <translation type="unfinished">Etage</translation>
+    </message>
+    <message>
+        <source>Section (mm²)</source>
+        <translation type="unfinished">Querschnitt (mm²)</translation>
+    </message>
+    <message>
+        <source>Width (mm)</source>
+        <translation type="unfinished">Breite (mm)</translation>
+    </message>
+    <message>
+        <source>Manufacturer</source>
+        <translation type="unfinished">Hersteller</translation>
+    </message>
+    <message>
+        <source>Color</source>
+        <translation type="unfinished">Farbe</translation>
+    </message>
+    <message>
+        <source>LED</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None (default)</source>
+        <translation type="unfinished">Keine (Standard)</translation>
+    </message>
+    <message>
+        <source>%1 mm²</source>
+        <translation type="unfinished">%1 mm²</translation>
+    </message>
+    <message>
+        <source>0 (PE)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Terminal properties</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> mm²</source>
+        <translation type="unfinished"> mm²</translation>
+    </message>
+    <message>
+        <source> mm</source>
+        <translation type="unfinished">mm</translation>
+    </message>
+</context>
+<context>
+    <name>TextSizeBox</name>
+    <message>
+        <source> mm</source>
+        <translation type="unfinished">mm</translation>
     </message>
 </context>
 </TS>

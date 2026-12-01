@@ -9,13 +9,14 @@
 
 	QElectroTech is distributed in the hope that it will be useful,
 	but WITHOUT ANY WARRANTY; without even the implied warranty of
-	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 	GNU General Public License for more details.
 
 	You should have received a copy of the GNU General Public License
-	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
+	along with QElectroTech. If not, see <http://www.gnu.org/licenses/>.
 */
 #include "epdzimport.h"
+#include "epdzmanifest.h"
 
 #include "../../diagram.h"
 #include "../../qetgraphicsitem/diagramimageitem.h"
@@ -25,51 +26,32 @@
 #include "../../undocommand/addgraphicsobjectcommand.h"
 #include "../edz/edzsevenzip.h"
 
+#include <QCoreApplication>
 #include <QDir>
-#include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
-#include <QHash>
 #include <QImage>
 #include <QPainter>
 #include <QSaveFile>
-#include <QSet>
-#include <QSqlDatabase>
-#include <QSqlQuery>
 #include <QSvgRenderer>
 #include <QTemporaryDir>
-#include <QUuid>
 
 namespace {
-
-	/// a CSV cell: quoted when it holds the separator, a quote or a break
-QString cell(QString text)
-{
-	text.replace(QLatin1Char('\n'), QLatin1Char(' ')).replace(QLatin1Char('\r'), QLatin1Char(' '));
-	if (text.contains(QLatin1Char(';')) || text.contains(QLatin1Char('"'))) {
-		text.replace(QStringLiteral("\""), QStringLiteral("\"\""));
-		return QLatin1Char('"') + text + QLatin1Char('"');
-	}
-	return text;
-}
 
 bool writeText(const QString &path, const QString &text)
 {
 	QSaveFile f(path);
 	if (!f.open(QIODevice::WriteOnly)) return false;
-	f.write("\xEF\xBB\xBF");   // UTF-8 with BOM: Excel reads umlauts
+	f.write("\xEF\xBB\xBF");   // UTF-8 with BOM: spreadsheet programs then read it as UTF-8
 	f.write(text.toUtf8());
 	return f.commit();
 }
 
-	/// the value without the prefix EPLAN writes in front ("==EES" -> "EES")
-QString bare(QString value)
+QString row(const QStringList &cells)
 {
-	value = value.trimmed();
-	while (!value.isEmpty() && (value.at(0) == QLatin1Char('=') || value.at(0) == QLatin1Char('+')
-								|| value.at(0) == QLatin1Char('#') || value.at(0) == QLatin1Char('&')))
-		value.remove(0, 1);
-	return value.trimmed();
+	QStringList out;
+	for (const QString &c : cells) out << EpdzManifest::csvCell(c);
+	return out.join(QLatin1Char(';'));
 }
 
 } // namespace
@@ -78,124 +60,30 @@ EpdzImport::Result EpdzImport::run(const QString &epdz, const QString &target_qe
 {
 	Result r;
 	QTemporaryDir dir;
-	if (!dir.isValid()) {r.error = QObject::tr("No temporary folder"); return r;}
+	if (!dir.isValid()) {
+		r.error = QCoreApplication::translate("EpdzImport", "No temporary folder");
+		return r;
+	}
 	QString error;
 	if (!sevenZipExtract(epdz, dir.path(), error)) {
-		r.error = QObject::tr("%1 cannot be unpacked: %2").arg(QFileInfo(epdz).fileName(), error);
+		r.error = QCoreApplication::translate("EpdzImport", "%1 cannot be unpacked: %2")
+				.arg(QFileInfo(epdz).fileName(), error);
 		return r;
 	}
-		// every file of the archive by its name (the manifest gives names only)
-	QHash<QString, QString> files;
-	for (QDirIterator it(dir.path(), QDir::Files, QDirIterator::Subdirectories); it.hasNext();) {
-		const QString f = it.next();
-		files.insert(QFileInfo(f).fileName().toLower(), f);
-	}
-	const QString manifest = files.value(QStringLiteral("manifest.db"));
-	if (manifest.isEmpty()) {
-		r.error = QObject::tr("%1 holds no manifest.db: no EPLAN export archive").arg(QFileInfo(epdz).fileName());
-		return r;
-	}
+	return runUnpacked(dir.path(), QFileInfo(epdz).completeBaseName(), target_qet);
+}
 
-	struct Page {qint64 id = 0; QString name, title, folio, plant, location, svg;};
-	QList<Page> pages;
-	QStringList device_rows, connection_rows;
-	QList<QPair<QString, QString>> spaces;   // name, .e3d file
-	QString project_name;
-	const QString connection = QStringLiteral("epdz_") + QUuid::createUuid().toString(QUuid::WithoutBraces);
-	{
-		QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), connection);
-		db.setDatabaseName(manifest);
-		db.setConnectOptions(QStringLiteral("QSQLITE_OPEN_READONLY"));
-		if (!db.open()) {
-			r.error = QObject::tr("manifest.db cannot be read");
-		} else {
-			auto query = [&](const QString &sql) {QSqlQuery q(db); q.exec(sql); return q;};
-			QSqlQuery q = query(QStringLiteral("SELECT name FROM package WHERE type='project' LIMIT 1"));
-			if (q.next()) project_name = q.value(0).toString();
-
-			QHash<qint64, QStringList> locators;
-			q = query(QStringLiteral("SELECT packageid, locator FROM item"));
-			while (q.next()) locators[q.value(0).toLongLong()] << q.value(1).toString();
-
-			QHash<qint64, QString> counter, description;
-			q = query(QStringLiteral("SELECT packageid, propid, value FROM property WHERE propid IN (11000, 11011) "
-									 "AND value IS NOT NULL AND value != ''"));
-			while (q.next()) {
-				if (q.value(1).toInt() == 11000) counter.insert(q.value(0).toLongLong(), q.value(2).toString());
-				else description.insert(q.value(0).toLongLong(), q.value(2).toString());
-			}
-
-				// the columns this manifest has (older ones lack some)
-			QSet<QString> columns;
-			q = query(QStringLiteral("PRAGMA table_info(page_package)"));
-			while (q.next()) columns << q.value(1).toString().toLower();
-			auto col = [&](const char *name) {
-				return columns.contains(QString::fromLatin1(name))
-					? QStringLiteral("COALESCE(%1,'')").arg(QString::fromLatin1(name)) : QStringLiteral("''");
-			};
-			q = query(QStringLiteral("SELECT packageid, name, %1, %2, %3, %4, %5 FROM page_package")
-						  .arg(col("ep1340"), col("ep1440"), col("ep1140"), col("ep1240"), col("ep1640")));
-			while (q.next()) {
-				Page p;
-				p.id = q.value(0).toLongLong();
-				p.name = q.value(1).toString();
-				const QString higher = bare(q.value(2).toString()), plant = bare(q.value(3).toString());
-				const QString site = bare(q.value(4).toString()), location = bare(q.value(5).toString());
-				p.plant = plant.isEmpty() ? higher : plant;
-				p.location = location.isEmpty() ? site : location;
-				p.folio = bare(q.value(6).toString());
-				if (p.folio.isEmpty()) p.folio = counter.value(p.id);
-				p.title = description.value(p.id);
-				if (p.title.isEmpty()) p.title = p.name;
-				for (const QString &l : locators.value(p.id))
-					if (l.endsWith(QLatin1String(".svg"), Qt::CaseInsensitive)) {
-						p.svg = files.value(QFileInfo(l).fileName().toLower());
-						if (QFileInfo(l).completeBaseName().compare(p.name, Qt::CaseInsensitive) == 0) break;
-					}
-				pages << p;
-			}
-
-				// the functions with their designation and two properties
-			q = query(QStringLiteral(
-				"SELECT k.name, "
-				"(SELECT p.value FROM property p WHERE p.packageid = k.id AND p.propid = 20001 AND p.value != '' ORDER BY p.propindex LIMIT 1), "
-				"(SELECT p.value FROM property p WHERE p.packageid = k.id AND p.propid = 20100 AND p.value != '' ORDER BY p.propindex LIMIT 1), "
-				"(SELECT p.value FROM property p WHERE p.packageid = k.id AND p.propid = 20193 AND p.value != '' ORDER BY p.propindex LIMIT 1) "
-				"FROM package k WHERE k.type = 'function'"));
-			while (q.next())
-				device_rows << QStringList{cell(q.value(0).toString()), cell(q.value(1).toString()),
-										   cell(q.value(2).toString()), cell(q.value(3).toString())}.join(QLatin1Char(';'));
-
-				// the connections: source, target, potential, colour, section, length
-			auto first = [](int id) {
-				return QStringLiteral("(SELECT p.value FROM property p WHERE p.packageid = k.id AND p.propid = %1 "
-									  "AND p.value != '' ORDER BY p.propindex LIMIT 1)").arg(id);
-			};
-			q = query(QStringLiteral("SELECT k.name, %1, %2, %3, %4, %5, %6, %7 FROM package k WHERE k.type = 'mergedconnection'")
-						  .arg(first(31019), first(31020), first(33003), first(20045), first(31004), first(31007), first(31003)));
-			while (q.next()) {
-				const QString potential = q.value(3).toString().isEmpty() ? q.value(4).toString() : q.value(3).toString();
-				connection_rows << QStringList{cell(q.value(1).toString()), cell(q.value(2).toString()), cell(potential),
-											   cell(q.value(5).toString()), cell(q.value(6).toString()),
-											   cell(q.value(7).toString())}.join(QLatin1Char(';'));
-			}
-
-			q = query(QStringLiteral("SELECT packageid, name FROM installationspace_package"));
-			while (q.next())
-				for (const QString &l : locators.value(q.value(0).toLongLong()))
-					if (l.endsWith(QLatin1String(".e3d"), Qt::CaseInsensitive))
-						spaces << qMakePair(q.value(1).toString(), files.value(QFileInfo(l).fileName().toLower()));
-			db.close();
-		}
-	}
-	QSqlDatabase::removeDatabase(connection);
-	if (!r.error.isEmpty()) return r;
-	if (pages.isEmpty()) {r.error = QObject::tr("The manifest lists no page"); return r;}
+EpdzImport::Result EpdzImport::runUnpacked(const QString &folder, const QString &name,
+										   const QString &target_qet)
+{
+	Result r;
+	EpdzManifest::Manifest m;
+	if (!EpdzManifest::read(folder, m, r.error)) return r;
 
 		// the project: one folio per page, the page as a picture
 	QETProject project;
-	project.setTitle(project_name.isEmpty() ? QFileInfo(epdz).completeBaseName() : project_name);
-	for (const Page &p : std::as_const(pages)) {
+	project.setTitle(m.project_name.isEmpty() ? name : m.project_name);
+	for (const EpdzManifest::Page &p : std::as_const(m.pages)) {
 		Diagram *d = project.addNewDiagram();
 		if (!d) continue;
 		TitleBlockProperties tb = d->border_and_titleblock.exportTitleBlock();
@@ -205,9 +93,15 @@ EpdzImport::Result EpdzImport::run(const QString &epdz, const QString &target_qe
 		tb.locmach = p.location;
 		d->border_and_titleblock.importTitleBlock(tb);
 		++r.pages;
-		if (p.svg.isEmpty()) {r.notes << QObject::tr("Page %1: no drawing in the archive").arg(p.name); continue;}
+		if (p.svg.isEmpty()) {
+			r.notes << QCoreApplication::translate("EpdzImport", "Page %1: no drawing in the archive").arg(p.name);
+			continue;
+		}
 		QSvgRenderer svg(p.svg);
-		if (!svg.isValid()) {r.notes << QObject::tr("Page %1: the drawing cannot be read").arg(p.name); continue;}
+		if (!svg.isValid()) {
+			r.notes << QCoreApplication::translate("EpdzImport", "Page %1: the drawing cannot be read").arg(p.name);
+			continue;
+		}
 		const QRectF area = d->border_and_titleblock.insideBorderRect();
 		QSizeF size = svg.viewBoxF().size();
 		if (size.isEmpty()) size = svg.defaultSize();
@@ -233,22 +127,26 @@ EpdzImport::Result EpdzImport::run(const QString &epdz, const QString &target_qe
 		// the lists and the 3D beside the project
 	const QFileInfo target(target_qet);
 	const QString base = target.absoluteDir().filePath(target.completeBaseName());
-	if (!device_rows.isEmpty()) {
-		writeText(base + QStringLiteral("_Geraete.csv"),
-				  QStringLiteral("Funktion;BMK (20001);Eigenschaft 20100;Eigenschaft 20193\n")
-					  + device_rows.join(QLatin1Char('\n')) + QLatin1Char('\n'));
-		r.functions = int(device_rows.size());
+	if (!m.devices.isEmpty()) {
+		QStringList rows{row({QStringLiteral("Function"), QStringLiteral("Device tag (20001)"),
+							  QStringLiteral("Article (20100)"), QStringLiteral("Designation (20193)")})};
+		for (const EpdzManifest::Device &dv : std::as_const(m.devices))
+			rows << row({dv.function, dv.designation, dv.article, dv.description});
+		writeText(base + QStringLiteral("_devices.csv"), rows.join(QLatin1Char('\n')) + QLatin1Char('\n'));
+		r.functions = int(m.devices.size());
 	}
-	if (!connection_rows.isEmpty()) {
-		writeText(base + QStringLiteral("_Verbindungen.csv"),
-				  QStringLiteral("Quelle;Ziel;Potential;Farbe;Querschnitt;Laenge\n")
-					  + connection_rows.join(QLatin1Char('\n')) + QLatin1Char('\n'));
-		r.connections = int(connection_rows.size());
+	if (!m.connections.isEmpty()) {
+		QStringList rows{row({QStringLiteral("Source"), QStringLiteral("Target"), QStringLiteral("Potential"),
+							  QStringLiteral("Colour"), QStringLiteral("Section"), QStringLiteral("Length")})};
+		for (const EpdzManifest::Connection &c : std::as_const(m.connections))
+			rows << row({c.source, c.target, c.potential, c.colour, c.section, c.length});
+		writeText(base + QStringLiteral("_connections.csv"), rows.join(QLatin1Char('\n')) + QLatin1Char('\n'));
+		r.connections = int(m.connections.size());
 	}
-	if (!spaces.isEmpty()) {
+	if (!m.spaces.isEmpty()) {
 		const QString dir3d = base + QStringLiteral("_3D");
 		QDir().mkpath(dir3d);
-		for (const auto &s : std::as_const(spaces)) {
+		for (const auto &s : std::as_const(m.spaces)) {
 			if (s.second.isEmpty()) continue;
 			const QString to = QDir(dir3d).filePath(QFileInfo(s.second).fileName());
 			QFile::remove(to);
@@ -258,8 +156,12 @@ EpdzImport::Result EpdzImport::run(const QString &epdz, const QString &target_qe
 
 	project.setFilePath(target_qet);
 	const QETResult written = project.write();
-	if (!written.isOk()) {r.error = written.errorMessage(); return r;}
-	r.notes.prepend(QObject::tr("%1 page(s), %2 function(s), %3 connection(s), %4 3D installation space(s)")
+	if (!written.isOk()) {
+		r.error = written.errorMessage();
+		return r;
+	}
+	r.notes.prepend(QCoreApplication::translate("EpdzImport",
+		"%1 page(s), %2 function(s), %3 connection(s), %4 3D installation space(s)")
 						.arg(r.pages).arg(r.functions).arg(r.connections).arg(r.spaces));
 	r.ok = true;
 	return r;

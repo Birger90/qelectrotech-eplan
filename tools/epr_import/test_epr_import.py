@@ -110,13 +110,42 @@ def vbg(nr, von, nach, punkte, ltg=1):
 
 
 def blatt(nr, nummer, art, name, *kinder):
-    b = bytearray(feld(132, o0=txt(name, 51), o72=kid(nr), o80=kid(ANLAGE), o96=1830, o100=-1))
+    b = bytearray(feld(132, o0=txt(name, 51), o72=kid(nr), o80=kid(ANLAGE), o96=1830, o100=-1,
+                       o104=46000.0 + nummer, o112=46010.0 + nummer))
     b[88], b[92] = art, 0
     struct.pack_into("<H", b, 93, nummer)
     return block("BLT", bytes(b), *kinder)
 
 
-def projekt():
+def fus():
+    """Schriftfeld 15 mm hoch: senkrechte Linie bei 50 %, links waagerecht geteilt; links oben „Erstellt:“ und
+    %Erstellt, links unten %Name, rechts %Projekt."""
+    saetze = [zeichen(1, [(5000, 0), (5000, 10000)]), zeichen(1, [(0, 5000), (5000, 5000)]),
+              zeichen(6, [(0, 0), (1500, 5000)], b16=2, o28=1, o36=1),
+              zeichen(6, [(1500, 0), (5000, 5000)], b16=1, o28=2, o36=1),
+              zeichen(6, [(0, 5000), (5000, 10000)], b16=0, o28=3, o36=1),
+              zeichen(6, [(5000, 0), (10000, 10000)], b16=1, o28=4, o36=1)]
+    return block("FUS", feld(16, o0=150), block("GRS", b"".join(saetze)),
+                 block("STR", b"Erstellt:\0%Erstellt\0%Name\0%Projekt\0"))
+
+
+def gruppen_tfi():
+    """Gruppen.tfi mit Bauteilordner 30 („Relais“) und Hersteller 44 („Muster“)."""
+    kopf = bytearray(0x20)
+    struct.pack_into("<i", kopf, 0, 0x20)
+    struct.pack_into("<i", kopf, 0x18, 2)
+    saetze = b""
+    for nr, art, name in ((30, 1, "Relais"), (44, 2, "Muster")):
+        r = bytearray(74)
+        struct.pack_into("<i", r, 0, 74)
+        r[5:5 + len(name)] = name.encode("cp1252")
+        r[46] = art
+        struct.pack_into("<q", r, 66, nr)
+        saetze += bytes(r)
+    return bytes(kopf) + saetze
+
+
+def projekt(schiene_auf_blatt2=False):
     spule = symbol(SPULE, "Relais", "%SK%R.%C", [
         zeichen(3, [(-60, -30), (60, -30), (60, 40), (-60, 40)]),
         zeichen(7, [(0, -60), (0, -30)], o16=2, o20=1),
@@ -151,16 +180,17 @@ def projekt():
     b2 = blatt(BLATT2, 2, 3, "Weiter",
                obj(33, 2, (300, 1000), b"%O", o32=kid(ANLAGE), o40=kid(BLATT1), o48=kid(32), o56=1800),
                vsy(22, SPULE, (700, 1000), "%SK%R.%C", zaehler=1, lage=1),
-               vbg(54, (6, 33, 0), (1, 22, 2), [(300, 1000), (760, 1000)]))
+               vbg(54, (6, 33, 0), (1, 22, 2), [(300, 1000), (760, 1000)]),
+               *([obj(34, 1, (100, 300), o32=kid(40), o40=2000)] if schiene_auf_blatt2 else []))
     anlage = block("ANL", feld(204, o0=txt("Anlage 1", 55), o55=txt("A1", 11), o66=txt("Prüfer", 50),
                                 o136=kid(ANLAGE), o152=2100, o156=2970, o160=50, o164=50, o168=200, o172=50,
                                 o176=8, o180=50, o184=10, o188=8, o192=6, o200=10),
                    leiste, schiene, blatt(BLATT0, 0, 0, "Deckblatt"), b1, b2)
     ltg = block("LTG", feld(44, o0=txt("Leitung 1", 20), o20=150, o24=0x0000FF, o28=1, o36=1))
-    btl = block("BTL", feld(232, o0=kid(60), o44=txt("Relais 24 V", 40), o84=txt("R24", 40),
+    btl = block("BTL", feld(232, o0=kid(60), o8=30, o16=44, o44=txt("Relais 24 V", 40), o84=txt("R24", 40),
                             o124=txt("4711", 40), o164=txt("I-1", 40)))
     prj = block("PRJ", feld(152, o0=txt("Testprojekt", 100), o120=46000.0, o136=46001.0),
-                ltg, btl, spule, schliesser, anlage)
+                ltg, fus(), btl, spule, schliesser, anlage)
     return b"EP11" + prj
 
 
@@ -308,6 +338,97 @@ class Umsetzung(unittest.TestCase):
     def test_textzelle(self):
         self.assertEqual(Q.textzelle("=A1"), "'=A1")
         self.assertEqual(Q.textzelle("X1.1"), "X1.1")
+
+
+class OffenePunkte(unittest.TestCase):
+    """Schienen über Blätter, Hersteller, Schriftgröße, Schriftfeld, Kontaktzustand."""
+
+    def test_schiene_ueber_blaetter_als_verweiskette(self):
+        p = E.Projekt(*E.lesen_baum(projekt(schiene_auf_blatt2=True)))
+        with tempfile.TemporaryDirectory() as tmp, Q.S.nur_im_projekt(tmp):
+            u = Q.Umsetzung(p, tmp)
+            plan = Q.Plan("Test", tmp, "Elektroplanung_Import")
+            _, spaet = Q.aufbauen(p, plan, u)
+            ops = [o for b in plan.blaetter for o in b.ops]
+            self.assertEqual(u.stat["schienen_verknuepft"], 1)
+            self.assertEqual(len([o for o in ops if o["op"] == "add_conductor"]), 5 + 2)
+            links = [o for o in spaet if o["op"] == "link_elements"]
+            self.assertEqual(len(links), 3)                            # Verweispaar, Schiene, Kontakt
+            self.assertEqual(sum(1 for o in links if (o["folio"], o["to_folio"]) == (0, 1)), 2)
+            arten = {ET.parse(Q.S.datei(o["path"])).getroot().get("link_type") for o in ops
+                     if o["op"] == "add_element"}
+            self.assertTrue({"next_report", "previous_report"} <= arten)
+        p1 = E.Projekt(*E.lesen_baum(projekt()))                       # Schiene nur auf einem Blatt
+        with tempfile.TemporaryDirectory() as tmp, Q.S.nur_im_projekt(tmp):
+            self.assertEqual(Q.schienen_ketten(p1, Q.Umsetzung(p1, tmp))[0], [])
+
+    def test_hersteller_aus_bibliothek(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            quelle = os.path.join(tmp, "test.epr")
+            with open(quelle, "wb") as f:
+                f.write(projekt())
+            p = E.laden(quelle)                                        # ohne Bibliothek nur die Nummern
+            btl = p.bauteile[E.kennung(kid(60), 0)]
+            self.assertEqual((btl.ordner_id, btl.hersteller_id), (30, 44))
+            self.assertEqual(E.hersteller(p, btl), "")
+            os.makedirs(os.path.join(tmp, "Datenbank"))
+            with open(os.path.join(tmp, "Datenbank", "Gruppen.tfi"), "wb") as f:
+                f.write(gruppen_tfi())
+            p = E.laden(quelle)                                        # Ordner „Datenbank“ neben dem Projekt
+            self.assertEqual(E.hersteller(p, btl), "Muster")
+            self.assertEqual(E.bauteilordner(p, btl), "Relais")
+            with open(os.path.join(tmp, "kaputt.tfi"), "wb") as f:
+                f.write(gruppen_tfi()[:-3])
+            self.assertEqual(E.gruppen_lesen(os.path.join(tmp, "kaputt.tfi")), {})
+
+    def test_schriftgroesse_pixel_96_dpi(self):
+        p = E.Projekt(*E.lesen_baum(projekt()))
+        u = Q.Umsetzung(p, ".")
+        # 10 „Pixel“ (Anleitung 2.1) = 10/96 Zoll = 2,646 mm = 10,58 px bei 4 px/mm
+        self.assertAlmostEqual(u._em(10), 10 * 25.4 / 96 * 4, places=6)
+
+    def test_schriftfeld_aus_fus(self):
+        p = E.Projekt(*E.lesen_baum(projekt()))
+        self.assertEqual(p.schriftfeld.hoehe, 150)
+        u = Q.Umsetzung(p, ".")
+        a = p.anlagen[0]
+        s = a.blaetter[1]
+        name = u.schriftfeld_fuer(a, Q.Rahmen(a, s))
+        grid = ET.fromstring(u.vorlagen[name]).find("grid")
+        self.assertEqual(grid.get("rows"), "30;30;")                  # 15 mm = 60 px, halbiert
+        breite = (2970 - 50 - 50) * Q.K                                # Querformat
+        self.assertEqual(grid.get("cols"), f"{round(Q.ZEILENKOPF + breite / 2)};r100%;")
+        felder = {(f.get("row"), f.get("col")): f for f in grid.iter("field")}
+        self.assertEqual(set(felder), {("0", "0"), ("1", "0"), ("0", "1")})
+        oben = felder[("0", "0")]
+        self.assertEqual(oben.get("displaylabel"), "true")
+        self.assertEqual(oben.find("label/translation").text, "Erstellt")
+        self.assertEqual(oben.find("value/translation").text, "%{epr_erstellt}")
+        self.assertEqual(felder[("0", "1")].get("rowspan"), "1")
+        self.assertEqual(felder[("0", "1")].find("value/translation").text, "%{projecttitle}")
+        self.assertEqual(felder[("1", "0")].find("value/translation").text, "%{title}")
+        werte = Q.schriftfeld_variablen(p, a, s)
+        iso = E.zeitpunkt(struct.pack("<d", 46001.0), 0)
+        self.assertEqual(werte["epr_erstellt"], f"{iso[8:10]}.{iso[5:7]}.{iso[0:4]}")
+        self.assertEqual((werte["epr_vor"], werte["epr_nach"], werte["epr_anzahl"]), ("0", "2", "3"))
+        qet = ('<project><diagram order="2" title="x"><properties><property show="1" name="epr_znr"/>'
+               '</properties></diagram></project>')
+        aus = Q.folio_eigenschaften(qet, {1: {"epr_znr": "Z-1"}})
+        self.assertEqual(aus.count('name="epr_znr"'), 1)
+        self.assertIn('<property show="1" name="epr_znr">Z-1</property>', aus)
+
+    def test_kontaktzustand_aus_anschlussnamen(self):
+        self.assertEqual(Q.kontakt_zustand(["11", "12"], "Kontakt"), ("NC", "anschluss"))
+        self.assertEqual(Q.kontakt_zustand(["13", "14"], "Öffner"), ("NO", "anschluss"))
+        self.assertEqual(Q.kontakt_zustand(["21", "22"], "Kontakt"), ("NC", "anschluss"))
+        self.assertEqual(Q.kontakt_zustand(["12", "11", "14"], "Kontakt"), ("SW", "anschluss"))
+        self.assertEqual(Q.kontakt_zustand(["1", "2"], "Öffner"), ("NC", "name"))      # Hauptkontakt
+        self.assertEqual(Q.kontakt_zustand(["11", "14"], "Kontakt"), ("NO", "name"))   # nicht eindeutig
+        # die Option schaltet die Anschlussnamen um (Anleitung 5.2.1): Schließer mit „Rastend“ -> 23/14
+        p = E.Projekt(*E.lesen_baum(projekt()))
+        kz = E.Kennzeichen(p, p.anlagen[0])
+        kontakt = p.anlagen[0].blaetter[1].symbole[1]
+        self.assertEqual(sorted(kz.gezeichnete_anschluesse(kontakt)), ["14", "23"])
 
 
 @unittest.skipUnless(os.environ.get("QET_BINARY") and os.path.isfile(os.environ["QET_BINARY"]),

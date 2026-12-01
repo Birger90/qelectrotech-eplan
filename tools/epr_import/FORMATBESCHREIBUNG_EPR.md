@@ -65,14 +65,15 @@ PRJ Projekt                      TIT Eigentümer, WRT Kunde, STR Projektschrift
 | LTG | 44 | Name @0 (20), Querschnitt 1/100 mm² @20, Farbe 0x00BBGGRR @24, Adern @28, Nummer @36, Strichart @40 (0 voll, 1 Strich, 2 Strich-Punkt, 3 Punkt) |
 | POT | 40 | Name @0, Nummer @32 |
 | SIT | 40 | Name @0 (20), Breite 1/10 mm @20, Farbe @24, Strichart @28, Nummer @32 |
-| BTL | 232 | Kennung @0, Name @44, Typ @84, Artikelnummer @124, interne Nummer @164 (je 40), Gruppe @224 |
+| BTL | 232 | Kennung @0, Bauteilordner @8 und Hersteller @16 (Int64, Nummern der Bibliothek `Gruppen.tfi`, Art 1 bzw. 2), Abmessungen @32 (3 × i32), Name @44, Typ @84, Artikelnummer @124, interne Nummer @164 (je 40), Symbol @208, EP11: geändert @224 (TDateTime; OpenECraft nennt für EP16 dort die Gruppe) |
 | SYM | 116 | Name @0 (40), Titelvorlage @40 (40), Kennung @80, Gruppe @88 |
 | GRD | 8 | Breite, Höhe |
 | ANL | 204 | Name @0 (55), Kurzform @55 (11), erstellt von @66 (50), Zeichnungsnummer @116 (20), Kennung @136, Papier @152/@156 (Hochformat 2100 × 2970), Ränder @160–@172 (Hochformat oben, unten, links, rechts; Querformat 90° im Uhrzeigersinn gedreht, Anleitung 2.1), Strompfade @176, Höhe der Pfadleiste @180, Schrift Titel/Wert/Verbindung @184/@188/@192 („Pixel“), Pfade ab 0 @196, Schrift Pfadnummern @200 |
-| BLT | EP11 132, EP16 140 | Name @0 (51), Ort @51 (21), Kennung @72, Anlage @80, Art @88 (Byte: 0 Deckblatt, 1 Inhaltsverzeichnis, 2 Querverweise, 3 Schaltplan, 4 Klemmenplan, 5 Sicherungsübersicht, 6 Stückliste), Unterindex @92 (Byte), Blattnummer @93 (u16), Höhe der Zeichenfläche @96, Strompfade @100 (−1 = wie Anlage) |
+| BLT | EP11 132, EP16 140 | Name @0 (51), Ort @51 (21), Kennung @72, Anlage @80, Art @88 (Byte: 0 Deckblatt, 1 Inhaltsverzeichnis, 2 Querverweise, 3 Schaltplan, 4 Klemmenplan, 5 Sicherungsübersicht, 6 Stückliste), Unterindex @92 (Byte), Blattnummer @93 (u16), Höhe der Zeichenfläche @96, Strompfade @100 (−1 = wie Anlage), EP11: erstellt @104, geändert @112 (TDateTime, ganze Tage; 0 = nie; @104 ist bei allen Blättern der Testdateien der Tag der Blattkennung) |
 | KLM | EP11 88, EP16 80 | EP11: Name @0 (40), Kennzeichen @40 (24), Nummer @64. EP16: Nummer @52, Kennzeichen im `TIT` |
 | KFO | 20 | Objektkennung der Klemme @0, Blatt @8, Index @16 |
-| SMS | 76 | Name @0 (32), Kennung @32, Potentialnummer @44; `TIT` = Kürzel |
+| SMS | 76 | Name @0 (32), Kennung @32, Potentialnummer @44; `TIT` = Kürzel. Eine Schiene gibt es einmal je Anlage; jedes Blatt hat eigene Abschnitte (OBJ Art 1) mit dieser Kennung (Anleitung 7.1) |
+| FUS | 16 | Höhe in 1/10 mm @0; `GRS` Zeichensätze in 0 … 10 000 über Breite und Höhe, `STR` Texte. Im Projekt und optional je Anlage (Anleitung 9.1) |
 | VSY | 160 | Name beim Platzieren @0 (40, kann veraltet sein – maßgeblich ist die Definition @104); Titellage @40/@44, Ausrichtung @50, aufrecht @51; Wertlage @52/@56, Ausrichtung @62, aufrecht @63; Lage @64/@68; @72 Bits 0–2 Drehung im Uhrzeigersinn (0, 1 = 90°, 2 = 180°, 4 = 270°), Bit 3 oben/unten gespiegelt, Bit 4 links/rechts gespiegelt (erst drehen, dann spiegeln); Maßstab @76 (f32); ohne Querverweis @80; Alternativtextsatz @84; Variante @88; Optionen @92 (Bits); Kennung @96; Symboldefinition @104; EP11: Bauteil @112 (EP16: `IDL`); Zähler für `%C` @152 (255 = keiner) |
 | OWR | 24 | Hauptsymbol, dessen Blatt, dessen Anlage (Kontakt → Spule) |
 | OBJ | 64 | Kennung @0, Textlage @8/@12 (relativ), Textausrichtung @18, Art @20, Lage @24/@28; Art 0 Klemme: Leistennummer @32, Klemmennummer @36; Art 1 Sammelschiene: SMS @32, Länge nach rechts @40; Art 2 Verweis: Zielanlage @32, Zielblatt @40, Gegenverweis @48 (EP11, am Programm bestätigt), Pfeilrichtung @56 (1/10 Grad); Art 5 Kontaktspiegel |
@@ -131,10 +132,40 @@ und dabei um *v* × Versatz verschoben (OpenECraft; an allen Anschlüssen der Te
 - Ein Ende auf einer Sammelschiene liegt nicht immer genau auf ihr (bis 6 mm daneben); das Programm verbindet über
   die Kennung.
 
+## Schriftfeld (FUS)
+
+- Linien (Typ 1) und Texte (Typ 6) in 0 … 10 000 über die Breite des Blattrahmens und die Höhe des Felds; das Feld
+  liegt unten im Rahmen (OpenECraft, Anleitung 9.2 „Prozentangaben“). Ein Text füllt sein Rechteck, mehrzeilige
+  Texte (@36 Zeilen) teilen es. Typ 12 = Platz des Logos (Bild mit dem Namen „Logo“).
+- Textmakros (Anleitung 11.2): `%Projekt`, `%Name`, `%Seite`, `%Anlage`, `%Ort`, `%Von`, `%ZNR`, `%Datum` (heute),
+  `%Erstellt`/`%Geändert` (des Blatts: BLT @104/@112), `%Anzahl`, `%Max`, `%Prev`, `%Next` (Blätter der Anlage),
+  `%Owner`, `%Kunde` (PRJ `TIT`/`WRT`), `%Status`.
+- Der Import baut daraus eine QET-Schriftfeldvorlage: jede Fläche zwischen den Linien wird eine Zelle (QET zeichnet
+  um jede Zelle einen Rahmen), „Beschriftung:“ links neben einem Makro wird Feldbeschriftung.
+
+## Kontaktzustand
+
+Ein eigenes Feld „Öffner/Schließer“ gibt es nicht. Das Programm macht einen Kontakt über eine Option des Symbols
+zum Öffner, die Grafik und Anschlussnamen umschaltet (Anleitung 5.2.1: `%("Öffner";11;13)`). Der Import liest den
+Zustand deshalb aus den Namen der gezeichneten Anschlüsse (Funktionsziffer nach EN 60947-1: 1-2/5-6 Öffner,
+3-4/7-8 Schließer, 1-2-4 Wechsler); ohne eindeutige Ziffern aus dem Symbolnamen.
+
+## Bibliothek (Gruppen.tfi)
+
+MiniSQL-Tabelle im Ordner `Datenbank` des Programms (Anleitung 11.3): Kopf mit seiner Länge @0 und der Satzanzahl
+@0x18, Sätze zu 74 Byte: Name @5 (41), Art @46 (0 Symbolordner, 1 Bauteilordner, 2 Hersteller, 3/4 Wurzeln),
+Elternordner @57, Nummer @66 (Int64). Die Herstellernamen der Artikel (BTL @16) stehen nur hier, nicht im Projekt.
+
 ## Offen
 
-- Einheit der Schriftgrößen der Anlage („Pixel“): der Import nimmt 96 dpi an.
-- Feste Schriftgröße der Symbol- und Blatttexte: der Import passt den Text in sein Rechteck ein.
-- Pfeilform der Verweise, Kontaktzustand von Kontakten (Schließer/Öffner) – nicht in der Datei.
+- Einheit der Schriftgrößen der Anlage (ANL @184 ff.): die Datei speichert nur Zahlen (z. B. 10/8/6), keine Höhe in
+  1/10 mm; die Anleitung 2.1 sagt „Pixel“, OpenECraft (EP16) „pt“. Der Import nimmt 96 dpi an (10 = 2,65 mm). Das
+  passt zu den Symbolen der Testdateien, deren Kennzeichen- und Wertvorgabe (Typ 9/10) 2,4 mm auseinander liegen
+  = halbe Summe der Schrifthöhen 2,65 und 2,12 mm bei 96 dpi (bei Punkt wären es 3,2 mm); ein Beweis ist es nicht.
+- Feste Schriftgröße der Symbol- und Blatttexte: das Programm passt den Text in sein Rechteck ein (Anleitung 8.1),
+  der Import ebenso.
+- Pfeilform der Verweise und Schienenpfeile – nicht in der Datei; die Bedeutung der SMS-Bytes @48/@50 (vermutlich
+  „Querverweise“, „mit Pfeilen“, „Durchschleifung“) ist nicht geprüft.
+- Projektstatus (`%Status`) – kein Feld gefunden.
 - Projektbibliothek `.tfi` (MiniSQL) wird nicht gelesen; der Import braucht sie nicht, weil jedes Projekt die
   benutzten Symbole selbst enthält.

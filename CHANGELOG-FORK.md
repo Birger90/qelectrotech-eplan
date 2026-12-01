@@ -3,6 +3,22 @@
 Neuere Versionen stehen oben. Das Schema erklärt [VERSIONIERUNG.md](VERSIONIERUNG.md). Die Änderungen des
 Original-QElectroTech stehen in `ChangeLog*`.
 
+## 1.71.1 – 01.12.2026 – Elektroplanung-Import: Schienen über Blätter, Schriftfeld, Hersteller, Kontaktzustand
+
+- Sammelschienen, die auf mehreren Blättern einer Anlage liegen (im Programm eine Schiene je Anlage), sind jetzt
+  über eine Kette verknüpfter Folienverweise verbunden: gehend am rechten Ende, kommend vor dem Anfang der Schiene
+  auf dem nächsten Blatt.
+- Das Schriftfeld des Projekts bzw. der Anlage (FUS) wird als QET-Schriftfeldvorlage nachgebaut: dieselben Linien
+  und Felder, Beschriftungen wie „Erstellt:“ als Feldbeschriftung, die Textmakros als QET-Variablen (Projekt,
+  Blattname, Seite, Anlage, Ort, Ersteller, Druckdatum) bzw. als Folio-Eigenschaften (Erstellt/Geändert des Blatts,
+  Blatt davor/danach, Anzahl, Zeichnungsnummer, Eigentümer, Kunde).
+- Artikel: Hersteller und Bauteilordner sind entschlüsselt (Nummern der Programmbibliothek); mit der Bibliothek
+  (`--datenbank=<Ordner>`, `EPR_DATENBANK` oder Ordner `Datenbank` neben dem Projekt) kommt der Herstellername als
+  Elementinformation und in die Geräteliste.
+- Kontaktzustand (Schließer/Öffner/Wechsler) aus den Namen der gezeichneten Anschlüsse (Funktionsziffern), so wie
+  das Programm einen Kontakt über eine Option zum Öffner macht; der Symbolname nur noch als Rückfall.
+- Schriftgrößen der Anlage geprüft: die Datei hat dafür keine Höhe in 1/10 mm; es bleibt bei „Pixel“ zu 96 dpi.
+
 ## 1.71.0 – 01.12.2026 – Import von Elektroplanung-Projekten (.epr)
 
 - **Datei > Elektroplanung-Projekt importieren (.epr)…** liest Projekte der deutschen Freeware „Elektroplanung“

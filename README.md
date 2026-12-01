@@ -26,8 +26,9 @@
 >   ([format description](tools/wscad_import/FORMATBESCHREIBUNG_WSCAD.md)).
 > - **Elektroplanung project** (`.epr`, the German freeware): File > *Import Elektroplanung project (.epr)* -- one
 >   folio per schematic sheet, every symbol with its own drawing, tag and named terminals, wires on their drawn
->   paths, terminals in their terminal strips, busbars, linked cross references and coil/contact links; device and
->   wire lists and the open questions next to the project, also as MCP tool `qet_epr_import`
+>   paths, terminals in their terminal strips, busbars (linked across sheets), linked cross references and
+>   coil/contact links with the contact state, the title block of the file as a title block template, manufacturers
+>   from the program library; device and wire lists and the open questions next to the project, also as MCP tool `qet_epr_import`
 >   ([format description](tools/epr_import/FORMATBESCHREIBUNG_EPR.md)).
 > - **Parts**: EPLAN macros and EDZ, manufacturer macro packages (e.g. Beckhoff), DWG, WSCAD article data (`.wspak`),
 >   Asset Administration Shells (`.aasx`) and the EPLAN Data Portal (part import below).

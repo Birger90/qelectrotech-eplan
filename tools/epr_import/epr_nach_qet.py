@@ -1,6 +1,6 @@
 """Elektroplanung-Projekt (.epr) -> bearbeitbares QElectroTech-Projekt.
 
-    python epr_nach_qet.py <projekt.epr> [ziel.qet] [--pdf] [--collection]
+    python epr_nach_qet.py <projekt.epr> [ziel.qet] [--pdf] [--collection] [--datenbank=<Ordner>]
 
 Auch über Datei > Importieren > Elektroplanung (.epr) (QET-Dialog; die FORTSCHRITT-Zeilen speisen den Balken).
 
@@ -350,6 +350,29 @@ class Umsetzung:
         self.cache, self.stat, self.fragen = {}, collections.Counter(), []
         self.geraete, self.verbindungen = [], []
         self.belegung, self.belegung_je_folio = [], {}
+        self.vorlagen, self.vorlage_je_folio, self.foliovars, self._vorlage_je_fus = {}, {}, {}, {}
+
+    def schriftfeld_fuer(self, a, rahmen):
+        """Name der QET-Schriftfeldvorlage aus dem FUS der Anlage, sonst des Projekts (Anleitung 9.1); None ohne FUS.
+        Je Rahmenbreite eine Vorlage (die Spalten sind in px)."""
+        fus = a.schriftfeld or self.p.schriftfeld
+        if fus is None:
+            return None
+        breite = round((rahmen.b - rahmen.l - rahmen.r) * K, 2)
+        schluessel = (id(fus), breite)
+        if schluessel not in self._vorlage_je_fus:
+            logo = next(((f"{b['name'].strip()}.jpg", b["jpg"]) for b in self.p.bilder.values()
+                         if b["name"].strip().lower() == "logo" and b["jpg"]), None)
+            xml, zerlegt = schriftfeld_aus_fus(fus, breite, ZEILENKOPF, self.schrift, logo)
+            if zerlegt:
+                self.stat["schriftfeld_zerlegt"] += zerlegt
+                self.frage(f"Schriftfeld: {zerlegt} Flächen sind keine Rechtecke und wurden in Rechtecke zerlegt "
+                           "(QET zeichnet dort zusätzliche Linien).")
+            name = "Elektroplanung_" + hashlib.sha1(xml.encode("utf-8")).hexdigest()[:8]
+            self.vorlagen[name] = xml.replace("{NAME}", name)
+            self._vorlage_je_fus[schluessel] = name
+            self.stat["schriftfelder"] += 1
+        return self._vorlage_je_fus[schluessel]
 
     def frei(self, r):
         """Erstes Rechteck aus r und seinen Ausweichlagen (darüber, darunter, links, rechts), das keinen schon
@@ -785,14 +808,260 @@ def schriftfeld_vorlage():
 
 
 def schlie_ser_zustand(name):
-    """QET braucht für einen Kontakt den Zustand; die Datei speichert ihn nicht. Aus dem Symbolnamen: Öffner NC,
-    Wechsler SW, sonst NO (offene Frage)."""
+    """Zustand aus dem Symbolnamen (Rückfall): Öffner NC, Wechsler SW, sonst NO."""
     n = name.lower()
     if "ffner" in n or "oeffner" in n:
         return "NC"
     if "wechsler" in n:
         return "SW"
     return "NO"
+
+
+def kontakt_zustand(anschlussnamen, symbolname):
+    """Zustand eines Kontakts für QET -> (NO/NC/SW, Herkunft). Die Datei hat kein Feld „Öffner/Schließer“; das
+    Programm macht einen Kontakt zum Öffner über eine Option des Symbols, die die Grafik und die Anschlussnamen
+    umschaltet (Anleitung 5.2.1: %("Öffner";11;13), %("Öffner";12;14)). Maßgeblich sind deshalb die Namen der
+    gezeichneten Anschlüsse (Variante und Optionen aufgelöst), gelesen nach der Funktionsziffer der
+    Hilfsstromkontakte (EN 60947-1 Anhang L / IEC 60445: Einer 1-2 und 5-6 Öffner, 3-4 und 7-8 Schließer,
+    1-2-4 Wechsler); einstellige Namen sind Hauptkontakte und zählen nicht. Ohne eindeutige Ziffern: Symbolname."""
+    ziffern = {int(n.strip()[-1]) for n in anschlussnamen if re.fullmatch(r"\d{2,3}", (n or "").strip())}
+    if {1, 2, 4} <= ziffern and not ziffern & {3, 5, 6, 7, 8}:
+        return "SW", "anschluss"
+    oeffner, schliesser = ziffern & {1, 2, 5, 6}, ziffern & {3, 4, 7, 8}
+    if oeffner and not schliesser:
+        return "NC", "anschluss"
+    if schliesser and not oeffner:
+        return "NO", "anschluss"
+    return schlie_ser_zustand(symbolname), "name"
+
+
+# Textmakros des Schriftfelds (Anleitung 11.2) -> QET-Variablen; epr_* setzt der Import je Folio (Folio-Eigenschaften)
+FUS_MAKROS = {"Projekt": "%{projecttitle}", "Name": "%{title}", "Seite": "%{folio}", "Anlage": "%{plant}",
+              "Ort": "%{locmach}", "Von": "%{author}", "Datum": "%{printdate}", "Erstellt": "%{epr_erstellt}",
+              "Geändert": "%{epr_geaendert}", "Anzahl": "%{epr_anzahl}", "Max": "%{epr_max}", "Prev": "%{epr_vor}",
+              "Next": "%{epr_nach}", "ZNR": "%{epr_znr}", "Owner": "%{epr_eigentuemer}", "Kunde": "%{epr_kunde}",
+              "Status": "%{epr_status}"}
+FUS_MAKRO_RE = re.compile("%(" + "|".join(sorted(map(re.escape, FUS_MAKROS), key=len, reverse=True)) + ")")
+FUS_VOLL = 10000                              # Schriftfeldkoordinaten 0 … 10 000 über Breite bzw. Höhe
+FUS_TOL = 20                                  # Linienenden bis 0,2 % auseinander gelten als ein Punkt
+
+
+def fus_wert(t):
+    """Schriftfeldtext -> QET-Wert (Zeilen mit \\n, leere Zeilen am Ende weg, Makros als Variablen)."""
+    t = t.replace("\r\n", "\n").rstrip("\n")
+    return FUS_MAKRO_RE.sub(lambda m: FUS_MAKROS[m.group(1)], t)
+
+
+def _haeufung(werte, tol=FUS_TOL):
+    """Sortierte Werte, nahe beieinander (≤ tol) zu einem zusammengefasst; 0 und FUS_VOLL bleiben genau."""
+    aus = []
+    for w in sorted(set(werte) | {0, FUS_VOLL}):
+        if aus and w - aus[-1] <= tol:
+            if w in (0, FUS_VOLL):
+                aus[-1] = w
+            continue
+        aus.append(w)
+    return aus
+
+
+def _naechster(liste, w):
+    return min(liste, key=lambda q: abs(q - w))
+
+
+def schriftfeld_aus_fus(fus, breite_innen, kopf, schrift, logo=None):
+    """FUS (Linien, Texte Typ 6, Logo Typ 12) -> QET-Schriftfeldvorlage (XML mit „{NAME}“ statt des Namens) und
+    Zahl der Flächen, die zerlegt werden mussten. Die Linien des Felds teilen es in Flächen; jede Fläche wird eine
+    Zelle (QET zeichnet um jede Zelle einen Rahmen, so entstehen genau die Linien des Felds), über mehrere
+    Rasterspalten und -zeilen gespannt. Texte einer Fläche: „Beschriftung:“ links neben einem Makro wird
+    Feldbeschriftung, sonst Zeilen untereinander. Schriftgröße wie im Programm so groß, wie das Textrechteck
+    zulässt (OpenECraft; Anleitung 8.1), die Breite passt QET an (hadjust). Spalten in px: die erste schließt die
+    (ausgeblendete) Zeilenleiste ein, damit die Linien über denselben Stellen des Blatts liegen wie im Programm.
+    logo = (Name, JPEG) des Bilds „Logo“ (Anleitung 9.2) oder None."""
+    hoehe = max(1, fus.hoehe) * K
+    senk, waag = [], []                       # (x, y0, y1) / (y, x0, x1) in 0 … 10 000
+    for z in fus.zeichen:
+        if z.typ == E.Z_LINIE:
+            kanten = [(z.p[0], z.p[1])]
+        elif z.typ == E.Z_VIERECK:
+            kanten = [(z.p[i], z.p[(i + 1) % 4]) for i in range(4)]
+        elif z.typ == E.Z_DREIECK:
+            kanten = [(z.p[i], z.p[(i + 1) % 3]) for i in range(3)]
+        else:
+            continue
+        for (x0, y0), (x1, y1) in kanten:
+            if abs(x0 - x1) <= FUS_TOL:
+                senk.append(((x0 + x1) / 2, min(y0, y1), max(y0, y1)))
+            elif abs(y0 - y1) <= FUS_TOL:
+                waag.append(((y0 + y1) / 2, min(x0, x1), max(x0, x1)))
+    xs = _haeufung([q[0] for q in senk] + [w for q in waag for w in q[1:]])
+    ys = _haeufung([q[0] for q in waag] + [w for q in senk for w in q[1:]])
+
+    def px_x(w):
+        return 0 if w <= 0 else int(round(kopf + w / FUS_VOLL * breite_innen))
+
+    def px_y(w):
+        return int(round(w / FUS_VOLL * hoehe))
+
+    # was auf dieselbe px-Lage fällt, wird eine Rasterlinie
+    xs = [w for i, w in enumerate(xs) if i == 0 or px_x(w) != px_x(xs[i - 1])]
+    ys = [w for i, w in enumerate(ys) if i == 0 or px_y(w) != px_y(ys[i - 1])]
+    nx, ny = len(xs) - 1, len(ys) - 1
+
+    def trennt_senk(i, j):                     # Linie bei xs[i] zwischen ys[j] und ys[j + 1]?
+        return any(_naechster(xs, x) == xs[i] and y0 <= ys[j] + FUS_TOL and y1 >= ys[j + 1] - FUS_TOL
+                   for x, y0, y1 in senk)
+
+    def trennt_waag(i, j):                     # Linie bei ys[j] zwischen xs[i] und xs[i + 1]?
+        return any(_naechster(ys, y) == ys[j] and x0 <= xs[i] + FUS_TOL and x1 >= xs[i + 1] - FUS_TOL
+                   for y, x0, x1 in waag)
+
+    netz = _Vereinigung()
+    for i in range(nx):
+        for j in range(ny):
+            netz.finde((i, j))
+            if i + 1 < nx and not trennt_senk(i + 1, j):
+                netz.vereine((i, j), (i + 1, j))
+            if j + 1 < ny and not trennt_waag(i, j + 1):
+                netz.vereine((i, j), (i, j + 1))
+    flaechen = collections.defaultdict(list)
+    for i in range(nx):
+        for j in range(ny):
+            flaechen[netz.finde((i, j))].append((i, j))
+    zellen, zerlegt = [], 0                    # (i0, j0, i1, j1) einschließlich
+    for teile in flaechen.values():
+        i0, i1 = min(t[0] for t in teile), max(t[0] for t in teile)
+        j0, j1 = min(t[1] for t in teile), max(t[1] for t in teile)
+        if len(teile) == (i1 - i0 + 1) * (j1 - j0 + 1):
+            zellen.append((i0, j0, i1, j1))
+            continue
+        zerlegt += 1                           # keine Rechteckfläche: zeilenweise in Rechtecke zerlegen
+        menge = set(teile)
+        for j in range(j0, j1 + 1):
+            i = i0
+            while i <= i1:
+                if (i, j) in menge:
+                    k = i
+                    while k + 1 <= i1 and (k + 1, j) in menge:
+                        k += 1
+                    zellen.append((i, j, k, j))
+                    i = k + 1
+                else:
+                    i += 1
+
+    def zelle_bei(x, y):
+        for c in zellen:
+            if xs[c[0]] <= x <= xs[c[2] + 1] and ys[c[1]] <= y <= ys[c[3] + 1]:
+                return c
+        return None
+
+    texte, logos = collections.defaultdict(list), set()
+    for z in fus.zeichen:
+        (x0, y0), (x1, y1) = z.p[0], z.p[1]
+        c = zelle_bei((x0 + x1) / 2, (y0 + y1) / 2)
+        if c is None:
+            continue
+        if z.typ == E.Z_TEXT and fus.text(z.textnr).strip():
+            texte[c].append(z)
+        elif z.typ == E.Z_BILD:
+            logos.add(c)
+
+    def em_fuer(z, t):
+        (x0, y0), (x1, y1) = z.p[0], z.p[1]
+        h = abs(y1 - y0) / FUS_VOLL * hoehe
+        w = abs(x1 - x0) / FUS_VOLL * breite_innen
+        zeilen = t.split("\n")
+        em = 0.9 * h / max(1, z.zeilen, len(zeilen)) / schrift.zelle
+        if "%" not in t and w > 0:             # feste Texte auch in der Breite einpassen
+            em = min(em, 0.9 * w / (max(schrift.breite(zl, 1.0) for zl in zeilen) or 1))
+        return em
+
+    felder = []
+    for n, c in enumerate(sorted(zellen, key=lambda c: (c[1], c[0]))):
+        i0, j0, i1, j1 = c
+        lage = f'row="{j0}" col="{i0}"' + (f' rowspan="{j1 - j0}"' if j1 > j0 else "") + \
+            (f' colspan="{i1 - i0}"' if i1 > i0 else "")
+        if c in logos and logo and not texte.get(c):
+            felder.append(f'<logo {lage} name="l{n}" resource="{html.escape(logo[0])}"/>')
+            continue
+        zs = sorted(texte.get(c, []), key=lambda z: ((z.p[0][1] + z.p[1][1]) / 2, min(z.p[0][0], z.p[1][0])))
+        werte = [fus_wert(fus.text(z.textnr)) for z in zs]
+        beschr, wert, haupt = "", "", None
+        if len(zs) == 2 and "%" not in werte[0] and werte[0].rstrip().endswith(":") and "%" in werte[1]:
+            beschr, wert, haupt = werte[0].rstrip()[:-1].strip(), werte[1], zs[1]
+        elif zs:
+            zeilen, letzte = [], None          # Texte mit überlappender Höhe in eine Zeile, sonst untereinander
+            for z, t in sorted(zip(zs, werte), key=lambda zt: (min(zt[0].p[0][1], zt[0].p[1][1]),
+                                                               min(zt[0].p[0][0], zt[0].p[1][0]))):
+                ya, yb = sorted((z.p[0][1], z.p[1][1]))
+                if letzte and ya < letzte[1] and yb > letzte[0]:
+                    zeilen[-1] += " " + t
+                else:
+                    zeilen.append(t)
+                    letzte = (ya, yb)
+            wert, haupt = "\n".join(zeilen), zs[0]
+        if zs:
+            em = min(em_fuer(z, t) for z, t in zip(zs, werte))   # mit Beschriftung: beide gleich groß
+            groesse = max(4, int(round(em * 0.75)))
+            align = ("left", "center", "right")[min(2, haupt.ausrichtung)]
+            valign = "top" if max(z.zeilen for z in zs) > len(wert.split("\n")) else "center"
+        else:
+            groesse, align, valign = 9, "left", "center"
+        we, be = html.escape(wert), html.escape(beschr)
+        felder.append(f'<field {lage} name="f{n}" displaylabel="{"true" if beschr else "false"}" align="{align}" '
+                      f'valign="{valign}" fontsize="{groesse}" hadjust="true"><value><translation lang="de">{we}'
+                      f'</translation><translation lang="en">{we}</translation></value><label><translation '
+                      f'lang="de">{be}</translation><translation lang="en">{be}</translation></label></field>')
+    lx = [px_x(w) for w in xs]
+    breiten = [str(lx[i + 1] - lx[i]) for i in range(nx - 1)] + ["r100%"]
+    ly = [px_y(w) for w in ys]
+    zeilen_h = [str(ly[j + 1] - ly[j]) for j in range(ny)]
+    logo_xml = (f'<logo name="{html.escape(logo[0])}" type="jpg" storage="base64">'
+                f'{base64.b64encode(logo[1]).decode()}</logo>' if logo and logos else "")
+    xml = ['<titleblocktemplate name="{NAME}">',
+           "<information>Schriftfeld aus dem Elektroplanung-Projekt (FUS), epr_nach_qet.py</information>",
+           f"<logos>{logo_xml}</logos>", f'<grid rows="{";".join(zeilen_h)};" cols="{";".join(breiten)};">']
+    xml += felder + ["</grid>", "</titleblocktemplate>", ""]
+    return "\n".join(xml), zerlegt
+
+
+def _datum(iso):
+    return f"{iso[8:10]}.{iso[5:7]}.{iso[0:4]}" if iso else ""
+
+
+def schriftfeld_variablen(P, a, s):
+    """Werte der Textmakros, die QET nicht selbst kennt, für ein Blatt (Folio-Eigenschaften epr_*): Erstellt und
+    Geändert des Blatts (BLT @104/@112, Anleitung 11.2), Anzahl und letzte Nummer der Blätter der Anlage, Nummer
+    davor/danach (alle Blätter der Anlage wie im Programm, auch die berechneten), Zeichnungsnummer der Anlage,
+    Eigentümer und Kunde des Projekts. Den Projektstatus hat die Datei nicht erkennbar: leer."""
+    i = next((k for k, x in enumerate(a.blaetter) if x is s), 0)
+    vor = a.blaetter[i - 1].nummer_text if i > 0 else ""
+    nach = a.blaetter[i + 1].nummer_text if i + 1 < len(a.blaetter) else ""
+    return {"epr_erstellt": _datum(s.erstellt), "epr_geaendert": _datum(s.geaendert),
+            "epr_anzahl": str(len(a.blaetter)), "epr_max": a.blaetter[-1].nummer_text if a.blaetter else "",
+            "epr_vor": vor, "epr_nach": nach, "epr_znr": a.znr,
+            "epr_eigentuemer": P.eigentuemer.replace("\r\n", "\n"), "epr_kunde": P.kunde.replace("\r\n", "\n"),
+            "epr_status": ""}
+
+
+def folio_eigenschaften(qet_text, je_folio):
+    """Folio-Eigenschaften (Schriftfeldvariablen) in die gespeicherte .qet schreiben: <properties> als erstes Kind
+    jedes <diagram> (Folio = order − 1); leere Einträge derselben Namen, die QET für unbekannte Variablen der
+    Vorlage anlegt, entfallen."""
+    namen = {k for w in je_folio.values() for k in w}
+    for k in namen:
+        qet_text = re.sub(r'\s*<property (?:show="[^"]*" )?name="' + re.escape(k) + r'"(?: show="[^"]*")?\s*'
+                          r'(?:/>|>\s*</property>)', "", qet_text)
+    qet_text = re.sub(r"<properties>\s*</properties>", "", qet_text)
+
+    def ersetzen(m):
+        folio = int(re.search(r'\border="(\d+)"', m.group(0)).group(1)) - 1
+        werte = je_folio.get(folio)
+        if not werte:
+            return m.group(0)
+        eig = "".join(f'<property show="1" name="{k}">{html.escape(v, quote=False)}</property>'
+                      for k, v in werte.items())
+        return m.group(0) + f"<properties>{eig}</properties>"
+    return re.sub(r"<diagram [^>]*>", ersetzen, qet_text)
 
 
 class Teil:
@@ -806,13 +1075,15 @@ class Teil:
         return u, (round(self.x + ax, 2), round(self.y + ay, 2)), r
 
 
-def umsetzen(quelle, ziel_qet, pdf=False, collection=False):
+def umsetzen(quelle, ziel_qet, pdf=False, collection=False, datenbank=None):
+    """datenbank: Ordner der Programmbibliothek (Gruppen.tfi) für die Herstellernamen der Artikel; ohne Angabe
+    EPR_DATENBANK bzw. der Ordner „Datenbank“ neben dem Projekt."""
     _fortschritt(2, "lesen")
     os.makedirs(os.path.dirname(os.path.abspath(ziel_qet)), exist_ok=True)
     if collection:
-        return _umsetzen(quelle, ziel_qet, pdf)
+        return _umsetzen(quelle, ziel_qet, pdf, datenbank)
     with S.nur_im_projekt(os.path.dirname(os.path.abspath(ziel_qet))):
-        return _umsetzen(quelle, ziel_qet, pdf)
+        return _umsetzen(quelle, ziel_qet, pdf, datenbank)
 
 
 def aufbauen(P, plan, u):
@@ -822,6 +1093,8 @@ def aufbauen(P, plan, u):
     teil_je_id = {}                                  # (Anlage-Kennung, Objekt-Kennung) -> Teil
     leisten = {}                                     # (Anlage, Leiste) -> [(Index, folio, Teil)]
     verweise = {}                                    # (Anlage, OBJ-Kennung) -> (folio, Teil, Objekt, Blatt)
+    ketten, schienen_pfeile = schienen_ketten(P, u)  # Sammelschienen über mehrere Blätter
+    schiene_info = {}                                # (Anlage, OBJ-Kennung) -> (Blatt, Rahmen, Objekt, Teil)
 
     for a in P.anlagen:
         kz = E.Kennzeichen(P, a)
@@ -838,6 +1111,10 @@ def aufbauen(P, plan, u):
             b.ops.append({"op": "set_folio", "folio": b.folio, "property": "author", "value": a.von})
             rahmen = Rahmen(a, s)
             b.ops += rahmen.ops(b.folio)
+            vorlage = u.schriftfeld_fuer(a, rahmen)
+            if vorlage:
+                u.vorlage_je_folio[b.folio] = vorlage
+                u.foliovars[b.folio] = schriftfeld_variablen(P, a, s)
             stat["blaetter"] += 1
             shapes, inputs, bilder = [], [], []
             em_t, em_w, em_v = u._em(a.schrift_titel), u._em(a.schrift_wert), u._em(a.schrift_verbindung)
@@ -846,6 +1123,9 @@ def aufbauen(P, plan, u):
             for o in s.objekte:
                 if o.art == E.OBJ_VERWEIS:
                     u.belegung.append(_pfeil_rechteck(o, *rahmen.p(o.pos)))
+                for art_ in schienen_pfeile.get((a.id, o.id), ()):
+                    x_, y_, r_, _ = _schienen_pfeil_lage(o, art_, rahmen)
+                    u.belegung.append(_pfeil_rechteck_bei(x_, y_, r_))
             offen = []                               # (Teil, Bauteil, Text, Info, Rechteck)
 
             # Symbole
@@ -859,7 +1139,9 @@ def aufbauen(P, plan, u):
                 if v.id in haupt:
                     rolle = "master"
                 elif v.haupt and v.haupt[0]:
-                    rolle = "slave:" + schlie_ser_zustand(d.name)
+                    zustand, herkunft = kontakt_zustand(kz.gezeichnete_anschluesse(v), d.name)
+                    rolle = "slave:" + zustand
+                    stat[f"kontakt_zustand_{herkunft}"] += 1
                 bt = u.symbol_bauteil(a, v, d, rolle)
                 x, y = rahmen.p(v.pos)
                 label = kz.wert.get(v.id, "")
@@ -869,9 +1151,16 @@ def aufbauen(P, plan, u):
                 if v.funktion:
                     infos["function"] = v.funktion
                 btl = P.bauteile.get(v.bauteil_id) if v.bauteil_id else None
+                hst = ""
                 if btl:
                     infos.update({"designation": btl.name, "model": btl.typ, "manufacturer_reference": btl.artikel,
                                   "machine_manufacturer_reference": btl.intern})
+                    hst = E.hersteller(P, btl)
+                    if hst:
+                        infos["manufacturer"] = hst
+                        stat["artikel_hersteller"] += 1
+                    elif btl.hersteller_id:
+                        stat["artikel_hersteller_offen"] += 1
                     stat["artikel"] += 1
                 elif v.bauteil_id:
                     u.frage(f"Blatt {s.nummer_text}: Bauteil {label or v.name} verweist auf einen Artikel, den das "
@@ -893,7 +1182,7 @@ def aufbauen(P, plan, u):
                 stat["symbole"] += 1
                 stat["anschluesse"] += len(bt.anschluesse)
                 u.geraete.append((label, d.name, v.wert, v.funktion, btl.artikel if btl else "",
-                                  btl.name if btl else "", f"{a.kuerzel}/{s.nummer_text}"))
+                                  btl.name if btl else "", hst, f"{a.kuerzel}/{s.nummer_text}"))
 
             for t, bt, info_, r_, x, y in offen:
                 q = u.frei(r_)
@@ -945,6 +1234,7 @@ def aufbauen(P, plan, u):
                     bt = u.schiene_bauteil(laenge)
                     t = b.setze(bt.pfad, x, y, label="", label_xy=())
                     teil_je_id[(a.id, o.id)] = Teil(t, bt, x, y)
+                    schiene_info[(a.id, o.id)] = (b, rahmen, o, teil_je_id[(a.id, o.id)])
                     sm = schiene.get(o.schiene_id)
                     name = sm.kuerzel if sm else ""
                     if name:
@@ -1052,6 +1342,20 @@ def aufbauen(P, plan, u):
         spaet.append({"op": "link_elements", "folio": tp.t.blatt.folio, "element": tp.t.ref,
                       "to_folio": tq.t.blatt.folio, "to": tq.t.ref})
         stat["verweise_verknuepft"] += 1
+
+    # Sammelschienen gleicher Kennung auf mehreren Blättern (Anleitung 7.1: eine Sammelschiene wird nur einmal je
+    # Anlage angelegt und auf jedem Blatt platziert) als Kette verknüpfter QET-Folienverweise: am Ende der Schiene
+    # ein gehender, am Anfang der nächsten ein kommender Verweis, beide über einen Leiter an der Schiene
+    for a, name, kette in ketten:
+        for k in range(len(kette) - 1):
+            ka, kb = (a.id, kette[k]), (a.id, kette[k + 1])
+            if ka not in schiene_info or kb not in schiene_info:
+                continue
+            tp = _schienen_pfeil(u, schiene_info[ka], "aus")
+            tq = _schienen_pfeil(u, schiene_info[kb], "ein")
+            spaet.append({"op": "link_elements", "folio": tp.t.blatt.folio, "element": tp.t.ref,
+                          "to_folio": tq.t.blatt.folio, "to": tq.t.ref})
+            stat["schienen_verknuepft"] += 1
 
     # Master/Slave
     for a in P.anlagen:
@@ -1309,6 +1613,76 @@ def _pfeil_rechteck(o, x, y):
     return (min(x, tx) - abs(uy) * b, min(y, ty) - abs(ux) * b, max(x, tx) + abs(uy) * b, max(y, ty) + abs(ux) * b)
 
 
+SCHIENE_ABSTAND = 25                         # kommender Schienenverweis 2,5 mm vor dem Anfang (1/10 mm)
+
+
+def schienen_ketten(P, u):
+    """Sammelschienen (SMS), die auf mehreren Schaltplanblättern einer Anlage sichtbar liegen -> (Ketten
+    [(Anlage, Kürzel, [OBJ-Kennung je Blatt in Blattfolge])], {(Anlage, OBJ): {"ein", "aus"}}). Je Blatt zählt der
+    oberste Abschnitt; weitere Abschnitte derselben Schiene auf einem Blatt werden gemeldet."""
+    ketten, pfeile = [], {}
+    for a in P.anlagen:
+        je_sms = collections.defaultdict(list)
+        namen = {sm.id: sm.kuerzel for sm in a.sammelschienen}
+        for i, s in enumerate(a.blaetter):
+            if not s.schaltplan:
+                continue
+            rahmen = Rahmen(a, s)
+            auf = sorted((o for o in s.objekte if o.art == E.OBJ_SCHIENE and o.schiene_id
+                          and rahmen.auf_papier(o.pos)), key=lambda o: (o.pos[1], o.pos[0]))
+            gesehen = set()
+            for o in auf:
+                if o.schiene_id in gesehen:
+                    u.frage(f"Blatt {s.nummer_text}: Sammelschiene {namen.get(o.schiene_id, '')} liegt mehrmals auf dem "
+                            "Blatt; nur der oberste Abschnitt ist mit den anderen Blättern verknüpft.")
+                    continue
+                gesehen.add(o.schiene_id)
+                je_sms[o.schiene_id].append((i, o.id))
+        for sid, vork in je_sms.items():
+            if len(vork) < 2:
+                continue
+            kette = [oid for _, oid in sorted(vork)]
+            ketten.append((a, namen.get(sid, ""), kette))
+            for k, oid in enumerate(kette):
+                pf = pfeile.setdefault((a.id, oid), set())
+                if k > 0:
+                    pf.add("ein")
+                if k < len(kette) - 1:
+                    pf.add("aus")
+    return ketten, pfeile
+
+
+def _schienen_pfeil_lage(o, art, rahmen):
+    """Lage (Szene), Pfeilrichtung (1/10 Grad) und gehend eines Schienenverweises: gehend am rechten Ende nach
+    rechts, kommend 2,5 mm vor dem Anfang nach links (zwischen Pfeil und Schiene ein kurzer Leiter)."""
+    if art == "aus":
+        return (*rahmen.p((o.pos[0] + max(0, o.laenge), o.pos[1])), 0, True)
+    return (*rahmen.p((o.pos[0] - SCHIENE_ABSTAND, o.pos[1])), 1800, False)
+
+
+def _schienen_pfeil(u, info, art):
+    b, rahmen, o, ts = info
+    x, y, richtung, gehend = _schienen_pfeil_lage(o, art, rahmen)
+    bt = u.verweis_bauteil(richtung, gehend)
+    t = b.setze(bt.pfad, x, y, label="", label_xy=())
+    tp = Teil(t, bt, x, y)
+    u0, a0, _ = ts.an(0)
+    u1, a1, _ = tp.an(0)
+    b.ops.append({"op": "add_conductor", "folio": b.folio, "from": ts.t.ref, "from_terminal": u0,
+                  "to": t.ref, "to_terminal": u1})
+    b.ops.append({"op": "set_conductor_path", "folio": b.folio, "from": ts.t.ref, "from_terminal": u0,
+                  "to": t.ref, "to_terminal": u1, "corners": f"{_f((a0[0] + a1[0]) / 2)},{_f(a0[1])}"})
+    u.stat["schienen_verweise"] += 1
+    return tp
+
+
+def _pfeil_rechteck_bei(x, y, richtung):
+    ux, uy = [(1, 0), (0, -1), (-1, 0), (0, 1)][round((richtung or 0) / 900) % 4]
+    tx, ty = x + ux * PFEIL_LAENGE * K, y + uy * PFEIL_LAENGE * K
+    b = PFEIL_BREITE * K
+    return (min(x, tx) - abs(uy) * b, min(y, ty) - abs(ux) * b, max(x, tx) + abs(uy) * b, max(y, ty) + abs(ux) * b)
+
+
 def _verweistext_lagen(o, x, y, w, h):
     """Textrechtecke (links, oben, rechts, unten) zur Auswahl: gespeicherte Lage, hinter der Spitze, daneben."""
     ax = x + o.text_lage[0] * K - w * (0, 0.5, 1)[min(2, o.text_ausr)]
@@ -1407,10 +1781,10 @@ def ausfuehren(q, binary, leer, ops, ziel, versuche=40):
     return fehl
 
 
-def _umsetzen(quelle, ziel_qet, pdf):
+def _umsetzen(quelle, ziel_qet, pdf, datenbank=None):
     os.environ.setdefault("QET_SCRIPT_TIMEOUT_MS", "900000")
     os.environ.setdefault("QET_COMPANY_ELEMENTS_DIR", S.COMPANY)
-    P = E.laden(quelle)
+    P = E.laden(quelle, datenbank)
     ordner = os.path.dirname(os.path.abspath(ziel_qet))
     arbeit = tempfile.mkdtemp(prefix="_epr_import_", dir=ordner)
     try:
@@ -1425,13 +1799,14 @@ def _umsetzen_in(P, quelle, ziel_qet, pdf, ordner, arbeit):
         u.frage(f"{len(P.pruefsummenfehler)} Blöcke mit falscher Prüfsumme (trotzdem gelesen): "
                 + ", ".join(P.pruefsummenfehler[:5]))
     titel = P.name or os.path.splitext(os.path.basename(quelle))[0]
-    plan = Plan(titel, ordner, schriftfeld_vorlage(), autor=(P.anlagen[0].von if P.anlagen else "") or "")
+    plan = Plan(titel, ordner, SCHRIFTFELD, autor=(P.anlagen[0].von if P.anlagen else "") or "")
     je_blatt, spaet = aufbauen(P, plan, u)
     if not plan.blaetter:
         raise SystemExit("keine Schaltplanblätter im Projekt")
     _fortschritt(86, "schreiben")
     q, BIN = qet_werkzeuge()
-    ops = [{"op": "embed_title_block_template", "name": plan.schriftfeld}]
+    vorlagen = schriftfelder_schreiben(u, plan)
+    ops = [{"op": "embed_title_block_template", "name": n} for n in vorlagen]
     for b in plan.blaetter:
         ops += b.ops
     ops += spaet + plan.lagen
@@ -1445,6 +1820,7 @@ def _umsetzen_in(P, quelle, ziel_qet, pdf, ordner, arbeit):
         s = f.read()
     s = re.sub(r'(master_label|slave_label)="[^"]*"', lambda m: m.group(1) + '="/%F/%c"', s)
     s = re.sub(r'<report label="[^"]*"', '<report label="/%F/%c"', s)
+    s = folio_eigenschaften(s, u.foliovars)
     with open(ziel_qet, "w", encoding="utf-8") as f:
         f.write(s)
     import eplan_grafik as G
@@ -1453,12 +1829,37 @@ def _umsetzen_in(P, quelle, ziel_qet, pdf, ordner, arbeit):
     for op, grund in fehl:
         was = ", ".join(f"{k}={v}" for k, v in op.items() if k in ("op", "property", "value", "label", "name"))
         u.frage(f"QElectroTech hat eine Operation abgelehnt ({was}): {grund}")
+    if u.stat["artikel_hersteller_offen"]:
+        u.frage(f"{u.stat['artikel_hersteller_offen']} Artikel nennen einen Hersteller nur als Nummer der "
+                "Programmbibliothek; ohne Gruppen.tfi bleibt der Name leer (--datenbank=<Ordner>).")
     listen(u, ziel_qet)
     bericht(u, ziel_qet, fehl)
     if pdf:
         _fortschritt(97, "pdf")
         print("pdf:", q.tool_export(BIN, ziel_qet, "pdf", os.path.splitext(ziel_qet)[0] + ".pdf").get("ok"))
     return ziel_qet
+
+
+def schriftfelder_schreiben(u, plan):
+    """Schriftfeldvorlagen aus der Datei in den QET-Vorlagenordner schreiben (von dort bettet QET sie ein) und je
+    Folio die richtige setzen; Folios ohne FUS behalten das Import-Schriftfeld. -> benutzte Vorlagennamen."""
+    os.makedirs(TITELBLOECKE, exist_ok=True)
+    for name, xml in u.vorlagen.items():
+        with open(os.path.join(TITELBLOECKE, name + ".titleblock"), "w", encoding="utf-8") as f:
+            f.write(xml)
+    benutzt = []
+    for b in plan.blaetter:
+        name = u.vorlage_je_folio.get(b.folio, SCHRIFTFELD)
+        for op in b.ops:
+            if op.get("op") == "set_folio" and op.get("property") == "template":
+                op["value"] = name
+        if name not in benutzt:
+            benutzt.append(name)
+    if SCHRIFTFELD in benutzt:
+        schriftfeld_vorlage()
+    if any("epr_status" in u.vorlagen[n] for n in benutzt if n in u.vorlagen):
+        u.frage("Schriftfeld: den Projektstatus (%Status) enthält die Datei nicht erkennbar; das Feld bleibt leer.")
+    return benutzt
 
 
 def qet_werkzeuge():
@@ -1484,8 +1885,8 @@ def listen(u, ziel_qet):
     basis = os.path.splitext(ziel_qet)[0]
     with open(basis + "_Geraete.csv", "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f, delimiter=";")
-        w.writerow(["Kennzeichen", "Symbol", "Wert", "Funktion", "Artikelnummer", "Artikel", "Blatt"])
-        for z in sorted(u.geraete, key=lambda z: (z[0] or "", z[6])):
+        w.writerow(["Kennzeichen", "Symbol", "Wert", "Funktion", "Artikelnummer", "Artikel", "Hersteller", "Blatt"])
+        for z in sorted(u.geraete, key=lambda z: (z[0] or "", z[-1])):
             w.writerow([textzelle(x) for x in z])
     with open(basis + "_Verbindungen.csv", "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f, delimiter=";")
@@ -1499,10 +1900,13 @@ def bericht(u, ziel_qet, fehl):
     zeile = (f"Blätter {st['blaetter']}, Symbole {st['symbole']} (Anschlüsse {st['anschluesse']}, Bauteile neu "
              f"{st['bauteile_neu']}), Leitungen {st['leitungen']} (gerade {st['leitungen_gerade']}, mit Knick/schräg "
              f"{st['leitungen_schraeg']}, offene Enden {st['ende_offen']}, doppelt {st['leitung_doppelt']}), "
-             f"Klemmen {st['klemmen']} in {st['klemmleisten']} Leisten, Sammelschienen {st['sammelschienen']}, "
+             f"Klemmen {st['klemmen']} in {st['klemmleisten']} Leisten, Sammelschienen {st['sammelschienen']} "
+             f"(über Blätter verknüpft {st['schienen_verknuepft']}), "
              f"Verweise {st['verweise']} (verknüpft {st['verweise_verknuepft']} Paare, ohne Partner "
              f"{st['verweis_ohne_partner']}), Kontakte verknüpft {st['kontakte_verknuepft']}, Zeichnungen "
-             f"{st['zeichnungen']}, Artikel {st['artikel']}, abgelehnte Operationen {len(fehl)}")
+             f"{st['zeichnungen']}, Artikel {st['artikel']} (mit Hersteller {st['artikel_hersteller']}), Kontaktzustand "
+             f"aus Anschlussnamen {st['kontakt_zustand_anschluss']}/aus Symbolname {st['kontakt_zustand_name']}, "
+             f"Schriftfelder aus der Datei {st['schriftfelder']}, abgelehnte Operationen {len(fehl)}")
     print(zeile)
     pfad = os.path.splitext(ziel_qet)[0] + "_offene_Fragen.txt"
     with open(pfad, "w", encoding="utf-8") as f:
@@ -1518,7 +1922,9 @@ def bericht(u, ziel_qet, fehl):
 
 
 ALLGEMEINE_FRAGEN = [
-    "Schriftgrößen der Anlage stehen in „Pixel“ (Anleitung 2.1); umgerechnet mit 96 dpi (10 Pixel = 2,65 mm).",
+    "Schriftgrößen der Anlage (ANL @184 ff.) sind Zahlen ohne Einheit; die Anleitung 2.1 nennt „Pixel“, eine Höhe "
+    "in 1/10 mm steht nicht in der Datei. Umgerechnet mit 96 dpi (10 Pixel = 2,65 mm); passt zu den Symbolen, deren "
+    "Kennzeichen- und Wertvorgabe 2,4 mm auseinander liegen (= halbe Summe 2,65 + 2,12 mm; bei Punkt 3,2 mm).",
     "Kennzeichen- und Wertlage am Symbol (VSY @40/@56) gelten als obere Textkante (alle Dateien: Lage = Vorgabe der "
     "Definition − 1,5 mm); die Textrichtung am Symbol (VSY @51/@63 „aufrecht“) wird nicht ausgewertet.",
     "Symbol- und Blatttexte (Typ 6) werden so groß gesetzt, wie ihr Rechteck in Höhe und Breite zulässt (Regel des "
@@ -1528,11 +1934,15 @@ ALLGEMEINE_FRAGEN = [
     "Text oder einen Verweispfeil überdecken würden, rücken auf die nächste freie Lage (eine Zeile höher/tiefer, "
     "daneben, bei Verweisen hinter die Pfeilspitze); Leitungen und Symbolgrafik zählen dabei nicht.",
     "Ellipsen ohne Breite oder Höhe (Rechteck 0 × n) werden nicht gezeichnet (QET zeigte sie als Strich).",
-    "Kontaktzustand (Schließer/Öffner/Wechsler) speichert die Datei nicht; für QET aus dem Symbolnamen abgeleitet.",
-    "Die Pfeilform der Verweise und Rahmen/Schriftfeld (FUS) zeichnet das Programm selbst; im Import einfacher Pfeil "
-    "und QET-Schriftfeld mit Projekt, Blatt, Anlage, Ort.",
-    "Sammelschienen gleichen Namens auf verschiedenen Blättern sind in QET nicht verbunden (das Programm verbindet sie "
-    "über den Namen); Abgänge laufen auf der Schiene bis zu deren Anfang.",
+    "Kontaktzustand (Schließer/Öffner/Wechsler) hat kein eigenes Feld; er folgt aus den Namen der gezeichneten "
+    "Anschlüsse (Funktionsziffern 1-2/5-6 Öffner, 3-4/7-8 Schließer, 1-2-4 Wechsler), sonst aus dem Symbolnamen.",
+    "Die Pfeilform der Verweise zeichnet das Programm selbst; im Import einfacher Pfeil. Das Schriftfeld (FUS) wird "
+    "als QET-Vorlage nachgebaut; den Projektstatus (%Status) hat die Datei nicht erkennbar.",
+    "Sammelschienen derselben Kennung auf mehreren Blättern (eine Schiene je Anlage, Anleitung 7.1) sind über eine "
+    "Kette verknüpfter Folienverweise verbunden: gehend am rechten Ende, kommend 2,5 mm vor dem Anfang; diese Pfeile "
+    "stehen nicht in der Datei. Abgänge laufen auf der Schiene bis zu deren Anfang.",
+    "Hersteller und Bauteilordner der Artikel sind Nummern der Programmbibliothek (Datenbank\\Gruppen.tfi); ohne "
+    "Bibliothek (--datenbank=, EPR_DATENBANK oder Ordner „Datenbank“ neben dem Projekt) bleibt der Hersteller leer.",
     "Mehrteilige Blöcke (Bilder > 64 KB) sind nach der OpenECraft-Beschreibung gelesen, an keiner echten Datei geprüft.",
 ]
 
@@ -1549,7 +1959,8 @@ def haupt(argv):
         return None
     quelle = args[0]
     ziel = args[1] if len(args) > 1 else standard_ziel(quelle)
-    erg = umsetzen(quelle, ziel, pdf="--pdf" in argv, collection="--collection" in argv)
+    db = next((a.split("=", 1)[1] for a in argv if a.startswith("--datenbank=")), None)
+    erg = umsetzen(quelle, ziel, pdf="--pdf" in argv, collection="--collection" in argv, datenbank=db)
     _fortschritt(100, "fertig")
     print("fertig:", erg)
     return erg

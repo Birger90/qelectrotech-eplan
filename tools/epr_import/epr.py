@@ -148,6 +148,10 @@ def i32(b, off):
     return struct.unpack_from("<i", b, off)[0] if off + 4 <= len(b) else 0
 
 
+def i64(b, off):
+    return struct.unpack_from("<q", b, off)[0] if off + 8 <= len(b) else 0
+
+
 def u16(b, off):
     return struct.unpack_from("<H", b, off)[0] if off + 2 <= len(b) else 0
 
@@ -289,16 +293,20 @@ class Symbol:
 
 
 class Bauteil:
-    """BTL: Artikel des Projekts."""
+    """BTL: Artikel des Projekts. Bauteilordner @8 und Hersteller @16 sind Nummern (Int64) der Bibliothek
+    (Gruppen.tfi, Art 1 bzw. 2, Anleitung 12.1 „Gruppe“, „Hersteller“); den Namen speichert das Projekt nicht.
+    @224 ist ein Zeitpunkt (EP11; OpenECraft nennt für EP16 dort die Gruppe)."""
 
     def __init__(self, blk):
         b = blk.daten
         self.id = kennung(b, 0)
+        self.ordner_id = i64(b, 8)
+        self.hersteller_id = i64(b, 16)
         self.name = cstr(b, 44, 40)
         self.typ = cstr(b, 84, 40)
         self.artikel = cstr(b, 124, 40)
         self.intern = cstr(b, 164, 40)
-        self.gruppe = kennung(b, 224)
+        self.geaendert = zeitpunkt(b, 224)
 
 
 class Platziert:
@@ -414,6 +422,9 @@ class Blatt:
         self.nummer = u16(b, 93)
         self.hoehe = i32(b, 96)
         self.pfade = i32(b, 100)
+        # Erstellt @104, letzte Änderung @112 (TDateTime, ganze Tage; 0 = nie geändert): @104 ist bei allen
+        # Blättern der Testdateien der Tag der Blattkennung, @112 liegt danach (Anleitung 11.2: %Erstellt, %Geändert)
+        self.erstellt, self.geaendert = zeitpunkt(b, 104), zeitpunkt(b, 112)
         self.symbole = [Platziert(k) for k in blk.alle("VSY")]
         self.objekte = [Objekt(k) for k in blk.alle("OBJ")]
         self.verbindungen = [Verbindung(k) for k in blk.alle("VBG")]
@@ -427,6 +438,23 @@ class Blatt:
     @property
     def nummer_text(self):
         return f"{self.nummer}.{self.unterindex}" if self.unterindex else str(self.nummer)
+
+
+class Schriftfeld:
+    """FUS: Schriftfeld (16 Byte, Höhe in 1/10 mm @0) mit Zeichensätzen (GRS) in 0 … 10 000 über Breite und Höhe
+    des Felds und ihren Texten (STR). Es ist so breit wie der Blattrahmen und liegt unten (OpenECraft; Anleitung
+    9.2: Lagen und Größen „in Prozentangaben“)."""
+
+    def __init__(self, blk):
+        self.hoehe = i32(blk.daten, 0)
+        self.zeichen = []
+        for g in blk.alle("GRS"):
+            self.zeichen += zeichen_liste(g.daten)
+        s = blk.eins("STR")
+        self.texte = textliste(s.daten) if s is not None else []
+
+    def text(self, nr):
+        return self.texte[nr - 1] if 0 < nr <= len(self.texte) else ""
 
 
 class Klemmleiste:
@@ -469,7 +497,8 @@ class Anlage:
         self.klemmleisten = [Klemmleiste(k, ep11) for k in blk.alle("KLM")]
         self.sammelschienen = [Sammelschiene(k) for k in blk.alle("SMS")]
         self.blaetter = sorted((Blatt(k, self) for k in blk.alle("BLT")), key=lambda s: (s.nummer, s.unterindex))
-        self.schriftfeld = blk.eins("FUS")
+        fus = blk.eins("FUS")
+        self.schriftfeld = Schriftfeld(fus) if fus is not None else None    # eigenes der Anlage (Anleitung 9.1)
 
     @property
     def kuerzel(self):
@@ -479,6 +508,7 @@ class Anlage:
 class Projekt:
     def __init__(self, wurzel, kennung_, fehler):
         self.kennung, self.pruefsummenfehler = kennung_, fehler
+        self.gruppen, self.gruppen_datei = {}, None          # Bibliothek (laden(), gruppen_lesen())
         ep11 = kennung_ == "EP11"
         prj = wurzel.eins("PRJ")
         if prj is None:
@@ -503,7 +533,8 @@ class Projekt:
         for k in prj.alle("BLD"):
             jpg = k.eins("JPG")
             self.bilder[i32(k.daten, 20)] = {"name": cstr(k.daten, 0, 20), "jpg": jpg.daten if jpg else b""}
-        self.schriftfeld = prj.eins("FUS")
+        fus = prj.eins("FUS")
+        self.schriftfeld = Schriftfeld(fus) if fus is not None else None
         self.anlagen = [Anlage(k, ep11) for k in prj.alle("ANL")]
 
     def blaetter(self):
@@ -512,10 +543,73 @@ class Projekt:
                 yield a, s
 
 
-def laden(pfad):
+def laden(pfad, datenbank=None):
+    """Projekt lesen; mit der Bibliothek (Gruppen.tfi: datenbank, sonst EPR_DATENBANK, sonst der Ordner
+    „Datenbank“ neben dem Projekt wie beim Programm, Anleitung 11.3) werden Hersteller und Bauteilordner der
+    Artikel benannt."""
     with open(pfad, "rb") as f:
         daten = f.read()
-    return Projekt(*lesen_baum(daten))
+    p = Projekt(*lesen_baum(daten))
+    p.gruppen_datei = gruppen_suchen(pfad, datenbank)
+    p.gruppen = gruppen_lesen(p.gruppen_datei) if p.gruppen_datei else {}
+    return p
+
+
+# ---------------------------------------------------------------- Bibliothek (Gruppen.tfi)
+
+GRUPPE_SATZ = 74
+GRUPPE_SYMBOLORDNER, GRUPPE_BAUTEILORDNER, GRUPPE_HERSTELLER = 0, 1, 2
+
+
+def gruppen_suchen(projekt, datenbank=None):
+    """Pfad der Gruppen.tfi oder None. datenbank/EPR_DATENBANK darf der Ordner oder die Datei sein."""
+    import os
+    kand = [datenbank, os.environ.get("EPR_DATENBANK"),
+            os.path.join(os.path.dirname(os.path.abspath(projekt)), "Datenbank")]
+    for k in kand:
+        if not k:
+            continue
+        datei = os.path.join(k, "Gruppen.tfi") if os.path.isdir(k) else k
+        if os.path.isfile(datei):
+            return datei
+    return None
+
+
+def gruppen_lesen(pfad):
+    """Gruppen.tfi (MiniSQL-Tabelle der Bibliothek, eigene Analyse, am Programm geprüft): Kopf mit seiner Länge
+    @0 und der Satzanzahl @0x18, danach Sätze zu 74 Byte: Name @5 (41, nullterminiert), Art @46 (0 Symbolordner,
+    1 Bauteilordner, 2 Hersteller, 3/4 Wurzeln), Elternordner @57 und Nummer @66 (Int64).
+    -> {Nummer: (Art, Name, Elternnummer)}; {} bei fremdem Aufbau."""
+    try:
+        with open(pfad, "rb") as f:
+            d = f.read()
+    except OSError:
+        return {}
+    if len(d) < 0x1C:
+        return {}
+    kopf, anzahl = i32(d, 0), i32(d, 0x18)
+    if kopf < 0x1C or anzahl < 0 or kopf + anzahl * GRUPPE_SATZ != len(d):
+        return {}
+    aus = {}
+    for k in range(anzahl):
+        r = d[kopf + k * GRUPPE_SATZ:kopf + (k + 1) * GRUPPE_SATZ]
+        aus[i64(r, 66)] = (r[46], cstr(r, 5, 41), i64(r, 57))
+    return aus
+
+
+def hersteller(projekt, bauteil):
+    """Herstellername eines Artikels aus der Bibliothek; '' ohne Bibliothek oder ohne Eintrag."""
+    g = getattr(projekt, "gruppen", {}).get(bauteil.hersteller_id)
+    return g[1] if g and g[0] == GRUPPE_HERSTELLER else ""
+
+
+def bauteilordner(projekt, bauteil):
+    """Ordnerpfad eines Artikels in der Bibliothek („Ordner/Unterordner“); '' ohne Eintrag."""
+    gruppen, teile, n = getattr(projekt, "gruppen", {}), [], bauteil.ordner_id
+    while n in gruppen and gruppen[n][0] == GRUPPE_BAUTEILORDNER and len(teile) < 20:
+        teile.insert(0, gruppen[n][1])
+        n = gruppen[n][2]
+    return "/".join(teile)
 
 
 # ---------------------------------------------------------------- Texte und Kennzeichen
@@ -641,11 +735,24 @@ class Kennzeichen:
         d = self.symbol(v)
         if d is None:
             return None
+        kand = [z for z in d.anschluesse() if z.pin == pin]
+        z = next((z for z in kand if z.gilt(v.variante, v.optionen)), kand[0] if kand else None)
+        if z is None:
+            return None
+        return text_makros(d.text(z.pin_name, v.alt_satz), d, v.optionen, v.parameter) if z.pin_name else ""
+
+    def gezeichnete_anschluesse(self, v):
+        """Namen der Anschlüsse, die das Symbol in seiner Variante mit seinen Optionen zeigt."""
+        d = self.symbol(v)
+        if d is None:
+            return []
+        aus, gesehen = [], set()
         for z in d.anschluesse():
-            if z.pin == pin:
-                return text_makros(d.text(z.pin_name, v.alt_satz), d, v.optionen, v.parameter) \
-                    if z.pin_name else ""
-        return None
+            if z.pin in gesehen or not z.gilt(v.variante, v.optionen):
+                continue
+            gesehen.add(z.pin)
+            aus.append(text_makros(d.text(z.pin_name, v.alt_satz), d, v.optionen, v.parameter) if z.pin_name else "")
+        return aus
 
     def ende(self, art, oid, pin):
         """Lesbares Verbindungsende: „1K1:A1“, „X1.3“, „Abzweig“ …"""

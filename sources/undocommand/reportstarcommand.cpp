@@ -39,6 +39,15 @@ QUndoCommand *ReportStar::command(ReportElement *report, bool star, QUndoCommand
 			? QCoreApplication::translate("ReportStar", "Star folio report")
 			: QCoreApplication::translate("ReportStar", "Folio report with one partner"),
 			parent);
+		//A star that stops being one keeps its first report only. The
+		//others are let go of by a link step that runs first, while the
+		//report is still a star: undoing it, the report is a star again
+		//and takes them all back
+	const QList<Element *> linked = report->linkedElements();
+	if (!star && linked.size() > 1) {
+		auto *link = new LinkElementCommand(report, macro);
+		link->setLinkedAfter(QList<Element *>() << linked.first());
+	}
 	if (report->isReportStar() != star)
 		new QPropertyUndoCommand(report, "reportStar", report->isReportStar(), star, macro);
 	if (star && !candidates.isEmpty()) {

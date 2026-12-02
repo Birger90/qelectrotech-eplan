@@ -3107,3 +3107,5 @@ target_include_directories(tst_fluidbom PRIVATE ${QET_DIR}/sources)
 target_link_libraries(tst_fluidbom PRIVATE Qt::Test Qt::Widgets Qt::Xml Qt::Sql pugixml::pugixml)
 # Format painter for shapes, cables, and direct text items.
 qet_add_app_test(tst_formatpainter tst_formatpainter.cpp)
+# Star folio reports and pair cross-references: links, undo, save and load.
+qet_add_app_test(tst_starandpairxref tst_starandpairxref.cpp)

@@ -3,6 +3,24 @@
 Neuere Versionen stehen oben. Das Schema erklärt [VERSIONIERUNG.md](VERSIONIERUNG.md). Die Änderungen des
 Original-QElectroTech stehen in `ChangeLog*`.
 
+## 1.74.1 – 02.12.2026 – Upstream nachgezogen: DWG-Import, Zellzählung als Einstellung, Markenhinweis
+
+- Upstream #2026 (DWG-Import): Inhalt war im Fork schon vorhanden; übernommen die Tests `dwgRefused` und
+  `menuEntry` (tst_eplanpartimport) und beim .wspak die Bezeichnung mit Ersatz: Deutsch, sonst Englisch, sonst
+  erste Beschreibung.
+- Upstream #2066 (Zelle bei ausgeblendeter Kopfleiste): genau die Upstream-Logik ersetzt die eigene Korrektur aus
+  1.73.0. Neue Einstellung *Einstellungen > Allgemein* „Zelle einer Position ab den gezeichneten Kopfleisten
+  zählen“ (`diagrameditor/cell_from_drawn_headers`, Standard aus = Zählung wie im Original ab Rahmeninnenkante);
+  `cellRect()` zählt gleich. Test `tst_convertposition`.
+- Upstream #2074: Markenhinweis im QElectroTech-Teil der README; der Fork-Hinweis oben bleibt.
+- Upstream #2065 (Schaltschrankaufbau 2D): Fork-Fassung bleibt (Obermenge); die Review-Korrekturen portiert:
+  DXF-Dateinamen je Fläche eindeutig, auch ohne Groß-/Kleinschreibung (`PanelDxf::fileNames`, Menü und Skript-API),
+  Dialog schlägt die erste freie `-MP<n>` vor, eingebettete Bauteildefinition gehört zum Undo-Schritt
+  (`EmbedPanelElementCommand`), DXF-Texte ohne Steuerzeichen, Lochabstand unter 1 mm = nur Endlöcher mit
+  Warnung, Ausschnitt und Sperrfläche mit Füllfarbe; Eckradius `r` aus Upstream-Dateien wird gelesen.
+- Weitere Upstream-Änderungen: #2070 (verknüpfter Kontakt in Drahtlisten nach seiner Spule benannt),
+  #2061 (Infoliste unter Linux), #2062 (Mausrad-Zoom im Bauteileditor).
+
 ## 1.74.0 – 01.12.2026 – Leiter in Stückliste und Suchen/Ersetzen, Upstream nachgezogen
 
 - Stückliste (gruppiert, auch Projektberichte): Leiter mit Artikelnummer ergeben je Artikel eine Zeile in Metern,

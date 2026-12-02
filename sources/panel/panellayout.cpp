@@ -847,7 +847,15 @@ void PanelLayout::addProfileHoles(const PanelProfile &p)
 	const double L = p.length_mm;
 	if (L <= 0) return;
 	const double e = qMax(0.0, p.data.end_distance);
-	const double s = p.data.spacing;
+	double s = p.data.spacing;
+		// a spacing below 1 mm (from a file or a script) counts as 0: the
+		// end holes only, not a hole every hair's breadth
+	if (s > 0 && s < kMinSpacingMm) {
+		m_warnings << QStringLiteral("%1: Lochabstand %2 mm ist zu klein, nur die Endlöcher werden gebohrt")
+					  .arg(p.data.designation.isEmpty() ? QStringLiteral("Profil") : p.data.designation,
+						   QString::number(s, 'g', 6));
+		s = 0;
+	}
 	QList<double> ts;
 	if (L <= 2 * e + 1e-6) {
 		ts << L / 2;

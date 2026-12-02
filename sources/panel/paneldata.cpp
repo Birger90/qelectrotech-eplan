@@ -56,7 +56,8 @@ PanelHole PanelHole::fromXml(const QDomElement &e)
 	h.subtype = SubType(e.attribute(QStringLiteral("subtype"), QStringLiteral("0")).toInt());
 	h.d1 = dbl(e, "d1");
 	h.d2 = dbl(e, "d2");
-	h.d3 = dbl(e, "d3");
+		// "r": the corner radius as QElectroTech writes it (upstream)
+	h.d3 = e.hasAttribute(QStringLiteral("d3")) ? dbl(e, "d3") : dbl(e, "r");
 	h.x = dbl(e, "x");
 	h.y = dbl(e, "y");
 	h.angle = dbl(e, "angle");

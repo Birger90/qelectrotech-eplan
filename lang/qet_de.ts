@@ -12242,6 +12242,14 @@ Texte und Zahlen sind ebenso erlaubt.</translation>
 <context>
     <name>GeneralConfigurationPage</name>
     <message>
+        <source>Count the cell of a position from the drawn headers when the row or column header is hidden</source>
+        <translation>Zelle einer Position ab den gezeichneten Kopfleisten zählen, wenn die Zeilen- oder Spaltenleiste ausgeblendet ist</translation>
+    </message>
+    <message>
+        <source>Cross references and the cells in Navigate to an element then give the column and row drawn around the point. Unchecked, the cells are counted from the inside of the border, as before: with a hidden header, the last part of each column or row then counts as the next one.</source>
+        <translation>Querverweise und die Zellen unter „Zu einem Element navigieren“ nennen dann die Spalte und Zeile, die um den Punkt gezeichnet sind. Ohne Haken werden die Zellen wie bisher ab der Innenkante des Rahmens gezählt: Bei ausgeblendeter Leiste zählt dann das letzte Stück jeder Spalte oder Zeile schon als die nächste.</translation>
+    </message>
+    <message>
         <source>A four-way arrow over what a drag moves; with the crosshair, the pointer jumps with it from grid point to grid point, and a handle within 12 pixels catches it and the click. Unticked: the system pointer, and handles are grabbed under the mouse only.</source>
         <translation>Ein Vierfachpfeil über allem, was sich ziehen lässt; mit dem Fadenkreuz springt der Zeiger mit ihm von Rasterpunkt zu Rasterpunkt, und ein Anfasser im Umkreis von 12 Pixeln fängt ihn und den Klick. Aus: der Zeiger des Systems, Anfasser nur direkt unter der Maus.</translation>
     </message>
@@ -26294,6 +26302,11 @@ Hier ist das Projekt ab sofort nur zum Lesen offen. Eigene Änderungen sichern S
     <message>
         <source>Builds elements from manufacturer data: a DXF package from the EPLAN Data Portal, a DXF or a part in EPLAN format (.edz)</source>
         <translation>Erzeugt Bauteile aus Herstellerdaten: einem DXF-Paket aus dem EPLAN Data Portal, einer DXF oder einem Bauteil im EPLAN-Format (.edz)</translation>
+    </message>
+    <message>
+        <location filename="../sources/qetdiagrameditor.cpp"/>
+        <source>Builds elements from manufacturer data: a DXF package from the EPLAN Data Portal, a DXF, a part in EPLAN format (.edz) or a DWG</source>
+        <translation>Erzeugt Bauteile aus Herstellerdaten: einem DXF-Paket aus dem EPLAN Data Portal, einer DXF, einem Bauteil im EPLAN-Format (.edz) oder einer DWG</translation>
     </message>
 </context>
 <context>

@@ -403,8 +403,10 @@ namespace {
 			out.insert(QStringLiteral("manufacturer"), o.value(QStringLiteral("manufacturerName")).toString());
 			out.insert(QStringLiteral("order"), o.value(QStringLiteral("number")).toString());
 			out.insert(QStringLiteral("type"), o.value(QStringLiteral("typeName")).toString());
-			QString name = o.value(QStringLiteral("translateName")).toObject()
-					       .value(QStringLiteral("De")).toString();
+			// the translated name in German, else English, else the first description
+			const QJsonObject names = o.value(QStringLiteral("translateName")).toObject();
+			QString name = names.value(QStringLiteral("De")).toString();
+			if (name.isEmpty()) name = names.value(QStringLiteral("En")).toString();
 			if (name.isEmpty()) name = o.value(QStringLiteral("descriptionOne")).toString();
 			out.insert(QStringLiteral("description"), name);
 		}
@@ -757,9 +759,9 @@ bool EplanPartImporter::importDxf(const QString &dxf_path, const QString &edz_pa
 /**
 	Import an AutoCAD DWG drawing as an element, e.g. the "Download DWG" of
 	WSCAD Universe: the block inserted in model space with its connection
-	stubs as terminals. By default a generic symbol with these terminals;
-	the drawing itself, and a drawing without terminals (a panel layout
-	view), only with the manufacturer graphics.
+	stubs as terminals. By default the element gets the generic symbol of
+	these terminals; the drawing itself, and a drawing without terminals
+	(a panel layout view), only with the manufacturer graphics.
 	@param wspak_path optional WSCAD Universe package (.wspak) with the part
 	data; manufacturer and type are taken from it where not given
 */

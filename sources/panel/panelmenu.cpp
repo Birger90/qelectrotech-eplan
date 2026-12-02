@@ -209,6 +209,24 @@ Diagram *newLayoutFolio(QETDiagramEditor *editor, Diagram *current, const QStrin
 	return folio;
 }
 
+	/// "-MP1", or the next number no mounting surface of the project has yet
+QString nextSurfaceDesignation(Diagram *d)
+{
+	QSet<QString> used;
+	if (QETProject *project = d->project()) {
+			// folios not built yet are left alone: looking must not load them
+		const QList<Diagram *> folios = project->unloadedFolioCount() == 0 ? project->diagrams()
+																		   : project->builtFolios();
+		for (Diagram *folio : folios)
+			for (QGraphicsItem *item : folio->items())
+				if (auto *s = dynamic_cast<QetShapeItem *>(item))
+					if (s->panelData().role == PanelData::Surface) used << s->panelData().designation.toLower();
+	}
+	int n = 1;
+	while (used.contains(QStringLiteral("-mp%1").arg(n))) ++n;
+	return QStringLiteral("-MP%1").arg(n);
+}
+
 	/// "+S1", or the next number no enclosure of the project has yet
 QString nextEnclosureDesignation(Diagram *d)
 {
@@ -1043,7 +1061,7 @@ void PanelMenu::insertSurface()
 	machined->setChecked(true);
 	machined->setToolTip(tr("Off: the plate is bought with its holes; they become keep-out areas"));
 
-	auto *designation = new QLineEdit(QStringLiteral("-MP1"), &dialog);
+	auto *designation = new QLineEdit(nextSurfaceDesignation(d), &dialog);
 	auto *w = mmBox(500, 5000, 1, &dialog);
 	auto *h = mmBox(700, 5000, 1, &dialog);
 	auto *t = mmBox(3, 50, 1, &dialog);
@@ -1596,7 +1614,8 @@ QString PanelMenu::placeTerminalStrip(Diagram *d, const QString &designation,
 	if (!collection) return QString();
 	const QString dir_name = QStringLiteral("Cabinet layout");
 	const QString dir_path = QStringLiteral("import/") + dir_name;
-	if (!collection->exist(dir_path)) {
+	const bool made_dir = !collection->exist(dir_path);
+	if (made_dir) {
 		NamesList names;
 		names.addName(QStringLiteral("en"), dir_name);
 		names.addName(QStringLiteral("de"), QStringLiteral("Schaltschrankaufbau"));
@@ -1617,10 +1636,18 @@ QString PanelMenu::placeTerminalStrip(Diagram *d, const QString &designation,
 	const ElementsLocation location(dir_path + QLatin1Char('/') + file_name, d->project());
 	int state = 0;
 	Element *element = ElementFactory::Instance()->createElement(location, nullptr, &state);
-	if (state || !element) {delete element; return QString();}
+	if (state || !element) {
+		delete element;
+		collection->removeElement(dir_path + QLatin1Char('/') + file_name);
+		if (made_dir) collection->removeDir(dir_path);
+		return QString();
+	}
 	element->setPos(pos);
 	d->addItem(element);
 	auto *cmd = new QUndoCommand(tr("place terminal strip %1").arg(designation));
+		// the definition belongs to the step: undo leaves no unused element
+		// in the project (children are undone in reverse order)
+	new EmbedPanelElementCommand(d->project(), dir_path, file_name, def, made_dir, cmd);
 	new AddGraphicsObjectCommand(element, d, pos, cmd);
 	d->undoStack().push(cmd);
 	d->project()->setModified(true);
@@ -1649,7 +1676,8 @@ Element *PanelMenu::replaceDevice(Element *device, const DiagramContext &info)
 	XmlElementCollection *collection = d->project()->embeddedElementCollection();
 	if (!collection) return nullptr;
 	const QString dir_path = QStringLiteral("import/Cabinet layout");
-	if (!collection->exist(dir_path)) {
+	const bool made_dir = !collection->exist(dir_path);
+	if (made_dir) {
 		NamesList names;
 		names.addName(QStringLiteral("en"), QStringLiteral("Cabinet layout"));
 		names.addName(QStringLiteral("de"), QStringLiteral("Schaltschrankaufbau"));
@@ -1667,11 +1695,17 @@ Element *PanelMenu::replaceDevice(Element *device, const DiagramContext &info)
 	int state = 0;
 	Element *element = ElementFactory::Instance()->createElement(
 		ElementsLocation(dir_path + QLatin1Char('/') + file_name, d->project()), nullptr, &state);
-	if (state || !element) {delete element; return nullptr;}
+	if (state || !element) {
+		delete element;
+		collection->removeElement(dir_path + QLatin1Char('/') + file_name);
+		if (made_dir) collection->removeDir(dir_path);
+		return nullptr;
+	}
 	const QPointF pos = device->pos();
 	element->setPos(pos);
 	d->addItem(element);
 	auto *macro = new QUndoCommand(tr("change the size of %1").arg(label));
+	new EmbedPanelElementCommand(d->project(), dir_path, file_name, def, made_dir, macro);
 	new AddGraphicsObjectCommand(element, d, pos, macro);
 	DiagramContent content;
 	content.m_elements << device;
@@ -2193,7 +2227,9 @@ QString PanelMenu::placeDevicesOn(Diagram *d, QWidget *parent, bool interactive)
 	if (!collection) return report.join(QLatin1Char('\n'));
 	const QString dir_name = QStringLiteral("Cabinet layout");
 	const QString dir_path = QStringLiteral("import/") + dir_name;
-	if (!collection->exist(dir_path)) {
+		// made here: the undo step of the first placed device takes it out again
+	bool made_dir = !collection->exist(dir_path);
+	if (made_dir) {
 		NamesList names;
 		names.addName(QStringLiteral("en"), dir_name);
 		names.addName(QStringLiteral("de"), QStringLiteral("Schaltschrankaufbau"));
@@ -2296,7 +2332,12 @@ QString PanelMenu::placeDevicesOn(Diagram *d, QWidget *parent, bool interactive)
 		const ElementsLocation location(dir_path + QLatin1Char('/') + file_name, project);
 		int state = 0;
 		Element *element = ElementFactory::Instance()->createElement(location, nullptr, &state);
-		if (state || !element) {delete element; skipped << r.label; continue;}
+		if (state || !element) {
+			delete element;
+			collection->removeElement(dir_path + QLatin1Char('/') + file_name);
+			skipped << r.label;
+			continue;
+		}
 
 		const double ws = w / k, hs = h / k;
 		QPointF pos;
@@ -2322,11 +2363,14 @@ QString PanelMenu::placeDevicesOn(Diagram *d, QWidget *parent, bool interactive)
 		}
 		element->setPos(pos);
 		d->addItem(element);
+		new EmbedPanelElementCommand(project, dir_path, file_name, def, made_dir, macro);
+		made_dir = false;
 		new AddGraphicsObjectCommand(element, d, pos, macro);
 		++created;
 	}
 	if (!created) {
 		delete macro;
+		if (made_dir) collection->removeDir(dir_path);
 	} else {
 		d->undoStack().push(macro);
 		project->setModified(true);
@@ -2723,15 +2767,18 @@ void PanelMenu::exportManufacturing()
 	QSet<QString> names;
 	for (int f = 0; f < folios.size(); ++f)
 	{
-		for (QetShapeItem *surface : PanelLayout::surfaces(folios.at(f)))
+		const QList<QetShapeItem *> surfaces = PanelLayout::surfaces(folios.at(f));
+		QStringList surface_names;
+		for (QetShapeItem *surface : surfaces)
+			surface_names << QStringLiteral("%1_%2").arg(f + 1, 2, 10, QLatin1Char('0')).arg(PanelLayout(surface).name());
+			// one file per surface, also for names alike but for case
+		const QStringList files = PanelDxf::fileNames(surface_names);
+		for (int i = 0; i < surfaces.size(); ++i)
 		{
+			QetShapeItem *surface = surfaces.at(i);
 			const PanelLayout layout(surface);
-			QString name = layout.name();
-			name.replace(QRegularExpression(QStringLiteral("[^A-Za-z0-9_+=.-]")), QStringLiteral("_"));
-			name = QStringLiteral("%1_%2").arg(f + 1, 2, 10, QLatin1Char('0')).arg(name);
-			while (names.contains(name)) name += QStringLiteral("_");
-			names << name;
-			const QString path = QDir(out_dir).filePath(name + QStringLiteral(".dxf"));
+			names << files.at(i);
+			const QString path = QDir(out_dir).filePath(files.at(i));
 			QString error;
 			if (PanelDxf::write(layout, path, options, &error)) written << path;
 			else errors << error;

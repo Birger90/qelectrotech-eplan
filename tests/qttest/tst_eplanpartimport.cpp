@@ -27,6 +27,8 @@
 #include "import/macropackage/macropackage.h"
 #include "import/macropackage/macropackagetree.h"
 #include "import/portals/manufacturerportals.h"
+#include "import/elementfingerprint.h"
+#include "import/eplandxf/dwgreader.h"
 #include "import/eplandxf/eplandxfreader.h"
 #include "import/eplandxf/eplanelementbuilder.h"
 #include "import/eplandxf/eplanimportdialog.h"
@@ -918,6 +920,50 @@ class TstEplanPartImport : public QObject
 			QVERIFY(tabs->isTabVisible(tabs->indexOf(tree)));
 			QSettings().remove(QStringLiteral("macropackage/path"));
 			panel->updatePackageTab();
+		}
+
+		/// A DWG of another AutoCAD version, or one cut short, is refused
+		/// with a reason, and so is anything else
+		void dwgRefused()
+		{
+			DwgReader reader;
+			QByteArray r2000("AC1015");
+			r2000.append(QByteArray(200, '\0'));
+			QVERIFY(!reader.read(r2000));
+			QVERIFY(reader.errorString().contains(QStringLiteral("not supported")));
+			QByteArray cut("AC1018");
+			cut.append(QByteArray(40, '\0'));
+			QVERIFY(!reader.read(cut));
+			QVERIFY(!reader.errorString().isEmpty());
+				// noise must not crash the reader
+			QByteArray noise("AC1032");
+			for (int i = 0; i < 4096; ++i) noise.append(char((i * 7919 + 13) % 251));
+			QVERIFY(!reader.read(noise));
+			QVERIFY(!reader.read(QByteArray()));
+
+			const QString dwg = writeFile(QStringLiteral("broken.dwg"), cut);
+			const QString collection = m_dir.filePath(QStringLiteral("dwg"));
+			EplanPartImporter importer;
+			QVERIFY(!importer.importDwg(dwg, QString(), QStringLiteral("Acme"), QStringLiteral("General"),
+						    QStringLiteral("REL-5"), collection));
+			QVERIFY(!importer.errorString().isEmpty());
+			QVERIFY(!QFileInfo::exists(collection));
+			QCOMPARE(CLIExport::run({QStringLiteral("--import-eplan"), dwg, collection,
+						 QStringLiteral("--manufacturer"), QStringLiteral("Acme"),
+						 QStringLiteral("--type"), QStringLiteral("REL-5")}), 1);
+		}
+
+		/// The editor has the menu entry
+		void menuEntry()
+		{
+			QETDiagramEditor *editor = QetAppTest::editor();
+			QVERIFY(editor);
+			QAction *action = editor->findChild<QAction *>(QStringLiteral("import_part"));
+			QVERIFY(action);
+			QVERIFY(action->isEnabled());
+			QMenu *menu = editor->findChild<QMenu *>(QStringLiteral("part_import_menu"));
+			QVERIFY(menu);
+			QVERIFY(menu->actions().contains(action));
 		}
 };
 

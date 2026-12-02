@@ -724,6 +724,8 @@ void QetShapeItem::paint(
 			case PanelData::Duct:     brush = QColor(72, 160, 160);  break;
 			case PanelData::DinRail:  brush = QColor(240, 140, 50);  break;
 			case PanelData::CProfile: brush = QColor(170, 170, 170); break;
+			case PanelData::Cutout:   brush = QColor(255, 255, 255); break;
+			case PanelData::Keepout:  brush = QBrush(QColor(200, 0, 0), Qt::BDiagPattern); break;
 			default: break;
 		}
 	}
@@ -3405,6 +3407,7 @@ QDomElement QetShapeItem::toXml(QDomDocument &document) const
 void QetShapeItem::setPanelData(const PanelData &data)
 {
 	m_panel = data;
+	prepareGeometryChange();
 	update();
 }
 

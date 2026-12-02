@@ -21,7 +21,9 @@
 
 #include <QMap>
 #include <QPointF>
+#include <QRegularExpression>
 #include <QSaveFile>
+#include <QSet>
 #include <QtMath>
 
 namespace {
@@ -84,9 +86,37 @@ QString ascii(QString s)
 	 .replace(QStringLiteral("Ö"), QStringLiteral("Oe")).replace(QStringLiteral("Ü"), QStringLiteral("Ue"))
 	 .replace(QStringLiteral("ß"), QStringLiteral("ss")).replace(QLatin1Char(','), QLatin1Char('.'));
 	QString out;
-	for (const QChar c : s) out += c.unicode() < 128 ? c : QLatin1Char('_');
+		// printable ASCII on one line: a line break or another control
+		// character would end the group value and break the file
+	for (const QChar c : s)
+		out += c.unicode() < 32 || c.unicode() == 127 ? QLatin1Char(' ')
+			   : c.unicode() < 128 ? c : QLatin1Char('_');
 	return out;
 }
+}
+
+/**
+	@brief PanelDxf::fileNames
+	One file name per surface, none twice: what a file name may not hold
+	becomes '_', an empty name "surface<n>", and a name given already
+	(compared without case, as Windows does) gets "_2", "_3", ...
+*/
+QStringList PanelDxf::fileNames(const QStringList &names)
+{
+	static const QRegularExpression unsafe(QStringLiteral("[^A-Za-z0-9_+=.-]"));
+	QStringList out;
+	QSet<QString> taken;
+	for (int i = 0; i < names.size(); ++i) {
+		QString base = names.at(i);
+		base.replace(unsafe, QStringLiteral("_"));
+		if (base.isEmpty() || base.startsWith(QLatin1Char('.'))) base = QStringLiteral("surface%1").arg(i + 1);
+		QString name = base;
+		for (int n = 2; taken.contains(name.toLower()); ++n)
+			name = QStringLiteral("%1_%2").arg(base).arg(n);
+		taken << name.toLower();
+		out << name + QStringLiteral(".dxf");
+	}
+	return out;
 }
 
 /**

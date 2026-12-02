@@ -233,6 +233,7 @@ class BorderTitleBlock : public QObject
 	
 	private:
 		void updateRectangles();
+		QPointF cellsTopLeft() const;
 		void updateDiagramContextForTitleBlock(
 				const DiagramContext & = DiagramContext());
 		QString incrementLetters(const QString &);

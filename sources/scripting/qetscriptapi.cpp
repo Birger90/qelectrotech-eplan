@@ -382,14 +382,15 @@ QStringList QetScriptApi::exportPanelDxf(int folioIndex, const QString &outDir, 
 	QDir().mkpath(outDir);
 	PanelDxf::Options options;
 	options.labels = labels;
-	int n = 0;
-	for (QetShapeItem *surface : PanelLayout::surfaces(built(diagrams.at(folioIndex))))
+	const QList<QetShapeItem *> surfaces = PanelLayout::surfaces(built(diagrams.at(folioIndex)));
+	QStringList surface_names;
+	for (QetShapeItem *surface : surfaces) surface_names << PanelLayout(surface).name();
+		// one file per surface: a name given twice (without case) gets "_2"
+	const QStringList files = PanelDxf::fileNames(surface_names);
+	for (int i = 0; i < surfaces.size(); ++i)
 	{
-		const PanelLayout layout(surface);
-		QString name = layout.name();
-		name.replace(QRegularExpression(QStringLiteral("[^A-Za-z0-9_+=.-]")), QStringLiteral("_"));
-		if (name.isEmpty()) name = QStringLiteral("Feld%1").arg(++n);
-		const QString path = QDir(outDir).filePath(name + QStringLiteral(".dxf"));
+		const PanelLayout layout(surfaces.at(i));
+		const QString path = QDir(outDir).filePath(files.at(i));
 		QString error;
 		if (PanelDxf::write(layout, path, options, &error)) written << path;
 		else log(QStringLiteral("qet.exportPanelDxf: %1: %2").arg(path, error));

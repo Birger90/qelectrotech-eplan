@@ -31,8 +31,9 @@ class QPushButton;
 
 /**
 	@brief Dialog of the "Part import" menu: imports manufacturer data in
-	EPLAN formats (DXF package from the EPLAN Data Portal as ZIP or folder,
-	single DXF, .edz part) into an element collection, sorted into
+	EPLAN and other formats (DXF package from the EPLAN Data Portal as ZIP
+	or folder, single DXF, .edz part, DWG drawing) into an element
+	collection, sorted into
 	manufacturer / category / type folders. By default only the technical
 	data is taken over, with a generic symbol; the manufacturer's drawing
 	is a separate option, off by default and shown with a warning. The kind of source is told by the file itself; a file or

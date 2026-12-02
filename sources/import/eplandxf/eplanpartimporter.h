@@ -44,7 +44,7 @@ struct AasxImportOptions
 };
 
 /**
-	@brief Imports manufacturer data in EPLAN formats as QET elements.
+	@brief Imports manufacturer data in EPLAN and other formats as QET elements.
 
 	Two kinds of import:
 	- by default only the technical data is taken over: manufacturer,
@@ -52,7 +52,7 @@ struct AasxImportOptions
 	  connection descriptions and PLC channels; the symbol is a generic
 	  one drawn by QElectroTech (EplanElementBuilder::genericSymbol());
 	- with setManufacturerGraphics(true) the manufacturer's own drawing
-	  (DXF, macro schematic, panel layout) is reproduced as well. The
+	  (DXF, DWG, macro schematic, panel layout) is reproduced as well. The
 	  drawings are works of the manufacturer; the user is responsible
 	  for the terms of use of the source.
 
@@ -62,7 +62,14 @@ struct AasxImportOptions
 	  variant and representation; every variant becomes an element;
 	- a single EPLAN DXF, e.g. a manufacturer download; a drawing with
 	  black-box frames (one per part of a multi-part device) gives one
-	  element per frame. Part data may come from the matching .edz.
+	  element per frame. Part data may come from the matching .edz;
+	- an EPLAN part (.edz): a generic element from its part data and,
+	  where the part carries the manufacturer's EPLAN macro, one element
+	  per schematic variant and its panel layout;
+	- an AutoCAD DWG drawing (importDwg()), e.g. the "Download DWG" of
+	  WSCAD Universe, with the part data of its .wspak package;
+	- an Asset Administration Shell package (importAasx()) and a
+	  manufacturer's macro package (importMacroPackage()).
 
 	Elements are written to <collection>/<manufacturer>/<category>/<type>/,
 	each folder with a qet_directory file. UI-decoupled like EdzImporter.

@@ -124,6 +124,8 @@ class PanelLayout
 		QList<PanelHole> holes() const {return m_holes;}
 		QList<QRectF> keepouts() const {return m_keepouts;}
 		QStringList warnings() const {return m_warnings;}
+			/// the smallest spacing of a fixing row; a smaller one counts as 0
+		static constexpr double kMinSpacingMm = 1;
 			/// the template contour without its round holes, in the
 			/// surface's coordinates (zero point and direction as set)
 		PanelOutline outline() const {return m_outline;}

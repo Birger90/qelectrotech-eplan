@@ -3,6 +3,21 @@
 Neuere Versionen stehen oben. Das Schema erklärt [VERSIONIERUNG.md](VERSIONIERUNG.md). Die Änderungen des
 Original-QElectroTech stehen in `ChangeLog*`.
 
+## Unveröffentlicht – Upstream nachgezogen: AASX- und Makropaket-Import, Formatpinsel für Klemmenbeschriftung
+
+- Upstream #2027 (AASX-Import) und #2028 (Makropaket-Import) in der Review-Fassung übernommen (Datenordner auch
+  neben einer noch nicht vorhandenen Sammlung, keine doppelten geschriebenen Pfade, Kommandozeilenblock
+  `--import-eplan`, Kontrollkästchen `accept_terms`); Fork-eigenes bleibt: deutsche Ordner- und Elementnamen,
+  Datenordner der Herstellerportale, gemerkte Auswahl, Herstellergrafik-Option im Makropaket.
+- Upstream #2057 (Formatpinsel überträgt auf Wunsch die Klemmenbeschriftung) und #2078 (Beschriftung eines
+  abgelegten Symbols verliert die Kennzeichnung nicht mehr).
+- Schaltschrankaufbau, Review-Korrekturen aus den Upstream-PRs portiert: Verdrahtung, Drahtliste, Bericht,
+  Artikelliste und DXF-Export lesen nach dem Wiederöffnen auch noch nicht aufgebaute Blätter; Kanalwahl mit
+  0,5 mm Spielraum (gleiche Längen nach dem Wiederöffnen); Klima: 0 W bleibt eigener Wert, leere Zelle nimmt
+  Symbol- oder Schaltplanwert, kein Undo-Schritt ohne Änderung; STEP-Lesen setzt die Signalbehandlung von Open
+  CASCADE nur während des Lesens (Absturzbehandlung bleibt), Dreiecksumlauf nach Determinante, kein leerer
+  glTF-Export. Test `tst_panelreview`.
+
 ## 1.74.2 – 02.12.2026 – Kabeldurchmesser aus dem Datenblatt
 
 - Kanalfüllgrad und Bündel rechnen mit den Nenn-Außendurchmessern aus den Lapp-Datenblättern H05V-K/H07V-K

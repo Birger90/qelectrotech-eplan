@@ -2668,7 +2668,7 @@ void QETDiagramEditor::setUpMenu()
 	// one entry for every file kind: the dialog tells it by the file
 	QAction *import_part = menu_part_import->addAction(tr("Import part…"));
 	import_part->setObjectName(QStringLiteral("import_part"));
-	import_part->setStatusTip(tr("Builds elements from manufacturer data: a DXF package from the EPLAN Data Portal, a DXF, a part in EPLAN format (.edz) or a DWG"));
+	import_part->setStatusTip(tr("Builds elements from manufacturer data: a DXF package from the EPLAN Data Portal, a DXF, a part in EPLAN format (.edz), a DWG or an Asset Administration Shell (.aasx)"));
 	connect(import_part, &QAction::triggered, this, [this]() {
 		EplanImportDialog dialog(this);
 		// the file dialog over the import dialog: cancelled, the import
@@ -2685,7 +2685,9 @@ void QETDiagramEditor::setUpMenu()
 				m_element_collection_widget->reload();
 		});
 	// all macros of a manufacturer in one download (Beckhoff)
-	connect(menu_part_import->addAction(tr("From a manufacturer macro package (ZIP)…")),
+	QAction *import_macro_package = menu_part_import->addAction(tr("From a manufacturer macro package (ZIP)…"));
+	import_macro_package->setObjectName(QStringLiteral("import_macro_package"));
+	connect(import_macro_package,
 		&QAction::triggered, this, [this]() {
 			MacroPackageDialog dialog(this);
 			dialog.exec();

@@ -53,7 +53,7 @@ EplanImportDialog::EplanImportDialog(QWidget *parent) :
 
 	m_source = new QLineEdit(this);
 	m_source->setReadOnly(true);
-	m_source->setPlaceholderText(tr("ZIP package, .edz part, DXF or DWG; or drop it here"));
+	m_source->setPlaceholderText(tr("ZIP package, .edz part, DXF, DWG or .aasx; or drop it here"));
 	auto *change = new QPushButton(tr("Change…"), this);
 	connect(change, &QPushButton::clicked, this, &EplanImportDialog::chooseSource);
 	// an unpacked package is a folder, which a file dialog cannot pick
@@ -185,7 +185,7 @@ EplanImportDialog::EplanImportDialog(QWidget *parent) :
 	m_terms_label = terms_label;
 	terms_label->setWordWrap(true);
 	m_terms = new QCheckBox(tr("I have read this and take the responsibility."), this);
-	m_terms->setObjectName(QStringLiteral("import_terms"));
+	m_terms->setObjectName(QStringLiteral("accept_terms"));
 	m_terms_label->setObjectName(QStringLiteral("import_terms_text"));
 	connect(m_terms, &QCheckBox::toggled, this, &EplanImportDialog::updateButtons);
 	m_missing = new QLabel(this);
@@ -200,9 +200,9 @@ EplanImportDialog::EplanImportDialog(QWidget *parent) :
 	auto *layout = new QVBoxLayout(this);
 	layout->addLayout(form);
 	layout->addWidget(hint);
+	layout->addWidget(aasx_box);
 	layout->addWidget(m_graphics);
 	layout->addWidget(m_graphics_warning);
-	layout->addWidget(aasx_box);
 	layout->addSpacing(8);
 	layout->addWidget(terms_label);
 	layout->addWidget(m_terms);

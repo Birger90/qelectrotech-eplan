@@ -60,6 +60,8 @@ struct ElementSearchHit
 	QIcon icon;
 };
 
+class MacroPackageTree;
+
 class ElementsCollectionWidget : public QWidget
 {
 	Q_OBJECT
@@ -108,6 +110,7 @@ class ElementsCollectionWidget : public QWidget
 	public slots:
 		void reload();
 		void updatePackageTab();
+		void showCollectionFolder(const QString &folder);
 		void loadingFinished();
 		void insertCurrentElement();
 		void editLocation(const ElementsLocation &location);
@@ -124,7 +127,6 @@ class ElementsCollectionWidget : public QWidget
 
 	private:
 		void locationWasSaved(const ElementsLocation& location);
-		void showCollectionFolder(const QString &folder);
 		void activateIndex(const QModelIndex &index);
 		void showFlatResults(const QVector<ElementSearchHit> &hits);
 		void clearFlatResults();
@@ -140,11 +142,10 @@ class ElementsCollectionWidget : public QWidget
 		QTimer m_search_timer;
 		ElementsTreeView *m_tree_view;
 		ElementsTreeView *m_macros_tree_view = nullptr;
-			/// a manufacturer's macro package, converted type by type on demand
-		MacroPackageTree *m_package_tree = nullptr;
-			/// folder to show once the collections are loaded again
-		QString m_folder_after_loading;
 		QTabWidget *m_tab_widget = nullptr;
+		MacroPackageTree *m_package_tree = nullptr;
+			/// folder to show once the collection is read again
+		QString m_folder_after_loading;
 			/// Flat ranked results, shown in place of the tree while searching
 		QListView *m_search_results = nullptr;
 		QStandardItemModel *m_search_model = nullptr;

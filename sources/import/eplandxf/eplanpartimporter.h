@@ -56,7 +56,7 @@ struct AasxImportOptions
 	  drawings are works of the manufacturer; the user is responsible
 	  for the terms of use of the source.
 
-	Sources:
+	Five sources:
 	- an EPLAN Data Portal DXF package (MAC_<part>.zip or its unpacked
 	  folder): commercialdata.csv with the part data and one DXF per
 	  variant and representation; every variant becomes an element;
@@ -68,8 +68,9 @@ struct AasxImportOptions
 	  per schematic variant and its panel layout;
 	- an AutoCAD DWG drawing (importDwg()), e.g. the "Download DWG" of
 	  WSCAD Universe, with the part data of its .wspak package;
-	- an Asset Administration Shell package (importAasx()) and a
-	  manufacturer's macro package (importMacroPackage()).
+	- an Asset Administration Shell package (importAasx()).
+	The articles of a manufacturer's macro package (MacroPackage) are
+	imported with importMacroPackage().
 
 	Elements are written to <collection>/<manufacturer>/<category>/<type>/,
 	each folder with a qet_directory file. UI-decoupled like EdzImporter.
@@ -120,7 +121,6 @@ class EplanPartImporter
 				const AasxImportOptions &options = AasxImportOptions());
 		/// "Phoenix Contact GmbH & Co. KG" -> "Phoenix Contact"
 		static QString shortManufacturer(const QString &name);
-
 		/// display name of a manufacturer ("SIE" -> "Siemens")
 		static QString manufacturerName(const QString &name);
 

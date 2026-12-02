@@ -131,6 +131,7 @@ MacroPackageDialog::MacroPackageDialog(QWidget *parent) :
 	terms_label->setWordWrap(true);
 	m_terms = new QCheckBox(QCoreApplication::translate(
 		"EplanImportDialog", "I have read this and take the responsibility."), this);
+	m_terms->setObjectName(QStringLiteral("accept_terms"));
 	connect(m_terms, &QCheckBox::toggled, this, &MacroPackageDialog::updateButtons);
 
 	auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close, this);

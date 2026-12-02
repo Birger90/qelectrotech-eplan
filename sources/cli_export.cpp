@@ -3086,21 +3086,21 @@ int run(const QStringList &args)
 		QStringList positional;
 		QHash<QString, QString> opts;
 		bool force = false;
-		bool graphics = false;
-		AasxImportOptions aasx_options;
 		QStringList types;   // --type may be given several times (macro package)
+		AasxImportOptions aasx_options;
+		bool graphics = false;
 		for (int i = 0; i < rest.size(); ++i) {
 			const QString &a = rest.at(i);
 			if (a == "--force") {
 				force = true;
-			} else if (a == "--manufacturer-graphics") {
-				graphics = true;
+			} else if (a == "--all") {
+				opts.insert("all", "1");
 			} else if (a == "--aasx-element") {
 				aasx_options.build_element = true;
 			} else if (a == "--aasx-files") {
 				aasx_options.copy_files = true;
-			} else if (a == "--all") {
-				opts.insert("all", "1");
+			} else if (a == "--manufacturer-graphics") {
+				graphics = true;
 			} else if (a.startsWith("--") && i + 1 < rest.size()) {
 				if (a == "--type") types << rest.at(i + 1);
 				opts.insert(a.mid(2), rest.at(++i));
@@ -3108,11 +3108,6 @@ int run(const QStringList &args)
 				positional << a;
 			}
 		}
-		if (graphics)
-			err << "Warning: --manufacturer-graphics reproduces the manufacturer's own "
-			       "drawings. They are protected by the rights of their owner: you are "
-			       "responsible for the terms of use of the source, and the elements must "
-			       "not be redistributed or published unless the source allows it.\n";
 		// articles out of a manufacturer's macro package: the package is an
 		// option, the collection folder the only positional argument
 		if (opts.contains("macro-package")) {
@@ -3132,7 +3127,14 @@ int run(const QStringList &args)
 				for (const MacroPackageArticle &a : package.articles()) types << a.type();
 			}
 			EplanPartImporter importer;
+			// the macro drawings as the other sources: generic symbols
+			// unless --manufacturer-graphics
 			importer.setManufacturerGraphics(graphics);
+			if (graphics)
+				err << "Warning: --manufacturer-graphics reproduces the manufacturer's own "
+				       "drawings. They are protected by the rights of their owner: you are "
+				       "responsible for the terms of use of the source, and the elements must "
+				       "not be redistributed or published unless the source allows it.\n";
 			const bool ok = importer.importMacroPackage(
 				package, types, opts.value("category"), positional.at(0),
 				[all](int done, int total, const QString &type) {
@@ -3159,24 +3161,29 @@ int run(const QStringList &args)
 			return 0;
 		}
 		if (positional.size() < 2) {
-			err << "Usage: qelectrotech --import-eplan <package.zip | folder | file.dxf | file.dwg | file.aasx> "
+			err << "Usage: qelectrotech --import-eplan <package.zip | folder | file.dxf | file.edz | file.dwg | file.aasx> "
 			       "<collection_dir> [--category C] [--manufacturer M --type T] [--edz part.edz] "
 			       "[--wspak part.wspak] [--manufacturer-graphics] [--aasx-element] [--aasx-files] [--force]\n"
 			       "       qelectrotech --import-eplan <collection_dir> --macro-package <zip | folder> "
-			       "--type T [--type T2 ...] [--category C] [--manufacturer-graphics]\n"
+			       "(--type T [--type T2 ...] | --all) [--category C] [--manufacturer-graphics]\n"
 			       "  --manufacturer-graphics  also reproduce the manufacturer's drawing "
-			       "(DXF, macro); off: generic symbols from the technical data\n"
+			       "(DXF, DWG, macro); off: generic symbols from the technical data\n"
+			       "  --force         also overwrite elements edited since their import\n"
 			       "  --aasx-element  .aasx: also build the element from its EDZ/DXF/DWG\n"
 			       "  --aasx-files    .aasx: also copy its documents and STEP model; you are\n"
 			       "                  responsible for the manufacturer's terms of use and must\n"
-			       "                  not republish them unless the source allows it\n"
-			       "  --force  also overwrite elements edited since their import\n";
+			       "                  not republish them unless the source allows it\n";
 			return 2;
 		}
 		EplanPartImporter importer;
 		// elements edited since their import are kept unless forced
 		importer.setForce(force);
 		importer.setManufacturerGraphics(graphics);
+		if (graphics)
+			err << "Warning: --manufacturer-graphics reproduces the manufacturer's own "
+			       "drawings. They are protected by the rights of their owner: you are "
+			       "responsible for the terms of use of the source, and the elements must "
+			       "not be redistributed or published unless the source allows it.\n";
 		const QString source = positional.at(0);
 		const QString suffix = QFileInfo(source).suffix();
 		const bool single_dxf = suffix.compare("dxf", Qt::CaseInsensitive) == 0;
@@ -3198,22 +3205,18 @@ int run(const QStringList &args)
 			ok = importer.importDwg(source, opts.value("wspak"), opts.value("manufacturer"),
 						opts.value("category", "Allgemein"), opts.value("type"),
 						positional.at(1));
-		} else if (edz) {
+		} else if (edz || single_dxf) {
 			if (opts.value("manufacturer").isEmpty() || opts.value("type").isEmpty()) {
-				err << "--import-eplan: an .edz part needs --manufacturer and --type\n";
+				err << "--import-eplan: " << (edz ? "an .edz part" : "a single DXF")
+				    << " needs --manufacturer and --type\n";
 				return 2;
 			}
-			ok = importer.importEdz(source, opts.value("manufacturer"),
-						opts.value("category", "Allgemein"), opts.value("type"),
-						positional.at(1));
-		} else if (single_dxf) {
-			if (opts.value("manufacturer").isEmpty() || opts.value("type").isEmpty()) {
-				err << "--import-eplan: a single DXF needs --manufacturer and --type\n";
-				return 2;
-			}
-			ok = importer.importDxf(source, opts.value("edz"), opts.value("manufacturer"),
-						opts.value("category", "Allgemein"), opts.value("type"),
-						positional.at(1));
+			ok = edz ? importer.importEdz(source, opts.value("manufacturer"),
+						      opts.value("category", "Allgemein"), opts.value("type"),
+						      positional.at(1))
+				 : importer.importDxf(source, opts.value("edz"), opts.value("manufacturer"),
+						      opts.value("category", "Allgemein"), opts.value("type"),
+						      positional.at(1));
 		} else {
 			ok = importer.importPackage(source, opts.value("category"), positional.at(1));
 		}

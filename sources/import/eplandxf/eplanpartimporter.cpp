@@ -1061,17 +1061,17 @@ bool EplanPartImporter::importAasx(const QString &aasx_path, const QString &cate
 		return false;
 	}
 		// without a data folder set up: next to the collection imported into
-	QDir beside(collection_dir);
-	beside.cdUp();
+		// (which need not exist yet)
+	const QDir beside(QFileInfo(QDir::cleanPath(QDir(collection_dir).absolutePath())).absolutePath());
 	QString raw_base = ManufacturerPortals::rawDir();
 	if (raw_base.isEmpty()) raw_base = beside.filePath(QStringLiteral("herstellerdaten"));
 	QString model_base = ManufacturerPortals::modelDir();
 	if (model_base.isEmpty()) model_base = beside.filePath(QStringLiteral("3D"));
 	raw_base = QDir::cleanPath(QDir(raw_base).absolutePath());
 	model_base = QDir::cleanPath(QDir(model_base).absolutePath());
-	const QString raw = QDir::cleanPath(raw_base + QLatin1Char('/') + maker_folder + QLatin1Char('/') + key);
-	const QString model = QDir::cleanPath(model_base + QLatin1Char('/') + maker_folder + QLatin1Char('/') + key
-					      + QStringLiteral(".stp"));
+	const QString raw = QDir::cleanPath(QDir(raw_base).filePath(maker_folder + QLatin1Char('/') + key));
+	const QString model = QDir::cleanPath(QDir(model_base).filePath(maker_folder + QLatin1Char('/') + key
+								+ QStringLiteral(".stp")));
 	if (!isInside(raw, raw_base) || raw == raw_base || !isInside(model, model_base)) {
 		m_error = QStringLiteral("%1: the data folder would lie outside %2")
 				  .arg(QFileInfo(aasx_path).fileName(), QDir::toNativeSeparators(raw_base));
@@ -1449,12 +1449,14 @@ bool EplanPartImporter::importMacroPackage(MacroPackage &package, const QStringL
 				}
 				EplanSymbolData data = reader.symbol();
 				sortPins(data.pins);
-				// a variant without terminals (panel layout) is a drawing only
+				// as the other sources: a variant without terminals (panel
+				// layout) is a drawing only, the manufacturer's drawing only on request
 				if (!m_graphics && data.pins.isEmpty()) {
 					m_messages << QStringLiteral("%1 %2: drawing only, skipped (manufacturer graphics off)")
 							      .arg(type, mark);
 					continue;
 				}
+				data = shape(data);
 				QStringList name_parts {type, MACRO_REPRESENTATION.value(v.func_type)};
 				if (per_type.value(v.func_type) > 1) {
 					QStringList funcs;
@@ -1476,7 +1478,7 @@ bool EplanPartImporter::importMacroPackage(MacroPackage &package, const QStringL
 					info << qMakePair(QStringLiteral("label"),
 							  QLatin1Char('-') + (letters.isEmpty() ? QStringLiteral("K") : letters));
 				if (!write(EplanElementBuilder::build(
-						   shape(data), {{QStringLiteral("de"), name}, {QStringLiteral("en"), name}}, info), name))
+						   data, {{QStringLiteral("de"), name}, {QStringLiteral("en"), name}}, info), name))
 					return false;
 				m_messages << QStringLiteral("%1: %2 terminals, %3 lines").arg(name)
 						      .arg(data.pins.size()).arg(data.lines.size());
@@ -1499,7 +1501,7 @@ bool EplanPartImporter::importMacroPackage(MacroPackage &package, const QStringL
 			continue;
 		}
 		++m_imported;
-		m_written << written;
+		// store() has put them into m_written already
 		m_messages << PlcChannels::applyToFolders(written, {}, has_part ? channelsOf(part) : QVector<PlcChannels::Channel>());
 	}
 	if (m_written.isEmpty() && m_skipped == 0) {

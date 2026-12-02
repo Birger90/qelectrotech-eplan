@@ -294,10 +294,11 @@ void ElementsCollectionWidget::setUpWidget()
 	m_tab_widget->setTabPosition(QTabWidget::North);
 	m_tab_widget->addTab(m_tree_view, tr("Collections"));
 	m_tab_widget->addTab(m_macros_tree_view, tr("Templates"));
-		//The macro package of a manufacturer (all its EPLAN macros in one
-		//ZIP): listed from its index, a type is only converted into the
-		//company collection when it is asked for. The collection is read
-		//again then, and the new folder shown.
+		//The macro package of a manufacturer, as chosen in Part import >
+		//From a manufacturer macro package (ZIP): listed from its index, a
+		//type is only converted into the company collection when it is
+		//asked for. The collection is read again then, and the new folder
+		//shown.
 	m_package_tree = new MacroPackageTree(this);
 	m_tab_widget->addTab(m_package_tree, tr("Manufacturer packages"));
 		//only for who uses it: shown once a package was chosen in the

@@ -3,6 +3,11 @@
 Neuere Versionen stehen oben. Das Schema erklärt [VERSIONIERUNG.md](VERSIONIERUNG.md). Die Änderungen des
 Original-QElectroTech stehen in `ChangeLog*`.
 
+## 1.74.2 – 02.12.2026 – Kabeldurchmesser aus dem Datenblatt
+
+- Kanalfüllgrad und Bündel rechnen mit den Nenn-Außendurchmessern aus den Lapp-Datenblättern H05V-K/H07V-K
+  (ÖLFLEX-Katalog Asia FY20/21) statt mit gerundeten Richtwerten; neu 150, 185 und 240 mm². Quelle in `FORMELN.md` W4.
+
 ## 1.74.1 – 02.12.2026 – Upstream nachgezogen: DWG-Import, Zellzählung als Einstellung, Markenhinweis
 
 - Upstream #2026 (DWG-Import): Inhalt war im Fork schon vorhanden; übernommen die Tests `dwgRefused` und

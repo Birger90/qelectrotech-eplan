@@ -295,11 +295,14 @@ private:
 
 double PanelWiring::outerDiameter(double s)
 {
-		// mm² -> mm, guide values of single core PVC wires (H05V-K up to
-		// 1 mm², H07V-K above), between them linear
+		// mm² -> mm, nominal outer diameters of single core PVC wires
+		// (EN 50525-2-31) from the Lapp datasheets "H05V-K <VDE>" (p. 59,
+		// 0.5-1 mm²) and "H07V-K <VDE>" (p. 60, 1.5-240 mm²), ÖLFLEX catalogue
+		// Asia FY20/21, 23.07.2020; sizes between the rows linear
 	static const double table[][2] = {
-		{0.5, 2.1}, {0.75, 2.3}, {1.0, 2.5}, {1.5, 3.1}, {2.5, 3.7}, {4, 4.4}, {6, 4.9},
-		{10, 6.3}, {16, 7.5}, {25, 9.4}, {35, 10.8}, {50, 13.0}, {70, 15.0}, {95, 17.0}, {120, 19.0}};
+		{0.5, 2.2}, {0.75, 2.3}, {1.0, 2.5}, {1.5, 3.2}, {2.5, 3.6}, {4, 4.6}, {6, 5.3},
+		{10, 6.3}, {16, 7.4}, {25, 9.2}, {35, 10.5}, {50, 12.5}, {70, 14.4}, {95, 16.6}, {120, 18.3},
+		{150, 20.6}, {185, 22.8}, {240, 26.0}};
 	const int n = int(sizeof(table) / sizeof(table[0]));
 	if (s <= table[0][0]) return table[0][1];
 	for (int i = 1; i < n; ++i)

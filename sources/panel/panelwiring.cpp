@@ -378,7 +378,9 @@ PanelWiring PanelWiring::route(const PanelLayout &layout)
 	};
 	QList<QPair<Terminal *, double>> sections;
 	QList<QPair<Element *, int>> members;   // device elements of the schematic and their layout device
-	for (Diagram *folio : diagram->project()->folios()) {
+		// diagrams(), not folios(): a project reopened with lazy folios has
+		// the schematic folios not built yet
+	for (Diagram *folio : diagram->project()->diagrams()) {
 		if (!PanelLayout::surfaces(folio).isEmpty()) continue;
 		for (Conductor *c : folio->conductors()) {
 			unite(c->terminal1, c->terminal2);
@@ -407,7 +409,7 @@ PanelWiring PanelWiring::route(const PanelLayout &layout)
 		}
 		//The number of each potential, from its first wire that has one
 	QHash<Terminal *, QString> net_text;
-	for (Diagram *folio : diagram->project()->folios()) {
+	for (Diagram *folio : diagram->project()->diagrams()) {
 		if (!PanelLayout::surfaces(folio).isEmpty()) continue;
 		for (Conductor *c : folio->conductors()) {
 			const QString text = c->properties().text.trimmed();
@@ -443,9 +445,13 @@ PanelWiring PanelWiring::route(const PanelLayout &layout)
 		const QRectF r = devices.at(i).rect_mm.normalized();
 		int best = -1;
 		double best_gap = kInf;
+			// a device as far from two ducts, as between the ducts of a
+			// grid, takes the first in reading order: a strict comparison
+			// let the rounding of the positions in the saved file pick the
+			// other one after reopening
 		for (int k = 0; k < ducts.size(); ++k) {
 			const double d = gap(r, ducts.at(k).rect);
-			if (d < best_gap) {best_gap = d; best = k;}
+			if (d < best_gap - 0.5) {best_gap = d; best = k;}
 		}
 		const QLineF to = nearest(QLineF(r.center(), r.center()), ducts.at(best).line);
 		const int dev = g.add(r.center());

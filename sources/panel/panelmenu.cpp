@@ -542,7 +542,7 @@ QString reportText(QETProject *project)
 	QString out;
 	QTextStream s(&out);
 	int n_surfaces = 0;
-	const QList<Diagram *> folios = project->folios();
+	const QList<Diagram *> folios = project->diagrams();   // built: lazy folios
 	for (int f = 0; f < folios.size(); ++f)
 	{
 		for (QetShapeItem *surface : PanelLayout::surfaces(folios.at(f)))
@@ -1899,7 +1899,7 @@ void PanelMenu::missingArticles()
 		elements.clear();
 		int with = 0;
 		QSet<Element *> seen;
-		for (Diagram *folio : d->project()->folios()) {
+		for (Diagram *folio : d->project()->diagrams()) {
 			if (!PanelLayout::surfaces(folio).isEmpty()) continue;
 			for (Element *e : folio->elements()) {
 				const int t = e->linkType();
@@ -2662,7 +2662,7 @@ void PanelMenu::toggleHoleView()
 	if (!holes && !fill) return;
 	Diagram *d = diagram();
 	if (!d || !d->project()) return;
-	for (Diagram *folio : d->project()->folios()) {
+	for (Diagram *folio : d->project()->diagrams()) {
 		if (PanelLayout::surfaces(folio).isEmpty()) continue;
 		auto *overlay = new PanelHoleOverlay(folio, holes, fill);
 		folio->addItem(overlay);
@@ -2763,7 +2763,7 @@ void PanelMenu::exportManufacturing()
 	QStringList written, errors;
 	QString holes_csv = tr("Folio;Surface;Kind;X mm;Y mm;Source") + QStringLiteral("\n");
 	QString cut_csv = tr("Folio;Surface;Part") + QStringLiteral("\n");
-	const QList<Diagram *> folios = project->folios();
+	const QList<Diagram *> folios = project->diagrams();   // built: lazy folios
 	QSet<QString> names;
 	for (int f = 0; f < folios.size(); ++f)
 	{

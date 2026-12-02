@@ -496,3 +496,13 @@ Skills unter `.claude/skills/` (Claude Code lädt sie im Klon automatisch; ander
   „Bedeutung für QET“. Einstieg: `.claude/skills/eplan-wissen/SKILL.md`.
 
 Herstellerdateien selbst sind nicht enthalten (Nutzungsbedingungen der Portale).
+
+## Marken
+
+EPLAN, EPLAN Data Portal, WSCAD, FluidSIM, sPlan, Elektroplanung, AutoCAD, SEE Electrical, SIMATIC, TIA Portal,
+SOLIDWORKS, Microsoft Excel, SharePoint, OneDrive sowie die Namen der Hersteller und Portale (Siemens, Rittal, Festo,
+Phoenix Contact, Weidmüller, WAGO, Beckhoff, Keyence, SEW, Lapp, 3Dfindit und weitere) sind Marken oder eingetragene
+Marken ihrer jeweiligen Inhaber. Sie werden nur genannt, um zu sagen, welche Dateien oder Daten dieses Programm lesen
+oder schreiben kann. Dieser Fork und QElectroTech stehen in keiner Verbindung zu ihnen und werden von ihnen weder
+unterstützt noch gefördert. Die Importe lesen die Dateien nach ihrem veröffentlichten oder beobachteten Format; Code
+dieser Produkte ist nicht enthalten.

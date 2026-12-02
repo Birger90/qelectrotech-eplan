@@ -437,6 +437,14 @@
 >   meaning for QET. Start: `.claude/skills/eplan-wissen/SKILL.md`.
 >
 > Manufacturer files themselves are not included (terms of use of the portals).
+>
+> **Trademarks**: EPLAN, EPLAN Data Portal, WSCAD, FluidSIM, sPlan, Elektroplanung, AutoCAD, SEE Electrical,
+> SIMATIC, TIA Portal, SOLIDWORKS, Microsoft Excel, SharePoint, OneDrive and the names of manufacturers and
+> portals (Siemens, Rittal, Festo, Phoenix Contact, Weidmüller, WAGO, Beckhoff, Keyence, SEW, Lapp, 3Dfindit and
+> others) are trademarks or registered trademarks of their respective owners. They are named only to say which files
+> or data this program can read or write. This fork and QElectroTech are not affiliated with, endorsed or sponsored
+> by any of them. The imports read the files by their published or observed format; no code of these products is
+> included.
 
 ---
 

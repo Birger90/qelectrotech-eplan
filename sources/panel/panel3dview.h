@@ -137,6 +137,8 @@ class Panel3DDialog : public QDialog
 		static QList<Panel3DBody> build(Diagram *diagram, QStringList *notes, bool enclosure = true,
 										double door_angle = 0);
 		static bool writeGlb(const QList<Panel3DBody> &bodies, const QString &path, QString *error = nullptr);
+			/// a model fitted into a box as the view does it
+		static PanelMesh fitMesh(const PanelMesh &in, const QVector3D &lo, const QVector3D &hi);
 
 	private:
 		void reload();

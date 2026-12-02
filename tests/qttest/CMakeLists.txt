@@ -3109,3 +3109,6 @@ target_link_libraries(tst_fluidbom PRIVATE Qt::Test Qt::Widgets Qt::Xml Qt::Sql 
 qet_add_app_test(tst_formatpainter tst_formatpainter.cpp)
 # Star folio reports and pair cross-references: links, undo, save and load.
 qet_add_app_test(tst_starandpairxref tst_starandpairxref.cpp)
+# Cabinet layout fixes from the upstream review: 0 W power loss, empty
+# glTF export, winding of a fitted STEP model.
+qet_add_app_test(tst_panelreview tst_panelreview.cpp)

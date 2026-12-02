@@ -158,16 +158,32 @@ PanelMesh fitMesh(const PanelMesh &in, const QVector3D &lo, const QVector3D &hi)
 	for (QVector3D &v : out.vertices) v += shift;
 	out.min = mlo + shift;
 	out.max = mhi + shift;
-		// a mirrored model has its triangles the other way round
-	if (odd)
+		// Only a mirroring map turns the triangles the other way round.
+		// An odd axis order mirrors, and so does the x flip: together they
+		// are a rotation, so the order stays as it is. Swap it only if the
+		// map's determinant is negative.
+	const float det = QVector3D::dotProduct(
+		QVector3D::crossProduct(map(QVector3D(1, 0, 0)), map(QVector3D(0, 1, 0))),
+		map(QVector3D(0, 0, 1)));
+	if (det < 0)
 		for (int i = 0; i + 2 < out.vertices.size(); i += 3) {
 			std::swap(out.vertices[i + 1], out.vertices[i + 2]);
-			std::swap(out.normals[i + 1], out.normals[i + 2]);
+			if (i + 2 < out.normals.size()) std::swap(out.normals[i + 1], out.normals[i + 2]);
 		}
 	return out;
 }
 
 } // namespace
+
+/**
+	@brief Panel3DDialog::fitMesh
+	A manufacturer model turned and moved into the box @p lo .. @p hi, as
+	the 3D view places it (the triangles keep facing outwards)
+*/
+PanelMesh Panel3DDialog::fitMesh(const PanelMesh &in, const QVector3D &lo, const QVector3D &hi)
+{
+	return ::fitMesh(in, lo, hi);
+}
 
 /* ------------------------------------------------------------------ */
 
@@ -1068,6 +1084,11 @@ QList<Panel3DBody> Panel3DDialog::build(Diagram *diagram, QStringList *notes, bo
 */
 bool Panel3DDialog::writeGlb(const QList<Panel3DBody> &bodies, const QString &path, QString *error)
 {
+		// glTF 2.0 does not allow a scene without nodes
+	if (bodies.isEmpty()) {
+		if (error) *error = tr("There is nothing to export: the folio has no mounting surface.");
+		return false;
+	}
 	QByteArray bin;
 	QJsonArray buffer_views, accessors, meshes, nodes, materials, scene_nodes;
 	auto append = [&](const QVector<QVector3D> &data, bool positions) {
@@ -1160,11 +1181,20 @@ Panel3DDialog::Panel3DDialog(Diagram *diagram, QWidget *parent) :
 	auto *save = new QPushButton(tr("Export..."), this);
 	save->setToolTip(tr("Save the scene as glTF (.glb) for a 3D viewer, a browser or a CAD program"));
 	connect(save, &QPushButton::clicked, this, [this]() {
+		const QList<Panel3DBody> bodies =
+			build(m_diagram, nullptr, !m_enclosure || m_enclosure->isChecked(), m_door->value());
+			// like qet.exportPanel3D: a folio without a mounting surface gives
+			// no file (glTF does not allow a scene without nodes)
+		if (bodies.isEmpty()) {
+			QMessageBox::information(this, tr("Export 3D view"),
+									 tr("This folio has no mounting surface: there is nothing to export."));
+			return;
+		}
 		const QString path = QFileDialog::getSaveFileName(this, tr("Export 3D view"), QString(),
 														  tr("glTF binary (*.glb)"));
 		if (path.isEmpty()) return;
 		QString error;
-		if (!writeGlb(build(m_diagram, nullptr, !m_enclosure || m_enclosure->isChecked(), m_door->value()), path, &error))
+		if (!writeGlb(bodies, path, &error))
 			QMessageBox::warning(this, tr("Export 3D view"), error);
 	});
 	m_enclosure = new QCheckBox(tr("Enclosure"), this);

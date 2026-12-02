@@ -16977,6 +16977,14 @@ Ignoriert: %3</translation>
 <context>
     <name>Panel3DDialog</name>
     <message>
+        <source>There is nothing to export: the folio has no mounting surface.</source>
+        <translation>Es gibt nichts zu exportieren: das Blatt hat keine Montagefläche.</translation>
+    </message>
+    <message>
+        <source>This folio has no mounting surface: there is nothing to export.</source>
+        <translation>Dieses Blatt hat keine Montagefläche: es gibt nichts zu exportieren.</translation>
+    </message>
+    <message>
         <source>%1: no depth given, shown 60 mm deep</source>
         <translation>%1: keine Tiefe angegeben, mit 60 mm dargestellt</translation>
     </message>

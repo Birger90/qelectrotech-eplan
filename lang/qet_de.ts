@@ -17329,6 +17329,10 @@ Ignoriert: %3</translation>
         <source>schematic</source>
         <translation>Schaltplan</translation>
     </message>
+    <message>
+        <source>symbol</source>
+        <translation>Symbol</translation>
+    </message>
 </context>
 <context>
     <name>PanelClimateDialog</name>
@@ -17437,8 +17441,8 @@ Ignoriert: %3</translation>
         <translation>Herkunft</translation>
     </message>
     <message>
-        <source>Power loss of each device (EPLAN: max. power dissipation); a value typed here is kept by the device on the layout</source>
-        <translation>Verlustleistung je Gerät (EPLAN: Max. Verlustleistung); ein hier eingetragener Wert bleibt am Gerät im Aufbau</translation>
+        <source>Power loss of each device (EPLAN: max. power dissipation); a value typed here, 0 included, is kept by the device on the layout. Clear the cell to take the value of the symbol or the schematic again.</source>
+        <translation>Verlustleistung je Gerät (EPLAN: Max. Verlustleistung); ein hier eingetragener Wert, auch 0, bleibt am Gerät im Aufbau. Zelle leeren, um wieder den Wert des Symbols oder des Schaltplans zu nehmen.</translation>
     </message>
     <message>
         <source>Guide values for an even power loss and mixed air inside (IEC/TR 60890 surface factors, k·A·ΔT through the walls); formulas and sources in FORMELN.md.</source>

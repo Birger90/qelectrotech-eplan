@@ -1,0 +1,547 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "$id": "https://qelectrotech.org/schemas/qet-addon-1.json",
+ "title": "QElectroTech add-on manifest (qet-addon.json), version 1",
+ "type": "object",
+ "required": [
+  "manifestVersion",
+  "id",
+  "name",
+  "author",
+  "license",
+  "version",
+  "api",
+  "runtime"
+ ],
+ "definitions": {
+  "text": {
+   "oneOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     }
+    }
+   ]
+  },
+  "relpath": {
+   "type": "string",
+   "pattern": "^(?!/)(?!.*\\.\\.)(?!.*[:\\\\]).+$"
+  },
+  "cmdid": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$"
+  },
+  "field": {
+   "type": "object",
+   "properties": {
+    "key": {
+     "type": "string"
+    },
+    "type": {
+     "enum": [
+      "string",
+      "text",
+      "int",
+      "double",
+      "bool",
+      "choice",
+      "file",
+      "folder",
+      "color",
+      "label",
+      "image",
+      "list"
+     ]
+    },
+    "label": {
+     "type": "string"
+    },
+    "default": {},
+    "choices": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "min": {
+     "type": "number"
+    },
+    "max": {
+     "type": "number"
+    },
+    "unit": {
+     "type": "string"
+    },
+    "decimals": {
+     "type": "integer"
+    },
+    "filter": {
+     "type": "string"
+    },
+    "save": {
+     "type": "boolean"
+    },
+    "tooltip": {
+     "type": "string"
+    },
+    "readOnly": {
+     "type": "boolean"
+    },
+    "data": {
+     "type": "string"
+    },
+    "file": {
+     "type": "string"
+    },
+    "width": {
+     "type": "integer"
+    }
+   }
+  },
+  "format": {
+   "type": "object",
+   "required": [
+    "id",
+    "extensions"
+   ],
+   "properties": {
+    "id": {
+     "$ref": "#/definitions/cmdid"
+    },
+    "title": {
+     "$ref": "#/definitions/text"
+    },
+    "extensions": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "minItems": 1
+    },
+    "command": {
+     "$ref": "#/definitions/cmdid"
+    }
+   }
+  },
+  "contribution": {
+   "type": "object",
+   "required": [
+    "id"
+   ],
+   "properties": {
+    "id": {
+     "$ref": "#/definitions/cmdid"
+    },
+    "title": {
+     "type": "string"
+    },
+    "command": {
+     "$ref": "#/definitions/cmdid"
+    },
+    "menu": {
+     "type": "string"
+    },
+    "icon": {
+     "type": "string"
+    },
+    "fields": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/field"
+     }
+    },
+    "buttons": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "label": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "area": {
+     "enum": [
+      "left",
+      "right",
+      "bottom"
+     ]
+    },
+    "text": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ "properties": {
+  "$schema": {
+   "type": "string"
+  },
+  "manifestVersion": {
+   "const": 1
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9_-]*(\\.[a-z0-9][a-z0-9_-]*)+$",
+   "maxLength": 100
+  },
+  "name": {
+   "$ref": "#/definitions/text"
+  },
+  "description": {
+   "$ref": "#/definitions/text"
+  },
+  "author": {
+   "type": "string",
+   "minLength": 1
+  },
+  "license": {
+   "type": "string",
+   "minLength": 1
+  },
+  "version": {
+   "type": "string",
+   "pattern": "^v?\\d+(\\.\\d+){0,3}([-+].*)?$"
+  },
+  "api": {
+   "type": "string",
+   "pattern": "^\\d+(\\.\\d+)?$"
+  },
+  "platforms": {
+   "type": "array",
+   "items": {
+    "enum": [
+     "linux",
+     "windows",
+     "macos"
+    ]
+   }
+  },
+  "runtime": {
+   "type": "object",
+   "required": [
+    "type",
+    "entry"
+   ],
+   "properties": {
+    "type": {
+     "enum": [
+      "python",
+      "executable"
+     ]
+    },
+    "entry": {
+     "oneOf": [
+      {
+       "$ref": "#/definitions/relpath"
+      },
+      {
+       "type": "object",
+       "properties": {
+        "linux": {
+         "$ref": "#/definitions/relpath"
+        },
+        "windows": {
+         "$ref": "#/definitions/relpath"
+        },
+        "macos": {
+         "$ref": "#/definitions/relpath"
+        }
+       },
+       "additionalProperties": false
+      }
+     ]
+    },
+    "args": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "python": {
+     "type": "string"
+    },
+    "requirements": {
+     "$ref": "#/definitions/relpath"
+    }
+   }
+  },
+  "mode": {
+   "enum": [
+    "action",
+    "service"
+   ]
+  },
+  "dependencies": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "version": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "permissions": {
+   "type": "array",
+   "items": {
+    "enum": [
+     "project.read",
+     "project.write",
+     "files.write",
+     "network",
+     "ui",
+     "events",
+     "settings",
+     "cad"
+    ]
+   }
+  },
+  "icon": {
+   "$ref": "#/definitions/relpath"
+  },
+  "translations": {
+   "$ref": "#/definitions/relpath"
+  },
+  "commands": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "title"
+    ],
+    "properties": {
+     "id": {
+      "$ref": "#/definitions/cmdid"
+     },
+     "title": {
+      "$ref": "#/definitions/text"
+     },
+     "tooltip": {
+      "$ref": "#/definitions/text"
+     },
+     "icon": {
+      "type": "string"
+     },
+     "shortcut": {
+      "type": "string"
+     },
+     "context": {
+      "enum": [
+       "always",
+       "project",
+       "canvas",
+       "selection",
+       "element",
+       "conductor"
+      ]
+     }
+    }
+   }
+  },
+  "contributes": {
+   "type": "object",
+   "properties": {
+    "menus": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "menu",
+       "command"
+      ],
+      "properties": {
+       "menu": {
+        "enum": [
+         "file",
+         "file/import",
+         "file/export",
+         "edit",
+         "project",
+         "numbering",
+         "lists",
+         "display",
+         "cabinet",
+         "labels",
+         "part-import",
+         "settings",
+         "windows",
+         "help",
+         "addons"
+        ]
+       },
+       "command": {
+        "$ref": "#/definitions/cmdid"
+       },
+       "group": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "contextMenus": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "command"
+      ],
+      "properties": {
+       "context": {
+        "enum": [
+         "always",
+         "project",
+         "canvas",
+         "selection",
+         "element",
+         "conductor"
+        ]
+       },
+       "command": {
+        "$ref": "#/definitions/cmdid"
+       }
+      }
+     }
+    },
+    "toolbars": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "id",
+       "commands"
+      ],
+      "properties": {
+       "id": {
+        "$ref": "#/definitions/cmdid"
+       },
+       "title": {
+        "$ref": "#/definitions/text"
+       },
+       "commands": {
+        "type": "array",
+        "items": {
+         "$ref": "#/definitions/cmdid"
+        }
+       }
+      }
+     }
+    },
+    "importers": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/format"
+     }
+    },
+    "exporters": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/format"
+     }
+    },
+    "cadFormats": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/format"
+     }
+    },
+    "checks": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/contribution"
+     }
+    },
+    "generators": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/contribution"
+     }
+    },
+    "simulation": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/contribution"
+     }
+    },
+    "devices": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/contribution"
+     }
+    },
+    "catalogs": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/contribution"
+     }
+    },
+    "docks": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/contribution"
+     }
+    },
+    "settingsPages": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/contribution"
+     }
+    },
+    "statusItems": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/contribution"
+     }
+    }
+   }
+  },
+  "events": {
+   "type": "array",
+   "items": {
+    "enum": [
+     "project.opened",
+     "project.closed",
+     "project.saved",
+     "project.changed",
+     "project.activated",
+     "folio.activated",
+     "element.added",
+     "element.changed",
+     "element.removed",
+     "conductor.added",
+     "conductor.changed",
+     "conductor.removed",
+     "selection.changed",
+     "simulation.started",
+     "simulation.stopped",
+     "settings.changed"
+    ]
+   }
+  },
+  "settings": {
+   "type": "array",
+   "items": {
+    "$ref": "#/definitions/field"
+   }
+  },
+  "repository": {
+   "type": "object"
+  }
+ }
+}

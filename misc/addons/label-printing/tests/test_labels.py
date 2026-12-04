@@ -119,8 +119,10 @@ class Code128Test(unittest.TestCase):
 
 class RenderTest(unittest.TestCase):
     def setUp(self):
-        from PySide6.QtGui import QGuiApplication
-        self.app = QGuiApplication.instance() or QGuiApplication([])
+        # QApplication, not QGuiApplication: the window test needs widgets,
+        # and there can be only one application object
+        from PySide6.QtWidgets import QApplication
+        self.app = QApplication.instance() or QApplication([])
 
     def test_pdf_pages_and_text(self):
         from labelprint import render
@@ -181,3 +183,37 @@ class ProcessTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WindowTest(unittest.TestCase):
+    def test_window_builds_filters_and_previews(self):
+        from PySide6.QtWidgets import QApplication
+        app = QApplication.instance() or QApplication([])
+        from labelprint.window import LabelWindow
+        with fake() as qet, tempfile.TemporaryDirectory() as d:
+            a = qet.addon()
+            labels = model.collect(a.api)
+            w = LabelWindow(a, labels, {"-K1"}, [model.Template(), model.Template(name="QR", code="qr", width=40, height=15)], d)
+            w.show()
+            app.processEvents()
+            # only the selection: one device
+            self.assertEqual(w.list.count(), 1)
+            w.only_selection.setChecked(False)
+            for cb in w.kind_boxes.values():
+                cb.setChecked(True)
+            self.assertEqual(w.list.count(), 6)
+            self.assertEqual(len(w.chosen()), 7)          # the wire twice
+            w.search.setText("/^-X1/")
+            self.assertEqual(w.list.count(), 2)
+            w.template_box.setCurrentIndex(1)
+            self.assertEqual(w.template.code, "qr")
+            w.w_width.setValue(50)
+            self.assertEqual(w.template.width, 50)
+            self.assertFalse(w.preview.pixmap().isNull())
+            shot = os.path.join(d, "window.png")
+            self.assertTrue(w.grab().save(shot))
+            if os.environ.get("LABEL_SCREENSHOT"):
+                import shutil
+                shutil.copy(shot, os.environ["LABEL_SCREENSHOT"])
+            w.close()
+            a.client.close()

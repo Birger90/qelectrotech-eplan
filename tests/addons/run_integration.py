@@ -70,13 +70,16 @@ def main():
     for manifest in sorted(ADDONS.glob("*/qet-addon.json")):
         aid = json.loads(manifest.read_text())["id"]
         lines += [f"{aid}\\enabled=true", f"{aid}\\consent=@ByteArray({digest(manifest)})"]
+        req = manifest.parent / "requirements.txt"
+        if req.exists():   # agreed to install exactly this file
+            lines.append(f"{aid}\\dependency_consent=@ByteArray({hashlib.sha256(req.read_bytes()).hexdigest()})")
     (home / ".config/QElectroTech/QElectroTech.conf").write_text("\n".join(lines) + "\n")
 
     env = dict(os.environ, HOME=str(home), XDG_CONFIG_HOME=str(home / ".config"),
                XDG_DATA_HOME=str(home / ".local/share"), XDG_CACHE_HOME=str(home / ".cache"),
                QET_ADDONS_DEV_PATH=str(ADDONS), QET_ITEST_OUT=str(out), QET_ITEST_SECOND=str(project2),
                QET_ADDON_SDK=str(ROOT / "misc/qet-addon-sdk"), QT_QPA_PLATFORM="offscreen",
-               QET_ADDONS_RUN_AT_START="org.qet.itest.action/count", QET_ITEST_ROOT=str(ROOT))
+               QET_ADDONS_RUN_AT_START="org.qet.itest.action/count,org.qet.itest.venv/check", QET_ITEST_ROOT=str(ROOT))
     # the STEP import checks need a Python with OCP (the add-on's environment)
     if os.environ.get("QET_ITEST_OCP_PYTHON"):
         env["QET_ITEST_OCP_PYTHON"] = os.environ["QET_ITEST_OCP_PYTHON"]
@@ -113,6 +116,17 @@ def main():
             results["action.started_by_qet"] = [act["folios"] > 0 and "project" in act["context"], act]
         else:
             results["action.started_by_qet"] = [False, "the action add-on did not run"]
+
+        # an add-on with requirements: QElectroTech made its environment
+        end = time.monotonic() + 180
+        while time.monotonic() < end and not (out / "venv.json").exists():
+            time.sleep(0.5)
+        if (out / "venv.json").exists():
+            v = json.loads((out / "venv.json").read_text())
+            results["python.environment"] = [v["segno"] == "1.6.6" and "python-environments/org.qet.itest.venv" in v["prefix"]
+                                             and v["prefix"] != v["base"], v]
+        else:
+            results["python.environment"] = [False, "the add-on with requirements did not run"]
 
         end = time.monotonic() + 240
         while time.monotonic() < end and not (out / "main.json").exists():

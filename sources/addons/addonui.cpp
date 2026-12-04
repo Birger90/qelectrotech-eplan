@@ -113,8 +113,8 @@ void AddonUi::attach(QETDiagramEditor *editor)
 		}
 		rebuild();
 	});
-		// developer mode: QET_ADDONS_RUN_AT_START=<id>/<command> runs a
-		// command once the first project is open (add-on development,
+		// developer mode: QET_ADDONS_RUN_AT_START=<id>/<command>[,…] runs
+		// commands once the first project is open (add-on development,
 		// tests/addons/run_integration.py)
 	const QString autorun = qEnvironmentVariable("QET_ADDONS_RUN_AT_START");
 	if (!autorun.isEmpty() && AddonRegistry::developerMode()) {
@@ -123,7 +123,8 @@ void AddonUi::attach(QETDiagramEditor *editor)
 			disconnect(*once);
 			delete once;
 			QTimer::singleShot(1500, this, [this, autorun]() {
-				trigger(autorun.section(QLatin1Char('/'), 0, 0), autorun.section(QLatin1Char('/'), 1));
+				for (const QString &one : autorun.split(QLatin1Char(','), Qt::SkipEmptyParts))
+					trigger(one.section(QLatin1Char('/'), 0, 0), one.section(QLatin1Char('/'), 1));
 			});
 		});
 	}
@@ -364,6 +365,18 @@ void AddonUi::prepareEnvironment(const QString &id, QWidget *parent, std::functi
 	QString why;
 	const QString python = AddonPython::interpreter(&why);
 	if (python.isEmpty()) { done(false, why); return; }
+		// the embeddable Python of Windows has neither venv nor pip
+	{
+		QProcess probe;
+		probe.start(python, (QFileInfo(python).baseName() == QLatin1String("py") ? QStringList{QStringLiteral("-3")} : QStringList())
+			    << QStringLiteral("-c") << QStringLiteral("import venv, ensurepip"));
+		if (!probe.waitForFinished(15000) || probe.exitCode() != 0) {
+			done(false, tr("The Python found (%1) cannot make virtual environments, which %2 needs for its "
+				       "packages. Install Python 3 from python.org, or set it in Settings > Add-ons.")
+				.arg(python, e->manifest.name()));
+			return;
+		}
+	}
 	const QString req = QDir(e->folder).filePath(e->manifest.requirementsFile());
 	QFile f(req);
 	if (!f.open(QIODevice::ReadOnly)) { done(false, tr("Cannot read %1.").arg(req)); return; }

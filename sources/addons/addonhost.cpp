@@ -342,8 +342,16 @@ bool AddonHost::runCommand(const QString &id, const QString &command, const QJso
 	invocation.insert(QStringLiteral("command"), command);
 	if (e->manifest.mode() == QLatin1String("service")) {
 		if (!isRunning(id) && !startService(id, error)) return false;
-			// the service may not have said hello yet: request() waits
-		return request(id, QStringLiteral("command.invoke"), invocation, nullptr);
+			// the service may not have said hello yet: request() waits;
+			// a command that fails is shown, as for an action add-on
+		return request(id, QStringLiteral("command.invoke"), invocation,
+			       [this, id, command](const QJsonValue &, const QJsonObject &error) {
+			if (error.isEmpty()) return;
+			emit uiRequest(id, QStringLiteral("ui.notify"),
+				       {{QStringLiteral("level"), QStringLiteral("error")},
+					{QStringLiteral("message"), QStringLiteral("%1: %2").arg(command,
+						error.value(QStringLiteral("message")).toString())}}, nullptr);
+		});
 	}
 	if (!isListening() && !start(error)) return false;
 	auto *p = new AddonProcess(id, newToken(id), socketName(), invocation, this);

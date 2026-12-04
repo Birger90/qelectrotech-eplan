@@ -56,6 +56,12 @@ QString interpreter(QString *why)
 	const QString py = QStandardPaths::findExecutable(QStringLiteral("py"));
 	if (!py.isEmpty()) return py;
 #endif
+		// last: the embeddable Python the Windows package ships for the MCP
+		// server and the import tools (windows-build.yml). It runs add-ons
+		// without requirements; it has no venv and no pip.
+	for (const QString &p : {app + QStringLiteral("/mcp/python/python.exe"),
+				 app + QStringLiteral("/../mcp/python/python.exe")})
+		if (QFileInfo(p).isFile()) return QFileInfo(p).absoluteFilePath();
 	if (why) *why = QObject::tr("No Python 3 was found. Install Python 3.9 or newer, "
 				    "or set it in Settings > Add-ons.");
 	return QString();
@@ -158,8 +164,14 @@ bool AddonProcess::start(QString *error)
 			if (program.isEmpty()) { *error = why; return false; }
 			if (QFileInfo(program).baseName() == QLatin1String("py")) args << QStringLiteral("-3");
 		}
-		args << QStringLiteral("-u") << real;
+			// The SDK and the add-on folder go on sys.path from the command
+			// line, not only through PYTHONPATH: the embeddable Python of
+			// Windows ignores PYTHONPATH (its ._pth file fixes the path)
 		const QString sdk = AddonPython::sdkDir();
+		args << QStringLiteral("-u") << QStringLiteral("-c")
+		     << QStringLiteral("import runpy,sys;sys.argv=sys.argv[1:];sys.path[0:0]=[p for p in sys.argv[1:3] if p];"
+				       "sys.argv=[sys.argv[0]]+sys.argv[3:];runpy.run_path(sys.argv[0],run_name='__main__')")
+		     << real << sdk << QFileInfo(real).absolutePath();
 		if (!sdk.isEmpty()) {
 			const QString old = env.value(QStringLiteral("PYTHONPATH"));
 			env.insert(QStringLiteral("PYTHONPATH"), old.isEmpty() ? sdk : sdk + QDir::listSeparator() + old);

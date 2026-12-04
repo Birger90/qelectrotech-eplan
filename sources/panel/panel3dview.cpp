@@ -376,10 +376,17 @@ namespace {
 void drawGeometry(QOpenGLFunctions_1_1 *gl, const Panel3DBody &b)
 {
 	if (!b.mesh.isEmpty()) {
+			// per-vertex colours from a glTF mesh (materials); the
+			// body's colour, set before, where a vertex has none
+		const bool coloured = b.mesh.colors.size() == b.mesh.vertices.size();
 		gl->glBegin(GL_TRIANGLES);
 		for (int k = 0; k < b.mesh.vertices.size(); ++k) {
 			const QVector3D n = b.mesh.normals.value(k);
 			const QVector3D v = b.mesh.vertices.at(k) + b.mesh_offset;
+			if (coloured) {
+				const QColor c = b.mesh.colors.at(k).isValid() ? b.mesh.colors.at(k) : b.colour;
+				gl->glColor4f(float(c.redF()), float(c.greenF()), float(c.blueF()), b.opacity);
+			}
 			gl->glNormal3f(n.x(), n.y(), n.z());
 			gl->glVertex3f(v.x(), v.y(), v.z());
 		}

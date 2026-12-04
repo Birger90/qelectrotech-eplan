@@ -18,8 +18,10 @@
 #ifndef PANELSTEP_H
 #define PANELSTEP_H
 
+#include <QColor>
 #include <QString>
 #include <QStringList>
+#include <functional>
 #include <QVector>
 #include <QVector3D>
 
@@ -32,6 +34,7 @@ struct PanelMesh
 {
 	QVector<QVector3D> vertices;   ///< three per triangle
 	QVector<QVector3D> normals;    ///< one per vertex
+	QVector<QColor> colors;        ///< one per vertex, or empty: the body's colour
 	QVector3D min, max;            ///< bounding box
 	bool isEmpty() const {return vertices.isEmpty();}
 };
@@ -50,6 +53,20 @@ class PanelStep
 		static QStringList modelDirs();
 		static double thinnestSide(const QString &path);
 		static QVector3D size(const QString &path);
+
+			/// Mesh files the viewer reads besides STEP and .e3d: binary
+			/// or text STL and binary glTF 2.0 (.glb), in millimetres
+		static QStringList meshSuffixes();
+		static PanelMesh readStl(const QByteArray &data, QString *error = nullptr);
+		static PanelMesh readGlb(const QByteArray &data, QString *error = nullptr);
+
+			/// Where a simplified mesh made for @p path is kept (the
+			/// add-on mesh cache): asked before a model is read, so a
+			/// STEP file keeps its place and its mesh is not made again
+		using MeshResolver = std::function<QString(const QString &path)>;
+		static void setMeshResolver(MeshResolver resolver);
+			/// forget the mesh kept for @p path (a new one was made)
+		static void forget(const QString &path);
 };
 
 #endif // PANELSTEP_H

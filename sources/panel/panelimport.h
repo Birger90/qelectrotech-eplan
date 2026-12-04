@@ -95,6 +95,9 @@ class PanelImport
 			/// (EPLAN layout macros); a view with width_mm/height_mm is
 			/// scaled to them. Empty when there is none.
 		static PanelOutline collectionDeviceView(const QString &order_number, const QString &manufacturer);
+			/// look through the collections again at the next call
+			/// (an add-on wrote a layout view)
+		static void resetCollectionIndex();
 			/// the device itself out of a manufacturer's drawing that holds
 			/// more (a drawing frame, side views, dimensions): the connected
 			/// part with the most detail and all that lies inside it

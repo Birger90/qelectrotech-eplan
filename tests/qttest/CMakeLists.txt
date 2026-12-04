@@ -3112,3 +3112,35 @@ qet_add_app_test(tst_starandpairxref tst_starandpairxref.cpp)
 # Cabinet layout fixes from the upstream review: 0 W power loss, empty
 # glTF export, winding of a fitted STEP model.
 qet_add_app_test(tst_panelreview tst_panelreview.cpp)
+
+# Add-ons (sources/addons/, dev_doc/addons/): the manifest, the project API
+# called by name with its permission table, and installing from archives
+# and repository indexes. Each compiles only the files it tests.
+add_executable(
+  tst_addonmanifest
+  tst_addonmanifest.cpp
+  ${QET_DIR}/sources/addons/addonmanifest.cpp)
+add_test(NAME tst_addonmanifest COMMAND tst_addonmanifest)
+target_include_directories(tst_addonmanifest PRIVATE ${QET_DIR}/sources)
+target_link_libraries(tst_addonmanifest PRIVATE Qt::Test)
+
+add_executable(
+  tst_addonapi
+  tst_addonapi.cpp
+  ${QET_DIR}/sources/addons/addonapi.cpp
+  ${QET_DIR}/sources/addons/addonapitable.cpp)
+add_test(NAME tst_addonapi COMMAND tst_addonapi)
+target_include_directories(tst_addonapi PRIVATE ${QET_DIR}/sources)
+target_link_libraries(tst_addonapi PRIVATE Qt::Test)
+
+add_executable(
+  tst_addoninstaller
+  tst_addoninstaller.cpp
+  ${QET_DIR}/sources/addons/addoninstaller.cpp
+  ${QET_DIR}/sources/addons/addonregistry.cpp
+  ${QET_DIR}/sources/addons/addonmanifest.cpp
+  ${QET_DIR}/sources/container/qetzip.cpp
+  ${QET_DIR}/sources/container/miniz/miniz.c)
+add_test(NAME tst_addoninstaller COMMAND tst_addoninstaller)
+target_include_directories(tst_addoninstaller PRIVATE ${QET_DIR}/sources)
+target_link_libraries(tst_addoninstaller PRIVATE Qt::Test Qt::Network Qt::Widgets)

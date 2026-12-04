@@ -566,6 +566,24 @@ QString PanelImport::devicesDirectory()
 	return templatesDirectory() + QStringLiteral("/devices");
 }
 
+namespace {
+	QHash<QString, QStringList> &collectionIndex()
+	{
+		static QHash<QString, QStringList> index;
+		return index;
+	}
+	bool &collectionIndexed()
+	{
+		static bool indexed = false;
+		return indexed;
+	}
+}
+
+void PanelImport::resetCollectionIndex()
+{
+	collectionIndexed() = false;
+}
+
 PanelOutline PanelImport::collectionDeviceView(const QString &order_number, const QString &manufacturer)
 {
 	Q_UNUSED(manufacturer)
@@ -576,10 +594,12 @@ PanelOutline PanelImport::collectionDeviceView(const QString &order_number, cons
 	const QString key = norm(order_number);
 	if (key.isEmpty()) return PanelOutline();
 
-		// one look through the collections per run: order number -> layout views
-	static QHash<QString, QStringList> index;
-	static bool indexed = false;
+		// one look through the collections per run (or after
+		// resetCollectionIndex()): order number -> layout views
+	QHash<QString, QStringList> &index = collectionIndex();
+	bool &indexed = collectionIndexed();
 	if (!indexed) {
+		index.clear();
 		indexed = true;
 		static const QRegularExpression ref(QStringLiteral("name=\"manufacturer_reference\"[^>]*>([^<]+)<"));
 		for (const QString &dir : {QETApp::companyElementsDir(), QETApp::customElementsDir()}) {

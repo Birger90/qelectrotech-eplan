@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "diagramview.h"
+#include "addons/addonhooks.h"
 #include "itemdescription.h"
 #include "shownkinds.h"
 #include "drawinglayers/drawinglayers.h"
@@ -3720,6 +3721,8 @@ void DiagramView::contextMenuEvent(QContextMenuEvent *e)
 		}
 	}
 	QList <QAction *> list = contextMenuActions();
+		//the commands add-ons put in the context menu of a folio
+	list << AddonHooks::instance().contextActions(this);
 	if(!list.isEmpty() || !locked_layer_at_click.isEmpty())
 	{
 		QMenu *context_menu = new QMenu(this);

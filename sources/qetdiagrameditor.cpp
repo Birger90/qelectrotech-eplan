@@ -33,6 +33,9 @@
 #ifdef QET_HAS_SCRIPTING
 #include "scripting/qetscripting.h"
 #include "scripting/scriptlibrary.h"
+#include "addons/addonhooks.h"
+#include "addons/addonui.h"
+#include "addons/addonhost.h"
 #include "scripting/scriptmanagerdialog.h"
 #include "scripting/liveserver.h"
 #include "assistant/assistantdock.h"
@@ -388,6 +391,8 @@ QETDiagramEditor::QETDiagramEditor(const QStringList &files, QWidget *parent) :
 	setUpActions();
 	setUpToolBar();
 	setUpMenu();
+		//Add-ons: their menus, tool bars and docks, in the first window
+	if (!AddonHost::instance().editor()) AddonUi::instance().attach(this);
 
 	tabifyDockWidget(qdw_undo, qdw_pa);
 
@@ -2653,7 +2658,8 @@ void QETDiagramEditor::setUpMenu()
 	insertMenu(settings_menu_, menu_lists);
 	insertMenu(settings_menu_, menu_affichage);
 		//Cabinet layout: mounting surfaces, rails, ducts, drilling, DXF, 3D
-	insertMenu(settings_menu_, new PanelMenu(this));
+	auto *panel_menu = new PanelMenu(this);
+	insertMenu(settings_menu_, panel_menu);
 		//Label printing beside it: the markers straight on a THM printer,
 		//or exported for the marking software of the manufacturers
 	QMenu *menu_labels = new QMenu(tr("Label printing"), this);
@@ -2661,10 +2667,28 @@ void QETDiagramEditor::setUpMenu()
 	insertMenu(settings_menu_, menu_labels);
 	insertMenu(help_menu_, windows_menu);
 
+		//The places add-ons can put their commands (AddonManifest::menuIds())
+	if (!AddonHooks::instance().menu(QStringLiteral("file"))) {
+		AddonHooks &hooks = AddonHooks::instance();
+		hooks.registerMenu(QStringLiteral("file"), menu_fichier);
+		hooks.registerMenu(QStringLiteral("edit"), menu_edition);
+		hooks.registerMenu(QStringLiteral("project"), menu_project);
+		hooks.registerMenu(QStringLiteral("numbering"), menu_numbering);
+		hooks.registerMenu(QStringLiteral("lists"), menu_lists);
+		hooks.registerMenu(QStringLiteral("display"), menu_affichage);
+		hooks.registerMenu(QStringLiteral("labels"), menu_labels);
+		hooks.registerMenu(QStringLiteral("cabinet"), panel_menu);
+		hooks.registerMenu(QStringLiteral("windows"), windows_menu);
+		hooks.registerMenu(QStringLiteral("settings"), settings_menu_);
+		hooks.registerMenu(QStringLiteral("help"), help_menu_);
+	}
+
 	// Part import: manufacturer data in EPLAN formats as elements of a collection
 	QMenu *menu_part_import = new QMenu(tr("Part import"), this);
 	menu_part_import->setObjectName(QStringLiteral("part_import_menu"));
 	insertMenu(settings_menu_, menu_part_import);
+	if (!AddonHooks::instance().menu(QStringLiteral("part-import")))
+		AddonHooks::instance().registerMenu(QStringLiteral("part-import"), menu_part_import);
 	// one entry for every file kind: the dialog tells it by the file
 	QAction *import_part = menu_part_import->addAction(tr("Import part…"));
 	import_part->setObjectName(QStringLiteral("import_part"));
@@ -5963,6 +5987,15 @@ void QETDiagramEditor::moveDiagramDownx100(const QList<Diagram *> &diagrams) {
 void QETDiagramEditor::reloadOldElementPanel()
 {
 	pa->reloadAndFilter();
+}
+
+/**
+	@brief QETDiagramEditor::reloadElementCollection
+	Read the element collections again: an add-on wrote elements.
+*/
+void QETDiagramEditor::reloadElementCollection()
+{
+	if (m_element_collection_widget) m_element_collection_widget->reload();
 }
 
 /**

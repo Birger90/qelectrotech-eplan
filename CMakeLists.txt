@@ -102,9 +102,20 @@ if(TARGET Qt6::OpenGLWidgets)
     add_compile_definitions(QET_WITH_OPENGL)
     message(STATUS "Cabinet layout 3D view: Qt OpenGL widgets found")
 endif()
+# Add-ons find the Python SDK beside the program once installed, and in
+# the source tree when run from a build folder (AddonPython::sdkDir()).
+add_compile_definitions(QET_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 find_package(OpenCASCADE CONFIG QUIET)
 if(OpenCASCADE_FOUND)
-    list(APPEND QET_PRIVATE_LIBRARIES TKDESTEP TKXSBase TKMesh TKTopAlgo TKBRep TKGeomBase TKG3d TKG2d TKMath TKernel TKShHealing)
+    # OCCT 7.8 renamed the STEP reader library TKSTEP to TKDESTEP; older
+    # releases (Ubuntu 24.04 ships 7.6) only have TKSTEP. panelstep.cpp
+    # uses STEPControl_Reader, which both provide.
+    if(TARGET TKDESTEP)
+        set(QET_OCCT_STEP_LIBRARY TKDESTEP)
+    else()
+        set(QET_OCCT_STEP_LIBRARY TKSTEP)
+    endif()
+    list(APPEND QET_PRIVATE_LIBRARIES ${QET_OCCT_STEP_LIBRARY} TKXSBase TKMesh TKTopAlgo TKBRep TKGeomBase TKG3d TKG2d TKMath TKernel TKShHealing)
     include_directories(${OpenCASCADE_INCLUDE_DIR})
     add_compile_definitions(QET_WITH_OCCT)
     message(STATUS "Cabinet layout STEP import: Open CASCADE ${OpenCASCADE_VERSION}")
@@ -477,6 +488,10 @@ if(QET_DEPLOY_QT)
     install(SCRIPT ${qet_deploy_script})
 endif()
 
+# The Python SDK for add-ons, found by AddonPython::sdkDir() as
+# <program>/../share/qelectrotech/addon-sdk
+install(DIRECTORY misc/qet-addon-sdk/qet_addon DESTINATION share/qelectrotech/addon-sdk
+        PATTERN "__pycache__" EXCLUDE)
 install(DIRECTORY ico/app/hicolor/16x16   DESTINATION ${QET_ICONS_PATH})
 install(DIRECTORY ico/app/hicolor/22x22   DESTINATION ${QET_ICONS_PATH})
 install(DIRECTORY ico/app/hicolor/32x32   DESTINATION ${QET_ICONS_PATH})

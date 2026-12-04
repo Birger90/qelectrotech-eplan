@@ -28,6 +28,14 @@
 #include <QHash>
 #include <QRegularExpression>
 #include <QThread>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QMatrix4x4>
+#include <QQuaternion>
+#include <QtEndian>
+#include <cstring>
+#include <functional>
 #include <QObject>
 
 #ifdef QET_WITH_OCCT
@@ -60,6 +68,31 @@ QHash<QString, PanelMesh> &cache()
 {
 	static QHash<QString, PanelMesh> c;
 	return c;
+}
+
+PanelStep::MeshResolver &resolver()
+{
+	static PanelStep::MeshResolver r;
+	return r;
+}
+
+/// bounding box and per-triangle normals where none were given
+void finish(PanelMesh *m)
+{
+	QVector3D lo(1e30f, 1e30f, 1e30f), hi(-1e30f, -1e30f, -1e30f);
+	for (const QVector3D &v : std::as_const(m->vertices)) {
+		lo.setX(qMin(lo.x(), v.x())); lo.setY(qMin(lo.y(), v.y())); lo.setZ(qMin(lo.z(), v.z()));
+		hi.setX(qMax(hi.x(), v.x())); hi.setY(qMax(hi.y(), v.y())); hi.setZ(qMax(hi.z(), v.z()));
+	}
+	m->min = lo;
+	m->max = hi;
+	if (m->normals.size() != m->vertices.size()) {
+		m->normals.clear();
+		for (int i = 0; i + 2 < m->vertices.size(); i += 3) {
+			const QVector3D n = QVector3D::normal(m->vertices[i], m->vertices[i + 1], m->vertices[i + 2]);
+			m->normals << n << n << n;
+		}
+	}
 }
 
 #ifdef QET_WITH_OCCT
@@ -190,18 +223,23 @@ QString PanelStep::findModel(const QString &reference, const QString &manufactur
 		index.clear();
 		for (const QString &d : dirs) {
 			QDirIterator it(d, {QStringLiteral("*.stp"), QStringLiteral("*.step"), QStringLiteral("*.STP"), QStringLiteral("*.STEP"),
-								QStringLiteral("*.e3d"), QStringLiteral("*.E3D"), QStringLiteral("*.E3d")},
+								QStringLiteral("*.e3d"), QStringLiteral("*.E3D"), QStringLiteral("*.E3d"),
+								QStringLiteral("*.glb"), QStringLiteral("*.GLB"), QStringLiteral("*.stl"), QStringLiteral("*.STL")},
 							QDir::Files, QDirIterator::Subdirectories);
 			while (it.hasNext()) {
 				const QString f = it.next();
 				index[orderKey(QFileInfo(f).completeBaseName())] << f;
 			}
 		}
-			// a STEP model before EPLAN's .e3d of the same part
+			// a STEP model before EPLAN's .e3d of the same part, and
+			// both before a plain mesh (STL, glTF)
+		auto rank = [](const QString &f) {
+			const QString x = QFileInfo(f).suffix().toLower();
+			return x == QLatin1String("stp") || x == QLatin1String("step") ? 0 : x == QLatin1String("e3d") ? 1 : 2;
+		};
 		for (auto it = index.begin(); it != index.end(); ++it)
-			std::stable_sort(it->begin(), it->end(), [](const QString &a, const QString &b) {
-				return !a.endsWith(QLatin1String(".e3d"), Qt::CaseInsensitive)
-					&& b.endsWith(QLatin1String(".e3d"), Qt::CaseInsensitive);
+			std::stable_sort(it->begin(), it->end(), [rank](const QString &a, const QString &b) {
+				return rank(a) < rank(b);
 			});
 	}
 	QStringList files = index.value(key);
@@ -309,6 +347,31 @@ PanelMesh PanelStep::load(const QString &path, QString *error)
 	auto it = cache().constFind(key);
 	if (it != cache().constEnd()) return it.value();
 
+		// a simplified mesh an add-on made for this model
+	if (resolver()) {
+		const QString made = resolver()(key);
+		if (!made.isEmpty() && made != key) {
+			PanelMesh m = load(made, error);
+			if (!m.isEmpty()) {
+				cache().insert(key, m);
+				return m;
+			}
+		}
+	}
+
+	const QString suffix = QFileInfo(path).suffix().toLower();
+	if (suffix == QLatin1String("stl") || suffix == QLatin1String("glb")) {
+		QFile f(path);
+		if (!f.open(QIODevice::ReadOnly)) {
+			if (error) *error = QObject::tr("File not found: %1").arg(path);
+			return PanelMesh();
+		}
+		const QByteArray data = f.readAll();
+		const PanelMesh m = suffix == QLatin1String("stl") ? readStl(data, error) : readGlb(data, error);
+		if (!m.isEmpty()) cache().insert(key, m);
+		return m;
+	}
+
 		// EPLAN's own 3D (.e3d), read without Open CASCADE
 	if (path.endsWith(QLatin1String(".e3d"), Qt::CaseInsensitive)) {
 		const PanelMesh e3d = PanelE3d::readFile(path, error);
@@ -405,4 +468,213 @@ PanelMesh PanelStep::load(const QString &path, QString *error)
 #endif
 	if (!mesh.isEmpty()) cache().insert(key, mesh);
 	return mesh;
+}
+
+QStringList PanelStep::meshSuffixes()
+{
+	return {QStringLiteral("stl"), QStringLiteral("glb")};
+}
+
+void PanelStep::setMeshResolver(MeshResolver r)
+{
+	resolver() = std::move(r);
+}
+
+void PanelStep::forget(const QString &path)
+{
+	cache().remove(QFileInfo(path).absoluteFilePath());
+}
+
+/**
+	@brief PanelStep::readStl
+	Binary STL (80-byte header, count, 50 bytes per triangle) or text STL
+	("solid ... facet normal ... vertex ..."), units as written.
+*/
+PanelMesh PanelStep::readStl(const QByteArray &data, QString *error)
+{
+	PanelMesh m;
+	if (data.size() >= 84) {
+		quint32 count;
+		memcpy(&count, data.constData() + 80, 4);
+		count = qFromLittleEndian(count);
+		if (qint64(84) + qint64(count) * 50 == data.size() && count > 0) {
+			m.vertices.reserve(int(count) * 3);
+			for (quint32 i = 0; i < count; ++i) {
+				const char *t = data.constData() + 84 + qint64(i) * 50;
+				float f[12];
+				for (int k = 0; k < 12; ++k) {
+					quint32 raw;
+					memcpy(&raw, t + 4 * k, 4);
+					raw = qFromLittleEndian(raw);
+					memcpy(&f[k], &raw, 4);
+				}
+				for (int v = 0; v < 3; ++v)
+					m.vertices << QVector3D(f[3 + 3 * v], f[4 + 3 * v], f[5 + 3 * v]);
+			}
+			finish(&m);
+			return m;
+		}
+	}
+	if (!data.trimmed().startsWith("solid")) {
+		if (error) *error = QObject::tr("Not an STL file.");
+		return m;
+	}
+	static const QRegularExpression vertex(QStringLiteral("vertex\\s+(\\S+)\\s+(\\S+)\\s+(\\S+)"));
+	auto it = vertex.globalMatch(QString::fromLatin1(data));
+	while (it.hasNext()) {
+		const auto mt = it.next();
+		m.vertices << QVector3D(mt.captured(1).toFloat(), mt.captured(2).toFloat(), mt.captured(3).toFloat());
+	}
+	m.vertices.resize(m.vertices.size() - m.vertices.size() % 3);
+	if (m.vertices.isEmpty()) {
+		if (error) *error = QObject::tr("The STL file has no triangles.");
+		return m;
+	}
+	finish(&m);
+	return m;
+}
+
+/**
+	@brief PanelStep::readGlb
+	Binary glTF 2.0: every mesh primitive of mode TRIANGLES with float
+	POSITION, optional float NORMAL and unsigned indices, placed by the
+	node matrices or translation/rotation/scale, coloured by the
+	material's baseColorFactor. Textures are not read. glTF is in metres:
+	positions are multiplied by 1000, unless the asset says
+	"extras": {"unit": "mm"} (as QElectroTech's own export does).
+*/
+PanelMesh PanelStep::readGlb(const QByteArray &data, QString *error)
+{
+	PanelMesh m;
+	auto fail = [&](const QString &e) { if (error) *error = e; return PanelMesh(); };
+	if (data.size() < 20 || !data.startsWith("glTF")) return fail(QObject::tr("Not a binary glTF file."));
+	auto u32 = [&](qint64 at) {
+		quint32 v;
+		memcpy(&v, data.constData() + at, 4);
+		return qFromLittleEndian(v);
+	};
+	if (u32(4) != 2) return fail(QObject::tr("Only glTF 2.0 is read."));
+	qint64 at = 12;
+	QJsonObject json;
+	QByteArray bin;
+	while (at + 8 <= data.size()) {
+		const quint32 len = u32(at), type = u32(at + 4);
+		if (at + 8 + len > data.size()) return fail(QObject::tr("The glTF file is cut short."));
+		if (type == 0x4E4F534A) json = QJsonDocument::fromJson(data.mid(at + 8, len)).object();
+		else if (type == 0x004E4942) bin = data.mid(at + 8, len);
+		at += 8 + len;
+	}
+	const QJsonArray accessors = json.value(QStringLiteral("accessors")).toArray();
+	const QJsonArray views = json.value(QStringLiteral("bufferViews")).toArray();
+	const QJsonArray meshes = json.value(QStringLiteral("meshes")).toArray();
+	const QJsonArray materials = json.value(QStringLiteral("materials")).toArray();
+	const QJsonArray nodes = json.value(QStringLiteral("nodes")).toArray();
+	const bool mm = json.value(QStringLiteral("asset")).toObject().value(QStringLiteral("extras")).toObject()
+			.value(QStringLiteral("unit")).toString() == QLatin1String("mm");
+	const float scale = mm ? 1.0f : 1000.0f;
+
+		// one accessor as numbers; false if it is not something we read
+	auto read = [&](int index, QVector<float> *out, int *components) {
+		const QJsonObject a = accessors.at(index).toObject();
+		const QString type = a.value(QStringLiteral("type")).toString();
+		const int comp = type == QLatin1String("SCALAR") ? 1 : type == QLatin1String("VEC3") ? 3 : type == QLatin1String("VEC4") ? 4 : 0;
+		const int ctype = a.value(QStringLiteral("componentType")).toInt();
+		const int count = a.value(QStringLiteral("count")).toInt();
+		if (!comp || count <= 0 || !a.contains(QStringLiteral("bufferView"))) return false;
+		const QJsonObject v = views.at(a.value(QStringLiteral("bufferView")).toInt()).toObject();
+		const int size = ctype == 5126 || ctype == 5125 ? 4 : ctype == 5123 ? 2 : ctype == 5121 ? 1 : 0;
+		if (!size) return false;
+		const qint64 base = qint64(v.value(QStringLiteral("byteOffset")).toInt()) + a.value(QStringLiteral("byteOffset")).toInt();
+		const int stride = v.value(QStringLiteral("byteStride")).toInt(comp * size);
+		if (base + qint64(count - 1) * stride + comp * size > bin.size()) return false;
+		out->resize(count * comp);
+		for (int i = 0; i < count; ++i)
+			for (int c = 0; c < comp; ++c) {
+				const char *p = bin.constData() + base + qint64(i) * stride + c * size;
+				float f = 0;
+				if (ctype == 5126) { quint32 r; memcpy(&r, p, 4); r = qFromLittleEndian(r); memcpy(&f, &r, 4); }
+				else if (ctype == 5125) { quint32 r; memcpy(&r, p, 4); f = float(qFromLittleEndian(r)); }
+				else if (ctype == 5123) { quint16 r; memcpy(&r, p, 2); f = float(qFromLittleEndian(r)); }
+				else f = float(quint8(*p));
+				(*out)[i * comp + c] = f;
+			}
+		*components = comp;
+		return true;
+	};
+
+	std::function<void(int, const QMatrix4x4 &)> visit = [&](int n, const QMatrix4x4 &parent) {
+		const QJsonObject node = nodes.at(n).toObject();
+		QMatrix4x4 local;
+		const QJsonArray mat = node.value(QStringLiteral("matrix")).toArray();
+		if (mat.size() == 16) {
+			float v[16];
+			for (int i = 0; i < 16; ++i) v[i] = float(mat.at(i).toDouble());
+			local = QMatrix4x4(v).transposed();	// glTF is column-major
+		} else {
+			const QJsonArray t = node.value(QStringLiteral("translation")).toArray();
+			const QJsonArray r = node.value(QStringLiteral("rotation")).toArray();
+			const QJsonArray sc = node.value(QStringLiteral("scale")).toArray();
+			if (t.size() == 3) local.translate(float(t[0].toDouble()), float(t[1].toDouble()), float(t[2].toDouble()));
+			if (r.size() == 4) local.rotate(QQuaternion(float(r[3].toDouble()), float(r[0].toDouble()),
+								    float(r[1].toDouble()), float(r[2].toDouble())));
+			if (sc.size() == 3) local.scale(float(sc[0].toDouble()), float(sc[1].toDouble()), float(sc[2].toDouble()));
+		}
+		const QMatrix4x4 world = parent * local;
+		if (node.contains(QStringLiteral("mesh"))) {
+			const QJsonArray prims = meshes.at(node.value(QStringLiteral("mesh")).toInt()).toObject()
+					.value(QStringLiteral("primitives")).toArray();
+			for (const QJsonValue &pv : prims) {
+				const QJsonObject p = pv.toObject();
+				if (p.value(QStringLiteral("mode")).toInt(4) != 4) continue;
+				const QJsonObject attr = p.value(QStringLiteral("attributes")).toObject();
+				QVector<float> pos, nor, idx;
+				int pc = 0, nc = 0, ic = 0;
+				if (!read(attr.value(QStringLiteral("POSITION")).toInt(-1), &pos, &pc) || pc != 3) continue;
+				const bool has_n = attr.contains(QStringLiteral("NORMAL"))
+						&& read(attr.value(QStringLiteral("NORMAL")).toInt(), &nor, &nc) && nc == 3;
+				const bool has_i = p.contains(QStringLiteral("indices"))
+						&& read(p.value(QStringLiteral("indices")).toInt(), &idx, &ic) && ic == 1;
+				QColor colour;
+				if (p.contains(QStringLiteral("material"))) {
+					const QJsonArray f = materials.at(p.value(QStringLiteral("material")).toInt()).toObject()
+							.value(QStringLiteral("pbrMetallicRoughness")).toObject()
+							.value(QStringLiteral("baseColorFactor")).toArray();
+					if (f.size() == 4) colour = QColor::fromRgbF(float(f[0].toDouble()), float(f[1].toDouble()),
+										     float(f[2].toDouble()), float(f[3].toDouble()));
+				}
+				const int n_vertices = pos.size() / 3;
+				const int count = has_i ? idx.size() : n_vertices;
+				const QMatrix3x3 nm = world.normalMatrix();
+				for (int k = 0; k + 2 < count; k += 3) {
+					for (int j = 0; j < 3; ++j) {
+						const int v = has_i ? int(idx[k + j]) : k + j;
+						if (v < 0 || v >= n_vertices) return;
+						m.vertices << world.map(QVector3D(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2])) * scale;
+						if (has_n) {
+							const QVector3D q(nor[v * 3], nor[v * 3 + 1], nor[v * 3 + 2]);
+							m.normals << QVector3D(nm(0, 0) * q.x() + nm(0, 1) * q.y() + nm(0, 2) * q.z(),
+									       nm(1, 0) * q.x() + nm(1, 1) * q.y() + nm(1, 2) * q.z(),
+									       nm(2, 0) * q.x() + nm(2, 1) * q.y() + nm(2, 2) * q.z()).normalized();
+						}
+						m.colors << colour;
+					}
+				}
+				if (!has_n) m.normals.clear();
+			}
+		}
+		for (const QJsonValue &c : node.value(QStringLiteral("children")).toArray()) visit(c.toInt(), world);
+	};
+
+	QJsonArray roots;
+	const QJsonArray scenes = json.value(QStringLiteral("scenes")).toArray();
+	if (!scenes.isEmpty())
+		roots = scenes.at(json.value(QStringLiteral("scene")).toInt(0)).toObject().value(QStringLiteral("nodes")).toArray();
+	else for (int i = 0; i < nodes.size(); ++i) roots << i;
+	for (const QJsonValue &r : roots) visit(r.toInt(), QMatrix4x4());
+	if (m.vertices.isEmpty()) return fail(QObject::tr("The glTF file has no triangles that can be shown."));
+	bool any = false;
+	for (const QColor &c : std::as_const(m.colors)) if (c.isValid()) { any = true; break; }
+	if (!any) m.colors.clear();
+	finish(&m);
+	return m;
 }

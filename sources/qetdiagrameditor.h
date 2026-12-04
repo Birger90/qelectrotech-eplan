@@ -92,6 +92,9 @@ class QETDiagramEditor : public QETMainWindow
 		QList<ProjectView *> openedProjects    () const;
 		void                 addProjectView    (ProjectView *);
 		bool                 openAndAddProject (const QString &, bool = true);
+		void                 reloadElementCollection();
+			/// the folio on screen, for the add-on host
+		DiagramView         *activeDiagramView() const { return currentDiagramView(); }
 		enum class LockChoice {ReadOnly, OpenAnyway, Cancel};
 		LockChoice           askAboutLock (const QString &, const ProjectLock::Holder &);
 		void                 tellConflictCopies (const QString &);

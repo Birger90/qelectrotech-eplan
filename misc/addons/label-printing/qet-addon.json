@@ -1,0 +1,34 @@
+{
+	"$schema": "../../qet-addon-sdk/schema/qet-addon.schema.json",
+	"manifestVersion": 1,
+	"id": "org.qelectrotech.labelprint",
+	"name": {"en": "Label printing", "de": "Etikettendruck"},
+	"description": "Device tags, terminal, wire and cable markers of the open project on labels: filters, label size, font, alignment, several lines, QR code and Code 128, preview, own templates, PDF, CSV, the system printer, and files for the marking software of Phoenix Contact, Weidmüller and WAGO.",
+	"author": "The QElectroTech Team",
+	"license": "GPL-2.0-or-later",
+	"version": "1.0.0",
+	"api": "1.0",
+	"platforms": ["linux", "windows", "macos"],
+	"runtime": {"type": "python", "entry": "main.py", "python": ">=3.9", "requirements": "requirements.txt"},
+	"mode": "action",
+	"permissions": ["project.read", "ui", "settings", "files.write"],
+	"icon": "icon.svg",
+	"commands": [
+		{"id": "print-labels", "title": {"en": "Labels…", "de": "Etiketten…"}, "tooltip": "Choose, preview and print labels",
+		 "icon": "icon.svg", "context": "project", "shortcut": "Ctrl+Alt+E"},
+		{"id": "labels-pdf", "title": {"en": "Labels of the selection as PDF…", "de": "Etiketten der Auswahl als PDF…"},
+		 "context": "selection"},
+		{"id": "labels-csv", "title": {"en": "Labels as CSV…", "de": "Etiketten als CSV…"}, "context": "project"}
+	],
+	"contributes": {
+		"menus": [
+			{"menu": "labels", "command": "print-labels"},
+			{"menu": "labels", "command": "labels-pdf"},
+			{"menu": "file/export", "command": "labels-csv"}
+		],
+		"contextMenus": [{"context": "selection", "command": "labels-pdf"}],
+		"toolbars": [{"id": "labels", "title": "Labels", "commands": ["print-labels"]}],
+		"devices": [{"id": "printers", "title": "Label printers (system driver; device languages not available yet)"}]
+	},
+	"repository": {"homepage": "https://github.com/stepper-ghost/qelectrotech-eplan/tree/master/misc/addons/label-printing"}
+}

@@ -1,0 +1,22 @@
+{
+	"$schema": "../../qet-addon-sdk/schema/qet-addon.schema.json",
+	"manifestVersion": 1,
+	"id": "org.qelectrotech.hello",
+	"name": {"en": "Hello world", "de": "Hallo Welt"},
+	"description": "The smallest add-on: counts the folios and elements of the open project and says so.",
+	"author": "The QElectroTech Team",
+	"license": "GPL-2.0-or-later",
+	"version": "1.0.0",
+	"api": "1.0",
+	"runtime": {"type": "python", "entry": "main.py"},
+	"mode": "action",
+	"permissions": ["project.read", "ui"],
+	"commands": [
+		{"id": "hello", "title": "Say hello", "tooltip": "Counts folios and elements", "context": "project",
+		 "shortcut": "Ctrl+Alt+Shift+H"}
+	],
+	"contributes": {
+		"menus": [{"menu": "addons", "command": "hello"}],
+		"contextMenus": [{"context": "canvas", "command": "hello"}]
+	}
+}

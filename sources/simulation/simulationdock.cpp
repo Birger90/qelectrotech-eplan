@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "simulationdock.h"
+#include "../addons/addonhooks.h"
 
 #include "../diagramview.h"
 #include "../projectview.h"
@@ -247,6 +248,7 @@ void SimulationDock::start()
 	m_pause->setEnabled(true);
 	m_stop->setEnabled(true);
 	m_supply->setEnabled(false);
+	AddonHooks::instance().simulationStarted();
 }
 
 void SimulationDock::pause()
@@ -260,6 +262,7 @@ void SimulationDock::pause()
 void SimulationDock::stop()
 {
 	m_timer->stop();
+	AddonHooks::instance().simulationStopped();
 	for (const QPointer<QObject> &w : std::as_const(m_watched))
 		if (w) w->removeEventFilter(this);
 	m_watched.clear();

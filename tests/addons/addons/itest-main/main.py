@@ -109,6 +109,11 @@ def main():
     check("transaction.redo", "ITEST-A" in texts() and "ITEST-B" in texts(), texts())
     a.api.undo()
 
+    # the MCP live channel may run now: a script of its own starts a new
+    # undo step, which drops what could be redone (QUndoStack), so not
+    # during the undo/redo checks above
+    open(os.path.join(OUT, "go-mcp"), "w").close()
+
     # rollback leaves nothing, not even a redo step
     try:
         with a.transaction("will fail"):
@@ -215,6 +220,32 @@ def main():
     mi = a.mesh_info(src)
     check("cad.meshInfo_uses_registered_mesh", mi["triangles"] == 4 and mi["colors"]
           and abs(mi["max"][1] - 90) < 1e-3, mi)
+
+    # the STEP import add-on's pipeline (Open CASCADE in the add-on) and
+    # QElectroTech's own readers: STEP (OCCT in QElectroTech), the glTF
+    # mesh, and the layout element in the user collection
+    ocp = os.environ.get("QET_ITEST_OCP_PYTHON")
+    if ocp:
+        import subprocess
+        info_file = os.path.join(OUT, "cad-info.json")
+        json.dump(info, open(info_file, "w"))
+        rep_file = os.path.join(OUT, "step-report.json")
+        r = subprocess.run([ocp, os.path.join(os.environ["QET_ITEST_ROOT"], "tests/addons/step_pipeline.py"),
+                            info_file, rep_file], capture_output=True, text=True, timeout=300)
+        check("step.pipeline", r.returncode == 0, r.stderr[-400:])
+        if r.returncode == 0:
+            rep = json.load(open(rep_file))
+            own = a.api.json("stepInfo", rep["source"])
+            size = [h - l for h, l in zip(own["max"], own["min"])]
+            check("step.qet_reads_source", own["ok"] and all(abs(x - y) < 0.2 for x, y in zip(size, [18, 90, 66])), own)
+            reg = a.register_mesh(rep["model"], rep["mesh"])
+            mi = a.mesh_info(rep["model"])
+            check("step.qet_shows_simplified_mesh", mi["triangles"] == reg["triangles"] == rep["triangles"]
+                  and mi["colors"] and abs(mi["min"][2]) < 1e-3 and abs(mi["max"][1] - 45) < 0.01, mi)
+            a.reload_collection()
+            view = a.api.json("panelDeviceView", "DEV-18", "ITEST")
+            check("step.layout_view_found", view["ok"] and abs(view["width"] - 18) < 0.6
+                  and abs(view["height"] - 90) < 0.6, view)
 
     # concurrency: the reader add-on read while we wrote
     check("concurrent.reader", wait(lambda: os.path.exists(os.path.join(OUT, "reader.json")), 30))

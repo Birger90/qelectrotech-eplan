@@ -1,0 +1,25 @@
+{
+	"$schema": "../../qet-addon-sdk/schema/qet-addon.schema.json",
+	"manifestVersion": 1,
+	"id": "org.qelectrotech.stepimport",
+	"name": {"en": "STEP import for the cabinet layout", "de": "STEP-Import für den Schaltschrankaufbau"},
+	"description": "Imports a manufacturer STEP model for the cabinet layout: preview, orientation, mounting points (DIN rail or screws), article assignment, a simplified coloured mesh for the 3D view, and the 2D layout view projected from the model. The STEP file is kept unchanged.",
+	"author": "The QElectroTech Team",
+	"license": "GPL-2.0-or-later",
+	"version": "1.0.0",
+	"api": "1.0",
+	"runtime": {"type": "python", "entry": "main.py", "python": ">=3.10", "requirements": "requirements.txt"},
+	"mode": "action",
+	"permissions": ["project.read", "project.write", "ui", "cad"],
+	"commands": [
+		{"id": "import-step", "title": {"en": "Import STEP model…", "de": "STEP-Modell importieren…"},
+		 "tooltip": "Manufacturer STEP model for the cabinet layout", "context": "always"}
+	],
+	"contributes": {
+		"menus": [{"menu": "cabinet", "command": "import-step"}, {"menu": "part-import", "command": "import-step"}],
+		"contextMenus": [{"context": "element", "command": "import-step"}],
+		"importers": [{"id": "step", "title": "STEP model for the cabinet layout", "extensions": ["stp", "step"],
+		               "command": "import-step"}],
+		"cadFormats": [{"id": "step", "title": "STEP (AP203/AP214/AP242)", "extensions": ["stp", "step"]}]
+	}
+}

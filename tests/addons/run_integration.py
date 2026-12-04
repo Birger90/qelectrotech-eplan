@@ -76,7 +76,10 @@ def main():
                XDG_DATA_HOME=str(home / ".local/share"), XDG_CACHE_HOME=str(home / ".cache"),
                QET_ADDONS_DEV_PATH=str(ADDONS), QET_ITEST_OUT=str(out), QET_ITEST_SECOND=str(project2),
                QET_ADDON_SDK=str(ROOT / "misc/qet-addon-sdk"), QT_QPA_PLATFORM="offscreen",
-               QET_ADDONS_RUN_AT_START="org.qet.itest.action/count")
+               QET_ADDONS_RUN_AT_START="org.qet.itest.action/count", QET_ITEST_ROOT=str(ROOT))
+    # the STEP import checks need a Python with OCP (the add-on's environment)
+    if os.environ.get("QET_ITEST_OCP_PYTHON"):
+        env["QET_ITEST_OCP_PYTHON"] = os.environ["QET_ITEST_OCP_PYTHON"]
     log = open(tmp / "qet.log", "w")
     qet = subprocess.Popen([str(binary), str(project1)], env=env, stdout=log, stderr=subprocess.STDOUT)
     results = {}
@@ -85,8 +88,8 @@ def main():
         def mcp():
             os.environ["QET_MCP_INFO_FILE"] = str(home / ".local/share/QElectroTech/QElectroTech/qet-assistant.json")
             import qet_mcp
-            end = time.monotonic() + 60
-            while time.monotonic() < end and not (out / "go-reader").exists():
+            end = time.monotonic() + 90
+            while time.monotonic() < end and not (out / "go-mcp").exists():
                 time.sleep(0.2)
             for path in (home / ".local/share").rglob("qet-assistant.json"):
                 os.environ["QET_MCP_INFO_FILE"] = str(path)

@@ -199,6 +199,7 @@ class AddonHost : public QObject
 		int m_origin = 0;				///< session whose call runs now
 			/// per project: element/conductor uuid -> signature, for diffs
 		QHash<QETProject *, QHash<QString, QString>> m_elements, m_conductors;
+		QHash<QETProject *, QSet<QString>> m_loaded;	///< folio uuids built at the last diff
 		QHash<QETProject *, QTimer *> m_diff_timers;
 		QHash<QETProject *, int> m_diff_origin;
 };

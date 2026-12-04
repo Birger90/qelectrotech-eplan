@@ -112,6 +112,7 @@ AddonHost::AddonHost()
 		emitEvent(QStringLiteral("project.closed"), {}, p);
 		m_elements.remove(p);
 		m_conductors.remove(p);
+		m_loaded.remove(p);
 		delete m_diff_timers.take(p);
 	});
 	connect(&hooks, &AddonHooks::saved, this, [this](QETProject *p) {
@@ -1035,6 +1036,11 @@ QJsonValue AddonHost::cadCall(Session *s, const QString &method, const QJsonObje
 			{QStringLiteral("stepReader"), PanelStep::available()},
 			{QStringLiteral("meshFormats"), QJsonArray{QStringLiteral("stl"), QStringLiteral("glb"), QStringLiteral("e3d")}},
 			{QStringLiteral("modelDirs"), QJsonArray::fromStringList(PanelStep::modelDirs())},
+				// where a new model goes when no model folder exists yet
+				// (PanelStep::modelDirs(): "3D" next to the user collection)
+			{QStringLiteral("userModelDir"), QDir(QETApp::customElementsDir() + QStringLiteral("/..")).absolutePath()
+				+ QStringLiteral("/3D")},
+			{QStringLiteral("userCollection"), QETApp::customElementsDir()},
 			{QStringLiteral("meshCache"), AddonRegistry::cacheDir() + QStringLiteral("/meshes")},
 			{QStringLiteral("exchange"), AddonRegistry::cacheDir() + QStringLiteral("/exchange/") + s->addon},
 			{QStringLiteral("addonFormats"), formats}};
@@ -1218,9 +1224,15 @@ void AddonHost::diffProject(QETProject *project)
 	};
 	keep(old_e, now_e);
 	keep(old_c, now_c);
+		// a folio built only now (lazy folios) was not empty before: what
+		// it holds is taken as known, not as added
+	QSet<QString> &was_loaded = m_loaded[project];
+	const QSet<QString> newly = loaded - was_loaded;
+	was_loaded = loaded;
 	if (!first) {
 		auto report = [&](const QString &kind, const QHash<QString, QString> &old, const QHash<QString, QString> &now) {
 			for (auto it = now.begin(); it != now.end(); ++it) {
+				if (newly.contains(it.value().section(QLatin1Char('|'), 0, 0)) && !old.contains(it.key())) continue;
 				const QJsonObject data{{QStringLiteral("uuid"), it.key()},
 					{QStringLiteral("folio"), it.value().section(QLatin1Char('|'), 1, 1).toInt()},
 					{QStringLiteral("folioUuid"), it.value().section(QLatin1Char('|'), 0, 0)}};

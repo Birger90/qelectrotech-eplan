@@ -21,7 +21,6 @@
 #include "addons/addoninstaller.h"
 #include "addons/addonregistry.h"
 #include "container/qetzip.h"
-#include "qetapp.h"
 
 #include <QCryptographicHash>
 #include <QJsonDocument>
@@ -30,6 +29,8 @@
 #include <QTest>
 
 	// the one QETApp function the registry needs, for this test only
+	// (declared here: qetapp.h pulls in the whole application)
+class QETApp { public: static QString dataDir(); };
 static QTemporaryDir *g_data = nullptr;
 QString QETApp::dataDir() { return g_data->path(); }
 

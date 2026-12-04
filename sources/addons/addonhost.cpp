@@ -206,7 +206,8 @@ bool AddonHost::start(QString *error)
 
 void AddonHost::shutdown()
 {
-	for (Session *s : m_sessions.values()) closeSession(s, QStringLiteral("QElectroTech is closing"));
+	for (int sid : m_sessions.keys())
+		if (Session *s = m_sessions.value(sid)) closeSession(s, QStringLiteral("QElectroTech is closing"));
 	for (const QPointer<AddonProcess> &p : std::as_const(m_services)) if (p) p->stop(500);
 	for (const QPointer<AddonProcess> &p : std::as_const(m_actions)) if (p) p->stop(500);
 	if (m_server) m_server->close();
@@ -275,9 +276,10 @@ void AddonHost::processEnded(AddonProcess *process)
 	log << process->recentLog();
 	while (log.size() > 300) log.removeFirst();
 	m_last_exit.insert(id, process->exitInfo());
-	for (Session *s : m_sessions.values())
-		if (s->addon == id && s->socket && !m_tokens.values().contains(id))
-			closeSession(s, QStringLiteral("process ended"));
+	if (!m_tokens.values().contains(id))
+		for (int sid : m_sessions.keys())
+			if (Session *s = m_sessions.value(sid); s && s->addon == id)
+				closeSession(s, QStringLiteral("process ended"));
 	const bool was_service = m_services.value(id) == process;
 	if (was_service) m_services.remove(id);
 	m_actions.removeAll(process);
@@ -426,8 +428,12 @@ void AddonHost::newConnection()
 		connect(socket, &QLocalSocket::readyRead, this, [this, sid]() {
 			if (Session *s = m_sessions.value(sid)) readSession(s);
 		});
+			// later, not inside whatever write found the socket dead:
+			// the caller may still hold the session
 		connect(socket, &QLocalSocket::disconnected, this, [this, sid]() {
-			if (Session *s = m_sessions.value(sid)) closeSession(s, QStringLiteral("disconnected"));
+			QMetaObject::invokeMethod(this, [this, sid]() {
+				if (Session *s = m_sessions.value(sid)) closeSession(s, QStringLiteral("disconnected"));
+			}, Qt::QueuedConnection);
 		});
 			// say hello within 10 s or go
 		QTimer::singleShot(10000, this, [this, sid]() {
@@ -511,21 +517,26 @@ void AddonHost::fail(Session *s, const QJsonValue &id, int code, const QString &
 
 void AddonHost::closeSession(Session *s, const QString &why)
 {
-	if (!m_sessions.contains(s->id)) return;
+		// out of the list and deaf to its socket first: rolling back below
+		// writes to the socket, and a dead socket answers that with a
+		// disconnected() that would close this session a second time
+	if (!m_sessions.contains(s->id) || m_sessions.value(s->id) != s) return;
+	m_sessions.remove(s->id);
+	if (s->socket) s->socket->disconnect(this);
 	if (s->transaction) abortTransaction(s, why);
 	if (!s->addon.isEmpty())
 		AddonProcess::appendLog(s->addon, QStringLiteral("[qet] session %1 closed: %2").arg(s->id).arg(why));
-	for (auto it = s->pending.begin(); it != s->pending.end(); ++it)
-		if (it.value()) it.value()(QJsonValue(), {{QStringLiteral("code"), int(InternalError)},
-			{QStringLiteral("message"), QStringLiteral("the add-on went away")}});
-	m_sessions.remove(s->id);
+	const QHash<qint64, Reply> pending = s->pending;
+	s->pending.clear();
 	if (s->socket) {
-		s->socket->disconnect(this);
 		s->socket->disconnectFromServer();
 		s->socket->deleteLater();
 	}
 	if (s->flush) s->flush->deleteLater();
 	delete s;
+	for (auto it = pending.begin(); it != pending.end(); ++it)
+		if (it.value()) it.value()(QJsonValue(), {{QStringLiteral("code"), int(InternalError)},
+			{QStringLiteral("message"), QStringLiteral("the add-on went away")}});
 	emit sessionsChanged();
 }
 
@@ -760,7 +771,8 @@ bool AddonHost::busy(QString *why) const
 {
 	QWidget *modal = QApplication::activeModalWidget();
 	if (modal && !modal->property("qet_addon_dialog").toBool()) {
-		*why = QStringLiteral("a dialog is open in QElectroTech");
+		*why = QStringLiteral("a dialog is open in QElectroTech (%1 \"%2\")")
+				.arg(QString::fromLatin1(modal->metaObject()->className()), modal->windowTitle());
 		return true;
 	}
 	return false;
@@ -797,7 +809,15 @@ QJsonValue AddonHost::apiCall(Session *s, const QJsonObject &params, int *code, 
 	QStringList log;
 	api.setLive(&log);
 	api.setUndoGrouped(mine);
-	QUndoStack *stack = (writes && project && !mine) ? project->undoStack() : nullptr;
+		// undo and redo move along the stack: never inside a step of
+		// their own (QUndoStack ignores both while a macro is open)
+	const bool moves_stack = method == QLatin1String("undo") || method == QLatin1String("redo");
+	if (moves_stack && mine) {
+		*code = Busy;
+		*message = QStringLiteral("undo and redo are not possible inside a transaction");
+		return QJsonValue();
+	}
+	QUndoStack *stack = (writes && project && !mine && !moves_stack) ? project->undoStack() : nullptr;
 	const AddonRegistry::Entry *e = AddonRegistry::instance().find(s->addon);
 	if (stack) stack->beginMacro(tr("Add-on %1: %2").arg(e ? e->manifest.name() : s->addon, method));
 	if (mine) s->transaction->idle.restart();

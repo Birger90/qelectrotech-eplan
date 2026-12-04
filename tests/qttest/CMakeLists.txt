@@ -3143,4 +3143,4 @@ add_executable(
   ${QET_DIR}/sources/container/miniz/miniz.c)
 add_test(NAME tst_addoninstaller COMMAND tst_addoninstaller)
 target_include_directories(tst_addoninstaller PRIVATE ${QET_DIR}/sources)
-target_link_libraries(tst_addoninstaller PRIVATE Qt::Test Qt::Network Qt::Widgets)
+target_link_libraries(tst_addoninstaller PRIVATE Qt::Test Qt::Network Qt::Widgets Qt::Xml pugixml::pugixml)

@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+# Copyright 2006-2026 The QElectroTech Team
+# This file is part of QElectroTech, GPL-2.0-or-later.
+"""Integration test of the add-on system against a built QElectroTech.
+
+Starts the real program (offscreen platform) with a project and
+four test add-ons from tests/addons/addons (developer folder, consent
+given in a throw-away settings folder):
+
+  itest-main     service: API calls, undo/redo, transactions, rollback,
+                 atomic batches, bad requests, raw protocol errors, events,
+                 UI requests, settings, CAD mesh exchange, a second project
+  itest-reader   service: reads in a loop at the same time, and is refused
+                 a write (it has project.read only)
+  itest-crasher  service: opens a transaction, writes, dies; must be rolled
+                 back and restarted three times, then left stopped
+  itest-action   action: started by QElectroTech for one command
+                 (QET_ADDONS_RUN_AT_START, the same path as its menu entry)
+
+and, at the same time, the MCP server's live channel (LiveServer) runs a
+script, to show both channels work side by side.
+
+Usage: run_integration.py <path to qelectrotech binary>
+Exit code 0 when every check passed.
+"""
+import hashlib
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+ADDONS = pathlib.Path(__file__).resolve().parent / "addons"
+sys.path.insert(0, str(ROOT / "misc/qet-mcp"))
+sys.path.insert(0, str(ROOT / "misc/qet-addon-sdk"))
+
+
+def digest(manifest):
+    """AddonManifest::consentDigest(), the same bytes."""
+    m = json.loads(manifest.read_text())
+    perms = ",".join(sorted(set(m.get("permissions", []))))
+    entry = m["runtime"]["entry"]
+    if isinstance(entry, dict):
+        entry = entry.get("linux", "")
+    h = hashlib.sha256()
+    h.update(m["id"].encode() + b"\n" + perms.encode() + b"\n" + m["runtime"]["type"].encode() + entry.encode())
+    return h.hexdigest()
+
+
+def main():
+    binary = pathlib.Path(sys.argv[1]).resolve()
+    tmp = pathlib.Path(tempfile.mkdtemp(prefix="qet-addon-itest-"))
+    home = tmp / "home"
+    out = tmp / "out"
+    for d in (home / ".config/QElectroTech", home / ".local/share", home / ".cache", out):
+        d.mkdir(parents=True)
+    project1 = tmp / "first.qet"
+    project2 = tmp / "second.qet"
+    shutil.copy(ROOT / "examples/industrial.qet", project1)
+    shutil.copy(ROOT / "examples/industrial.qet", project2)
+
+    # no start-up question (backup copy) in front of the test
+    lines = ["[General]", "", "[projects]", "ask_backup_on_open=false", "", "[scripting]", "enabled=true", "live_assistant=true",
+             "live_skip_warning=true", "live_ask_first=false", "", "[addons]", "enabled=true"]
+    for manifest in sorted(ADDONS.glob("*/qet-addon.json")):
+        aid = json.loads(manifest.read_text())["id"]
+        lines += [f"{aid}\\enabled=true", f"{aid}\\consent=@ByteArray({digest(manifest)})"]
+    (home / ".config/QElectroTech/QElectroTech.conf").write_text("\n".join(lines) + "\n")
+
+    env = dict(os.environ, HOME=str(home), XDG_CONFIG_HOME=str(home / ".config"),
+               XDG_DATA_HOME=str(home / ".local/share"), XDG_CACHE_HOME=str(home / ".cache"),
+               QET_ADDONS_DEV_PATH=str(ADDONS), QET_ITEST_OUT=str(out), QET_ITEST_SECOND=str(project2),
+               QET_ADDON_SDK=str(ROOT / "misc/qet-addon-sdk"), QT_QPA_PLATFORM="offscreen",
+               QET_ADDONS_RUN_AT_START="org.qet.itest.action/count")
+    log = open(tmp / "qet.log", "w")
+    qet = subprocess.Popen([str(binary), str(project1)], env=env, stdout=log, stderr=subprocess.STDOUT)
+    results = {}
+    try:
+        # the MCP server's live channel, while the add-ons run
+        def mcp():
+            os.environ["QET_MCP_INFO_FILE"] = str(home / ".local/share/QElectroTech/QElectroTech/qet-assistant.json")
+            import qet_mcp
+            end = time.monotonic() + 60
+            while time.monotonic() < end and not (out / "go-reader").exists():
+                time.sleep(0.2)
+            for path in (home / ".local/share").rglob("qet-assistant.json"):
+                os.environ["QET_MCP_INFO_FILE"] = str(path)
+            try:
+                status = qet_mcp._live_call({"cmd": "status"})
+                run = qet_mcp._live_call({"cmd": "run_script", "name": "itest", "source": "qet.log('folios ' + qet.folioCount());"})
+                results["mcp.parallel"] = [bool(status.get("ok", True)) and run.get("ok") is True,
+                                           json.dumps({"status": status, "run": run})[:400]]
+            except Exception as e:
+                results["mcp.parallel"] = [False, repr(e)]
+        t = threading.Thread(target=mcp, daemon=True)
+        t.start()
+
+        # the action add-on: started through the same path as its menu
+        # entry (AddonUi::trigger), by QET_ADDONS_RUN_AT_START
+        end = time.monotonic() + 90
+        while time.monotonic() < end and not (out / "action.json").exists():
+            time.sleep(0.2)
+        if (out / "action.json").exists():
+            act = json.loads((out / "action.json").read_text())
+            results["action.started_by_qet"] = [act["folios"] > 0 and "project" in act["context"], act]
+        else:
+            results["action.started_by_qet"] = [False, "the action add-on did not run"]
+
+        end = time.monotonic() + 240
+        while time.monotonic() < end and not (out / "main.json").exists():
+            if qet.poll() is not None:
+                break
+            time.sleep(0.5)
+        t.join(30)
+        if (out / "main.json").exists():
+            results.update(json.loads((out / "main.json").read_text()))
+        else:
+            results["main"] = [False, "main.json not written"]
+        results["qet.alive"] = [qet.poll() is None, f"exit {qet.poll()}"]
+    finally:
+        qet.terminate()
+        try:
+            qet.wait(10)
+        except subprocess.TimeoutExpired:
+            qet.kill()
+        log.close()
+
+    failed = {k: v for k, v in results.items() if not v[0]}
+    for k in sorted(results):
+        print(("PASS " if results[k][0] else "FAIL ") + k + ("" if results[k][0] else "  " + results[k][1]))
+    print(f"\n{len(results) - len(failed)} passed, {len(failed)} failed  (logs: {tmp})")
+    logs = home / ".local/share"
+    for f in sorted(logs.rglob("addon-logs/*.log")):
+        print(f"--- {f.name}: {sum(1 for _ in open(f))} lines")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

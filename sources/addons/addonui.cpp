@@ -113,6 +113,20 @@ void AddonUi::attach(QETDiagramEditor *editor)
 		}
 		rebuild();
 	});
+		// developer mode: QET_ADDONS_RUN_AT_START=<id>/<command> runs a
+		// command once the first project is open (add-on development,
+		// tests/addons/run_integration.py)
+	const QString autorun = qEnvironmentVariable("QET_ADDONS_RUN_AT_START");
+	if (!autorun.isEmpty() && AddonRegistry::developerMode()) {
+		auto *once = new QMetaObject::Connection;
+		*once = connect(&AddonHooks::instance(), &AddonHooks::opened, this, [this, autorun, once]() {
+			disconnect(*once);
+			delete once;
+			QTimer::singleShot(1500, this, [this, autorun]() {
+				trigger(autorun.section(QLatin1Char('/'), 0, 0), autorun.section(QLatin1Char('/'), 1));
+			});
+		});
+	}
 }
 
 void AddonUi::rebuild()

@@ -147,14 +147,16 @@ CallError call(QObject *target, const QString &method, const QJsonArray &args,
 	const QMetaObject *meta = target->metaObject();
 	QString last_why;
 	bool name_found = false;
+	bool type_error = false;
 	for (int i = meta->methodOffset(); i < meta->methodCount(); ++i) {
 		const QMetaMethod m = meta->method(i);
 		if (m.methodType() != QMetaMethod::Method || m.access() != QMetaMethod::Public) continue;
 		if (QString::fromLatin1(m.name()) != method) continue;
 		name_found = true;
 		if (m.parameterCount() != args.size()) {
-			last_why = QStringLiteral("\"%1\" takes %2 arguments here, not %3")
-					.arg(method).arg(m.parameterCount()).arg(args.size());
+				// a type error of an overload that has this count says more
+			if (!type_error)
+				last_why = QStringLiteral("\"%1\" does not take %2 arguments").arg(method).arg(args.size());
 			continue;
 		}
 		std::vector<QVariant> values(size_t(args.size()));
@@ -164,6 +166,7 @@ CallError call(QObject *target, const QString &method, const QJsonArray &args,
 			if (!fromJson(args.at(p), m.parameterMetaType(p), &values[size_t(p)], &why)) {
 				last_why = QStringLiteral("argument %1 (%2) of \"%3\" must be %4")
 						.arg(p + 1).arg(QString::fromLatin1(m.parameterNames().value(p)), method, why);
+				type_error = true;
 				fits = false;
 			}
 		}

@@ -467,6 +467,10 @@ if(QET_DEPLOY_QT)
     install(SCRIPT ${qet_deploy_script})
 endif()
 
+# The Python SDK for add-ons, found by AddonPython::sdkDir() as
+# <program>/../share/qelectrotech/addon-sdk
+install(DIRECTORY misc/qet-addon-sdk/qet_addon DESTINATION share/qelectrotech/addon-sdk
+        PATTERN "__pycache__" EXCLUDE)
 install(DIRECTORY ico/app/hicolor/16x16   DESTINATION ${QET_ICONS_PATH})
 install(DIRECTORY ico/app/hicolor/22x22   DESTINATION ${QET_ICONS_PATH})
 install(DIRECTORY ico/app/hicolor/32x32   DESTINATION ${QET_ICONS_PATH})

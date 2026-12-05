@@ -859,12 +859,15 @@ bool AddonHost::busy(QString *why) const
 
 QJsonValue AddonHost::apiCall(Session *s, const QJsonObject &params, int *code, QString *message)
 {
-	const QString method = params.value(QStringLiteral("method")).toString();
+	const bool api1 = s->api.startsWith(QLatin1String("1."));
+		// an edition that keeps the API 1 form under another name
+	QString method = params.value(QStringLiteral("method")).toString();
+	const QString replaced = api1 ? AddonApiCompat::replacement(method) : QString();
+	if (!replaced.isEmpty()) method = replaced;
 	QJsonArray args = params.value(QStringLiteral("args")).toArray();
 	const QString permission = permissionOf(method);
 	const AddonExtensions::Api *extension = usable(AddonApi::permissionTable().value(method))
 			? nullptr : AddonExtensions::apiFor(method);
-	const bool api1 = s->api.startsWith(QLatin1String("1."));
 	if (!usable(permission) && api1 && AddonApiCompat::inApi1(method)) {
 			// written for API 1, not in this build: say what is missing
 		*code = MethodNotFound;
@@ -902,7 +905,7 @@ QJsonValue AddonHost::apiCall(Session *s, const QJsonObject &params, int *code, 
 	}
 
 	QString compat_note;
-	if (api1) {
+	if (api1 && replaced.isEmpty()) {
 		QString why;
 		if (!AddonApiCompat::adaptArguments(method, &args, &compat_note, &why)) {
 			*code = InvalidParams;
@@ -958,7 +961,7 @@ QJsonValue AddonHost::apiCall(Session *s, const QJsonObject &params, int *code, 
 	for (const QString &l : log) AddonProcess::appendLog(s->addon, QStringLiteral("[api] ") + l);
 	switch (err) {
 		case AddonApi::CallError::None:
-			return api1 ? AddonApiCompat::adaptResult(method, result, compat_note) : result;
+			return api1 && replaced.isEmpty() ? AddonApiCompat::adaptResult(method, result, compat_note) : result;
 		case AddonApi::CallError::UnknownMethod: *code = MethodNotFound; break;
 		case AddonApi::CallError::BadArguments: *code = InvalidParams; break;
 		case AddonApi::CallError::NoPermission: *code = PermissionDenied; break;

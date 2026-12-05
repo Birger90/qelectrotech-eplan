@@ -401,11 +401,18 @@ class QetScriptApi : public QObject
 		Q_INVOKABLE QString panelWiring(int folioIndex) const;
 		Q_INVOKABLE QStringList exportPanelDxf(int folioIndex, const QString &outDir, bool labels = false);
 		Q_INVOKABLE QString stepInfo(const QString &path) const;
-		Q_INVOKABLE QString exportPanel3D(int folioIndex, const QString &path, bool enclosure = true, double doorAngle = 0);
+			// the add-on API's core form (upstream): true when written
+		Q_INVOKABLE bool exportPanel3D(int folioIndex, const QString &path);
+			// this edition's report: what could not be shown, "ERROR: ..."
+		Q_INVOKABLE QString exportPanel3DReport(int folioIndex, const QString &path, bool enclosure = true, double doorAngle = 0);
 		Q_INVOKABLE QString renderPanel3D(int folioIndex, const QString &path, int width = 1200, int height = 800,
 										  const QString &view = QStringLiteral("iso"), bool enclosure = true,
 										  double doorAngle = 0);
-		Q_INVOKABLE int addPanelGrid(int folioIndex, int rows = 0, double ductMm = 60);
+			// the defaults of the add-on API's core form (upstream);
+			// rows 0 still fills the plate
+		Q_INVOKABLE int addPanelGrid(int folioIndex, int rows = 2, double ductMm = 40);
+			// the API 1 form: rows 0 (as many as fit) and 60 mm ducts
+		Q_INVOKABLE int addPanelGridApi1(int folioIndex, int rows = 0, double ductMm = 60);
 			// climate of the enclosure and fill of the cable ducts (JSON)
 		Q_INVOKABLE QString panelClimate(int folioIndex, const QString &settingsJson = QString()) const;
 		Q_INVOKABLE QString panelDuctFill(int folioIndex) const;
@@ -446,7 +453,10 @@ class QetScriptApi : public QObject
 									  const QString &optionsJson = QString());
 			// "Place devices from the schematic" without a dialog: every device
 			// of the enclosure's location with an order number or a size
-		Q_INVOKABLE QString placePanelDevices(int folioIndex);
+			// the add-on API's core form (upstream): how many were placed
+		Q_INVOKABLE int placePanelDevices(int folioIndex);
+			// this edition's report of what was placed
+		Q_INVOKABLE QString placePanelDevicesReport(int folioIndex);
 			// the layout of an EPLAN project (.zw1 or folder) taken over
 		Q_INVOKABLE QString importEplanLayout(int folioIndex, const QString &eplanProject);
 		Q_INVOKABLE QString panelDeviceView(const QString &orderNumber, const QString &manufacturer = QString()) const;

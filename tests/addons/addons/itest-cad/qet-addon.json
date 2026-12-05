@@ -1,0 +1,6 @@
+{"manifestVersion": 1, "id": "org.qet.itest.cad", "name": "Integration test (edition extensions)", "author": "QET tests",
+ "license": "GPL-2.0-or-later", "version": "1.0.0", "api": "1.2", "mode": "service",
+ "runtime": {"type": "python", "entry": "main.py"},
+ "permissions": ["project.read", "project.write", "cad"],
+ "requires": ["cad@1.0", "org.qelectrotech-eplan.api@1.2"],
+ "x-itest-result": "result-cad.json"}

@@ -467,7 +467,7 @@ private slots:
 		const QString path = dir.filePath(QStringLiteral("layout.glb"));
 			// the fork's exportPanel3D answers a report, "ERROR: ..." when
 			// nothing was written (scripts and the MCP server read it)
-		QVERIFY(!api.exportPanel3D(folio, path).startsWith(QStringLiteral("ERROR")));
+		QVERIFY(!api.exportPanel3DReport(folio, path).startsWith(QStringLiteral("ERROR")));
 		QFile file(path);
 		QVERIFY(file.open(QIODevice::ReadOnly));
 			// the fork's script API exports the enclosure too (enclosure = true)
@@ -476,9 +476,9 @@ private slots:
 			// a folio without a surface writes nothing
 		Diagram *empty = project()->addNewDiagram();
 		const QString none = dir.filePath(QStringLiteral("none.glb"));
-		QVERIFY(api.exportPanel3D(int(project()->folios().indexOf(empty)), none).startsWith(QStringLiteral("ERROR")));
+		QVERIFY(api.exportPanel3DReport(int(project()->folios().indexOf(empty)), none).startsWith(QStringLiteral("ERROR")));
 		QVERIFY(!QFile::exists(none));
-		QVERIFY(api.exportPanel3D(-1, none).startsWith(QStringLiteral("ERROR")));
+		QVERIFY(api.exportPanel3DReport(-1, none).startsWith(QStringLiteral("ERROR")));
 	}
 
 	void menu()

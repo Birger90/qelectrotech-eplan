@@ -11,6 +11,7 @@
 	"runtime": {"type": "python", "entry": "main.py", "python": ">=3.10", "requirements": "requirements.txt"},
 	"mode": "action",
 	"permissions": ["project.read", "project.write", "ui", "cad"],
+	"requires": ["cad@1.0"],
 	"commands": [
 		{"id": "import-step", "title": {"en": "Import STEP model…", "de": "STEP-Modell importieren…"},
 		 "tooltip": "Manufacturer STEP model for the cabinet layout", "context": "always"}

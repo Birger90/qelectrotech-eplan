@@ -520,6 +520,11 @@ QStringList QetScriptApi::exportPanelDxf(int folioIndex, const QString &outDir, 
 	edges and between the rows, one rail per row. @p rows 0: as many as fit.
 	@return the number of parts added
 */
+int QetScriptApi::addPanelGridApi1(int folioIndex, int rows, double ductMm)
+{
+	return addPanelGrid(folioIndex, rows, ductMm);
+}
+
 int QetScriptApi::addPanelGrid(int folioIndex, int rows, double ductMm)
 {
 	if (!m_project) return 0;
@@ -618,12 +623,26 @@ bool QetScriptApi::exportPanelWireList(int folioIndex, const QString &path, doub
 
 /**
 	@brief QetScriptApi::exportPanel3D
+	The core form of the add-on API (upstream): exportPanel3DReport() with
+	the enclosure, the notes in the log.
+	@return false when nothing was written
+*/
+bool QetScriptApi::exportPanel3D(int folioIndex, const QString &path)
+{
+	const QString report = exportPanel3DReport(folioIndex, path);
+	for (const QString &line : report.split(QLatin1Char('\n'), Qt::SkipEmptyParts))
+		log(QStringLiteral("qet.exportPanel3D: ") + line);
+	return !report.startsWith(QLatin1String("ERROR"));
+}
+
+/**
+	@brief QetScriptApi::exportPanel3DReport
 	Write the 3D view of the cabinet layout of a folio as glTF (.glb):
 	devices with the STEP model of their order number where there is one.
 	@return what could not be shown, one line each; "ERROR: ..." when
 	nothing was written
 */
-QString QetScriptApi::exportPanel3D(int folioIndex, const QString &path, bool enclosure, double doorAngle)
+QString QetScriptApi::exportPanel3DReport(int folioIndex, const QString &path, bool enclosure, double doorAngle)
 {
 	if (!m_project) return QStringLiteral("ERROR: no project");
 	const QList<Diagram *> diagrams = m_project->folios();
@@ -857,7 +876,27 @@ QString QetScriptApi::importEplanLayout(int folioIndex, const QString &eplanProj
 	return PanelMenu::applyEplanLayout(built(diagrams.at(folioIndex)), eplanProject);
 }
 
-QString QetScriptApi::placePanelDevices(int folioIndex)
+/**
+	@brief QetScriptApi::placePanelDevices
+	The core form of the add-on API (upstream): the devices of the
+	schematic not yet on the mounting surface, placed on its rails.
+	@return how many were placed
+*/
+int QetScriptApi::placePanelDevices(int folioIndex)
+{
+	if (!m_project || m_project->isReadOnly()) return 0;
+	QetShapeItem *surface = panelSurface(folioIndex, QStringLiteral("placePanelDevices"));
+	if (!surface) return 0;
+	QList<PanelBuilder::Candidate> chosen;
+	for (const PanelBuilder::Candidate &c : PanelBuilder::candidates(qobject_cast<Diagram *>(surface->scene())))
+		if (!c.placed) chosen << c;
+	QStringList report;
+	const int placed = PanelBuilder::placeDevices(surface, chosen, &report);
+	for (const QString &line : std::as_const(report)) log(QStringLiteral("qet.placePanelDevices: ") + line);
+	return placed;
+}
+
+QString QetScriptApi::placePanelDevicesReport(int folioIndex)
 {
 	if (!m_project) return QString();
 	const QList<Diagram *> diagrams = m_project->folios();

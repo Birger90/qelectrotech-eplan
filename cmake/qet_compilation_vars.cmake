@@ -1539,6 +1539,8 @@ list(APPEND QET_SRC_FILES
   ${QET_DIR}/sources/addons/addonsconfigpage.h
   ${QET_DIR}/sources/addons/addonui.cpp
   ${QET_DIR}/sources/addons/addonui.h
+  ${QET_DIR}/sources/addons/editionextensions.cpp
+  ${QET_DIR}/sources/addons/editionextensions.h
 )
 # an edition's own script API methods, as its API extension
 # (sources/addons/edition-api.txt, tools/addons/gen_api_table.py)

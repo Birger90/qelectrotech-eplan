@@ -86,6 +86,7 @@
 #include "ui/dialogwaiting.h"
 #include "addons/addonhooks.h"
 #include "addons/addonsconfigpage.h"
+#include "addons/editionextensions.h"
 
 #include <algorithm>
 #include <utility>
@@ -142,6 +143,9 @@ QETApp::QETApp() :
 	m_splash_screen(nullptr),
 	non_interactive_execution_(false)
 {
+		//this edition's extensions of the add-on system, before any
+		//add-on is read (sources/addons/editionextensions.h)
+	EditionExtensions::registerAll();
 	m_qetapp = this;
 	parseArguments();
 	if (non_interactive_execution_) {

@@ -123,3 +123,29 @@ positions. To do in phase 0 follow-up.
 
 All tests use synthetic layouts; the upstream example
 `examples/cabinet_layout_3d.qet` is the only real-like project.
+
+## Regression run of the branch (5.12.2026)
+
+Full Debug build, `xvfb-run -a ctest -j2`: 392 tests. Not passed:
+
+- 13 tests aborted at start: under xvfb the xcb plugin lacks
+  `libxcb-cursor0` (environment). All 13 pass with
+  `QT_QPA_PLATFORM=offscreen`.
+- 3 tests had lost their execute bit (a strip run during linking);
+  rebuilt: all pass.
+- `tst_panel3d::picture` under a virtual X server: fixed (painted
+  picture when OpenGL draws nothing).
+- `addon_api_compat`: new methods need API 1.2; raised.
+- Still failing, the same as before the cabinet work: `tst_pdfjumpmark`
+  (fork only), `tst_pdfreproducible`, `tst_selectionpanelheight`,
+  `tst_checksettings` (test files the same as upstream's). Whether they
+  pass in upstream is not checked: that needs a build of upstream.
+- `tst_claudebutton` skipped (no `anthropic` module).
+
+Also: add-on integration 61/61, label parity OK, configurator test 0
+errors, importer Python tests as before (sPlan 8 OK, WSCAD 24 with the
+known 1 error, FluidSIM 24 OK).
+
+Wiring after reopening: upstream's fix (46a89a60a: `diagrams()`, steady
+duct choice) is in the fork already; the remaining difference comes from
+code only the fork has (free bundling).

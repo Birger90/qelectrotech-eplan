@@ -37,5 +37,12 @@ if(GIT_FOUND AND EXISTS "${PROJECT_SOURCE_DIR}/.git")
   endif()
 endif()
 
-# This adds to definitions => .cpp
-add_definitions(-DGIT_COMMIT_SHA="${GIT_COMMIT_SHA}")
+# The commit goes into a generated header that only the files printing it
+# include. A compile definition would change the command line of every file
+# with each commit and so rebuild the whole program on each reconfigure.
+# configure_file() rewrites the header only when the commit changed.
+configure_file(
+  ${CMAKE_CURRENT_LIST_DIR}/git_commit_sha.h.in
+  ${CMAKE_BINARY_DIR}/generated/git_commit_sha.h
+  @ONLY)
+include_directories(${CMAKE_BINARY_DIR}/generated)

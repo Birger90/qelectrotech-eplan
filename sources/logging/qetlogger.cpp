@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "qetlogger.h"
+#include "git_commit_sha.h"
 
 #include "crashhandler.h"
 #include <qetapp.h>

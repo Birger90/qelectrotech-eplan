@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "machine_info.h"
+#include "git_commit_sha.h"
 #include "qetapp.h"
 #include "qetversion.h"
 #include <QSettings>

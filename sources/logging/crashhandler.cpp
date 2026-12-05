@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "crashhandler.h"
+#include "git_commit_sha.h"
 
 #include "logring.h"
 #include <qetversion.h>

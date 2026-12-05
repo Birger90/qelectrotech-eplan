@@ -70,7 +70,7 @@ def main():
     a.client.request("events.subscribe", {"events": ["project.changed", "element.changed", "element.removed",
                                                      "element.added", "settings.changed", "project.opened"]})
     check("hello.permissions", "project.write" in a.client.permissions, a.client.permissions)
-    check("api.version", a.client.request("api.version")["api"] == "1.1")
+    check("api.version", a.client.request("api.version")["api"] == "1.2")
     methods = a.api.methods()
     check("api.methods", len(methods) > 200 and all("permission" in m for m in methods), len(methods))
 

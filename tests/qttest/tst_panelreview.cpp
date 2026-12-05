@@ -104,6 +104,24 @@ class TstPanelReview : public QObject
 				// the triangle still turns the way its normal points
 			QVERIFY(QVector3D::dotProduct(face, out.normals.at(0)) > 0);
 		}
+
+		/// upstream bebf4fd64: when another axis order fits only about as
+		/// well, the order of the file wins -- a motor protection breaker,
+		/// 45 x 97.4 x 96.9 in its file, laid out as 45 x 96.9, stays
+		/// upright instead of tipping onto its back for 0.5 mm
+		void fitMeshKeepsTheFileOrderOnANearTie()
+		{
+			PanelMesh in;
+			in.vertices = {QVector3D(0, 0, 0), QVector3D(45, 0, 0), QVector3D(45, 97.4f, 96.9f)};
+			in.normals = {QVector3D(0, 0, 1), QVector3D(0, 0, 1), QVector3D(0, 0, 1)};
+			in.min = QVector3D(0, 0, 0);
+			in.max = QVector3D(45, 97.4f, 96.9f);
+			const PanelMesh out = Panel3DDialog::fitMesh(in, QVector3D(0, 0, 0), QVector3D(45, 96.9f, 0));
+			const QVector3D got = out.max - out.min;
+			QVERIFY(qAbs(got.x() - 45) < 0.01f);
+			QVERIFY(qAbs(got.y() - 97.4f) < 0.01f);
+			QVERIFY(qAbs(got.z() - 96.9f) < 0.01f);
+		}
 };
 
 QET_APP_TEST_MAIN(TstPanelReview)

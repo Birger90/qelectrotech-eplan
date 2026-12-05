@@ -121,8 +121,8 @@ PanelMesh fitMesh(const PanelMesh &in, const QVector3D &lo, const QVector3D &hi)
 	const QVector3D have = in.max - in.min;
 	static const std::array<std::array<int, 3>, 6> perms = {{
 		{{0, 1, 2}}, {{0, 2, 1}}, {{1, 0, 2}}, {{1, 2, 0}}, {{2, 0, 1}}, {{2, 1, 0}}}};
-	int best = 0;
-	float best_err = 1e30f;
+	std::array<float, 6> errs{};
+	float min_err = 1e30f;
 	for (int p = 0; p < 6; ++p) {
 		float err = 0;
 			// no depth given (want z = 0): only the width and height decide,
@@ -131,8 +131,16 @@ PanelMesh fitMesh(const PanelMesh &in, const QVector3D &lo, const QVector3D &hi)
 			if (k == 2 && want.z() <= 0.01f) continue;
 			err += qAbs(have[perms[p][k]] - want[k]);
 		}
-		if (err < best_err - 0.01f) {best_err = err; best = p;}
+		errs[p] = err;
+		min_err = qMin(min_err, err);
 	}
+		// when several orders fit about equally well (a device whose
+		// height and depth differ by a millimetre), keep the order the
+		// file has: manufacturers model devices in their mounting position
+		// (as upstream, bebf4fd64)
+	const float tol = qMax(2.0f, 0.03f * (want.x() + want.y()));
+	int best = 0;
+	while (best < 5 && errs[best] > min_err + tol) ++best;
 	const auto &pm = perms[best];
 		// an odd permutation mirrors the model: flip x back
 	const bool odd = (best == 1 || best == 2 || best == 5);

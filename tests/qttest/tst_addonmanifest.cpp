@@ -143,6 +143,13 @@ private slots:
 		QVERIFY(!AddonManifest::fromObject(o).isCompatible());
 		o.insert(QStringLiteral("api"), QStringLiteral("1"));
 		QVERIFY(AddonManifest::fromObject(o).isCompatible());
+			// every released minor version of 1 still runs (the methods
+			// themselves: tools/addons/check_api_compat.py, test addon_api_compat)
+		for (int minor = 0 ; minor <= AddonApiVersion::Minor ; ++minor) {
+			o.insert(QStringLiteral("api"), QStringLiteral("1.%1").arg(minor));
+			QVERIFY2(AddonManifest::fromObject(o).isCompatible(), qPrintable(QStringLiteral("1.%1").arg(minor)));
+		}
+		QVERIFY(AddonApiVersion::Minor >= 2);
 	}
 
 	void platformEntry()

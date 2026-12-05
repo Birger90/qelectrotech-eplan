@@ -58,6 +58,16 @@ namespace AddonApiCompat
 
 		/// why @p method of API 1 cannot be called here
 	QString missingMessage(const QString &method);
+
+		/**
+			@brief An edition that still has the API 1 form of
+			@p method under the name @p replacement (its extension)
+			says so: API 1 calls of @p method then go there, with
+			their arguments and result as they are.
+		*/
+	void setReplacement(const QString &method, const QString &replacement);
+		/// the replacement of @p method, or empty
+	QString replacement(const QString &method);
 }
 
 #endif // ADDONAPICOMPAT_H

@@ -17,6 +17,7 @@
 */
 #include "addonapicompat.h"
 
+#include <QHash>
 #include <QSet>
 #include <QStringList>
 
@@ -165,6 +166,25 @@ QJsonValue adaptResult(const QString &method, const QJsonValue &result,
 			      : QStringLiteral("%1 devices placed").arg(n);
 	}
 	return result;
+}
+
+namespace {
+	QHash<QString, QString> &replacements()
+	{
+		static QHash<QString, QString> r;
+		return r;
+	}
+}
+
+void setReplacement(const QString &method, const QString &replacement)
+{
+	if (replacement.isEmpty()) replacements().remove(method);
+	else replacements().insert(method, replacement);
+}
+
+QString replacement(const QString &method)
+{
+	return replacements().value(method);
 }
 
 QString missingMessage(const QString &method)

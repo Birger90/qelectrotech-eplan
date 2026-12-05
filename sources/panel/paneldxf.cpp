@@ -146,9 +146,9 @@ QString PanelDxf::text(const PanelLayout &layout, const Options &options)
 		// the layer names: German as the fork always wrote them (CAM
 		// programs may be set up for them), or upstream's English ones
 	const bool en = options.english_layers;
-	const QString FELD = en ? QStringLiteral("PLATE") : FELD;
-	const QString AUSSCHNITT = en ? QStringLiteral("CUTOUT") : AUSSCHNITT;
-	const QString BESCHRIFTUNG = en ? QStringLiteral("LABEL") : BESCHRIFTUNG;
+	const QString FELD = en ? QStringLiteral("PLATE") : QStringLiteral("FELD");
+	const QString AUSSCHNITT = en ? QStringLiteral("CUTOUT") : QStringLiteral("AUSSCHNITT");
+	const QString BESCHRIFTUNG = en ? QStringLiteral("LABEL") : QStringLiteral("BESCHRIFTUNG");
 	const QString BOHRUNG = en ? QStringLiteral("DRILL_") : QStringLiteral("BOHRUNG_");
 	const QString GEWINDE = en ? QStringLiteral("THREAD_") : QStringLiteral("GEWINDE_");
 	const QList<PanelHole> holes = layout.holes();

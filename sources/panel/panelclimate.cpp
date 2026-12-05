@@ -208,7 +208,10 @@ PanelClimate PanelClimate::compute(QetShapeItem *plate, const PanelClimateSettin
 			if (!PanelLayout::surfaces(folio).isEmpty()) continue;
 			for (Element *e : folio->elements()) {
 				Element *holder = PanelMenu::partHolder(e);
-				const auto it = wanted.find(PanelLayout::deviceTag(holder).key());
+					// panel_of is the full designation (the fork's layouts) or
+					// the label (upstream's, and layouts made by a script)
+				auto it = wanted.find(PanelLayout::deviceTag(holder).key());
+				if (it == wanted.end()) it = wanted.find(holder->actualLabel().trimmed());
 				double w = 0;
 				if (it != wanted.end() && (powerLoss(holder, false, &w) || powerLoss(holder, true, &w)))
 					it.value() = qMax(it.value(), w);

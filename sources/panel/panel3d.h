@@ -73,11 +73,13 @@ class Panel3D
 
 			/// the bodies of every mounting surface of @p diagram, side by
 			/// side; @p notes collects what could not be shown as it is.
-			/// @p enclosure: with the enclosure around the mounting plate;
+			/// @p enclosure: with the enclosure around the mounting plate
+			/// (the 3D view and the script API show it; upstream's build has
+			/// none, so the default is without);
 			/// @p door_angle: its door open by so many degrees (0 closed),
 			/// turned outwards about its hinge on the left edge
 		static QList<Panel3DBody> build(Diagram *diagram, QStringList *notes = nullptr,
-										bool enclosure = true, double door_angle = 0);
+										bool enclosure = false, double door_angle = 0);
 			/// the STEP file of @p element, made absolute against the
 			/// folder of its project; empty if it has none
 		static QString modelPath(Element *element);

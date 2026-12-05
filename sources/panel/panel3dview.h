@@ -34,6 +34,7 @@
 
 class Diagram;
 class QLabel;
+class QPainter;
 
 #ifdef QET_WITH_OPENGL
 using Panel3DBase = QOpenGLWidget;
@@ -91,6 +92,9 @@ class Panel3DWidget : public Panel3DBase
 	private:
 		void fit();
 		int pick(const QPoint &pos) const;
+			/// the scene painted with QPainter (upstream's way, no OpenGL):
+			/// for pictures where OpenGL is not there (a server, a test)
+		void paintScene(QPainter &painter, const QSize &size) const;
 
 		QList<Panel3DBody> m_bodies;
 		QVector3D m_centre;

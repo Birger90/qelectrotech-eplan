@@ -296,6 +296,11 @@ bool QetScriptApi::setShapePanel(int folioIndex, int shapeIndex, const QString &
 			return false;
 		}
 		data = PanelData::fromXml(doc.documentElement());
+			// as upstream: an unknown role is refused, not taken as "none"
+		if (data.isNull()) {
+			log(QStringLiteral("qet.setShapePanel: no <panel> with a known role"));
+			return false;
+		}
 	}
 	QetShapeItem *shape = list.at(shapeIndex);
 	if (Diagram *d = qobject_cast<Diagram *>(shape->scene()))

@@ -467,22 +467,39 @@ PanelWiring PanelWiring::route(const PanelLayout &layout)
 	QList<double> net_s;
 	QList<bool> net_assumed;
 	QStringList net_wire;
-	for (auto it = net_devices.constBegin(); it != net_devices.constEnd(); ++it) {
-		if (it.value().size() < 2) continue;
-		nets << it.value();
-		double s = net_section.value(it.key());
-		if (!net_with_section.contains(it.key()) || s <= 0) {
+		// the potentials in an order of their own, not the one of the hash
+		// (terminal addresses): the wires take their ways one after the
+		// other, so the order decides the bundles -- and the same project
+		// gives the same wiring after reopening
+	QList<Terminal *> roots;
+	for (auto it = net_devices.constBegin(); it != net_devices.constEnd(); ++it)
+		if (it.value().size() >= 2) roots << it.key();
+	auto orderOf = [&](Terminal *r) {
+		QList<int> devs = net_devices.value(r);
+		std::sort(devs.begin(), devs.end());
+		return devs;
+	};
+	std::sort(roots.begin(), roots.end(), [&](Terminal *x, Terminal *y) {
+		const QList<int> a = orderOf(x), b = orderOf(y);
+		if (a != b) return std::lexicographical_compare(a.begin(), a.end(), b.begin(), b.end());
+		return net_text.value(x) < net_text.value(y);
+	});
+	for (Terminal *root_terminal : std::as_const(roots)) {
+		const QList<int> devs = orderOf(root_terminal);   // devices in reading order
+		nets << devs;
+		double s = net_section.value(root_terminal);
+		if (!net_with_section.contains(root_terminal) || s <= 0) {
 			s = kDefaultSection;
-			out.assumed_section += int(it.value().size()) - 1;
+			out.assumed_section += int(devs.size()) - 1;
 			net_assumed << true;
 		} else {
 			net_assumed << false;
 		}
 		net_s << s;
-		net_wire << net_text.value(it.key());
+		net_wire << net_text.value(root_terminal);
 		const double d = outerDiameter(s);
 		net_mm2 << d * d;
-		if (!ducts.isEmpty()) for (int i : it.value()) entry(i);
+		if (!ducts.isEmpty()) for (int i : devs) entry(i);
 	}
 	QList<int> stretch_duct;
 	for (int k = 0; k < ducts.size(); ++k) {

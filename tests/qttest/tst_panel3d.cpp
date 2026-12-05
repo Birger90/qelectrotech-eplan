@@ -374,7 +374,8 @@ private slots:
 	{
 		layout();
 		Panel3DDialog dialog(m_folio);
-		QCOMPARE(dialog.view()->bodies().size(), 6);
+			// the fork's dialog shows the enclosure around the plate too
+		QCOMPARE(dialog.view()->bodies().size(), Panel3D::build(m_folio, nullptr, true).size());
 	}
 
 	void stepModel()
@@ -469,7 +470,9 @@ private slots:
 		QVERIFY(!api.exportPanel3D(folio, path).startsWith(QStringLiteral("ERROR")));
 		QFile file(path);
 		QVERIFY(file.open(QIODevice::ReadOnly));
-		QCOMPARE(glbJson(file.readAll()).value(QStringLiteral("nodes")).toArray().size(), 6);
+			// the fork's script API exports the enclosure too (enclosure = true)
+		QCOMPARE(glbJson(file.readAll()).value(QStringLiteral("nodes")).toArray().size(),
+				 Panel3D::build(m_folio, nullptr, true).size());
 			// a folio without a surface writes nothing
 		Diagram *empty = project()->addNewDiagram();
 		const QString none = dir.filePath(QStringLiteral("none.glb"));

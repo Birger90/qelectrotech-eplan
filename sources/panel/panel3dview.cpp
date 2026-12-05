@@ -50,11 +50,13 @@
 #include <QtMath>
 
 #ifdef QET_WITH_OPENGL
+#include <QOpenGLContext>
 #include <QOpenGLFunctions_1_1>
 #include <QOpenGLVersionFunctionsFactory>
 #endif
 
 #include <algorithm>
+#include <cmath>
 #include <array>
 
 namespace {
@@ -188,6 +190,29 @@ void Panel3DWidget::viewRight() {m_yaw = -90; m_pitch = 0; fit(); update();}
 
 QImage Panel3DWidget::render(const QList<Panel3DBody> &bodies, const QSize &size, const QString &view)
 {
+		// without OpenGL (a server, the offscreen platform): painted the
+		// way upstream's view paints, so a picture is there all the same
+	bool gl = false;
+#ifdef QET_WITH_OPENGL
+	{
+		QOpenGLContext context;
+		gl = context.create();
+	}
+#endif
+	if (!gl) {
+		Panel3DWidget w;
+		w.resize(size);
+		w.setBodies(bodies);
+		if (view == QLatin1String("front")) w.viewFront();
+		else if (view == QLatin1String("top")) w.viewTop();
+		else if (view == QLatin1String("left")) w.viewLeft();
+		else if (view == QLatin1String("right")) w.viewRight();
+		else w.viewIso();
+		QImage image(size, QImage::Format_ARGB32_Premultiplied);
+		QPainter painter(&image);
+		w.paintScene(painter, size);
+		return image;
+	}
 	Panel3DWidget w;
 	w.setAttribute(Qt::WA_DontShowOnScreen);
 	w.setMinimumSize(1, 1);
@@ -673,4 +698,144 @@ void Panel3DDialog::reload()
 	notes.removeDuplicates();
 	if (!notes.isEmpty()) text += QStringLiteral("\n") + notes.mid(0, 6).join(QStringLiteral("\n"));
 	m_status->setText(text);
+}
+
+namespace {
+	/// a face ready to be painted
+struct PaintedFace
+{
+	QPolygonF outline;
+	QColor fill;
+	float depth = 0;   ///< distance from the eye, larger is farther
+};
+
+	/// the light of a face with the normal @p n (in view space)
+QColor shaded(const QColor &c, const QVector3D &n)
+{
+	static const QVector3D key = QVector3D(-0.45f, 0.75f, 0.85f).normalized();
+	static const QVector3D fill = QVector3D(0.75f, -0.25f, 0.6f).normalized();
+		// both sides lit: STEP faces may point either way
+	const float d = qAbs(QVector3D::dotProduct(n, key));
+	const float f = qAbs(QVector3D::dotProduct(n, fill));
+	const float l = qBound(0.0f, 0.38f + 0.62f * d + 0.18f * f, 1.25f);
+	return QColor::fromRgbF(qMin(1.0f, float(c.redF()) * l), qMin(1.0f, float(c.greenF()) * l),
+							qMin(1.0f, float(c.blueF()) * l), float(c.alphaF()));
+}
+} // namespace
+
+/**
+	@brief Panel3DWidget::paintScene
+	The bodies from the farthest to the nearest, each with its own faces
+	from the back to the front; a mounting surface under everything on it
+	(upstream QElectroTech's painting).
+*/
+void Panel3DWidget::paintScene(QPainter &painter, const QSize &size) const
+{
+	QLinearGradient background(0, 0, 0, size.height());
+	background.setColorAt(0, QColor(55, 59, 66));
+	background.setColorAt(1, QColor(19, 21, 24));
+	painter.fillRect(QRect(QPoint(0, 0), size), background);
+
+	const QMatrix4x4 view = modelView(m_centre, m_pan, m_distance, m_yaw, m_pitch);
+	const QMatrix4x4 proj = projection(size.width(), size.height(), m_distance);
+	const QVector3D eye = view.inverted().map(QVector3D(0, 0, 0));
+	const float near_z = -qMax(1.0f, m_distance / 100.0f);
+	const float sw = float(size.width()), sh = float(size.height());
+	auto project = [&](const QVector3D &v, QPointF *p) {
+		if (v.z() > near_z) return false;
+		const QVector4D c = proj * QVector4D(v, 1.0f);
+		if (qFuzzyIsNull(c.w())) return false;
+		*p = QPointF((c.x() / c.w() + 1.0f) * 0.5f * sw, (1.0f - c.y() / c.w()) * 0.5f * sh);
+		return true;
+	};
+
+	QList<int> order;
+	for (int i = 0; i < m_bodies.size(); ++i) order << i;
+	const bool from_front = eye.z() >= 0;
+	std::sort(order.begin(), order.end(), [&](int a, int b) {
+		const Panel3DBody &ba = m_bodies.at(a), &bb = m_bodies.at(b);
+		const bool sa = ba.kind == Panel3DBody::Surface, sb = bb.kind == Panel3DBody::Surface;
+		if (sa != sb) return from_front ? sa : sb;
+		const float da = (((ba.min + ba.max) / 2) - eye).lengthSquared();
+		const float db = (((bb.min + bb.max) / 2) - eye).lengthSquared();
+		return da > db;
+	});
+
+	for (int i : std::as_const(order))
+	{
+		const Panel3DBody &b = m_bodies.at(i);
+		QColor colour = b.colour.isValid() ? b.colour : QColor(128, 128, 128);
+		if (i == m_selected) colour = QColor(240, 130, 40);
+		colour.setAlphaF(qBound(0.0f, b.opacity, 1.0f));
+		const bool box = b.mesh.isEmpty();
+		PanelMesh mesh = box ? Panel3D::boxMesh(b.min, b.max) : b.mesh;
+		if (!box && !b.mesh_offset.isNull())
+			for (QVector3D &v : mesh.vertices) v += b.mesh_offset;
+
+		QList<PaintedFace> faces;
+		faces.reserve(int(mesh.vertices.size() / 3));
+			// a box as six quads (two triangles each), a mesh as triangles
+		const int step = box ? 6 : 3;
+		for (int t = 0; t + step - 1 < mesh.vertices.size(); t += step)
+		{
+			QVector3D v[4];
+			const int corners = box ? 4 : 3;
+			if (box) {
+				v[0] = view.map(mesh.vertices.at(t));
+				v[1] = view.map(mesh.vertices.at(t + 1));
+				v[2] = view.map(mesh.vertices.at(t + 2));
+				v[3] = view.map(mesh.vertices.at(t + 5));
+			} else {
+				for (int k = 0; k < 3; ++k) v[k] = view.map(mesh.vertices.at(t + k));
+			}
+			const QVector3D n = QVector3D::normal(v[0], v[1], v[2]);
+				// a box is closed: its faces turned away are hidden
+			if (box && QVector3D::dotProduct(n, v[0]) >= 0) continue;
+			PaintedFace f;
+			bool visible = true;
+			float depth = 0;
+			for (int k = 0; k < corners && visible; ++k) {
+				QPointF p;
+				visible = project(v[k], &p);
+				f.outline << p;
+				depth -= v[k].z();
+			}
+			if (!visible) continue;
+			f.depth = depth / corners;
+			f.fill = shaded(colour, n);
+			faces << f;
+		}
+		if (!box)
+			std::sort(faces.begin(), faces.end(), [](const PaintedFace &a, const PaintedFace &c) {
+				return a.depth > c.depth;
+			});
+
+		painter.setRenderHint(QPainter::Antialiasing, box);
+		for (const PaintedFace &f : std::as_const(faces)) {
+			painter.setPen(box ? QPen(colour.darker(185), 0) : QPen(f.fill, 0));
+			painter.setBrush(f.fill);
+			painter.drawPolygon(f.outline);
+		}
+
+			// the holes, on the face of the surface
+		if (b.kind == Panel3DBody::Surface && from_front && !b.holes.isEmpty()) {
+			painter.setRenderHint(QPainter::Antialiasing, true);
+			painter.setPen(Qt::NoPen);
+			painter.setBrush(QColor(26, 26, 31));
+			for (int h = 0; h < b.holes.size(); ++h) {
+				const QVector3D c = b.holes.at(h);
+				const float r = b.hole_radius.value(h, 1.0f);
+				QPolygonF outline;
+				bool visible = true;
+				for (int k = 0; k < 16 && visible; ++k) {
+					const float a = float(k) * 6.2831853f / 16;
+					QPointF q;
+					visible = project(view.map(QVector3D(c.x() + r * std::cos(a), c.y() + r * std::sin(a),
+														 b.max.z() + 0.05f)), &q);
+					outline << q;
+				}
+				if (visible) painter.drawPolygon(outline);
+			}
+		}
+	}
 }

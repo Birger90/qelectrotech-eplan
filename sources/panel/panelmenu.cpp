@@ -2368,6 +2368,16 @@ void PanelMenu::editShape(QetShapeItem *shape)
 		}
 	}
 
+		// a cut-out: drawn anew at its size around its centre, as an
+		// ellipse when it is round and as a rectangle else (upstream)
+	if (new_role == PanelData::Cutout) {
+		if (QUndoCommand *cmd = PanelBuilder::changeData(shape, nd, k_part)) {
+			if (Diagram *d = qobject_cast<Diagram *>(shape->scene())) d->undoStack().push(cmd);
+			else {cmd->redo(); delete cmd;}
+		}
+		refreshHoleView();
+		return;
+	}
 	auto *macro = new QUndoCommand(tr("Edit cabinet layout data"));
 	new ChangePanelDataCommand(shape, nd, macro);
 	const double k = new_role == PanelData::Surface ? nd.mm_per_unit : k_part;

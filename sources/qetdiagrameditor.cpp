@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "qetdiagrameditor.h"
+#include "updater/updater.h"
 #include "panel/panelmenu.h"
 #include "itemdescription.h"
 #include "container/qetcontainer.h"
@@ -368,6 +369,12 @@ QETDiagramEditor::QETDiagramEditor(const QStringList &files, QWidget *parent) :
 	setUpActions();
 	setUpToolBar();
 	setUpMenu();
+		//the program updater: once, in the first window (sources/updater)
+	static bool update_checked = false;
+	if (!update_checked && Updater::available()) {
+		update_checked = true;
+		QTimer::singleShot(2000, this, [this]() { Updater::instance().startup(this); });
+	}
 
 	tabifyDockWidget(qdw_undo, qdw_pa);
 

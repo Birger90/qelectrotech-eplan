@@ -2947,3 +2947,24 @@ target_compile_definitions(tst_wscadimportdialog PRIVATE
   QET_WSCAD_SCRIPT="${QET_DIR}/tools/wscad_import/wscad_to_qet.py")
 # Format painter for shapes, cables, and direct text items.
 qet_add_app_test(tst_formatpainter tst_formatpainter.cpp)
+
+# The program updater (sources/updater, dev_doc/updater.md): reading a
+# release, and the helper putting a new version in place and back
+add_executable(
+  tst_updater
+  tst_updater.cpp
+  ${QET_DIR}/sources/updater/updatemanifest.cpp
+  ${QET_DIR}/sources/updater/helper/updateinstall.cpp
+  ${QET_DIR}/sources/container/qetzip.cpp
+  ${QET_DIR}/sources/container/miniz/miniz.c)
+add_test(NAME tst_updater COMMAND tst_updater)
+target_include_directories(tst_updater PRIVATE ${QET_DIR}/sources)
+target_link_libraries(tst_updater PRIVATE Qt::Test)
+# the helper program itself: waits, installs, starts the new version,
+# goes back to the old one when it fails at start
+find_package(Python3 QUIET COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND AND NOT WIN32)
+  add_test(NAME updater_helper
+    COMMAND ${Python3_EXECUTABLE} ${QET_DIR}/tests/updater/run_helper_test.py
+      $<TARGET_FILE:qet-updater>)
+endif()

@@ -19,6 +19,7 @@
 #include "addons/addonhooks.h"
 #include "addons/addonui.h"
 #include "addons/addonhost.h"
+#include "updater/updater.h"
 #include "panel/panelmenu.h"
 #include "itemdescription.h"
 #include "container/qetcontainer.h"
@@ -373,6 +374,12 @@ QETDiagramEditor::QETDiagramEditor(const QStringList &files, QWidget *parent) :
 	setUpMenu();
 		//Add-ons: their menus, tool bars and docks, in the first window
 	if (!AddonHost::instance().editor()) AddonUi::instance().attach(this);
+		//the program updater: once, in the first window (sources/updater)
+	static bool update_checked = false;
+	if (!update_checked && Updater::available()) {
+		update_checked = true;
+		QTimer::singleShot(2000, this, [this]() { Updater::instance().startup(this); });
+	}
 
 	tabifyDockWidget(qdw_undo, qdw_pa);
 

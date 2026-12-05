@@ -4,6 +4,15 @@ on:
   schedule:
     - cron: '0 2 1 * *' #
   workflow_dispatch:       # Manual trigger available at any time
+  # framework-release.yml: the Windows package of a release for the
+  # program updater, with the build number it compiles in
+  workflow_call:
+    inputs:
+      update_build:
+        description: "Build number compiled in (QET_UPDATE_BUILD)"
+        type: string
+        required: false
+        default: ""
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -25,6 +34,8 @@ jobs:
   # =============================================================================
   build-windows-qt6:
     runs-on: windows-latest
+    env:
+      QET_UPDATE_BUILD: ${{ inputs.update_build }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -204,6 +215,9 @@ jobs:
           EXE=$(find "$GITHUB_WORKSPACE/build" -maxdepth 3 -iname "qelectrotech.exe" | head -1)
           echo "Copying exe: $EXE -> $BIN/QElectroTech.exe"
           cp "$EXE" "$BIN/QElectroTech.exe"
+          # the program updater's helper (sources/updater), when built
+          HELPER=$(find "$GITHUB_WORKSPACE/build" -maxdepth 3 -iname "qet-updater.exe" | head -1)
+          if [ -n "$HELPER" ]; then cp "$HELPER" "$BIN/qet-updater.exe"; fi
 
           cd "$BIN"
           /ucrt64/bin/windeployqt6 \

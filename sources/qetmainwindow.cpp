@@ -26,6 +26,7 @@
 
 #include "qetmainwindow.h"
 #include "qeticons.h"
+#include "updater/updater.h"
 #include "ui/aiassistantdialog.h"
 #include "shortcutmanager.h"
 #include "qetapp.h"
@@ -155,6 +156,14 @@ void QETMainWindow::initCommonActions()
 	ShortcutManager::instance().registerAction(upgrade_M, "mainwindow.download_mac", tr("General"), QKeySequence());
 	upgrade_M -> setStatusTip(tr("Launches the default browser to the online repository Nightly QElectroTech", "status bar tip"));
 
+		// the program updater: only in a build with an update source
+	if (Updater::available()) {
+		check_updates_ = new QAction(QET::Icons::QETDownload, tr("Check for updates..."), this);
+		ShortcutManager::instance().registerAction(check_updates_, "mainwindow.check_updates", tr("General"), QKeySequence());
+		check_updates_->setStatusTip(tr("Looks for a newer build of this QElectroTech and installs it", "status bar tip"));
+		connect(check_updates_, &QAction::triggered, this, [this]() { Updater::instance().check(this); });
+	}
+
 	connect(upgrade_, &QAction::triggered, [](bool) {
 	QString link = "https://qelectrotech.org/download_windows.php";
 	QDesktopServices::openUrl(QUrl(link));
@@ -209,6 +218,7 @@ void QETMainWindow::initCommonMenus()
 	help_menu_ -> addAction(manual_online_);
 	help_menu_ -> addAction(connect_ai_);
 	help_menu_ -> addAction(youtube_);
+	if (check_updates_) help_menu_ -> addAction(check_updates_);
 	help_menu_ -> addAction(upgrade_);
 	help_menu_ -> addAction(upgrade_M);
 	help_menu_ -> addAction(donate_);

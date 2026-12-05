@@ -79,7 +79,10 @@
 #include "../panel/panelmenu.h"
 #include "../import/eplandxf/eplanpartimporter.h"
 #include "../import/eplandxf/dataportalclient.h"
+#include "../utils/qetsettings.h"
+#include "assistantinfo.h"
 #include <QDir>
+#include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -2224,11 +2227,16 @@ bool QetScriptApi::applyConductorProperties(Conductor *conductor, const Conducto
 		QVariant old_value, new_value;
 		old_value.setValue(c->properties());
 			//A length belongs to one drawn line (a hose), not to the
-			//potential: the other conductors keep their own
-		ConductorProperties c_properties = properties;
+			//potential: the other conductors keep their own. The
+			//block of a global overwrite is each wire's own: a call
+			//reaching it from elsewhere gives it the values, never
+			//the mark and never takes its own one away
+		ConductorProperties spread = properties;
 		if (c != conductor)
-			c_properties.m_length = c->properties().m_length;
-		new_value.setValue(c_properties);
+			spread.m_length = c->properties().m_length;
+		spread.m_block_global_overwrite =
+			c->properties().m_block_global_overwrite;
+		new_value.setValue(spread);
 		m_project->undoStack()->push(new QPropertyUndoCommand(c, "properties", old_value, new_value));
 	}
 		//The other side of a function separated terminal element gets

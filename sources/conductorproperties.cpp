@@ -369,6 +369,10 @@ QList<QPair<QString, QString>> ConductorProperties::attributes() const
 	}
 	if (m_end_labels)
 		add("end_labels", QStringLiteral("1"));
+		//Only written when set: a project which blocks nothing is saved
+		//exactly as before
+	if (m_block_global_overwrite)
+		add("block_global_overwrite", QStringLiteral("true"));
 
 	QMetaEnum me = QMetaEnum::fromType<Qt::Alignment>();
 	add("horizontal-alignment", QString::fromLatin1(me.valueToKey(m_horizontal_alignment)));
@@ -453,6 +457,7 @@ void ConductorProperties::fromXml(QDomElement &e)
 	m_definition_mark_at = e.attribute("definition_mark_at", QStringLiteral("-1")).toDouble();
 	m_definition_mark_hides_text = e.attribute("definition_mark_hides_text").toInt();
 	m_end_labels         = e.attribute("end_labels").toInt();
+	m_block_global_overwrite = e.attribute("block_global_overwrite") == QLatin1String("true");
 	if (!qIsFinite(m_definition_mark_at) || m_definition_mark_at > 1) m_definition_mark_at = -1;
 
 	QMetaEnum me = QMetaEnum::fromType<Qt::Alignment>();
@@ -1206,6 +1211,36 @@ void ConductorProperties::applyAgreedNodeProperties(const QList<ConductorPropert
 }
 
 /**
+	@brief ConductorProperties::sameValuesAs
+	Whether @p other holds every field this does, the block of a global
+ overwrite excepted (@see ConductorProperties::m_block_global_overwrite)
+	@param other : the properties to compare with
+	@return true when the two agree on everything but that block
+*/
+bool ConductorProperties::sameValuesAs(const ConductorProperties &other) const
+{
+	if (m_block_global_overwrite == other.m_block_global_overwrite)
+		return *this == other;
+
+	ConductorProperties one = *this;
+	ConductorProperties two = other;
+	one.m_block_global_overwrite = false;
+	two.m_block_global_overwrite = false;
+	return one == two;
+}
+
+/**
+	@brief ConductorProperties::withoutBlock
+	@return these properties without the block of a global overwrite
+*/
+ConductorProperties ConductorProperties::withoutBlock() const
+{
+	ConductorProperties properties = *this;
+	properties.m_block_global_overwrite = false;
+	return properties;
+}
+
+/**
 	@brief ConductorProperties::defaultProperties
 	@return the default properties stored in the setting file
 */
@@ -1263,7 +1298,8 @@ bool ConductorProperties::operator==(const ConductorProperties &other) const
 		other.m_definition_mark == m_definition_mark &&\
 		other.m_definition_mark_at == m_definition_mark_at &&\
 		other.m_definition_mark_hides_text == m_definition_mark_hides_text &&\
-		other.m_end_labels == m_end_labels
+		other.m_end_labels == m_end_labels &&\
+		other.m_block_global_overwrite == m_block_global_overwrite
 	);
 }
 

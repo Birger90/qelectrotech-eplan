@@ -122,6 +122,7 @@
 #include "textgrid.h"
 #include "shortcutmanager.h"
 #include "cablelist/cableexportdialog.h"
+#include "terminallist/terminalexportdialog.h"
 #include "ui/bomexportdialog.h"
 #include "purchase/purchaseexport.h"
 #include "ui/conductorcolortoolbutton.h"
@@ -1761,6 +1762,26 @@ void QETDiagramEditor::setUpActions()
 		dialog.exec();
 	});
 
+		//Add a terminal list
+	m_add_terminal_list = new QAction(QET::Icons::TableOfContent, tr("Add a terminal list"), this);
+	connect(m_add_terminal_list, &QAction::triggered, this, [this]() {
+		if (this->currentDiagramView()) {
+			QetGraphicsTableFactory::createAndAddTerminalList(this->currentDiagramView()->diagram());
+		}
+	});
+
+		//Export the whole terminal list to CSV: the columns the export
+		//is asked for, a preview of them and the file, the same flow the
+		//cable list export runs
+	m_export_terminal_list = new QAction(QET::Icons::DocumentSpreadsheet, tr("Export the terminal list to CSV format"), this);
+	connect(m_export_terminal_list, &QAction::triggered, [this]() {
+		QETProject *project = this->currentProject();
+		if (!project) {
+			return;
+		}
+		TerminalExportDialog dialog(project, this);
+		dialog.exec();
+	});
 
 	//Export conductor num to csv
 	m_project_export_conductor_num = new QAction(QET::Icons::DocumentSpreadsheet, tr("Export the list of names of wires"), this);
@@ -2970,6 +2991,10 @@ void QETDiagramEditor::setUpMenu()
 	menu_project -> addAction(m_export_cable_list);
 	menu_project -> addAction(m_tia_tags);
 	menu_project->addAction(m_export_fluid_bom);
+		//The terminal list export sits with the other CSV exports
+		//too: a person looking for it looks where the cable list
+		//export is, not in the menu which makes the table
+	menu_project -> addAction(m_export_terminal_list);
 	menu_project -> addAction(m_project_export_conductor_num);
 	menu_project -> addAction(m_project_export_label_lists);
 	menu_project -> addAction(m_project_export_wiring_list);
@@ -3004,7 +3029,9 @@ void QETDiagramEditor::setUpMenu()
 		//come out of the project menu and sits here together: the
 		//summary, the material list, the SPS list, the terminal strip
 		//tools and the cable list. The CSV exports stay with the other
-		//exports in the project menu, the cable list's among them.
+		//exports in the project menu, the cable list's among them; the
+		//terminal list export is there too, and keeps its own entry
+		//here as well, beside the entry which makes such a list
 	menu_lists -> addAction(m_add_summary);
 	menu_lists -> addAction(m_add_nomenclature);
 	menu_lists -> addAction(m_add_plc_list);
@@ -3017,6 +3044,8 @@ void QETDiagramEditor::setUpMenu()
 	menu_lists -> addAction(m_add_device_list);
 	menu_lists -> addAction(m_add_wiring_table);
 	menu_lists -> addAction(m_add_signal_list);
+	menu_lists -> addAction(m_add_terminal_list);
+	menu_lists -> addAction(m_export_terminal_list);
 
 	main_tool_bar         -> toggleViewAction() -> setStatusTip(tr("Display or hide the main toolbar"));
 	view_tool_bar         -> toggleViewAction() -> setStatusTip(tr("Display or hide the Display toolbar"));
@@ -4844,6 +4873,7 @@ void QETDiagramEditor::slot_updateActions()
 	m_terminal_numbering          -> setEnabled(editable_project);
 	m_cable_numbering             -> setEnabled(editable_project);
 	m_add_cable_list              -> setEnabled(editable_project);
+	m_add_terminal_list            -> setEnabled(editable_project);
 	m_add_revision_table          -> setEnabled(editable_project);
 	m_add_device_list             -> setEnabled(editable_project);
 	m_add_wiring_table            -> setEnabled(editable_project);
@@ -4852,6 +4882,7 @@ void QETDiagramEditor::slot_updateActions()
 	m_tia_tags                    -> setEnabled(editable_project);
 	m_cable_overview              -> setEnabled(editable_project);
 	if (auto *panel_menu = findChild<PanelMenu *>()) panel_menu->updateActions();
+	m_export_terminal_list        -> setEnabled(editable_project);
 	m_reload_element_drawings     -> setEnabled(opened_project);
 	m_update_elements_from_collections -> setEnabled(editable_project);
 	m_reset_symbol_texts -> setEnabled(editable_project);

@@ -32,7 +32,7 @@
 */
 namespace AddonApiVersion {
 	constexpr int Major = 1;
-	constexpr int Minor = 1;	///< 1.1: refreshDatabase(); see dev_doc/addons/api-snapshot.txt
+	constexpr int Minor = 2;	///< 1.1: refreshDatabase(); 1.2: addPanelSurface(), placePanelTerminalStrip(), panelCheck(), panelWiring() (upstream); see dev_doc/addons/api-snapshot.txt
 	constexpr int Protocol = 1;	///< JSON-RPC message set, "protocol" of session.hello
 	inline QString text() { return QStringLiteral("%1.%2").arg(Major).arg(Minor); }
 }

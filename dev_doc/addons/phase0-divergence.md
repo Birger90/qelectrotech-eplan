@@ -20,6 +20,45 @@ Das Original ist gemergt, alle 30 Konflikte gelöst:
   - Hauptfenster (TIA, Kabelübersicht und Klemmenlisten-Export)
 - **Fork-Fassung vorerst behalten:** Schrank, .epdz-Leser, Importer. Grund siehe unten.
 
+## Regressionslauf von Schritt 0.1 (Linux, Debug, Qt 6.8.3)
+
+Merge-Stand 51702e22d (Merge + Achsen-Korrektur des Originals im Schrank).
+
+| Prüfung | Ergebnis |
+|---|---|
+| Vollbuild (alle 2 320 Ziele) | ohne Fehler |
+| `ctest` (390 Tests) | 384 bestanden, 1 übersprungen, 5 fehlgeschlagen |
+| neue Tests des Originals (`tst_terminallisttable`, `tst_symbolconductorcolor`, `tst_conductorblockoverwrite`, `tst_cableorphan`) | bestanden |
+| Add-on-Integration (`run_integration.py`) | 61/61 |
+| Etikettendruck-Parität (90 Fälle) | 90/90 bytegleich |
+| Python-Testsätze (FluidSIM, sPlan, WSCAD, Elektroplanung, .epdz, Symbole, Assistent, SDK, i18n) | wie vor dem Merge (gleiche Fehler, siehe unten) |
+
+Die 5 Fehlschläge:
+
+- `tst_selectionpanelheight`, `tst_pdfjumpmark`, `tst_pdfreproducible`,
+  `tst_checksettings`: schon vor dem Merge, gleiche Meldung (siehe
+  `status.md`).
+- `tst_dockminwidth::gridOfCheckBoxesWidensAgain`: einmal unter Volllast
+  (`ctest -j2`); allein und mit zweiter Instanz parallel 8 von 8 Läufen
+  grün. Der Test wartet mit festen Zeiten (`qWait(200)`), weder Test
+  noch Code sind vom Merge berührt – zeitabhängig, nicht vom Merge.
+- `tst_claudebutton` übersprungen: kein Python-Paket `anthropic`.
+
+Schon vor dem Merge fehlschlagend, durch die Divergenz verursacht:
+`test_wscad_import` (1 von 24) und `test_epdz_nach_qet` (7 von 20) – dort
+laufen die Tests des Originals gegen den älteren Fork-Code.
+
+Eigener Befund, nicht vom Merge: `tools/konfigurator/test_konfigurator.py`
+findet unter Linux die Funktionsvorlagen nicht. Mit
+`QET_FUNCTION_TEMPLATES_DIR` laufen 41 Prüfungen, 3 scheitern an einer
+Vorlage in einem Unterordner (`Sensoren/DI-Sensor mit Kabel`). Ursache
+liegt in der Vorlagensuche, noch nicht behoben.
+
+Echte Eingabedateien für einen Vergleich der Importer (FluidSIM `.circ`,
+sPlan `.spl8`, EPLAN `.epdz`/`.zw1`, WSCAD) liegen nicht im Repository;
+ohne sie lässt sich die Gleichheit der beiden Importer-Fassungen nur mit
+den vorhandenen Testsätzen zeigen, nicht an echten Projekten.
+
 ## Das eigentliche Problem
 
 18 PRs aus diesem Fork wurden im Original **überarbeitet** übernommen

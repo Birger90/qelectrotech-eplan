@@ -14,7 +14,7 @@ import os
 
 from qet_addon import Addon
 
-from stepimport import geometry, importer
+from stepimport import geometry, importer, mounting
 from stepimport.cad import Model
 
 addon = Addon()
@@ -22,7 +22,21 @@ addon = Addon()
 ROT = ["0", "90", "180", "270"]
 
 
-def dialog_fields(model, opts, groups, info):
+def detected_text(model, groups, matrix):
+    """One line on what the geometry shows, for the dialog."""
+    lo, hi = geometry.bounds(groups)
+    rail, holes = importer.detect(model, groups, matrix, lo, hi)
+    parts = []
+    if rail:
+        parts.append(f"TS 35 clip found: reaches {rail['snap_height']:.1f} mm behind the rail top, "
+                     f"rail centre {rail['centre_y']:+.1f} mm from the outline centre")
+    if holes:
+        parts.append(f"{len(holes)} screw hole(s) through the back: "
+                     + ", ".join(f"Ø{h['d']:g} at {h['x']:g},{h['y']:g}" for h in holes[:6]))
+    return "Detected (mounting \"auto\"): " + ("; ".join(parts) if parts else "nothing - choose the mounting by hand")
+
+
+def dialog_fields(model, opts, groups, info, matrix=None):
     lo, hi = geometry.bounds(groups)
     size = hi - lo
     loops = geometry.outline(groups, res=max(0.2, float(max(size)) / 250.0), tolerance=0.3)
@@ -39,10 +53,15 @@ def dialog_fields(model, opts, groups, info):
         {"key": "rx", "type": "choice", "label": "Turn about x (°)", "choices": ROT},
         {"key": "ry", "type": "choice", "label": "Turn about y (°)", "choices": ROT},
         {"key": "rz", "type": "choice", "label": "Turn about z (°)", "choices": ROT},
+        {"type": "label", "label": detected_text(model, groups, matrix) if matrix is not None else ""},
         {"key": "mounting", "type": "choice", "label": "Mounting", "choices": list(importer.MOUNTINGS)},
+        {"key": "snap_height", "type": "double", "label": "Behind the rail top (snap height; -1: measured)", "unit": "mm",
+         "min": -1, "max": 100},
         {"key": "rail_offset", "type": "double", "label": "DIN rail centre from the outline centre (y)", "unit": "mm",
          "min": -500, "max": 500},
         {"key": "screw_points", "type": "string", "label": "Screw points x,y; x,y (mm)"},
+        {"key": "screw_diameter", "type": "double", "label": "Hole diameter for these points (0: no drilling pattern)",
+         "unit": "mm", "min": 0, "max": 50},
         {"key": "quality", "type": "choice", "label": "Mesh", "choices": ["coarse", "fine"]},
         {"key": "layout_view", "type": "bool", "label": "Make the layout view (element \"<order> Aufbau\")"},
         {"key": "assign", "type": "bool", "label": "Give the selected device this manufacturer and order number"},
@@ -63,13 +82,17 @@ def import_step(ctx):
     info = addon.cad_info()
     base = os.path.splitext(os.path.basename(path))[0]
     values = {"manufacturer": ctx.get("manufacturer", ""), "order": ctx.get("order", base),
-              "rx": "0", "ry": "0", "rz": "0", "mounting": "din-rail-ts35", "rail_offset": 0.0,
-              "screw_points": "", "quality": "coarse", "layout_view": True,
+              "rx": "0", "ry": "0", "rz": "0", "mounting": "auto", "rail_offset": 0.0,
+              "snap_height": -1.0, "screw_points": "", "screw_diameter": 0.0, "quality": "coarse", "layout_view": True,
               "assign": len(ctx.get("selection") or []) == 1, "step": "Show again"}
     groups = model.triangulate("coarse")
+    # an orientation with a TS 35 clip at the back, if the geometry has one
+    found = mounting.suggest_orientation(groups, geometry.orient)
+    if found:
+        values["rx"], values["ry"], values["rz"] = (str(v) for v in found[0][1])
     while True:
-        oriented, _ = geometry.orient(groups, int(values["rx"]), int(values["ry"]), int(values["rz"]))
-        got = addon.dialog("STEP import for the cabinet layout", dialog_fields(model, None, oriented, info),
+        oriented, matrix = geometry.orient(groups, int(values["rx"]), int(values["ry"]), int(values["rz"]))
+        got = addon.dialog("STEP import for the cabinet layout", dialog_fields(model, None, oriented, info, matrix),
                            values, ok_label="OK", width=520)
         if got is None:
             return
@@ -79,7 +102,9 @@ def import_step(ctx):
     opts = importer.Options(manufacturer=values["manufacturer"], order=values["order"], rx=int(values["rx"]),
                             ry=int(values["ry"]), rz=int(values["rz"]), quality=values["quality"],
                             mounting=values["mounting"], rail_offset=float(values["rail_offset"]),
-                            screw_points=values["screw_points"], layout_view=bool(values["layout_view"]),
+                            screw_points=values["screw_points"],
+                            screw_diameter=float(values["screw_diameter"]), snap_height=float(values["snap_height"]),
+                            layout_view=bool(values["layout_view"]),
                             assign=bool(values["assign"]))
     errors = opts.validate()
     if errors:

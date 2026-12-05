@@ -23,8 +23,12 @@ def safe_name(text):
     return keep or "part"
 
 
-def write_layout_element(folder, manufacturer, order, loops, title=None):
-    """Write <folder>/<order> Aufbau.elmt; returns its path."""
+def write_layout_element(folder, manufacturer, order, loops, title=None, extra_infos=None, patterns=""):
+    """Write <folder>/<order> Aufbau.elmt; returns its path.
+
+    @p extra_infos: further element informations in mm (depth_mm,
+    snap_height_mm, middle_offset_mm), as PanelLayout reads them;
+    @p patterns: a <drillingpatterns> block (mounting.patterns_xml)."""
     os.makedirs(folder, exist_ok=True)
     k = UNITS_PER_MM
     xs = [p[0] * k for lp in loops for p in lp]
@@ -41,6 +45,8 @@ def write_layout_element(folder, manufacturer, order, loops, title=None):
     infos = [("manufacturer", manufacturer), ("manufacturer_reference", order),
              ("width_mm", f"{w:.1f}".replace(".", ",")), ("height_mm", f"{h:.1f}".replace(".", ",")),
              ("description", f"Layout view of {manufacturer} {order}, projected from its STEP model")]
+    for key, value in (extra_infos or {}).items():
+        infos.append((key, f"{value:g}".replace(".", ",")))
     info_xml = "\n".join(f'        <elementInformation show="1" name="{k}">{escape(v)}</elementInformation>'
                          for k, v in infos if v)
     xml = f"""<definition version="0.100.0" type="element" link_type="simple" width="{int(x1 - x0) + 10}" height="{int(y1 - y0) + 10}" hotspot_x="{int(-x0) + 5}" hotspot_y="{int(-y0) + 5}">
@@ -52,7 +58,7 @@ def write_layout_element(folder, manufacturer, order, loops, title=None):
     <elementInformations>
 {info_xml}
     </elementInformations>
-    <informations>{escape(f"Made by the STEP import add-on from {manufacturer} {order}.")}</informations>
+{patterns}    <informations>{escape(f"Made by the STEP import add-on from {manufacturer} {order}.")}</informations>
     <description>
 {chr(10).join(lines)}
     </description>

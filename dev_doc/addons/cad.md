@@ -43,8 +43,8 @@ The SDK writes both formats without dependencies: `qet_addon.mesh.write_glb`
 | Register more CAD formats | declared with `contributes.cadFormats` and offered under File > Import; the add-on converts to .glb | manifest |
 | Model ↔ article and device | by order number and manufacturer (`manufacturer`, `manufacturer_reference` informations) | `setElementInfo`, `PanelStep::findModel` |
 | Position, rotation, coordinate system | kept by the add-on in `<order>.qet3d.json` beside the model; the oriented mesh is what QElectroTech shows | STEP import add-on |
-| Mounting surfaces and fixing points | surfaces: `setShapePanel`, `panelReport`, `addPanelGrid`; fixing points: in `.qet3d.json`, **not yet used by QElectroTech's placement** | open: a placement API that reads them |
-| DIN rail mounting | rails and devices on rails: `placePanelDevices`, `placeTerminalStrip`; the add-on records the clip (`din-rail-ts35/ts15`, offset) | open: snapping to the recorded clip |
+| Mounting surfaces and fixing points | surfaces: `setShapePanel`, `panelReport`, `addPanelGrid`; fixing points: in `.qet3d.json`, and written into the layout element as `<drillingpatterns>` ("Schraubbefestigung", holes from the part's centre), which the layout's drilling patterns read | done in the STEP import add-on (holes found from the geometry, or typed with a diameter) |
+| DIN rail mounting | rails and devices on rails: `placePanelDevices`, `placeTerminalStrip`; the add-on measures the TS 35 clip and writes `snap_height_mm`, `middle_offset_mm`, `depth_mm` and a "Hutschiene" pattern (`din_rail="1"`) into the layout element, which `PanelLayout::railSnap` and the 3D view read | done; checked against real Phoenix Contact files and datasheets (`tests/test_real_step.py`); snapping such an element in QElectroTech not yet run |
 | Meshes, materials, colours to the viewer | .glb with base colours per part | `cad.registerMesh` |
 | 2D views from 3D | the add-on projects the outline and writes the layout element | STEP import add-on |
 | Replace and update models | registering again replaces the mesh; a changed STEP file falls back to meshing it until a mesh is registered again | `cad.registerMesh` |
@@ -61,6 +61,8 @@ Open CASCADE in the add-on (OCP 8, without VTK). The steps:
 1. The STEP file is read with its colours (XCAF; colours of shapes,
    sub-shapes and assembly parts).
 2. Preview: a shaded picture and the outline, in QElectroTech's own dialog.
+   The dialog starts in the orientation where a TS 35 clip is found at the
+   back (if any) and says what it found (clip, snap height, screw holes).
    The user turns the model in 90° steps until the mounting side is at the
    back. The dialog comes back with new pictures until "Import".
 3. The original goes, byte for byte, to
@@ -69,13 +71,19 @@ Open CASCADE in the add-on (OCP 8, without VTK). The steps:
    "fine"), oriented so the mounting side is on z = 0 and centred, goes to
    the mesh cache as .glb and is registered for the copy.
 5. `<order>.qet3d.json` beside the copy holds the transform, size,
-   coordinate system, mounting points (DIN rail TS35/TS15 with offset, or
-   screw points) and the source's hash.
+   coordinate system, mounting points and the source's hash. Mounting
+   "auto" (default): the TS 35 clip measured on the fine mesh (hooks and
+   the floor between them; snap height = floor above the lowest point,
+   rail centre between the hook lips) and screw holes (cylindrical faces
+   along z, open at the back, Ø 2.4–8.5 mm); or by hand: TS35/TS15 with
+   offset and snap height, or screw points with a diameter.
 6. The outline seen from the front (rasterised at size/600, at least
    0.1 mm, traced and simplified to 0.15 mm) becomes the element
    "<order> Aufbau" in `<user collection>/3D-Import/<manufacturer>`,
-   2.5 units per mm, with `manufacturer_reference`, `width_mm` and
-   `height_mm`, which is how the cabinet layout finds layout views.
+   2.5 units per mm, with `manufacturer_reference`, `width_mm`,
+   `height_mm`, `depth_mm`, `snap_height_mm` and `middle_offset_mm` and
+   the `<drillingpatterns>`, which is how the cabinet layout finds layout
+   views, snaps them on rails and drills their holes.
 7. Optionally, the selected device gets the manufacturer and order number,
    as one undo step.
 

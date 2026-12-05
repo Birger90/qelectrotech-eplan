@@ -1,0 +1,71 @@
+name: Add-on checks on Linux
+
+# Checks of the reference add-ons that need packages QElectroTech itself
+# does not: the label printing add-on's tests, its QR codes and Code 128
+# bar codes read back by other people's decoders (zxing-cpp, OpenCV), and
+# the STEP import against real manufacturer files (downloaded from pinned
+# commits, sha256 checked) and their datasheet values.
+on:
+  push:
+    branches: [feature/addons]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  label-codes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+      - name: Packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils libegl1 libgl1 libxkbcommon0 libfontconfig1 fonts-dejavu-core
+          python3 -m venv /tmp/env
+          /tmp/env/bin/python -m pip install --no-input --only-binary=:all: -r misc/addons/label-printing/requirements.txt
+          # the decoders: for this check only, not for the add-on
+          /tmp/env/bin/python -m pip install --no-input --only-binary=:all: zxing-cpp==3.2.1 opencv-python-headless pillow numpy
+      - name: Add-on tests
+        working-directory: misc/addons/label-printing
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: /tmp/env/bin/python -m unittest tests.test_thm tests.test_labels -v
+      - name: Codes decoded by zxing-cpp and OpenCV
+        working-directory: misc/addons/label-printing
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          /tmp/env/bin/python tests/codes/make_pdfs.py --texts tests/codes/industrial_texts.json /tmp/codes
+          /tmp/env/bin/python tests/codes/check_codes.py /tmp/codes --dpi 600 | tee /tmp/codes/report.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: label-codes
+          path: /tmp/codes/report.json
+
+  step-real-files:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+      - name: Packages
+        run: |
+          python3 -m venv /tmp/env
+          /tmp/env/bin/python -m pip install --no-input --only-binary=:all: -r misc/addons/step-importer/requirements.txt
+      - name: Real STEP files (pinned commits, sha256 checked)
+        run: /tmp/env/bin/python misc/addons/step-importer/tests/fetch_real_step.py /tmp/real-step
+      - name: Tests
+        working-directory: misc/addons/step-importer/tests
+        env:
+          QET_REAL_STEP_DIRS: /tmp/real-step
+          QET_REAL_STEP_REQUIRED: "1"
+        run: |
+          /tmp/env/bin/python -m unittest test_step -v
+          /tmp/env/bin/python -m unittest test_real_step -v

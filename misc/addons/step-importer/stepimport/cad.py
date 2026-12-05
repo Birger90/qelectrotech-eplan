@@ -80,6 +80,8 @@ class Model:
         """Name and originating system from the STEP header, if written."""
         import re
         out = {}
+            # ST-Developer (CADENAS, 3Dfindit) writes /* name */ comments into the header
+        text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
         m = re.search(r"FILE_NAME\s*\(\s*'([^']*)'", text)
         if m:
             out["name"] = m.group(1)
@@ -138,6 +140,46 @@ class Model:
     def size(self):
         lo, hi = self.bounds
         return hi - lo
+
+    def cylinders(self):
+        """Cylindrical faces: [{"axis": (x,y,z), "radius", "ends": [p0, p1],
+        "inner": True for a hole (surface faces the axis)}], model
+        coordinates. Ends are the axis points at the face's lowest and
+        highest parameter along the axis."""
+        from OCP.BRepAdaptor import BRepAdaptor_Surface
+        from OCP.BRepTools import BRepTools
+        from OCP.GeomAbs import GeomAbs_Cylinder
+        out = []
+        exp = TopExp_Explorer(self.shape, TopAbs_FACE)
+        to_face = TopoDS.Face_s if hasattr(TopoDS, "Face_s") else TopoDS.Face
+        while exp.More():
+            face = to_face(exp.Current())
+            exp.Next()
+            s = BRepAdaptor_Surface(face, True)
+            if s.GetType() != GeomAbs_Cylinder:
+                continue
+            cyl = s.Cylinder()
+            ax = cyl.Axis()
+            d, o = ax.Direction(), ax.Location()
+            axis = np.array([d.X(), d.Y(), d.Z()])
+            origin = np.array([o.X(), o.Y(), o.Z()])
+            u0, u1, v0, v1 = BRepTools.UVBounds_s(face)
+            ends = [origin + axis * v0, origin + axis * v1]
+            # does the face's outward normal point to the axis?
+            u, v = (u0 + u1) / 2, (v0 + v1) / 2
+            p = s.Value(u, v)
+            pt = np.array([p.X(), p.Y(), p.Z()])
+            from OCP.gp import gp_Pnt, gp_Vec
+            d1u, d1v = gp_Vec(), gp_Vec()
+            s.D1(u, v, gp_Pnt(), d1u, d1v)
+            n = np.cross([d1u.X(), d1u.Y(), d1u.Z()], [d1v.X(), d1v.Y(), d1v.Z()])
+            if face.Orientation() == TopAbs_REVERSED:
+                n = -n
+            foot = origin + axis * np.dot(pt - origin, axis)
+            inner = bool(np.dot(n, foot - pt) > 0)
+            out.append({"axis": tuple(axis), "radius": cyl.Radius(), "ends": ends,
+                        "inner": inner, "angle": abs(u1 - u0)})
+        return out
 
     def triangulate(self, quality="coarse"):
         """Triangles per colour: {rgba: (vertices Nx3, triangles Mx3)}.

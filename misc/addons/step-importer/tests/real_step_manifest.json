@@ -1,0 +1,48 @@
+{
+ "about": "Real manufacturer STEP files for test_real_step.py. They are not in this repository (licence: CC BY-ND 4.0 for the 3Dfindit/CADENAS files, unknown for the others); fetch_real_step.py downloads them from the pinned commits and checks the sha256. Datasheet values are copied from phoenixcontact.com product data (read 2026-12-05); snap_height is derived: depth + 7.5 - depth on NS 35/7.5.",
+ "sources": {
+  "koperek": "https://raw.githubusercontent.com/KoperekPL/electrical_cabinet_layout/b31639c6b116ca08f63adf295ac93868cbd99c30/",
+  "zabalu": "https://raw.githubusercontent.com/MrZabalu/masterthesis/3fcd03d4949bda20b988767554f6b544e900a0c4/"
+ },
+ "parts": [
+  {"id": "3211797", "name": "PT 4-QUATTRO", "datasheet": "https://www.phoenixcontact.com/us/products/3211797/pdf",
+   "width": 6.2, "height": 77, "depth": 35.3, "depth_ns35_75": 36.5, "depth_ns35_15": 44, "rail": true,
+   "files": {
+    "AP203": ["koperek", "Biblioteka/_ElementySzynowe/3dfindit-PHOENIX_CONTACT-3211797-0202603081345192290152910e898ce/STEP-203/3211797.stp", "de3290d8421d14446e486a34f28ac73f1157f6c26f6a9e12a95db1b42a1d229a"],
+    "AP214": ["koperek", "Biblioteka/_ElementySzynowe/3dfindit-PHOENIX_CONTACT-3211797-0202603081345192290152910e898ce/STEP-214/3211797.stp", "b8fa2a073334f28b1880cb40f951a907ec7e763180e3c01c730bc32abab9044e"],
+    "AP242": ["koperek", "Biblioteka/_ElementySzynowe/3dfindit-PHOENIX_CONTACT-3211797-0202603081345192290152910e898ce/STEP-242/3211797.stp", "62e066d2625122d392072c0957f253d952831f3a066d3dd1389487546de7147f"]}},
+  {"id": "3211802", "name": "PT 4-QUATTRO BU", "datasheet": "https://www.phoenixcontact.com/us/products/3211802/pdf",
+   "width": 6.2, "height": 77, "depth": 35.3, "depth_ns35_75": 36.5, "depth_ns35_15": 44, "rail": true,
+   "files": {
+    "AP203": ["koperek", "Biblioteka/_ElementySzynowe/3dfindit-PHOENIX_CONTACT-3211802-0202603081345379210153510e898ce/STEP-203/3211802.stp", "9a01249bc862a13e7005367b885e590bd2af0187a43d8271882f05d676df8cbe"],
+    "AP214": ["koperek", "Biblioteka/_ElementySzynowe/3dfindit-PHOENIX_CONTACT-3211802-0202603081345379210153510e898ce/STEP-214/3211802.stp", "67f94581ca7f0d976d717f7568ba362cde337d7bac61048391a1419144bb0b78"],
+    "AP242": ["koperek", "Biblioteka/_ElementySzynowe/3dfindit-PHOENIX_CONTACT-3211802-0202603081345379210153510e898ce/STEP-242/3211802.stp", "d744dde34b4b1dc17c99d0ed37ff80c87ebe8d3a6cd2490051a7b3d73b560ebc"]}},
+  {"id": "3210567", "name": "PTTB 2,5", "datasheet": "https://www.phoenixcontact.com/us/products/3210567/pdf",
+   "width": 5.2, "height": 68.2, "depth": 45.9, "depth_ns35_75": 47.4, "depth_ns35_15": 54.9, "rail": true,
+   "files": {
+    "AP203": ["koperek", "Biblioteka/_ElementySzynowe/3dfindit-PHOENIX_CONTACT-3210567-0202603081401131650168810e898ce/STEP-203/3210567.stp", "0714fd9162627f3430e73c74d74c49c312b2c0ce12353ee7b68accc443e9128a"],
+    "AP214": ["koperek", "Biblioteka/_ElementySzynowe/3dfindit-PHOENIX_CONTACT-3210567-0202603081401131650168810e898ce/STEP-214/3210567.stp", "898b65fc4c583edba4a478ea11bac2625440e8ad968ce559e5059649cd2bb3d4"],
+    "AP242": ["koperek", "Biblioteka/_ElementySzynowe/3dfindit-PHOENIX_CONTACT-3210567-0202603081401131650168810e898ce/STEP-242/3210567.stp", "a480e1fb5323c2b754d21a59ed6e178a6c50488ac165bbf8e337c4b7b140d15d"]}},
+  {"id": "3044076", "name": "UT 2,5 (Phoenix's own Creo export)", "datasheet": "https://www.phoenixcontact.com/us/products/3044076/pdf",
+   "width": 5.2, "height": 47.7, "depth": 46.9, "depth_ns35_75": 47.5, "depth_ns35_15": 55, "rail": true,
+   "files": {
+    "AP214": ["zabalu", "04_Umsetzung/03_Arbeistpaket_3/02_Konstruktion/04_Normteile/12_Klemme/pxc_3044076_22_00_UT-2-5_3D.stp", "11ce40a60db104be1fc314667d8878ce3bffeb10d83ae1d8b71ede40e046ce08"]}},
+  {"id": "3022218", "name": "CLIPFIX 35", "datasheet": "https://www.phoenixcontact.com/us/products/3022218/pdf",
+   "width": 9.5, "height": 54.6, "depth": null, "depth_ns35_75": 33.5, "depth_ns35_15": 41, "rail": true,
+   "files": {
+    "AP203": ["koperek", "Biblioteka/_ElementySzynowe/3dfindit-PHOENIX_CONTACT-3022218-0202603081346568440154510e898ce/STEP-203/3022218.stp", "7510ce046df3082b9300dbc5ce4eb1518920be6106a0d7cc198f2400576d71cb"],
+    "AP214": ["koperek", "Biblioteka/_ElementySzynowe/3dfindit-PHOENIX_CONTACT-3022218-0202603081346568440154510e898ce/STEP-214/3022218.stp", "f430c8654dc777f27fa9cbfac75c2cadf1f58de80d5e74fdead11802f3ee2e6f"],
+    "AP242": ["koperek", "Biblioteka/_ElementySzynowe/3dfindit-PHOENIX_CONTACT-3022218-0202603081346568440154510e898ce/STEP-242/3022218.stp", "b91cf0442f4af7c99262f5623a308b7b5326fc50876e0b7ab4e6849e4e4c4720"]}},
+  {"id": "3030336", "name": "FBS 2-6 (plug-in bridge: no rail clip)", "datasheet": "https://www.phoenixcontact.com/us/products/3030336/pdf",
+   "width": 10.7, "height": null, "depth": 23, "rail": false,
+   "unresolved": "datasheet: height 23 mm; the model is 3.0 mm in that direction (10.7 x 3.0 x 23). Not resolved, so height is not compared.",
+   "files": {
+    "AP203": ["koperek", "Biblioteka/_ElementySzynowe/3dfindit-PHOENIX_CONTACT-3030336-0202603081345598930153810e898ce/STEP-203/3030336.stp", "657311ecf87a08103f80ce9bd68099a7d7760c0efc5273a3f3fa5f9e19cc87d6"],
+    "AP214": ["koperek", "Biblioteka/_ElementySzynowe/3dfindit-PHOENIX_CONTACT-3030336-0202603081345598930153810e898ce/STEP-214/3030336.stp", "0fe59a68819a751231cebc3759ab574627d9d472d03f1c860b94a72510d84df3"],
+    "AP242": ["koperek", "Biblioteka/_ElementySzynowe/3dfindit-PHOENIX_CONTACT-3030336-0202603081345598930153810e898ce/STEP-242/3030336.stp", "d8eae6c9500d06c515e21f1f4700a8062d4cff07c32a25503ac9291a7246d571"]}},
+  {"id": "TS35-rail", "name": "TS 35 rail, 329 mm (PARTsolutions; maker not stated in the file)",
+   "size": [329, 35, 15], "holes": [{"x": -153.25, "y": 0, "d": 5.5}, {"x": 153.25, "y": 0, "d": 5.5}],
+   "files": {
+    "AP214": ["koperek", "Biblioteka/TS35___8000073103.stp", "60863111aad9ad2d0f65476c2dccf2feebd28b56e42149dc78c00bc3f412c282"]}}
+ ]
+}

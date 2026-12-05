@@ -4618,8 +4618,9 @@ Möchten Sie diese ebenfalls neu nummerieren?</numerusform>
 <context>
     <name>ChangePanelDataCommand</name>
     <message>
+        <location filename="../sources/panel/panelbuilder.cpp" line="302"/>
         <source>edit cabinet layout data</source>
-        <translation type="vanished">Daten des Schaltschrankaufbaus bearbeiten</translation>
+        <translation>Daten des Schaltschrankaufbaus bearbeiten</translation>
     </message>
 </context>
 <context>
@@ -5092,7 +5093,7 @@ Beheben: %2</translation>
     <message>
         <location filename="../sources/conductorcolorcodes.cpp" line="52"/>
         <source>Violet</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Violett</translation>
     </message>
     <message>
         <source>Purple</source>
@@ -15616,37 +15617,37 @@ Texte und Zahlen sind ebenso erlaubt.</translation>
         <translation>Kein SPS-Modul des Projekts hat %1: der Kanal bleibt unverknüpft.</translation>
     </message>
     <message>
-        <location filename="../sources/functiontemplates/functiontemplate.cpp" line="1207"/>
+        <location filename="../sources/functiontemplates/functiontemplate.cpp" line="1213"/>
         <source>Device tag</source>
         <translation>Kennzeichen</translation>
     </message>
     <message>
-        <location filename="../sources/functiontemplates/functiontemplate.cpp" line="1210"/>
+        <location filename="../sources/functiontemplates/functiontemplate.cpp" line="1216"/>
         <source>PLC address</source>
         <translation>SPS-Adresse</translation>
     </message>
     <message>
-        <location filename="../sources/functiontemplates/functiontemplate.cpp" line="1213"/>
+        <location filename="../sources/functiontemplates/functiontemplate.cpp" line="1219"/>
         <source>Power</source>
         <translation>Leistung</translation>
     </message>
     <message>
-        <location filename="../sources/functiontemplates/functiontemplate.cpp" line="1227"/>
+        <location filename="../sources/functiontemplates/functiontemplate.cpp" line="1233"/>
         <source>There is no folio to save from.</source>
         <translation>Es gibt kein Blatt, aus dem gespeichert werden kann.</translation>
     </message>
     <message>
-        <location filename="../sources/functiontemplates/functiontemplate.cpp" line="1231"/>
+        <location filename="../sources/functiontemplates/functiontemplate.cpp" line="1237"/>
         <source>The template needs a name.</source>
         <translation>Die Vorlage braucht einen Namen.</translation>
     </message>
     <message>
-        <location filename="../sources/functiontemplates/functiontemplate.cpp" line="1237"/>
+        <location filename="../sources/functiontemplates/functiontemplate.cpp" line="1243"/>
         <source>The selection holds no symbol.</source>
         <translation>Die Auswahl enthält kein Symbol.</translation>
     </message>
     <message>
-        <location filename="../sources/functiontemplates/functiontemplate.cpp" line="1282"/>
+        <location filename="../sources/functiontemplates/functiontemplate.cpp" line="1288"/>
         <source>The file %1 cannot be written.</source>
         <translation>Die Datei %1 kann nicht geschrieben werden.</translation>
     </message>
@@ -22298,76 +22299,91 @@ Ignoriert: %3</translation>
     </message>
 </context>
 <context>
-    <name>Panel3DDialog</name>
+    <name>Panel3D</name>
     <message>
-        <location filename="../sources/panel/panel3dview.cpp" line="1096"/>
-        <source>There is nothing to export: the folio has no mounting surface.</source>
-        <translation>Es gibt nichts zu exportieren: das Blatt hat keine Montagefläche.</translation>
+        <location filename="../sources/panel/panel3d.cpp" line="388"/>
+        <source>%1: no depth given, shown 60 mm deep</source>
+        <translation type="unfinished">%1: keine Tiefe angegeben, mit 60 mm dargestellt</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panel3dview.cpp" line="1197"/>
+        <location filename="../sources/panel/panel3d.cpp" line="496"/>
+        <source>%1: a door or wall surface needs the enclosure on the same folio</source>
+        <translation type="unfinished">%1: Eine Tür- oder Wandfläche braucht das Gehäuse auf derselben Seite</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panel3d.cpp" line="702"/>
+        <source>There is nothing to export: the folio has no mounting surface.</source>
+        <translation type="unfinished">Es gibt nichts zu exportieren: das Blatt hat keine Montagefläche.</translation>
+    </message>
+</context>
+<context>
+    <name>Panel3DDialog</name>
+    <message>
+        <source>There is nothing to export: the folio has no mounting surface.</source>
+        <translation type="vanished">Es gibt nichts zu exportieren: das Blatt hat keine Montagefläche.</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panel3dview.cpp" line="594"/>
         <source>This folio has no mounting surface: there is nothing to export.</source>
         <translation>Dieses Blatt hat keine Montagefläche: es gibt nichts zu exportieren.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panel3dview.cpp" line="869"/>
         <source>%1: no depth given, shown 60 mm deep</source>
-        <translation>%1: keine Tiefe angegeben, mit 60 mm dargestellt</translation>
+        <translation type="vanished">%1: keine Tiefe angegeben, mit 60 mm dargestellt</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panel3dview.cpp" line="974"/>
         <source>%1: a door or wall surface needs the enclosure on the same folio</source>
-        <translation>%1: Eine Tür- oder Wandfläche braucht das Gehäuse auf derselben Seite</translation>
+        <translation type="vanished">%1: Eine Tür- oder Wandfläche braucht das Gehäuse auf derselben Seite</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panel3dview.cpp" line="1179"/>
+        <location filename="../sources/panel/panel3dview.cpp" line="576"/>
         <source>3D view of the cabinet layout</source>
         <translation>3D-Ansicht des Schaltschrankaufbaus</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panel3dview.cpp" line="1187"/>
+        <location filename="../sources/panel/panel3dview.cpp" line="584"/>
         <source>Refresh</source>
         <translation>Aktualisieren</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panel3dview.cpp" line="1188"/>
+        <location filename="../sources/panel/panel3dview.cpp" line="585"/>
         <source>Export...</source>
         <translation>Exportieren...</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panel3dview.cpp" line="1189"/>
+        <location filename="../sources/panel/panel3dview.cpp" line="586"/>
         <source>Save the scene as glTF (.glb) for a 3D viewer, a browser or a CAD program</source>
         <translation>Szene als glTF (.glb) für einen 3D-Viewer, einen Browser oder ein CAD-Programm speichern</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panel3dview.cpp" line="1196"/>
-        <location filename="../sources/panel/panel3dview.cpp" line="1200"/>
-        <location filename="../sources/panel/panel3dview.cpp" line="1205"/>
+        <location filename="../sources/panel/panel3dview.cpp" line="593"/>
+        <location filename="../sources/panel/panel3dview.cpp" line="597"/>
+        <location filename="../sources/panel/panel3dview.cpp" line="602"/>
         <source>Export 3D view</source>
         <translation>3D-Ansicht exportieren</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panel3dview.cpp" line="1201"/>
+        <location filename="../sources/panel/panel3dview.cpp" line="598"/>
         <source>glTF binary (*.glb)</source>
         <translation>glTF binär (*.glb)</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panel3dview.cpp" line="1207"/>
+        <location filename="../sources/panel/panel3dview.cpp" line="604"/>
         <source>Enclosure</source>
         <translation>Gehäuse</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panel3dview.cpp" line="1270"/>
+        <location filename="../sources/panel/panel3dview.cpp" line="667"/>
         <source>This folio has no mounting surface. Draw a rectangle and give it the role &quot;Mounting surface&quot; (Cabinet layout &gt; Manufacturing data).</source>
         <translation>Dieses Blatt hat keine Montagefläche. Rechteck zeichnen und ihm die Rolle „Montagefläche“ geben (Schaltschrankaufbau &gt; Fertigungsdaten).</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panel3dview.cpp" line="1275"/>
+        <location filename="../sources/panel/panel3dview.cpp" line="672"/>
         <source>(built without STEP support)</source>
         <translation>(ohne STEP-Unterstützung gebaut)</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/panel/panel3dview.cpp" line="1273"/>
+        <location filename="../sources/panel/panel3dview.cpp" line="670"/>
         <source>%n bodies; a click selects the part on the folio.</source>
         <translation>
             <numerusform>%n Körper; ein Klick wählt das Teil auf dem Blatt aus.</numerusform>
@@ -22375,12 +22391,12 @@ Ignoriert: %3</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/panel/panel3dview.cpp" line="1218"/>
+        <location filename="../sources/panel/panel3dview.cpp" line="615"/>
         <source>Door %1°</source>
         <translation>Tür %1°</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panel3dview.cpp" line="1216"/>
+        <location filename="../sources/panel/panel3dview.cpp" line="613"/>
         <source>Open the door of the enclosure (needs a door surface)</source>
         <translation>Tür des Schranks öffnen (braucht eine Türfläche)</translation>
     </message>
@@ -22407,72 +22423,72 @@ Ignoriert: %3</translation>
 <context>
     <name>Panel3DWidget</name>
     <message>
-        <location filename="../sources/panel/panel3dview.cpp" line="452"/>
+        <location filename="../sources/panel/panel3dview.cpp" line="363"/>
         <source>OpenGL is not available on this computer.</source>
         <translation>OpenGL ist auf diesem Rechner nicht verfügbar.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panel3dview.cpp" line="215"/>
+        <location filename="../sources/panel/panel3dview.cpp" line="126"/>
         <source>Iso</source>
         <translation>Iso</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panel3dview.cpp" line="215"/>
+        <location filename="../sources/panel/panel3dview.cpp" line="126"/>
         <source>Isometric view</source>
         <translation>Isometrische Ansicht</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panel3dview.cpp" line="216"/>
+        <location filename="../sources/panel/panel3dview.cpp" line="127"/>
         <source>Front</source>
         <translation>Vorne</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panel3dview.cpp" line="216"/>
+        <location filename="../sources/panel/panel3dview.cpp" line="127"/>
         <source>View from the front</source>
         <translation>Ansicht von vorn</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panel3dview.cpp" line="217"/>
+        <location filename="../sources/panel/panel3dview.cpp" line="128"/>
         <source>Top</source>
         <translation>Oben</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panel3dview.cpp" line="217"/>
+        <location filename="../sources/panel/panel3dview.cpp" line="128"/>
         <source>View from above</source>
         <translation>Ansicht von oben</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panel3dview.cpp" line="218"/>
+        <location filename="../sources/panel/panel3dview.cpp" line="129"/>
         <source>Left</source>
         <translation>Links</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panel3dview.cpp" line="218"/>
+        <location filename="../sources/panel/panel3dview.cpp" line="129"/>
         <source>View from the left</source>
         <translation>Ansicht von links</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panel3dview.cpp" line="219"/>
+        <location filename="../sources/panel/panel3dview.cpp" line="130"/>
         <source>Right</source>
         <translation>Rechts</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panel3dview.cpp" line="219"/>
+        <location filename="../sources/panel/panel3dview.cpp" line="130"/>
         <source>View from the right</source>
         <translation>Ansicht von rechts</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panel3dview.cpp" line="220"/>
+        <location filename="../sources/panel/panel3dview.cpp" line="131"/>
         <source>Fit</source>
         <translation>Einpassen</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panel3dview.cpp" line="220"/>
+        <location filename="../sources/panel/panel3dview.cpp" line="131"/>
         <source>Show the whole scene</source>
         <translation>Die ganze Szene zeigen</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panel3dview.cpp" line="221"/>
+        <location filename="../sources/panel/panel3dview.cpp" line="132"/>
         <source>Drag: turn · right drag: move · wheel: zoom · click: select</source>
         <translation>Ziehen: drehen · Rechts ziehen: verschieben · Rad: zoomen · Klick: auswählen</translation>
     </message>
@@ -22480,12 +22496,12 @@ Ignoriert: %3</translation>
 <context>
     <name>PanelAssistant</name>
     <message>
-        <location filename="../sources/panel/panelassistant.cpp" line="215"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="223"/>
         <source>Build cabinet</source>
         <translation>Schaltschrank aufbauen</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelassistant.cpp" line="261"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="269"/>
         <source>Enclosure and mounting plate</source>
         <translation>Schrank und Montageplatte</translation>
     </message>
@@ -22498,111 +22514,111 @@ Ignoriert: %3</translation>
         <translation type="vanished">Auswählen…</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelassistant.cpp" line="271"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="279"/>
         <source> rows</source>
         <translation> Reihe(n)</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelassistant.cpp" line="273"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="281"/>
         <source>duct %1 mm</source>
         <translation>Kanal %1 mm</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelassistant.cpp" line="275"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="283"/>
         <source>Create</source>
         <translation>Anlegen</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelassistant.cpp" line="283"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="291"/>
         <source>DIN rails and cable ducts</source>
         <translation>Hutschienen und Kabelkanäle</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelassistant.cpp" line="284"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="292"/>
         <source>Ducts on the edges and between the rows, one DIN rail per row. Move or stretch them afterwards as you like.</source>
         <translation>Kanäle am Rand und zwischen den Reihen, eine Hutschiene je Reihe. Danach beliebig verschieben oder ziehen.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelassistant.cpp" line="287"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="295"/>
         <source>Devices from the schematic</source>
         <translation>Geräte aus dem Schaltplan</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelassistant.cpp" line="288"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="296"/>
         <source>Every device with an order number goes onto the rails at its real size, with the manufacturer&apos;s drawing.</source>
         <translation>Jedes Gerät mit Bestellnummer kommt in echter Größe auf die Schienen, mit der Herstellerzeichnung.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelassistant.cpp" line="289"/>
-        <location filename="../sources/panel/panelassistant.cpp" line="292"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="297"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="300"/>
         <source>Place</source>
         <translation>Platzieren</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelassistant.cpp" line="290"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="298"/>
         <source>Terminal strips</source>
         <translation>Klemmenleisten</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelassistant.cpp" line="291"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="299"/>
         <source>The terminal strips of the project onto the rails, terminal by terminal as in the terminal plans.</source>
         <translation>Die Klemmenleisten des Projekts auf die Schienen, Klemme für Klemme wie im Klemmenplan.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelassistant.cpp" line="293"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="301"/>
         <source>Check</source>
         <translation>Prüfen</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelassistant.cpp" line="294"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="302"/>
         <source>Parts on each other, in a duct, beyond the plate, without holes. Click a finding to see the part.</source>
         <translation>Teile übereinander, im Kanal, über die Platte hinaus, ohne Bohrbild. Befund anklicken zeigt das Teil.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelassistant.cpp" line="295"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="303"/>
         <source>Check list</source>
         <translation>Prüfliste</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelassistant.cpp" line="300"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="308"/>
         <source>3D view</source>
         <translation>3D-Ansicht</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelassistant.cpp" line="301"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="309"/>
         <source>Export</source>
         <translation>Exportieren</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelassistant.cpp" line="302"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="310"/>
         <source>3D and manufacturing</source>
         <translation>3D und Fertigung</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelassistant.cpp" line="303"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="311"/>
         <source>Look at the cabinet in 3D, then export the drilling files (DXF), hole and cut lists.</source>
         <translation>Den Schrank in 3D ansehen, dann Bohrdateien (DXF), Loch- und Zuschnittlisten exportieren.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelassistant.cpp" line="350"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="359"/>
         <source>Done.</source>
         <translation>Erledigt.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelassistant.cpp" line="350"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="359"/>
         <source>Mounting plate found, no enclosure yet.</source>
         <translation>Montageplatte vorhanden, noch kein Schrank.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelassistant.cpp" line="350"/>
-        <location filename="../sources/panel/panelassistant.cpp" line="351"/>
-        <location filename="../sources/panel/panelassistant.cpp" line="352"/>
-        <location filename="../sources/panel/panelassistant.cpp" line="353"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="359"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="360"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="361"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="362"/>
         <source>Not yet.</source>
         <translation>Noch nicht.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/panel/panelassistant.cpp" line="351"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="360"/>
         <source>%n rail(s) and duct(s) on the plate.</source>
         <translation>
             <numerusform>%n Schiene/Kanal auf der Platte.</numerusform>
@@ -22610,7 +22626,7 @@ Ignoriert: %3</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/panel/panelassistant.cpp" line="352"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="361"/>
         <source>%n device(s) on the plate.</source>
         <translation>
             <numerusform>%n Gerät auf der Platte.</numerusform>
@@ -22618,7 +22634,7 @@ Ignoriert: %3</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/panel/panelassistant.cpp" line="353"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="362"/>
         <source>%n terminal strip(s) on the plate.</source>
         <translation>
             <numerusform>%n Klemmenleiste auf der Platte.</numerusform>
@@ -22626,7 +22642,7 @@ Ignoriert: %3</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/panel/panelassistant.cpp" line="354"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="363"/>
         <source>%n finding(s) to look at.</source>
         <translation>
             <numerusform>%n Befund ansehen.</numerusform>
@@ -22634,22 +22650,22 @@ Ignoriert: %3</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelassistant.cpp" line="354"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="363"/>
         <source>No findings.</source>
         <translation>Keine Befunde.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelassistant.cpp" line="259"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="267"/>
         <source>Enclosure...</source>
         <translation>Schrank…</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelassistant.cpp" line="260"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="268"/>
         <source>Plate only...</source>
         <translation>Nur Platte…</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelassistant.cpp" line="262"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="270"/>
         <source>Find the enclosure by its width, height and depth; its mounting plate comes with it. Or only a mounting plate of your own size, with the manufacturer&apos;s holes.</source>
         <translation>Schrank über Breite, Höhe und Tiefe finden; die Montageplatte kommt mit. Oder nur eine Montageplatte im eigenen Maß, mit den Löchern des Herstellers.</translation>
     </message>
@@ -22657,83 +22673,181 @@ Ignoriert: %3</translation>
 <context>
     <name>PanelBuilder</name>
     <message>
+        <location filename="../sources/panel/panelbuilder.cpp" line="195"/>
         <source>insert mounting surface %1</source>
-        <translation type="vanished">Montagefläche %1 einfügen</translation>
+        <translation>Montagefläche %1 einfügen</translation>
     </message>
     <message>
+        <location filename="../sources/panel/panelbuilder.cpp" line="214"/>
         <source>insert DIN rail</source>
-        <translation type="vanished">Hutschiene einfügen</translation>
+        <translation>Hutschiene einfügen</translation>
     </message>
     <message>
+        <location filename="../sources/panel/panelbuilder.cpp" line="214"/>
         <source>insert cable duct</source>
-        <translation type="vanished">Kabelkanal einfügen</translation>
+        <translation>Kabelkanal einfügen</translation>
     </message>
     <message>
+        <location filename="../sources/panel/panelbuilder.cpp" line="240"/>
         <source>insert DIN rails and cable ducts</source>
-        <translation type="vanished">Hutschienen und Kabelkanäle einfügen</translation>
+        <translation>Hutschienen und Kabelkanäle einfügen</translation>
     </message>
     <message>
+        <location filename="../sources/panel/panelbuilder.cpp" line="272"/>
         <source>insert cut-out</source>
-        <translation type="vanished">Ausschnitt einfügen</translation>
+        <translation>Ausschnitt einfügen</translation>
     </message>
     <message>
+        <location filename="../sources/panel/panelbuilder.cpp" line="281"/>
         <source>insert keep-out area</source>
-        <translation type="vanished">Sperrfläche einfügen</translation>
+        <translation>Sperrfläche einfügen</translation>
     </message>
     <message>
+        <location filename="../sources/panel/panelbuilder.cpp" line="382"/>
         <source>place devices on %1</source>
-        <translation type="vanished">Geräte auf %1 platzieren</translation>
+        <translation>Geräte auf %1 platzieren</translation>
     </message>
     <message>
+        <location filename="../sources/panel/panelbuilder.cpp" line="421"/>
         <source>Without a size, not placed: %1</source>
-        <translation type="vanished">Ohne Maße, nicht platziert: %1</translation>
+        <translation>Ohne Maße, nicht platziert: %1</translation>
     </message>
     <message>
+        <location filename="../sources/panel/panelbuilder.cpp" line="423"/>
         <source>Larger than the mounting surface, not placed: %1</source>
-        <translation type="vanished">Größer als die Montagefläche, nicht platziert: %1</translation>
+        <translation>Größer als die Montagefläche, nicht platziert: %1</translation>
     </message>
     <message>
+        <location filename="../sources/panel/panelbuilder.cpp" line="460"/>
         <source>Terminal strip %1</source>
-        <translation type="vanished">Klemmleiste %1</translation>
+        <translation>Klemmleiste %1</translation>
     </message>
     <message>
+        <location filename="../sources/panel/panelbuilder.cpp" line="462"/>
         <source>place terminal strip %1</source>
-        <translation type="vanished">Klemmleiste %1 platzieren</translation>
+        <translation>Klemmleiste %1 platzieren</translation>
     </message>
     <message>
+        <location filename="../sources/panel/panelbuilder.cpp" line="684"/>
         <source>place %1</source>
-        <translation type="vanished">%1 platzieren</translation>
+        <translation>%1 platzieren</translation>
+    </message>
+</context>
+<context>
+    <name>PanelCheck</name>
+    <message>
+        <location filename="../sources/panel/panelcheck.cpp" line="103"/>
+        <source>cable duct</source>
+        <translation type="unfinished">Kabelkanal</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelcheck.cpp" line="135"/>
+        <location filename="../sources/panel/panelcheck.cpp" line="143"/>
+        <source>(no label)</source>
+        <translation type="unfinished">(ohne Kennzeichen)</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelcheck.cpp" line="138"/>
+        <source>%1: reaches beyond the mounting surface</source>
+        <translation>%1: ragt über die Montagefläche hinaus</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelcheck.cpp" line="147"/>
+        <source>%1: lies on %2 (%3)</source>
+        <translation>%1: liegt auf %2 (%3)</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelcheck.cpp" line="153"/>
+        <location filename="../sources/panel/panelcheck.cpp" line="163"/>
+        <source>%1: %2 mm from %3, %4 mm needed</source>
+        <translation>%1: %2 mm von %3, %4 mm nötig</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelcheck.cpp" line="158"/>
+        <source>%1: lies in %2 (%3)</source>
+        <translation>%1: liegt in %2 (%3)</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelcheck.cpp" line="176"/>
+        <source>%1: lies on a DIN rail but cannot be mounted on one</source>
+        <translation>%1: liegt auf einer Hutschiene, lässt sich aber nicht darauf montieren</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelcheck.cpp" line="178"/>
+        <source>%1: screwed to the surface (&quot;%2&quot;) but lies on a DIN rail</source>
+        <translation>%1: auf die Fläche geschraubt („%2“), liegt aber auf einer Hutschiene</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelcheck.cpp" line="180"/>
+        <source>%1: free on the surface, but its variant &quot;%2&quot; has no drilling pattern</source>
+        <translation type="unfinished">%1: frei auf der Fläche, aber seine Variante „%2“ hat kein Bohrbild</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelcheck.cpp" line="183"/>
+        <source>%1: neither on a DIN rail nor with a drilling pattern</source>
+        <translation>%1: weder auf einer Hutschiene noch mit Bohrbild</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/panel/panelcheck.cpp" line="195"/>
+        <source>%1: terminal strip too short - %n terminal(s) need %2 mm, room %3 mm</source>
+        <translation type="unfinished">
+            <numerusform>%1: Klemmenleiste zu kurz - %n Klemme braucht %2 mm, Platz %3 mm</numerusform>
+            <numerusform>%1: Klemmenleiste zu kurz - %n Klemmen brauchen %2 mm, Platz %3 mm</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/panel/panelcheck.cpp" line="200"/>
+        <source>(%n without a model not counted)</source>
+        <translation type="unfinished">
+            <numerusform>(%n ohne Modell nicht mitgezählt)</numerusform>
+            <numerusform>(%n ohne Modell nicht mitgezählt)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelcheck.cpp" line="215"/>
+        <source>%1: hole %2 at (%3 | %4) cuts into a hole of %5</source>
+        <translation>%1: Loch %2 bei (%3 | %4) schneidet in ein Loch von %5</translation>
     </message>
 </context>
 <context>
     <name>PanelCheckDock</name>
     <message>
-        <location filename="../sources/panel/panelassistant.cpp" line="64"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="70"/>
         <source>Layout check</source>
         <translation>Aufbauprüfung</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelassistant.cpp" line="72"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="78"/>
         <source>Click a finding to select the part on the folio</source>
         <translation>Befund anklicken: das Teil wird auf dem Blatt ausgewählt</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelassistant.cpp" line="73"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="79"/>
         <source>Check again</source>
         <translation>Erneut prüfen</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelassistant.cpp" line="105"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="85"/>
+        <source>A cable duct filled to this or more is a finding</source>
+        <translation>Ein Kabelkanal, der so weit oder weiter gefüllt ist, ist ein Befund</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelassistant.cpp" line="87"/>
+        <source>Duct fill limit</source>
+        <translation>Grenze Kanalfüllgrad</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelassistant.cpp" line="153"/>
         <source>No folio.</source>
         <translation>Kein Blatt.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelassistant.cpp" line="110"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="158"/>
         <source>This folio has no cabinet layout yet. Use &quot;Build cabinet...&quot; to start.</source>
         <translation>Dieses Blatt hat noch keinen Schaltschrankaufbau. Mit „Schaltschrank aufbauen…“ beginnen.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/panel/panelassistant.cpp" line="137"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="185"/>
         <source>%n finding(s) - click one to show the part.</source>
         <translation>
             <numerusform>%n Befund – anklicken zeigt das Teil.</numerusform>
@@ -22741,7 +22855,7 @@ Ignoriert: %3</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelassistant.cpp" line="138"/>
+        <location filename="../sources/panel/panelassistant.cpp" line="186"/>
         <source>No findings: the layout is fine.</source>
         <translation>Keine Befunde: der Aufbau ist in Ordnung.</translation>
     </message>
@@ -22749,54 +22863,102 @@ Ignoriert: %3</translation>
 <context>
     <name>PanelClimate</name>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="114"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="116"/>
         <source>1 single enclosure, free on all sides</source>
         <translation>1 Einzelschrank, allseitig frei</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="115"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="117"/>
         <source>2 single enclosure against a wall</source>
         <translation>2 Einzelschrank an der Wand</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="116"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="118"/>
         <source>3 first or last of a row, free-standing</source>
         <translation>3 Anfangs- oder Endschrank einer Reihe, freistehend</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="117"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="119"/>
         <source>4 first or last of a row, against a wall</source>
         <translation>4 Anfangs- oder Endschrank einer Reihe, an der Wand</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="118"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="120"/>
         <source>5 middle of a row, free-standing</source>
         <translation>5 Mittelschrank einer Reihe, freistehend</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="119"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="121"/>
         <source>6 middle of a row, against a wall</source>
         <translation>6 Mittelschrank einer Reihe, an der Wand</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="120"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="122"/>
         <source>7 middle of a row, against a wall, roof covered</source>
         <translation>7 Mittelschrank an der Wand, Dach abgedeckt</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="225"/>
-        <location filename="../sources/panel/panelclimate.cpp" line="487"/>
-        <location filename="../sources/panel/panelclimate.cpp" line="504"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="227"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="532"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="552"/>
         <source>layout</source>
         <translation>Aufbau</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="222"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="285"/>
+        <source>Climate %1: no devices on the plate</source>
+        <translation type="unfinished">Klima %1: keine Geräte auf der Platte</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp" line="286"/>
+        <source>Climate %1: P = %2 W</source>
+        <translation type="unfinished">Klima %1: P = %2 W</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/panel/panelclimate.cpp" line="289"/>
+        <source>(%1 of %n device(s) without a power loss)</source>
+        <translation type="unfinished">
+            <numerusform>(%1 von %n Gerät ohne Verlustleistung)</numerusform>
+            <numerusform>(%1 von %n Geräten ohne Verlustleistung)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp" line="292"/>
+        <source>A_e = %1 m², ΔT = %2 K → inside %3 °C at %4 °C outside</source>
+        <translation type="unfinished">A_e = %1 m², ΔT = %2 K → innen %3 °C bei %4 °C außen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp" line="295"/>
+        <source>%1 °C allowed, no cooling needed</source>
+        <translation type="unfinished">zulässig %1 °C, keine Kühlung nötig</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp" line="297"/>
+        <source>above %1 °C: take away %2 W</source>
+        <translation type="unfinished">über %1 °C: %2 W abführen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp" line="300"/>
+        <source>(filter fan ≥ %1 m³/h, heat exchanger ≥ %2 W/K or cooling unit)</source>
+        <translation type="unfinished">(Filterlüfter ≥ %1 m³/h, Wärmetauscher ≥ %2 W/K oder Kühlgerät)</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp" line="303"/>
+        <source>(cooling unit: the outside is not cooler than the inside)</source>
+        <translation type="unfinished">(Kühlgerät: außen nicht kühler als innen)</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp" line="306"/>
+        <source>heating %1 W to keep %2 °C inside at %3 °C outside</source>
+        <translation type="unfinished">Heizung %1 W, um innen %2 °C bei %3 °C außen zu halten</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp" line="224"/>
         <source>schematic</source>
         <translation>Schaltplan</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="197"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="199"/>
         <source>symbol</source>
         <translation>Symbol</translation>
     </message>
@@ -22804,222 +22966,251 @@ Ignoriert: %3</translation>
 <context>
     <name>PanelClimateDialog</name>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="321"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="358"/>
         <source>Climate calculation</source>
         <translation>Klimaberechnung</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="345"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="382"/>
         <source>How the enclosure stands: which of its sides give off heat (IEC/TR 60890)</source>
         <translation>Wie der Schrank steht: welche Seiten Wärme abgeben (IEC/TR 60890)</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="349"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="386"/>
         <source>The warmest air allowed inside, from the devices&apos; data (often 35 to 40 °C)</source>
         <translation>Die wärmste zulässige Luft im Schrank, aus den Gerätedaten (oft 35 bis 40 °C)</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="87"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="89"/>
         <source>Sheet steel, painted</source>
         <translation>Stahlblech, lackiert</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="88"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="90"/>
         <source>Stainless steel</source>
         <translation>Edelstahl</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="89"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="91"/>
         <source>Aluminium</source>
         <translation>Aluminium</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="90"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="92"/>
         <source>Aluminium, double-walled</source>
         <translation>Aluminium, doppelwandig</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="91"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="93"/>
         <source>Plastic</source>
         <translation>Kunststoff</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="352"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="388"/>
+        <source>The coldest air around the enclosure</source>
+        <translation type="unfinished">Die kälteste Luft um den Schrank</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp" line="390"/>
+        <source>The coldest air allowed inside, from the devices&apos; data (often 5 °C)</source>
+        <translation type="unfinished">Die kälteste zulässige Luft innen, aus den Gerätedaten (oft 5 °C)</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp" line="393"/>
         <source>Other</source>
         <translation>Anderer Wert</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="363"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="404"/>
         <source>The share of the power loss that is there at the same time (1: all devices at full load)</source>
         <translation>Anteil der Verlustleistung, der gleichzeitig anfällt (1: alle Geräte unter Volllast)</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="365"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="406"/>
         <source>Power loss not in the device data: wiring, busbars, devices not on the layout</source>
         <translation>Verlustleistung außerhalb der Gerätedaten: Verdrahtung, Sammelschienen, Geräte nicht im Aufbau</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="366"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="407"/>
         <source>from the enclosure</source>
         <translation>vom Schrank</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="376"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="417"/>
         <source>Enclosure</source>
         <translation>Schrank</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="378"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="419"/>
         <source>Installation</source>
         <translation>Aufstellung</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="382"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="423"/>
         <source>Wall</source>
         <translation>Wand</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="383"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="424"/>
         <source>Width</source>
         <translation>Breite</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="384"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="425"/>
         <source>Height</source>
         <translation>Höhe</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="385"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="426"/>
         <source>Depth</source>
         <translation>Tiefe</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="386"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="427"/>
         <source>Ambient temperature</source>
         <translation>Umgebungstemperatur</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="387"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="428"/>
         <source>Inside temperature allowed</source>
         <translation>Zulässige Innentemperatur</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="388"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="429"/>
+        <source>Coldest ambient temperature</source>
+        <translation type="unfinished">Kälteste Umgebungstemperatur</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp" line="430"/>
+        <source>Coldest inside temperature allowed</source>
+        <translation type="unfinished">Kälteste zulässige Innentemperatur</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp" line="431"/>
         <source>Simultaneity factor</source>
         <translation>Gleichzeitigkeitsfaktor</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="389"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="432"/>
         <source>Further power loss</source>
         <translation>Weitere Verlustleistung</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="392"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="435"/>
         <source>Device</source>
         <translation>Gerät</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="392"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="435"/>
         <source>Part</source>
         <translation>Artikel</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="392"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="435"/>
         <source>Power loss W</source>
         <translation>Verlustleistung W</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="392"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="435"/>
         <source>From</source>
         <translation>Herkunft</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="395"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="438"/>
         <source>Power loss of each device (EPLAN: max. power dissipation); a value typed here, 0 included, is kept by the device on the layout. Clear the cell to take the value of the symbol or the schematic again.</source>
         <translation>Verlustleistung je Gerät (EPLAN: Max. Verlustleistung); ein hier eingetragener Wert, auch 0, bleibt am Gerät im Aufbau. Zelle leeren, um wieder den Wert des Symbols oder des Schaltplans zu nehmen.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="429"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="472"/>
         <source>Guide values for an even power loss and mixed air inside (IEC/TR 60890 surface factors, k·A·ΔT through the walls); formulas and sources in FORMELN.md.</source>
         <translation>Richtwerte für gleichmäßig verteilte Verlustleistung und durchmischte Innenluft (Flächenfaktoren nach IEC/TR 60890, k·A·ΔT über die Wände); Formeln und Quellen in FORMELN.md.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="510"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="565"/>
         <source>(no enclosure on the folio: size estimated from the plate)</source>
         <translation>(kein Schrank auf dem Blatt: Größe aus der Platte geschätzt)</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="516"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="571"/>
         <source>Power loss of the devices</source>
         <translation>Verlustleistung der Geräte</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="517"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="572"/>
         <source>Devices without power loss data</source>
         <translation>Geräte ohne Verlustleistung</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="518"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="573"/>
         <source>Power loss counted P</source>
         <translation>Gerechnete Verlustleistung P</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="519"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="574"/>
         <source>Effective surface A&lt;sub&gt;e&lt;/sub&gt;</source>
         <translation>Wirksame Oberfläche A&lt;sub&gt;e&lt;/sub&gt;</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="520"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="575"/>
         <source>Heat through the walls k·A&lt;sub&gt;e&lt;/sub&gt;</source>
         <translation>Wärmeabgabe der Wände k·A&lt;sub&gt;e&lt;/sub&gt;</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="521"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="576"/>
         <source>Temperature rise ΔT = P/(k·A&lt;sub&gt;e&lt;/sub&gt;)</source>
         <translation>Übertemperatur ΔT = P/(k·A&lt;sub&gt;e&lt;/sub&gt;)</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="522"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="577"/>
         <source>Inside without cooling</source>
         <translation>Innen ohne Kühlung</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="525"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="580"/>
         <source>No power loss known yet: type it into the table or import the parts from the EPLAN Data Portal (EDZ).</source>
         <translation>Noch keine Verlustleistung bekannt: in die Tabelle eintragen oder die Artikel aus dem EPLAN Data Portal (EDZ) importieren.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="528"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="583"/>
         <source>No cooling needed: the walls give off the heat, %1 K below the %2 °C allowed.</source>
         <translation>Keine Kühlung nötig: die Wände geben die Wärme ab, %1 K unter den zulässigen %2 °C.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="532"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="587"/>
         <source>Cooling needed: %1 W to take away to keep %2 °C inside.</source>
         <translation>Kühlung nötig: %1 W abführen, um innen %2 °C zu halten.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="535"/>
-        <source>Filter fan: at least %1 m³/h (V = 3.1 · Q / ΔT, up to 100 m above sea level)</source>
-        <translation>Filterlüfter: mindestens %1 m³/h (V = 3,1 · Q / ΔT, bis 100 m über NN)</translation>
+        <location filename="../sources/panel/panelclimate.cpp" line="590"/>
+        <source>Filter fan: at least %1 m³/h (V = f · Q / ΔT, f = %2 for air at %3 °C at sea level)</source>
+        <translation type="unfinished">Filterlüfter: mindestens %1 m³/h (V = f · Q / ΔT, f = %2 für Luft bei %3 °C auf Meereshöhe)</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="536"/>
+        <source>Filter fan: at least %1 m³/h (V = 3.1 · Q / ΔT, up to 100 m above sea level)</source>
+        <translation type="vanished">Filterlüfter: mindestens %1 m³/h (V = 3,1 · Q / ΔT, bis 100 m über NN)</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp" line="593"/>
         <source>Air/air heat exchanger: at least %1 W/K</source>
         <translation>Luft/Luft-Wärmetauscher: mindestens %1 W/K</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="538"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="595"/>
         <source>Cooling unit: at least %1 W</source>
         <translation>Kühlgerät: mindestens %1 W</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="541"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="598"/>
         <source>Outside is not cooler than allowed inside: only a cooling unit helps.</source>
         <translation>Außen ist es nicht kühler als innen zulässig: nur ein Kühlgerät hilft.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelclimate.cpp" line="551"/>
+        <location filename="../sources/panel/panelclimate.cpp" line="602"/>
+        <source>Heating needed: %1 W to keep %2 °C inside at %3 °C outside.</source>
+        <translation type="unfinished">Heizung nötig: %1 W, um innen %2 °C bei %3 °C außen zu halten.</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelclimate.cpp" line="612"/>
         <source>climate calculation of %1</source>
         <translation>Klimaberechnung von %1</translation>
     </message>
@@ -23027,20 +23218,64 @@ Ignoriert: %3</translation>
 <context>
     <name>PanelLayout</name>
     <message>
+        <location filename="../sources/panel/panellayout.cpp" line="430"/>
         <source>Mounting surface</source>
-        <translation type="vanished">Montagefläche</translation>
+        <translation>Montagefläche</translation>
     </message>
     <message>
+        <location filename="../sources/panel/panellayout.cpp" line="734"/>
+        <source>Template</source>
+        <translation type="unfinished">Vorlage</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panellayout.cpp" line="778"/>
         <source>Cut-out</source>
-        <translation type="vanished">Ausschnitt</translation>
+        <translation>Ausschnitt</translation>
     </message>
     <message>
+        <location filename="../sources/panel/panellayout.cpp" line="800"/>
+        <location filename="../sources/panel/panellayout.cpp" line="825"/>
+        <source>Profile</source>
+        <translation type="unfinished">Profil</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panellayout.cpp" line="824"/>
+        <location filename="../sources/panel/panellayout.cpp" line="914"/>
         <source>DIN rail</source>
-        <translation type="vanished">Hutschiene</translation>
+        <translation>Hutschiene</translation>
     </message>
     <message>
+        <location filename="../sources/panel/panellayout.cpp" line="825"/>
         <source>Cable duct</source>
-        <translation type="vanished">Kabelkanal</translation>
+        <translation>Kabelkanal</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panellayout.cpp" line="884"/>
+        <source>%1: hole %2 at (%3 | %4) is outside the surface and is left out</source>
+        <translation type="unfinished">%1: Loch %2 bei (%3 | %4) liegt außerhalb der Fläche und entfällt</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panellayout.cpp" line="889"/>
+        <source>%1: hole %2 at (%3 | %4) is in a keep-out area and is left out</source>
+        <translation type="unfinished">%1: Loch %2 bei (%3 | %4) liegt in einer Sperrfläche und entfällt</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panellayout.cpp" line="915"/>
+        <source>Cable duct %1 mm</source>
+        <translation type="unfinished">Kabelkanal %1 mm</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panellayout.cpp" line="916"/>
+        <source>C profile</source>
+        <translation type="unfinished">C-Profil</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/panel/panellayout.cpp" line="928"/>
+        <source>%1: %n piece(s) (%2), total %3 mm</source>
+        <translation type="unfinished">
+            <numerusform>%1: %n Stück (%2), gesamt %3 mm</numerusform>
+            <numerusform>%1: %n Stück (%2), gesamt %3 mm</numerusform>
+        </translation>
     </message>
     <message>
         <source>%1: hole %2 is outside the surface and is left out</source>
@@ -23051,8 +23286,9 @@ Ignoriert: %3</translation>
         <translation type="vanished">%1: Loch %2 liegt in einer Sperrfläche und entfällt</translation>
     </message>
     <message>
+        <location filename="../sources/panel/panellayout.cpp" line="799"/>
         <source>%1: a hole spacing of %2 mm is too small, only the end holes are drilled</source>
-        <translation type="vanished">%1: Lochabstand %2 mm ist zu klein, nur die Endlöcher werden gebohrt</translation>
+        <translation>%1: Lochabstand %2 mm ist zu klein, nur die Endlöcher werden gebohrt</translation>
     </message>
     <message>
         <source>DIN rail %1 mm</source>
@@ -23070,483 +23306,568 @@ Ignoriert: %3</translation>
 <context>
     <name>PanelMenu</name>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="150"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="1113"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="1392"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2490"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2621"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="155"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1100"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1379"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2280"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2421"/>
         <source>STEP model</source>
         <translation>STEP-Modell</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="151"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="156"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="734"/>
         <source>STEP files (*.stp *.step *.STP *.STEP)</source>
         <translation>STEP-Dateien (*.stp *.step *.STP *.STEP)</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="552"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="409"/>
         <source>Folio %1 -- %2: %3 x %4 mm, %5 mm thick, scale 1:%6</source>
         <translation>Blatt %1 – %2: %3 x %4 mm, %5 mm stark, Maßstab 1:%6</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="558"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="415"/>
         <source>Holes: %1</source>
         <translation>Bohrungen: %1</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="566"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="423"/>
         <source>on DIN rail</source>
         <translation>auf Hutschiene</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="566"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="423"/>
         <source>screwed</source>
         <translation>geschraubt</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="571"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="428"/>
         <source>Cut list:</source>
         <translation>Schnittliste:</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="585"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="443"/>
         <source>Warnings:</source>
         <translation>Warnungen:</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="592"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="450"/>
         <source>The project has no mounting surface. Cabinet layout &gt; Insert mounting surface.</source>
         <translation>Das Projekt hat keine Montagefläche. Schaltschrankaufbau &gt; Montagefläche einfügen.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="627"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="485"/>
         <source>Ca&amp;binet layout</source>
         <translation>Schalt&amp;schrankaufbau</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="658"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="517"/>
         <source>Build cabinet...</source>
         <translation>Schaltschrank aufbauen…</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="659"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="519"/>
         <source>The cabinet layout in a few guided steps: enclosure, rails and ducts, devices, terminal strips, check, 3D, export</source>
         <translation>Der Schaltschrankaufbau in wenigen geführten Schritten: Schrank, Schienen und Kanäle, Geräte, Klemmenleisten, Prüfung, 3D, Export</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="661"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="521"/>
         <source>Layout check</source>
         <translation>Aufbauprüfung</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="663"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="524"/>
         <source>A side panel with every finding of the layout; a click shows the part</source>
         <translation>Seitenleiste mit allen Befunden des Aufbaus; ein Klick zeigt das Teil</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="665"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="526"/>
         <source>3D view...</source>
         <translation>3D-Ansicht…</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="666"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="528"/>
         <source>The cabinet layout of this folio in 3D, with the STEP models of the parts</source>
         <translation>Der Schaltschrankaufbau dieses Blatts in 3D, mit den STEP-Modellen der Teile</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="671"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="534"/>
         <source>Export manufacturing data (DXF)...</source>
         <translation>Fertigungsdaten exportieren (DXF)…</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="672"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="536"/>
         <source>One DXF per mounting surface with every hole, a hole list and a cut list</source>
         <translation>Eine DXF je Montagefläche mit allen Bohrungen, dazu Bohrliste und Schnittliste</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="675"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="538"/>
+        <source>Export wire list (CSV)...</source>
+        <translation>Verdrahtungsliste exportieren (CSV)...</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp" line="540"/>
+        <source>The wires between the devices of each mounting surface, routed through the cable ducts</source>
+        <translation>Die Leitungen zwischen den Geräten jeder Montagefläche, durch die Kabelkanäle geführt</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp" line="543"/>
         <source>Single steps</source>
         <translation>Einzelschritte</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="683"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="552"/>
         <source>Insert enclosure...</source>
         <translation>Schaltschrank einfügen…</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="684"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="553"/>
         <source>An enclosure of a manufacturer (e.g. Rittal from the EPLAN Data Portal) with its mounting plate</source>
         <translation>Schaltschrank eines Herstellers (z. B. Rittal aus dem EPLAN Data Portal) mit seiner Montageplatte</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="686"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="555"/>
         <source>Insert mounting surface...</source>
         <translation>Montagefläche einfügen…</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="687"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="556"/>
         <source>A mounting plate, door or wall of the given size, drawn to scale on this folio</source>
         <translation>Montageplatte, Tür oder Wand in der angegebenen Größe, maßstäblich auf diesem Blatt</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="690"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="559"/>
         <source>Insert DIN rail...</source>
         <translation>Hutschiene einfügen…</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="690"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="559"/>
         <source>A DIN rail (TS 35) on the mounting surface, with its fixing holes</source>
         <translation>Hutschiene (TS 35) auf der Montagefläche, mit ihren Befestigungsbohrungen</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="692"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="561"/>
         <source>Insert cable duct...</source>
         <translation>Kabelkanal einfügen…</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="692"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="561"/>
         <source>A wiring duct on the mounting surface, with its fixing holes</source>
         <translation>Verdrahtungskanal auf der Montagefläche, mit seinen Befestigungsbohrungen</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="694"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="563"/>
         <source>Insert C profile...</source>
         <translation>C-Profil einfügen…</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="694"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="563"/>
         <source>A C mounting profile on the mounting surface</source>
         <translation>C-Montageprofil auf der Montagefläche</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="696"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="568"/>
         <source>Place devices from the schematic...</source>
         <translation>Geräte aus dem Schaltplan platzieren…</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="697"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="569"/>
         <source>Put the devices of the project on the mounting surface at their real size, snapped onto the DIN rails</source>
         <translation>Die Geräte des Projekts in echter Größe auf die Montagefläche setzen, auf die Hutschienen gerastet</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="699"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="571"/>
         <source>Take the layout from an EPLAN project...</source>
         <translation>Aufbau aus EPLAN-Projekt übernehmen...</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="700"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="572"/>
         <source>Move the devices and terminal strips to where an EPLAN project (.zw1 archive or project folder) has them on its panel layout page</source>
         <translation>Geräte und Klemmenleisten dorthin setzen, wo sie auf der Aufbauseite eines EPLAN-Projekts (.zw1-Archiv oder Projektordner) sitzen</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="702"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="574"/>
         <source>Assign part...</source>
         <translation>Bauteil zuordnen...</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="703"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="575"/>
         <source>Give the selected devices or terminals their part (manufacturer and order number) from the EPLAN Data Portal</source>
         <translation>Den markierten Betriebsmitteln oder Klemmen ihren Artikel (Hersteller und Bestellnummer) aus dem EPLAN Data Portal zuweisen</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="705"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="577"/>
         <source>Devices without part...</source>
         <translation>Betriebsmittel ohne Artikel...</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="706"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="578"/>
         <source>The devices and terminals of the project that have no order number yet: the cabinet layout knows nothing of their size</source>
         <translation>Betriebsmittel und Klemmen des Projekts ohne Bestellnummer: der Schaltschrankaufbau kennt ihre Größe nicht</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="708"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="580"/>
         <source>Place terminal strips...</source>
         <translation>Klemmenleisten platzieren...</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="709"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="581"/>
         <source>The terminal strips of the project as rows of terminals on the DIN rails, with the manufacturer&apos;s drawing of the terminal</source>
         <translation>Die Klemmenleisten des Projekts als Klemmenreihen auf den Hutschienen, mit der Herstellerzeichnung der Klemme</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="711"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="583"/>
         <source>Insert cut-out...</source>
         <translation>Ausschnitt einfügen…</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="711"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="583"/>
         <source>A hole or cut-out in the mounting surface (e.g. 22.5 mm for a push button)</source>
         <translation>Bohrung oder Ausschnitt in der Montagefläche (z. B. 22,5 mm für einen Taster)</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="713"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="585"/>
         <source>Insert keep-out area...</source>
         <translation>Sperrfläche einfügen…</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="713"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="585"/>
         <source>An area of the mounting surface where no hole may be drilled</source>
         <translation>Bereich der Montagefläche, in dem nicht gebohrt werden darf</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="716"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="588"/>
         <source>Manufacturing data of the selection...</source>
         <translation>Fertigungsdaten der Auswahl…</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="717"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="589"/>
         <source>Role and data of the selected shape, or mounting variant, size and STEP model of the selected device</source>
         <translation>Rolle und Daten der gewählten Form oder Montagevariante, Größe und STEP-Modell des gewählten Geräts</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="720"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="591"/>
+        <source>Assign STEP model...</source>
+        <translation>STEP-Modell zuordnen...</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp" line="592"/>
+        <source>Show the selected devices in the 3D view with a STEP file of your choice</source>
+        <translation>Die gewählten Geräte in der 3D-Ansicht mit einer frei gewählten STEP-Datei zeigen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp" line="595"/>
         <source>Drilling view</source>
         <translation>Bohransicht</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="722"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="598"/>
         <source>Show the holes and the device outlines over the cabinet layout</source>
         <translation>Bohrungen und Geräteumrisse über dem Schaltschrankaufbau anzeigen</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="728"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="605"/>
         <source>Manufacturing report...</source>
         <translation>Fertigungsbericht…</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="729"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="607"/>
         <source>Holes, cut list and warnings of every mounting surface</source>
         <translation>Bohrungen, Schnittliste und Warnungen aller Montageflächen</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="861"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="664"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="673"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="688"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="692"/>
+        <source>Export wire list (CSV)</source>
+        <translation>Verdrahtungsliste exportieren (CSV)</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp" line="666"/>
+        <source>Added at each end of a wire to its cut length</source>
+        <translation>Wird an jedem Ende einer Leitung zur Zuschnittlänge addiert</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp" line="668"/>
+        <source>Reserve at each end</source>
+        <translation>Zugabe je Ende</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp" line="674"/>
+        <source>CSV files (*.csv)</source>
+        <translation>CSV-Dateien (*.csv)</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/panel/panelmenu.cpp" line="693"/>
+        <source>%1: %n wire(s)</source>
+        <translation>
+            <numerusform>%1: %n Leitung</numerusform>
+            <numerusform>%1: %n Leitungen</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp" line="711"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="721"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="733"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="750"/>
+        <source>Assign STEP model</source>
+        <translation>STEP-Modell zuordnen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp" line="712"/>
+        <source>Select the devices on the folio first.</source>
+        <translation>Zuerst die Geräte auf dem Folio auswählen.</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp" line="722"/>
+        <source>A selected device already has a STEP model.</source>
+        <translation>Ein gewähltes Gerät hat schon ein STEP-Modell.</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp" line="723"/>
+        <source>Choose another file...</source>
+        <translation>Andere Datei wählen...</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp" line="724"/>
+        <source>Remove the model</source>
+        <translation>Modell entfernen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp" line="750"/>
+        <source>Remove STEP model</source>
+        <translation>STEP-Modell entfernen</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp" line="848"/>
         <source>Insert enclosure</source>
         <translation>Schaltschrank einfügen</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="875"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="1051"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="862"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1038"/>
         <source>Data Portal…</source>
         <translation>Data Portal…</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="876"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="863"/>
         <source>Choose an enclosure (e.g. Rittal TS 8, VX 25, AX) in the EPLAN Data Portal</source>
         <translation>Schaltschrank im EPLAN Data Portal wählen (z. B. Rittal TS 8, VX 25, AX)</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="884"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="871"/>
         <source>With its mounting plate</source>
         <translation>Mit seiner Montageplatte</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="886"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="873"/>
         <source>Make the holes of the mounting plate too (plate made in house)</source>
         <translation>Löcher der Montageplatte mitfertigen (Platte wird selbst gefertigt)</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="894"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="881"/>
         <source>Enclosure</source>
         <translation>Schaltschrank</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="896"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="1081"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="1380"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="1464"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="1890"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2152"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2487"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="883"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1068"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1367"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1451"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1791"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2053"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2277"/>
         <source>Designation</source>
         <translation>Kennzeichen</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="898"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="885"/>
         <source>Mounting plate</source>
         <translation>Montageplatte</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="899"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="886"/>
         <source>Plate size</source>
         <translation>Plattenmaß</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="908"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="895"/>
         <source>No enclosure yet: choose one in the Data Portal.</source>
         <translation>Noch kein Schaltschrank: einen im Data Portal wählen.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="914"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="901"/>
         <source>W x H x D: %1 x %2 x %3 mm</source>
         <translation>B x H x T: %1 x %2 x %3 mm</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="916"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="903"/>
         <source>Mounting plate %1 x %2 mm</source>
         <translation>Montageplatte %1 x %2 mm</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="922"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="909"/>
         <source>The data hold no mounting plate: enter its size from the manufacturer&apos;s data sheet of the mounting plate.</source>
         <translation>Die Daten enthalten keine Montageplatte: bitte ihr Maß aus dem Herstellerdatenblatt der Montageplatte eintragen.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="967"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="954"/>
         <source>Please enter the size of the mounting plate from the manufacturer&apos;s data sheet, or take the enclosure without its plate.</source>
         <translation>Bitte das Maß der Montageplatte aus dem Herstellerdatenblatt eintragen oder das Gehäuse ohne Platte übernehmen.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="993"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="980"/>
         <source>insert enclosure %1</source>
         <translation>Gehäuse %1 einfügen</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1008"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="1338"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="995"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1325"/>
         <source>insert mounting surface %1</source>
         <translation>Montagefläche %1 einfügen</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1018"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1005"/>
         <source>Insert mounting surface</source>
         <translation>Montagefläche einfügen</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1024"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1011"/>
         <source>Sizes only (plain plate)</source>
         <translation>Nur Maße (glatte Platte)</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1025"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1012"/>
         <source>Sizes, holes and edges like the template</source>
         <translation>Maße, Löcher und Kanten wie die Vorlage</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1026"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1013"/>
         <source>Template plate as it is</source>
         <translation>Vorlagenplatte unverändert</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1052"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1039"/>
         <source>Load a manufacturer&apos;s mounting plate (e.g. Rittal) as template</source>
         <translation>Montageplatte eines Herstellers (z. B. Rittal) als Vorlage laden</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1053"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1040"/>
         <source>DXF file…</source>
         <translation>DXF-Datei…</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1054"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1041"/>
         <source>Use the DXF of a plate as template</source>
         <translation>Die DXF einer Platte als Vorlage nehmen</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1060"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1047"/>
         <source>The plate is made in house: make the holes and edges of the template too</source>
         <translation>Platte wird selbst gefertigt: Löcher und Kanten der Vorlage mitfertigen</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1062"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1049"/>
         <source>Off: the plate is bought with its holes; they become keep-out areas</source>
         <translation>Aus: die Platte wird mit ihren Löchern gekauft; sie werden Sperrflächen</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1069"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1056"/>
         <source>Fit to the folio</source>
         <translation>Passend zum Blatt</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1072"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1059"/>
         <source>Nominal scale when the folio is printed on A4</source>
         <translation>Nennmaßstab beim Ausdruck des Blatts auf A4</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1074"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2438"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1061"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2228"/>
         <source>bottom left</source>
         <translation>unten links</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1074"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2438"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1061"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2228"/>
         <source>top left</source>
         <translation>oben links</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1074"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2438"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1061"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2228"/>
         <source>top right</source>
         <translation>oben rechts</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1074"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2438"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1061"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2228"/>
         <source>bottom right</source>
         <translation>unten rechts</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1104"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1091"/>
         <source>Made from</source>
         <translation>Grundlage</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1105"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1092"/>
         <source>Template</source>
         <translation>Vorlage</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1082"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="1383"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2491"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2492"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2618"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1069"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1370"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2281"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2282"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2418"/>
         <source>Width</source>
         <translation>Breite</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1083"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="1460"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2492"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2513"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2619"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1070"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1447"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2282"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2303"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2419"/>
         <source>Height</source>
         <translation>Höhe</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1108"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2496"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1095"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2286"/>
         <source>Sheet thickness</source>
         <translation>Blechdicke</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1109"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2495"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1096"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2285"/>
         <source>Scale</source>
         <translation>Maßstab</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1110"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2498"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1097"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2288"/>
         <source>Zero point</source>
         <translation>Nullpunkt</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1111"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="1967"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2488"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1098"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1868"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2278"/>
         <source>Manufacturer</source>
         <translation>Hersteller</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1112"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="1391"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2489"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1099"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1378"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2279"/>
         <source>Article number</source>
         <translation>Artikelnummer</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/panel/panelmenu.cpp" line="1142"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1129"/>
         <source>%1 x %2 mm, %n holes</source>
         <translation>
             <numerusform>%1 x %2 mm, %n Loch</numerusform>
@@ -23554,297 +23875,301 @@ Ignoriert: %3</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1145"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1132"/>
         <source>No template yet: load one from the Data Portal or a DXF file.</source>
         <translation>Noch keine Vorlage: aus dem Data Portal oder einer DXF-Datei laden.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1250"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1237"/>
         <source>DXF of a mounting plate</source>
         <translation>DXF einer Montageplatte</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1251"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1238"/>
         <source>DXF files (*.dxf *.DXF)</source>
         <translation>DXF-Dateien (*.dxf *.DXF)</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1348"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="1437"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="1491"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="1722"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="1960"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2072"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="624"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1335"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1424"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1478"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1623"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1861"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1973"/>
         <source>Insert a mounting surface on this folio first.</source>
         <translation>Zuerst eine Montagefläche auf diesem Blatt einfügen.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1353"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2415"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2609"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1340"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2205"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2409"/>
         <source>DIN rail</source>
         <translation>Hutschiene</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1354"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1341"/>
         <source>cable duct</source>
         <translation>Kabelkanal</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1354"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2416"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1341"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2206"/>
         <source>C profile</source>
         <translation>C-Profil</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1357"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1344"/>
         <source>Insert %1</source>
         <translation>%1 einfügen</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1361"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1348"/>
         <source>horizontal</source>
         <translation>waagerecht</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1361"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1348"/>
         <source>vertical</source>
         <translation>senkrecht</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1366"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1353"/>
         <source>Distance of the centre line from the zero edge of the surface</source>
         <translation>Abstand der Mittellinie von der Nullkante der Fläche</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1368"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="1446"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2443"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2460"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1355"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1433"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2233"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2250"/>
         <source>Tapped hole</source>
         <translation>Gewindebohrung</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1369"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2444"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1356"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2234"/>
         <source>Through hole</source>
         <translation>Durchgangsbohrung</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1372"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1359"/>
         <source>Thread size (M5: 5) or drill diameter</source>
         <translation>Gewindegröße (M5: 5) oder Bohrdurchmesser</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1381"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1368"/>
         <source>Orientation</source>
         <translation>Ausrichtung</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1382"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2491"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1369"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2281"/>
         <source>Length</source>
         <translation>Länge</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1384"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2501"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1371"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2291"/>
         <source>Height above the surface</source>
         <translation>Höhe über der Fläche</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1385"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1372"/>
         <source>Position of the centre line</source>
         <translation>Lage der Mittellinie</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1386"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2502"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1373"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2292"/>
         <source>Fixing</source>
         <translation>Befestigung</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1387"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2503"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1374"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2293"/>
         <source>Fixing size</source>
         <translation>Befestigungsgröße</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1388"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2504"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1375"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2294"/>
         <source>Hole spacing</source>
         <translation>Lochabstand</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1389"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2505"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1376"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2295"/>
         <source>End distance</source>
         <translation>Randabstand</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1390"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2506"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1377"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2296"/>
         <source>Rows of holes</source>
         <translation>Lochreihen</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1427"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1414"/>
         <source>insert %1</source>
         <translation>%1 einfügen</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1442"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1429"/>
         <source>Insert cut-out</source>
         <translation>Ausschnitt einfügen</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1445"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2459"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1432"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2249"/>
         <source>Round hole</source>
         <translation>Rundloch</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1447"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2461"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1434"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2251"/>
         <source>Rectangle</source>
         <translation>Rechteck</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1448"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2462"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1435"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2252"/>
         <source>Slot</source>
         <translation>Langloch</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1449"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2463"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1436"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2253"/>
         <source>Hexagon</source>
         <translation>Sechskant</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1450"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2464"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1437"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2254"/>
         <source>Octagon</source>
         <translation>Achtkant</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1453"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1440"/>
         <source>0: as wide as high</source>
         <translation>0: so hoch wie breit</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1458"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="1890"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2511"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1445"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1791"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2301"/>
         <source>Kind</source>
         <translation>Art</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1459"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2512"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1446"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2302"/>
         <source>Diameter / width</source>
         <translation>Durchmesser / Breite</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1461"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2514"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1448"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2304"/>
         <source>Corner radius</source>
         <translation>Eckenradius</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1462"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1449"/>
         <source>Centre x</source>
         <translation>Mitte x</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1463"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1450"/>
         <source>Centre y</source>
         <translation>Mitte y</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1481"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1468"/>
         <source>insert cut-out</source>
         <translation>Ausschnitt einfügen</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1498"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1485"/>
         <source>insert keep-out area</source>
         <translation>Sperrfläche einfügen</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1562"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1512"/>
         <source>%1: no mounting surface on the folio</source>
         <translation>%1: keine Montagefläche auf dem Blatt</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1611"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1560"/>
         <source>%1: no DIN rail with %2 mm free</source>
         <translation>%1: keine Hutschiene mit %2 mm Platz</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1631"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1568"/>
         <source>Terminal strip %1 (%2 terminals)</source>
         <translation>Klemmenleiste %1 (%2 Klemmen)</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1647"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1570"/>
         <source>place terminal strip %1</source>
         <translation>Klemmenleiste %1 platzieren</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1654"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1576"/>
         <source>%1: %2 terminals, %3 mm long, %4 kinds of terminal</source>
         <translation>%1: %2 Klemmen, %3 mm lang, %4 Klemmentypen</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1707"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1605"/>
         <source>change the size of %1</source>
         <translation>Größe von %1 ändern</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1725"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1626"/>
         <source>The panel layout page of the EPLAN project holds no devices.</source>
         <translation>Die Aufbauseite des EPLAN-Projekts enthält keine Geräte.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1731"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1632"/>
         <source>take the layout from %1</source>
         <translation>Aufbau aus %1 übernehmen</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1790"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1691"/>
         <source>%1 devices and terminal strips moved to their place in the EPLAN project.</source>
         <translation>%1 Geräte und Klemmenleisten an ihren Platz im EPLAN-Projekt gesetzt.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1792"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1693"/>
         <source>Not on the plate in the EPLAN project, put beside it: %1</source>
         <translation>Im EPLAN-Projekt nicht auf der Platte, daneben gestellt: %1</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1800"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1701"/>
         <source>EPLAN project</source>
         <translation>EPLAN-Projekt</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1801"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1702"/>
         <source>EPLAN project (*.zw1 Function.eod);;All files (*)</source>
         <translation>EPLAN-Projekt (*.zw1 Function.eod);;Alle Dateien (*)</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1807"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2066"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2067"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="624"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="642"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="660"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1708"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1967"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1968"/>
         <source>Cabinet layout</source>
         <translation>Schaltschrankaufbau</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1834"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1735"/>
         <source>Select the devices or terminals in the schematic first.</source>
         <translation>Zuerst die Betriebsmittel oder Klemmen im Schaltplan markieren.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/panel/panelmenu.cpp" line="1847"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1748"/>
         <source>%n devices</source>
         <translation>
             <numerusform>%n Betriebsmittel</numerusform>
@@ -23852,287 +24177,284 @@ Ignoriert: %3</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1869"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1770"/>
         <source>assign the part %1</source>
         <translation>Artikel %1 zuweisen</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1887"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1788"/>
         <source>Devices without part</source>
         <translation>Betriebsmittel ohne Artikel</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1890"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="1913"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1791"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1814"/>
         <source>Device</source>
         <translation>Betriebsmittel</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1890"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1791"/>
         <source>Folio</source>
         <translation>Blatt</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1913"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1814"/>
         <source>Terminal</source>
         <translation>Klemme</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1919"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1820"/>
         <source>%1 without part, %2 with part.</source>
         <translation>%1 ohne Artikel, %2 mit Artikel.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1931"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1832"/>
         <source>Assign part to the selected...</source>
         <translation>Den markierten Artikel zuweisen...</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1964"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2043"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1865"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1944"/>
         <source>Place terminal strips</source>
         <translation>Klemmleisten platzieren</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1967"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1868"/>
         <source>Terminal strip</source>
         <translation>Klemmenleiste</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1967"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1868"/>
         <source>Terminals</source>
         <translation>Klemmen</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1967"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1868"/>
         <source>Parts of the terminals</source>
         <translation>Artikel der Klemmen</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2001"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1902"/>
         <source>without part</source>
         <translation>ohne Artikel</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2014"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1915"/>
         <source>Add a strip</source>
         <translation>Leiste hinzufügen</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2016"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1917"/>
         <source>The terminals of the project are drawn with the part each one has (Assign part); a terminal without part is drawn 5.2 x 60 mm. For a strip added by hand, type the order number of its terminals.</source>
         <translation>Die Klemmen des Projekts werden mit ihrem jeweiligen Artikel gezeichnet (Artikel zuweisen); eine Klemme ohne Artikel wird 5,2 x 60 mm gezeichnet. Bei einer von Hand ergänzten Leiste die Bestellnummer ihrer Klemmen eintragen.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2025"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2206"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1926"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2107"/>
         <source>Place</source>
         <translation>Platzieren</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2143"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2044"/>
         <source>The project has no devices with a designation.</source>
         <translation>Das Projekt hat keine Geräte mit Kennzeichen.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2149"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2050"/>
         <source>Place devices on %1</source>
         <translation>Geräte auf %1 platzieren</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2152"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2053"/>
         <source>Part</source>
         <translation>Artikel</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2152"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2053"/>
         <source>Width mm</source>
         <translation>Breite mm</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2152"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2053"/>
         <source>Height mm</source>
         <translation>Höhe mm</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2153"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2054"/>
         <source>Depth mm</source>
         <translation>Tiefe mm</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2153"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2054"/>
         <source>Mounting variants</source>
         <translation>Montagevarianten</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2169"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2070"/>
         <source>(already placed)</source>
         <translation>(schon platziert)</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2178"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2079"/>
         <source>none</source>
         <translation>keine</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2187"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2088"/>
         <source>%1 devices at %2; %3 devices of other locations left out; %4 further mentions of the same devices (other spelling or folio) merged; %5 without order number.</source>
         <translation>%1 Geräte am Ort %2; %3 Geräte anderer Orte ausgeblendet; %4 weitere Nennungen derselben Geräte (andere Schreibweise oder Blatt) zusammengefasst; %5 ohne Bestellnummer.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2190"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2091"/>
         <source>all locations</source>
         <translation>alle Orte</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2196"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2097"/>
         <source>Devices without a size are proposed at 45 x 90 x 70 mm; correct the sizes here or in the part. They are snapped onto the DIN rails from left to right.</source>
         <translation>Geräte ohne Maße werden mit 45 x 90 x 70 mm vorgeschlagen; Maße hier oder im Artikel korrigieren. Sie werden von links nach rechts auf die Hutschienen gerastet.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2199"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2100"/>
         <source>Manufacturer&apos;s panel layout drawing from the EPLAN Data Portal (by order number; also gives the size)</source>
         <translation>Herstellergrafik (Schaltschrankaufbau) aus dem EPLAN Data Portal (über die Bestellnummer; liefert auch die Maße)</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2204"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2105"/>
         <source>Needs your Data Portal token: Part import &gt; From the EPLAN Data Portal</source>
         <translation>Braucht dein Data-Portal-Token: Bauteil-Import &gt; Aus dem EPLAN Data Portal</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2207"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2108"/>
         <source>All</source>
         <translation>Alle</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2208"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2109"/>
         <source>None</source>
         <translation>Keine</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2276"/>
         <source>place devices on %1</source>
-        <translation>Geräte auf %1 platzieren</translation>
+        <translation type="vanished">Geräte auf %1 platzieren</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2287"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2136"/>
         <source>Placing devices…</source>
         <translation>Platziere Geräte…</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2287"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2136"/>
         <source>Cancel</source>
         <translation>Abbrechen</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2307"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2163"/>
         <source>Drawing of %1 (%2)…</source>
         <translation>Grafik von %1 (%2)…</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2380"/>
         <source>Not placed (no size or not readable): %1</source>
-        <translation>Nicht platziert (ohne Maße oder nicht lesbar): %1</translation>
+        <translation type="vanished">Nicht platziert (ohne Maße oder nicht lesbar): %1</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2383"/>
         <source>Larger than the mounting plate, not placed: %1</source>
-        <translation>Größer als die Montageplatte, nicht platziert: %1</translation>
+        <translation type="vanished">Größer als die Montageplatte, nicht platziert: %1</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2386"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2176"/>
         <source>No vector drawing in the Data Portal (shown as a rectangle of its size): %1</source>
         <translation>Keine Vektorgrafik im Data Portal (als Rechteck in seiner Größe dargestellt): %1</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2403"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2193"/>
         <source>Select a shape (surface, rail, duct, cut-out) or a device first.</source>
         <translation>Zuerst eine Form (Fläche, Schiene, Kanal, Ausschnitt) oder ein Gerät wählen.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2410"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2200"/>
         <source>Manufacturing data</source>
         <translation>Fertigungsdaten</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2414"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2204"/>
         <source>none (ordinary shape)</source>
         <translation>keine (normale Form)</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2414"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2493"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2204"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2283"/>
         <source>Mounting surface</source>
         <translation>Montagefläche</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2415"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2205"/>
         <source>Cable duct</source>
         <translation>Kabelkanal</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2416"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2509"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2206"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2299"/>
         <source>Cut-out</source>
         <translation>Ausschnitt</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2417"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2207"/>
         <source>Keep-out area</source>
         <translation>Sperrfläche</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2433"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2223"/>
         <source>A new scale keeps the size of the surface in millimetres; move the parts on it to fit again</source>
         <translation>Ein neuer Maßstab behält die Größe der Fläche in Millimetern; die Teile darauf danach neu ausrichten</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2435"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2225"/>
         <source>Holes are drilled into this surface</source>
         <translation>In diese Fläche wird gebohrt (mechanische Bearbeitung)</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2453"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2243"/>
         <source>0: a quarter of the width</source>
         <translation>0: ein Viertel der Breite</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2454"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2244"/>
         <source>Measure the rows from the other end (zero cut)</source>
         <translation>Reihen vom anderen Ende aus messen (Nullschnitt)</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2486"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2276"/>
         <source>Role</source>
         <translation>Rolle</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2499"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2289"/>
         <source>Fixing row</source>
         <translation>Befestigungsreihe</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2507"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2297"/>
         <source>Row distance from the centre</source>
         <translation>Reihenabstand von der Mitte</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2581"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2381"/>
         <source>Edit cabinet layout data</source>
         <translation>Daten des Schaltschrankaufbaus ändern</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2604"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2404"/>
         <source>Mounting of %1</source>
         <translation>Montage von %1</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2607"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2407"/>
         <source>automatic (DIN rail when on a rail)</source>
         <translation>automatisch (Hutschiene, wenn auf einer Schiene)</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/panel/panelmenu.cpp" line="2610"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2410"/>
         <source>%n holes</source>
         <translation>
             <numerusform>%n Bohrung</numerusform>
@@ -24140,98 +24462,108 @@ Ignoriert: %3</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2617"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2417"/>
         <source>Mounting variant</source>
         <translation>Montagevariante</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2620"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2420"/>
         <source>Depth</source>
         <translation>Tiefe</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2623"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2423"/>
         <source>The part has no drilling patterns: it leaves no holes unless it is on a DIN rail. Import the part from the manufacturer&apos;s data to get them.</source>
         <translation>Der Artikel hat kein Bohrbild: er hinterlässt keine Bohrungen, außer er sitzt auf einer Hutschiene. Den Artikel aus den Herstellerdaten importieren, um es zu erhalten.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2717"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2517"/>
         <source>Manufacturing report</source>
         <translation>Fertigungsbericht</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2733"/>
-        <location filename="../sources/panel/panelmenu.cpp" line="2815"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2533"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2621"/>
         <source>Export manufacturing data</source>
         <translation>Fertigungsdaten exportieren</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2747"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2547"/>
         <source>Write the designations into the DXF (layer BESCHRIFTUNG)</source>
         <translation>Kennzeichen in die DXF schreiben (Layer BESCHRIFTUNG)</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2748"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2548"/>
         <source>Tapped holes as core hole diameter (for drilling, not for a tapping head)</source>
         <translation>Gewinde als Kernlochdurchmesser (zum Bohren, nicht für einen Gewindekopf)</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2749"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2549"/>
         <source>Folder</source>
         <translation>Ordner</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2764"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2552"/>
+        <source>English layer names (PLATE, DRILL_, THREAD_, CUTOUT, LABEL)</source>
+        <translation type="unfinished">Englische Ebenennamen (PLATE, DRILL_, THREAD_, CUTOUT, LABEL)</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp" line="2553"/>
+        <source>For CAM programs set up for the layer names of upstream QElectroTech</source>
+        <translation type="unfinished">Für CAM-Programme, die auf die Ebenennamen des Original-QElectroTech eingestellt sind</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelmenu.cpp" line="2570"/>
         <source>Folio;Surface;Kind;X mm;Y mm;Source</source>
         <translation>Blatt;Fläche;Art;X mm;Y mm;Herkunft</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2765"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2571"/>
         <source>Folio;Surface;Part</source>
         <translation>Blatt;Fläche;Teil</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2806"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2612"/>
         <source>The project has no mounting surface: nothing written.</source>
         <translation>Das Projekt hat keine Montagefläche: nichts geschrieben.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2808"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2614"/>
         <source>Written:</source>
         <translation>Geschrieben:</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2813"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2619"/>
         <source>Errors:</source>
         <translation>Fehler:</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2831"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2637"/>
         <source>Loading the 3D models...</source>
         <translation>Lade die 3D-Modelle…</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="668"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="530"/>
         <source>Climate calculation...</source>
         <translation>Klimaberechnung…</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="669"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="532"/>
         <source>Power loss of the devices, temperature inside the enclosure and the cooling it needs (IEC/TR 60890)</source>
         <translation>Verlustleistung der Geräte, Temperatur im Schrank und die nötige Kühlung (IEC/TR 60890)</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="724"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="600"/>
         <source>Duct fill view</source>
         <translation>Kanalfüllgrad anzeigen</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="726"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="603"/>
         <source>Colour the cable ducts by how full the wires of the schematic make them: green, orange, red from 70 %</source>
         <translation>Kabelkanäle nach dem Füllgrad mit den Leitungen des Schaltplans färben: grün, orange, rot ab 70 %</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/panel/panelmenu.cpp" line="581"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="439"/>
         <source>%n wire(s)</source>
         <translation>
             <numerusform>%n Leitung</numerusform>
@@ -24239,102 +24571,102 @@ Ignoriert: %3</translation>
         </translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2705"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2505"/>
         <source>Climate calculation</source>
         <translation>Klimaberechnung</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="2706"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2506"/>
         <source>This folio has no mounting plate yet. Use &quot;Build cabinet...&quot; to start.</source>
         <translation>Dieses Blatt hat noch keine Montageplatte. Mit „Schaltschrank aufbauen…“ beginnen.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="205"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="210"/>
         <source>Cabinet layout %1</source>
         <translation>Schaltschrankaufbau %1</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="893"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="880"/>
         <source>Size from</source>
         <translation>Maße ab</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="909"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="896"/>
         <source>No stored enclosure of at least this size: &quot;Data Portal…&quot; lists the manufacturer&apos;s enclosures of this size.</source>
         <translation>Kein gespeicherter Schrank mit mindestens diesen Maßen: „Data Portal…“ zeigt die Schränke des Herstellers in dieser Größe.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="956"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="943"/>
         <source>This folio is in use: the enclosure gets a new folio &quot;Cabinet layout&quot; at the end of the project.</source>
         <translation>Diese Seite ist belegt: der Schrank bekommt eine neue Seite „Schaltschrankaufbau“ am Ende des Projekts.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1042"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1029"/>
         <source>Plate of %1</source>
         <translation>Platte von %1</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1087"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1074"/>
         <source>The series of the manufacturer whose fixings the plate gets, e.g. KX: terminal boxes, AX: compact enclosures, VX: baying enclosures</source>
         <translation>Die Baureihe des Herstellers, deren Befestigungen die Platte bekommt, z. B. KX: Klemmenkästen, AX: Kompaktschränke, VX: Anreihschränke</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1089"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1076"/>
         <source>Series</source>
         <translation>Baureihe</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1098"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1085"/>
         <source>More options</source>
         <translation>Weitere Einstellungen</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1128"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1115"/>
         <source>The data of this enclosure hold no mounting plate.</source>
         <translation>Die Daten dieses Schranks enthalten keine Montageplatte.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1162"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1149"/>
         <source>A plain plate, without holes.</source>
         <translation>Glatte Platte, ohne Löcher.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1164"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1151"/>
         <source>With the fixings of %1 (%2 x %3 mm): fetched from the Data Portal with OK.</source>
         <translation>Mit den Befestigungen von %1 (%2 x %3 mm): wird mit OK aus dem Data Portal geholt.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1167"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1154"/>
         <source>No manufacturer&apos;s plate is stored yet, so this one stays plain. Insert an enclosure from the Data Portal once: its plate then is the pattern for all.</source>
         <translation>Noch ist keine Herstellerplatte gespeichert, deshalb bleibt diese Platte glatt. Einmal einen Schrank aus dem Data Portal einfügen: seine Platte ist dann das Muster für alle.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1170"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1157"/>
         <source>With the manufacturer&apos;s holes and edges (%1).</source>
         <translation>Mit den Löchern und Kanten des Herstellers (%1).</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1271"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1258"/>
         <source>This folio holds a schematic: the plate gets a new folio &quot;Cabinet layout&quot; at the end of the project.</source>
         <translation>Diese Seite enthält einen Schaltplan: die Platte bekommt eine neue Seite „Schaltschrankaufbau“ am Ende des Projekts.</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1285"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1272"/>
         <source>Fetching %1 from the Data Portal…</source>
         <translation>Hole %1 aus dem Data Portal…</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1305"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1292"/>
         <source>OK inserts the plate as it is now: %1</source>
         <translation>OK fügt die Platte so ein, wie sie jetzt ist: %1</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelmenu.cpp" line="1306"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="1293"/>
         <source>plain</source>
         <translation>glatt</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/panel/panelmenu.cpp" line="2192"/>
+        <location filename="../sources/panel/panelmenu.cpp" line="2093"/>
         <source>%n terminal(s) are not listed: they come with &quot;Place terminal strips&quot;.</source>
         <translation>
             <numerusform>%n Klemme ist nicht aufgeführt: sie kommt mit „Klemmenleisten platzieren“.</numerusform>
@@ -24370,12 +24702,14 @@ Ignoriert: %3</translation>
         <translation type="vanished">Ein Kabelkanal auf der Montagefläche, mit seinen Befestigungslöchern</translation>
     </message>
     <message>
+        <location filename="../sources/panel/panelmenu.cpp" line="565"/>
         <source>Insert DIN rails and cable ducts...</source>
-        <translation type="vanished">Hutschienen und Kabelkanäle einfügen...</translation>
+        <translation>Hutschienen und Kabelkanäle einfügen...</translation>
     </message>
     <message>
+        <location filename="../sources/panel/panelmenu.cpp" line="566"/>
         <source>Ducts along the edges and between rows of devices, one DIN rail per row</source>
-        <translation type="vanished">Kanäle an den Rändern und zwischen den Gerätereihen, eine Hutschiene je Reihe</translation>
+        <translation>Kanäle an den Rändern und zwischen den Gerätereihen, eine Hutschiene je Reihe</translation>
     </message>
     <message>
         <source>The devices of the project as rectangles of their size on the DIN rails</source>
@@ -24434,20 +24768,24 @@ Ignoriert: %3</translation>
         <translation type="vanished">0: nur je ein Loch an den Enden</translation>
     </message>
     <message>
+        <location filename="../sources/panel/panelmenu.cpp" line="628"/>
         <source>Insert DIN rails and cable ducts</source>
-        <translation type="vanished">Hutschienen und Kabelkanäle einfügen</translation>
+        <translation>Hutschienen und Kabelkanäle einfügen</translation>
     </message>
     <message>
+        <location filename="../sources/panel/panelmenu.cpp" line="635"/>
         <source>Rows of devices</source>
-        <translation type="vanished">Gerätereihen</translation>
+        <translation>Gerätereihen</translation>
     </message>
     <message>
+        <location filename="../sources/panel/panelmenu.cpp" line="636"/>
         <source>Width of the ducts</source>
-        <translation type="vanished">Breite der Kanäle</translation>
+        <translation>Breite der Kanäle</translation>
     </message>
     <message numerus="yes">
+        <location filename="../sources/panel/panelmenu.cpp" line="643"/>
         <source>The mounting surface is too small for %n row(s) of this duct width.</source>
-        <translation type="vanished">
+        <translation>
             <numerusform>Die Montagefläche ist zu klein für %n Reihe bei dieser Kanalbreite.</numerusform>
             <numerusform>Die Montagefläche ist zu klein für %n Reihen bei dieser Kanalbreite.</numerusform>
         </translation>
@@ -24493,8 +24831,9 @@ Ignoriert: %3</translation>
         <translation type="vanished">Keine Hutschiene mit Platz für: %1</translation>
     </message>
     <message>
+        <location filename="../sources/panel/panelmenu.cpp" line="660"/>
         <source>This folio has no mounting surface.</source>
-        <translation type="vanished">Dieses Blatt hat keine Montagefläche.</translation>
+        <translation>Dieses Blatt hat keine Montagefläche.</translation>
     </message>
     <message>
         <source>Export drilling patterns (DXF)</source>
@@ -24929,6 +25268,137 @@ Ignoriert: %3</translation>
         <location filename="../sources/panel/panelimport.cpp" line="1154"/>
         <source>%1 of %2 enclosures of at least this size, the closest fit first.</source>
         <translation>%1 von %2 Schränken mit mindestens diesen Maßen, der passendste zuerst.</translation>
+    </message>
+</context>
+<context>
+    <name>PanelWiring</name>
+    <message>
+        <location filename="../sources/panel/panelwiring.cpp" line="602"/>
+        <source>Order</source>
+        <translation>Reihenfolge</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelwiring.cpp" line="602"/>
+        <source>Wire</source>
+        <translation>Draht</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelwiring.cpp" line="602"/>
+        <source>From</source>
+        <translation>Von</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelwiring.cpp" line="602"/>
+        <source>To</source>
+        <translation>Nach</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelwiring.cpp" line="602"/>
+        <source>Cross-section mm²</source>
+        <translation>Querschnitt mm²</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelwiring.cpp" line="603"/>
+        <source>Ferrule</source>
+        <translation type="unfinished">Aderendhülse</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelwiring.cpp" line="603"/>
+        <source>Length mm</source>
+        <translation type="unfinished">Länge mm</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelwiring.cpp" line="603"/>
+        <source>Cut length mm</source>
+        <translation>Zuschnitt mm</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelwiring.cpp" line="603"/>
+        <source>Way</source>
+        <translation>Weg</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelwiring.cpp" line="607"/>
+        <source>no way</source>
+        <translation type="unfinished">ohne Weg</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelwiring.cpp" line="608"/>
+        <source>bundled freely</source>
+        <translation type="unfinished">frei gebündelt</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelwiring.cpp" line="608"/>
+        <source>duct</source>
+        <translation>Kanal</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelwiring.cpp" line="611"/>
+        <source>(assumed)</source>
+        <translation type="unfinished">(angenommen)</translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelwiring.cpp" line="622"/>
+        <source>%1: the duct has no room inside (width %2 mm, height %3 mm)</source>
+        <translation>%1: der Kanal hat innen keinen Platz (Breite %2 mm, Höhe %3 mm)</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/panel/panelwiring.cpp" line="625"/>
+        <source>%1: filled to %2 % (%n wire(s), %3 of %4 mm², limit %5 %)</source>
+        <translation>
+            <numerusform>%1: zu %2 % gefüllt (%n Leitung, %3 von %4 mm², Grenze %5 %)</numerusform>
+            <numerusform>%1: zu %2 % gefüllt (%n Leitungen, %3 von %4 mm², Grenze %5 %)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/panel/panelwiring.cpp" line="637"/>
+        <source>%n wire(s) through the ducts (%1 m)</source>
+        <translation type="unfinished">
+            <numerusform>%n Leitung durch die Kanäle (%1 m)</numerusform>
+            <numerusform>%n Leitungen durch die Kanäle (%1 m)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelwiring.cpp" line="640"/>
+        <source>fullest duct %1 at %2 %</source>
+        <translation>vollster Kanal %1 mit %2 %</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/panel/panelwiring.cpp" line="644"/>
+        <source>%n wire(s) bundled on the plate without a duct (%1 m</source>
+        <translation type="unfinished">
+            <numerusform>%n Leitung ohne Kanal auf der Platte gebündelt (%1 m</numerusform>
+            <numerusform>%n Leitungen ohne Kanal auf der Platte gebündelt (%1 m</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/panel/panelwiring.cpp" line="647"/>
+        <source>%n cable tie(s), bundles up to %1 mm</source>
+        <translation type="unfinished">
+            <numerusform>%n Kabelbinder, Bündel bis %1 mm</numerusform>
+            <numerusform>%n Kabelbinder, Bündel bis %1 mm</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/panel/panelwiring.cpp" line="652"/>
+        <source>%n without a cross-section (%1 mm² assumed)</source>
+        <translation type="unfinished">
+            <numerusform>%n ohne Querschnitt (%1 mm² angenommen)</numerusform>
+            <numerusform>%n ohne Querschnitt (%1 mm² angenommen)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../sources/panel/panelwiring.cpp" line="654"/>
+        <source>%n without a way (enclosed by devices)</source>
+        <translation type="unfinished">
+            <numerusform>%n ohne Weg (von Geräten eingeschlossen)</numerusform>
+            <numerusform>%n ohne Weg (von Geräten eingeschlossen)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../sources/panel/panelwiring.cpp" line="655"/>
+        <source>Wiring: %1</source>
+        <translation>Verdrahtung: %1</translation>
     </message>
 </context>
 <context>
@@ -27629,22 +28099,22 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="202"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="204"/>
         <source>Folio report without its partner: it leads nowhere</source>
         <translation>Abbruchstelle ohne Gegenstück: sie führt nirgendwohin</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="208"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="210"/>
         <source>Folio report connected to nothing</source>
         <translation>Abbruchstelle ohne Ziel: mit nichts verbunden</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="244"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="246"/>
         <source>Terminal not connected on both sides: %1 open</source>
         <translation>Offener Anschluss an Klemme: %1 nicht verbunden</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/plancheck/plancheck.cpp" line="248"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="250"/>
         <source>%n unconnected terminal(s): %1</source>
         <translation>
             <numerusform>%n nicht verbundener Anschluss: %1</numerusform>
@@ -27652,7 +28122,7 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/plancheck/plancheck.cpp" line="253"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="255"/>
         <source>%n open fluid port(s) without line, silencer or plug: %1</source>
         <translation>
             <numerusform>%n offener Fluidanschluss ohne Leitung, Schalldämpfer oder Stopfen: %1</numerusform>
@@ -27660,7 +28130,7 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/plancheck/plancheck.cpp" line="260"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="262"/>
         <source>%n solenoid(s) without a coil</source>
         <translation>
             <numerusform>%n Magnet ohne Spule</numerusform>
@@ -27668,62 +28138,62 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="264"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="266"/>
         <source>Valve coil linked to no valve</source>
         <translation>Ventilspule mit keinem Ventil verknüpft</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="289"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="291"/>
         <source>PLC channel assigned to no PLC card, so it has no address</source>
         <translation>SPS-Kanal keiner SPS-Karte zugeordnet, daher ohne Adresse</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="292"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="294"/>
         <source>Contact without its coil or main function</source>
         <translation>Kontakt ohne Spule bzw. Hauptfunktion</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="300"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="302"/>
         <source>PLC channel linked to %1 but to none of its channels</source>
         <translation>SPS-Kanal mit %1 verknüpft, aber mit keinem seiner Kanäle</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="304"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="306"/>
         <source>PLC channel without an address (channel %1 of %2)</source>
         <translation>SPS-Kanal ohne Adresse (Kanal %1 von %2)</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="319"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="321"/>
         <source>Terminal without a part number: the bill of materials leaves it out</source>
         <translation>Klemme ohne Artikelnummer: die Stückliste lässt sie aus</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="330"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="332"/>
         <source>Device without a label: its contacts cannot point to it</source>
         <translation>Gerät ohne Kennzeichen: seine Kontakte können nicht darauf verweisen</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="333"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="335"/>
         <source>Coil without any contact</source>
         <translation>Spule ohne Kontakt</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="351"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="353"/>
         <source>Channel %1 of the PLC card is used but has no address</source>
         <translation>Kanal %1 der SPS-Karte ist belegt, hat aber keine Adresse</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="359"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="361"/>
         <source>Device without a part number: the bill of materials shows it without one</source>
         <translation>Gerät ohne Artikelnummer: die Stückliste zeigt es ohne Artikel</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="381"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="383"/>
         <source>Cable without a label</source>
         <translation>Kabel ohne Kennzeichen</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/plancheck/plancheck.cpp" line="384"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="386"/>
         <source>Cable without a target: none of its %n core(s) is on a wire</source>
         <translation>
             <numerusform>Kabel ohne Ziel: seine %n Ader liegt auf keiner Leitung</numerusform>
@@ -27731,22 +28201,22 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="411"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="413"/>
         <source>Core(s) %1 lead to a wire that no longer exists</source>
         <translation>Ader(n) %1 führen zu einer Leitung, die es nicht mehr gibt</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="415"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="417"/>
         <source>Cable target without a label: core(s) %1 end at a symbol without a label</source>
         <translation>Kabelziel ohne Kennzeichen: Ader(n) %1 enden an einem Symbol ohne Kennzeichen</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="878"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="881"/>
         <source>(no label)</source>
         <translation>(ohne Kennzeichen)</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/plancheck/plancheck.cpp" line="881"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="884"/>
         <source>%n terminal(s) in no terminal strip: the terminal diagram leaves them out</source>
         <translation>
             <numerusform>%n Klemme in keiner Klemmleiste: der Klemmenplan lässt sie aus</numerusform>
@@ -27754,7 +28224,7 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="938"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="941"/>
         <location filename="../sources/projectcheck.cpp" line="682"/>
         <location filename="../sources/projectcheck.cpp" line="797"/>
         <location filename="../sources/projectcheck.cpp" line="815"/>
@@ -27762,47 +28232,47 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         <translation>Leitung</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="938"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="941"/>
         <source>Wire %1</source>
         <translation>Leitung %1</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="1068"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="1071"/>
         <source>Contacts, coils and folio reports without their partner</source>
         <translation>Kontakte, Spulen und Abbruchstellen ohne Gegenstück</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="1069"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="1072"/>
         <source>PLC channels without an address</source>
         <translation>SPS-Kanäle ohne Adresse</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="1070"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="1073"/>
         <source>Cables without a target</source>
         <translation>Kabel ohne Ziel</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="1071"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="1074"/>
         <source>Terminals without a terminal strip</source>
         <translation>Klemmen ohne Klemmleiste</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="1072"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="1075"/>
         <source>Devices without a label or part</source>
         <translation>Geräte ohne Kennzeichen oder Artikel</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="1073"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="1076"/>
         <source>Unconnected terminals</source>
         <translation>Offene Anschlüsse</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="1076"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="1079"/>
         <source>Cabinet layout</source>
         <translation>Schaltschrankaufbau</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="1039"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="1042"/>
         <source>listed under Devices without a label or part</source>
         <translation>steht unter Geräte ohne Kennzeichen oder Artikel</translation>
     </message>
@@ -27811,17 +28281,17 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         <translation type="vanished">Leitungsquerschnitt und Absicherung</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="1107"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="1110"/>
         <source>Wires behind a protective device that cannot carry its rated current: In must not exceed Iz of the thinnest wire (EN 60204-1 table 6, PVC single cores in a duct, 40 °C). The rated current comes from rated_current_a, In= of the simulation or the designation (C16, 8 A).</source>
         <translation>Leitungen hinter einem Schutzorgan, die dessen Bemessungsstrom nicht tragen: In darf Iz der dünnsten Leitung nicht übersteigen (EN 60204-1 Tabelle 6, PVC-Aderleitungen im Kanal, 40 °C). Der Bemessungsstrom kommt aus rated_current_a, In= der Simulation oder der Beschreibung (C16, 8 A).</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="719"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="721"/>
         <source>Protective device without a rated current: the wires behind it are not checked (enter rated_current_a or the current in its designation, e.g. C16)</source>
         <translation>Schutzorgan ohne Bemessungsstrom: die Leitungen dahinter werden nicht geprüft (rated_current_a eintragen oder den Strom in die Beschreibung, z. B. C16)</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/plancheck/plancheck.cpp" line="741"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="743"/>
         <source>%n wire(s) behind this protective device (%1 A) without a cross-section: not checked</source>
         <translation>
             <numerusform>%n Leitung hinter diesem Schutzorgan (%1 A) ohne Querschnitt: nicht geprüft</numerusform>
@@ -27829,7 +28299,7 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/plancheck/plancheck.cpp" line="747"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="749"/>
         <source>Protected with %1 A, but %n wire(s) behind it are too thin: %2 mm² carries only %3 A (EN 60204-1, PVC, single cores in a duct, 40 °C)</source>
         <translation>
             <numerusform>Mit %1 A abgesichert, aber %n Leitung dahinter ist zu dünn: %2 mm² trägt nur %3 A (EN 60204-1, PVC-Aderleitungen im Kanal, 40 °C)</numerusform>
@@ -27837,57 +28307,57 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="1087"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="1090"/>
         <source>Contacts linked to no coil or main function, coils without any contact, solenoid valves without their coil and folio reports without their partner (EPLAN 007005, 007009, 011002).</source>
         <translation>Kontakte ohne verknüpfte Spule bzw. Hauptfunktion, Spulen ohne Kontakt, Magnetventile ohne Spule und Abbruchstellen ohne Gegenstück (EPLAN 007005, 007009, 011002).</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="1091"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="1094"/>
         <source>PLC channels assigned to no PLC card or to a channel without an address (EPLAN 004023, 004027).</source>
         <translation>SPS-Kanäle, die keiner SPS-Karte oder einem Kanal ohne Adresse zugeordnet sind (EPLAN 004023, 004027).</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="1094"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="1097"/>
         <source>Cables without a label, without cores on a wire, with cores on a wire that no longer exists or ending at a symbol without a label (EPLAN 003005).</source>
         <translation>Kabel ohne Kennzeichen, ohne Ader auf einer Leitung, mit Adern auf einer gelöschten Leitung oder mit Ende an einem Symbol ohne Kennzeichen (EPLAN 003005).</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="1097"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="1100"/>
         <source>Terminals which are in no terminal strip: the terminal diagram leaves them out (EPLAN 001010).</source>
         <translation>Klemmen, die in keiner Klemmleiste stehen: der Klemmenplan lässt sie aus (EPLAN 001010).</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="1100"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="1103"/>
         <source>Devices without a label, and devices without a part number, which the bill of materials shows without one (EPLAN 017001, 007017).</source>
         <translation>Geräte ohne Kennzeichen und Geräte ohne Artikelnummer, die die Stückliste ohne Artikel zeigt (EPLAN 017001, 007017).</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="1103"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="1106"/>
         <source>Terminals and fluid ports left open on a symbol that has wires (EPLAN 005026, 005053). A symbol with no wire at all is listed under Symbols with no wire.</source>
         <translation>Offene Anschlüsse und Fluidanschlüsse an einem Symbol mit Leitungen (EPLAN 005026, 005053). Ein Symbol ganz ohne Leitung steht unter „Symbole ohne Leitung“.</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="1118"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="1121"/>
         <source>The warnings of the cabinet layouts: devices outside their mounting surface, overlapping or without a size.</source>
         <translation>Die Warnungen der Schaltschrankaufbauten: Geräte außerhalb ihrer Montagefläche, überlappend oder ohne Maße.</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="1174"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="1177"/>
         <source>Error</source>
         <translation>Fehler</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="1175"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="1178"/>
         <source>Warning</source>
         <translation>Warnung</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="1176"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="1179"/>
         <source>Note</source>
         <translation>Hinweis</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="1262"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="1265"/>
         <location filename="../sources/projectcheck.cpp" line="337"/>
         <location filename="../sources/projectcheck.cpp" line="404"/>
         <location filename="../sources/projectcheck.cpp" line="434"/>
@@ -27972,7 +28442,7 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         <translation>Über den Typ hinaus: %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/plancheck/plancheck.cpp" line="1001"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="1004"/>
         <location filename="../sources/projectcheck.cpp" line="522"/>
         <source>%n contact(s) linked to no master</source>
         <translation>
@@ -28015,77 +28485,77 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         <translation>%1: Anschlüsse gleichen Namens: %2</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="1075"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="1078"/>
         <source>IP addresses and PROFINET names</source>
         <translation>IP-Adressen und PROFINET-Namen</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="1112"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="1115"/>
         <source>Bus devices (element information ip_address, subnet_mask, network_name, profinet_name): an IP address that is no valid IPv4 address, used twice or outside the subnet of its network; a PROFINET device name against the rules (IEC 61158-6-10: labels a-z, 0-9 and - of at most 63 characters, 240 in all, not port-xyz, not like an IP address) or used twice.</source>
         <translation>Busteilnehmer (Elementinformationen ip_address, subnet_mask, network_name, profinet_name): eine IP-Adresse, die keine gültige IPv4-Adresse ist, doppelt vergeben ist oder außerhalb des Subnetzes ihres Netzes liegt; ein PROFINET-Gerätename gegen die Regeln (IEC 61158-6-10: Teile aus a-z, 0-9 und - mit höchstens 63 Zeichen, insgesamt 240, nicht port-xyz, nicht wie eine IP-Adresse) oder doppelt vergeben.</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="1074"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="1077"/>
         <source>Wire cross-section, protection and voltage drop</source>
         <translation>Leitungsquerschnitt, Absicherung und Spannungsfall</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="532"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="534"/>
         <source>is longer than 240 characters</source>
         <translation>ist länger als 240 Zeichen</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="533"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="535"/>
         <source>has the form of an IP address</source>
         <translation>hat die Form einer IP-Adresse</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="536"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="538"/>
         <source>has an empty part between dots</source>
         <translation>hat einen leeren Teil zwischen zwei Punkten</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="537"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="539"/>
         <source>has a part longer than 63 characters</source>
         <translation>hat einen Teil mit mehr als 63 Zeichen</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="541"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="543"/>
         <source>holds &quot;%1&quot;: only a-z, 0-9, - and . are allowed</source>
         <translation>enthält „%1“: erlaubt sind nur a-z, 0-9, - und .</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="543"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="545"/>
         <source>has a part beginning or ending with -</source>
         <translation>hat einen Teil, der mit - beginnt oder endet</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="546"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="548"/>
         <source>begins like a port name (port-xyz)</source>
         <translation>beginnt wie ein Portname (port-xyz)</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="583"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="585"/>
         <source>IP address &quot;%1&quot; is no valid IPv4 address</source>
         <translation>IP-Adresse „%1“ ist keine gültige IPv4-Adresse</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="589"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="591"/>
         <source>subnet mask &quot;%1&quot; is no valid mask</source>
         <translation>Subnetzmaske „%1“ ist keine gültige Maske</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="598"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="600"/>
         <source>IP address %1 is the network address of its subnet</source>
         <translation>IP-Adresse %1 ist die Netzadresse ihres Subnetzes</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="599"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="601"/>
         <source>IP address %1 is the broadcast address of its subnet</source>
         <translation>IP-Adresse %1 ist die Broadcast-Adresse ihres Subnetzes</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/plancheck/plancheck.cpp" line="609"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="611"/>
         <source>IP address %1 is used %n times: %2</source>
         <translation>
             <numerusform>IP-Adresse %1 ist %n-mal vergeben: %2</numerusform>
@@ -28093,22 +28563,22 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="623"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="625"/>
         <source>IP address %1 lies outside the subnet of the other devices</source>
         <translation>IP-Adresse %1 liegt außerhalb des Subnetzes der übrigen Geräte</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="624"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="626"/>
         <source>IP address %1 lies outside the subnet of the other devices of network %2</source>
         <translation>IP-Adresse %1 liegt außerhalb des Subnetzes der übrigen Geräte im Netz %2</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="637"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="639"/>
         <source>PROFINET name &quot;%1&quot; %2</source>
         <translation>PROFINET-Name „%1“ %2</translation>
     </message>
     <message numerus="yes">
-        <location filename="../sources/plancheck/plancheck.cpp" line="647"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="649"/>
         <source>PROFINET name %1 is used %n times: %2</source>
         <translation>
             <numerusform>PROFINET-Name %1 ist %n-mal vergeben: %2</numerusform>
@@ -28116,7 +28586,7 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="806"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="808"/>
         <source>Voltage drop %1 % (%2 V of %3 V) over %4 m of %5 mm² at %6 A of %7, limit %8 %; this section reaches %9 m (IEC 60364-5-52 G, copper 70 °C, cos φ 1)</source>
         <translation>Spannungsfall %1 % (%2 V von %3 V) über %4 m mit %5 mm² bei %6 A von %7, Grenze %8 %; dieser Querschnitt reicht für %9 m (IEC 60364-5-52 G, Kupfer 70 °C, cos φ 1)</translation>
     </message>
@@ -28323,42 +28793,42 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         <translation>Abschaltung nicht entschieden, Angabe fehlt: %1</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="1077"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="1080"/>
         <source>Control circuit: interlocks and self-holding</source>
         <translation>Steuerstromkreis: Verriegelung und Selbsthaltung</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="1078"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="1081"/>
         <source>Short circuit, disconnection and RCDs</source>
         <translation>Kurzschluss, Abschaltung und FI</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="1121"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="1124"/>
         <source>The contactor logic as a graph of its potentials: contactors whose main contacts short-circuit when both are closed (reversing, star-delta) and that can pull in together, an interlock in one direction only, a self-holding without an off contact, a circuit without a stable state (pumping). Interlocks for contrary motions: EN 60204-1 9.3.4.</source>
         <translation>Die Schützlogik als Graph ihrer Potentiale: Schütze, deren Hauptkontakte zusammen kurzschließen (Wendeschütz, Stern-Dreieck) und die gleichzeitig anziehen können, Verriegelung nur in eine Richtung, Selbsthaltung ohne Aus-Kontakt, Kreis ohne Ruhezustand (Pumpen). Verriegelung gegenläufiger Bewegungen: EN 60204-1 9.3.4.</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="1127"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="1130"/>
         <source>With feed data (ik3_ka, ik1_ka, zs_ohm, sk_mva, sr_kva/ukr_pct, un_v): short-circuit current after IEC 60909-0 (simplified) against the breaking capacity, loop impedance Zs × Ia ≤ U0 after IEC 60364-4-41 411.4.4; RCDs in series; socket-outlets without an RCD of at most 30 mA (IEC 60364-4-41 411.3.3). A missing datum is listed, never assumed.</source>
         <translation>Mit Einspeisedaten (ik3_ka, ik1_ka, zs_ohm, sk_mva, sr_kva/ukr_pct, un_v): Kurzschlussstrom nach IEC 60909-0 (vereinfacht) gegen das Schaltvermögen, Schleifenimpedanz Zs × Ia ≤ U0 nach IEC 60364-4-41 411.4.4; FI hintereinander; Steckdosen ohne FI bis 30 mA (IEC 60364-4-41 411.3.3). Eine fehlende Angabe wird gemeldet, nie angenommen.</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="1216"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="1219"/>
         <source>Correction needed</source>
         <translation>Korrektur nötig</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="1217"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="1220"/>
         <source>Review</source>
         <translation>Prüfen</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="1218"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="1221"/>
         <source>Read incompletely</source>
         <translation>Unvollständig gelesen</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="1219"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="1222"/>
         <source>No finding</source>
         <translation>Kein Befund</translation>
     </message>
@@ -28437,12 +28907,12 @@ Geben Sie ihnen zuerst eine andere Nummerierung.</numerusform>
         <translation>Angabe fehlt: Zuleitung der Steckdose nicht bis zu einem Schutzorgan verfolgt, ein FI mit höchstens 30 mA davor ist nicht geprüft (IEC 60364-4-41 411.3.3)</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="273"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="275"/>
         <source>Pair cross-reference whose contact is gone</source>
         <translation>Paarquerverweis, dessen Kontakt fehlt</translation>
     </message>
     <message>
-        <location filename="../sources/plancheck/plancheck.cpp" line="279"/>
+        <location filename="../sources/plancheck/plancheck.cpp" line="281"/>
         <source>Pair cross-reference with wires: it is a drawing only, wire the real contact</source>
         <translation>Paarquerverweis mit Leitern: er ist nur Darstellung, den echten Kontakt verdrahten</translation>
     </message>
@@ -36353,7 +36823,7 @@ Was möchten Sie tun?</translation>
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="1229"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="1341"/>
         <source>Take over PLC tags from TIA Portal</source>
         <translation>SPS-Variablen aus TIA Portal übernehmen</translation>
     </message>
@@ -37297,7 +37767,7 @@ Der QET-Name dieses Ordners konnte nicht gelesen werden; stattdessen wird der Or
         </translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="1842"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="1954"/>
         <location filename="../sources/undocommand/rotatetextscommand.cpp" line="111"/>
         <source>Rotate %1</source>
         <translation>Drehen %1</translation>
@@ -38077,12 +38547,12 @@ Möchten Sie sie ersetzen?</translation>
         <translation>dies ist ein Programmfehler</translation>
     </message>
     <message>
-        <location filename="../sources/machine_info.cpp" line="95"/>
+        <location filename="../sources/machine_info.cpp" line="96"/>
         <source>Compilation: </source>
         <translation>Compilation: </translation>
     </message>
     <message>
-        <location filename="../sources/machine_info.cpp" line="459"/>
+        <location filename="../sources/machine_info.cpp" line="460"/>
         <source>Compilation :   </source>
         <translation>Compilation:   </translation>
     </message>
@@ -38435,8 +38905,8 @@ Bitte laden Sie diese über den Link herunter und entpacken Sie sie in den Insta
     </message>
     <message>
         <location filename="../sources/elementtextsmover.cpp" line="174"/>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="1771"/>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="5225"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="1883"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="5337"/>
         <source>Move %1</source>
         <translation>%1 verschieben</translation>
     </message>
@@ -38602,89 +39072,89 @@ Bitte laden Sie diese über den Link herunter und entpacken Sie sie in den Insta
         </translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="1750"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="1862"/>
         <source>insert %1</source>
         <translation>Einfügen von .%1</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="2224"/>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="2299"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="2336"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="2411"/>
         <source>Edit the conductor properties</source>
         <translation>Eigenschaften des Leiters bearbeiten</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="3246"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="3358"/>
         <source>Edit a text</source>
         <translation>Einen Text bearbeiten</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="3269"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="3381"/>
         <source>Change the color of a text</source>
         <translation>Farbe eines Texts ändern</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="3287"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="3399"/>
         <source>Rotate a text</source>
         <translation>Einen Text drehen</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="3606"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="3718"/>
         <source>Edit line of a form</source>
         <translation>Linie einer Form ändern</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="3618"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="3730"/>
         <source>Edit filling a form</source>
         <translation>Füllung einer Form ändern</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="3626"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="3738"/>
         <source>Rotate a shape</source>
         <translation>Eine Form drehen</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="3833"/>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="3951"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="3945"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="4063"/>
         <source>Change the shape of %1</source>
         <translation>Form von %1 ändern</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="3979"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="4091"/>
         <source>Close/Open %1</source>
         <translation>%1 schließen/öffnen</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="5635"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="5747"/>
         <source>Resize an image</source>
         <translation>Die Größe eines Bildes ändern</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="5661"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="5773"/>
         <source>Rotate an image</source>
         <translation>Ein Bild drehen</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="6037"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="6149"/>
         <source>Edit element text</source>
         <translation>Text eines Bauteils bearbeiten</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="6183"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="6295"/>
         <source>Automatically number an element</source>
         <translation>Ein Element automatisch nummerieren</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="6225"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="6337"/>
         <source>Renumber elements (%1)</source>
         <translation>Bauteile neu nummerieren (%1)</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="7167"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="7279"/>
         <source>Search and replace</source>
         <translation>Suchen und Ersetzen</translation>
     </message>
     <message>
-        <location filename="../sources/scripting/qetscriptapi.cpp" line="7749"/>
+        <location filename="../sources/scripting/qetscriptapi.cpp" line="7861"/>
         <location filename="../sources/scripting/qetscripting.cpp" line="156"/>
         <location filename="../sources/scripting/qetscripting.cpp" line="241"/>
         <source>Script</source>
@@ -39917,9 +40387,8 @@ Wie möchten Sie sie platzieren?</translation>
         <translation>Den Symbolen dieser Artikel ihren Gerätetyp geben</translation>
     </message>
     <message>
-        <location filename="../sources/panel/panelassistant.cpp" line="192"/>
         <source>rails and ducts as a grid</source>
-        <translation>Schienen und Kanäle als Raster</translation>
+        <translation type="vanished">Schienen und Kanäle als Raster</translation>
     </message>
     <message>
         <location filename="../sources/panel/panelcommands.cpp" line="34"/>

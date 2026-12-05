@@ -3,6 +3,24 @@
 Neuere Versionen stehen oben. Das Schema erklärt [VERSIONIERUNG.md](VERSIONIERUNG.md). Die Änderungen des
 Original-QElectroTech stehen in `ChangeLog*`.
 
+## Unveröffentlicht – Etikettendruck als Add-on, Add-ons: Rückrollen, Rechte, Windows-Paket, STEP-Befestigung
+
+- Der Etikettendruck (Beschriftungsexport für Phoenix/Weidmüller/WAGO, M-Print-PRO-Aufträge, THM-Direktdruck) ist
+  aus dem Programm in das Add-on `misc/addons/label-printing` umgezogen (Version 2.0.0). Das Programm hat wieder
+  Upstreams *Etiketten zum Drucken exportieren…*. Die Kommandozeile heißt jetzt `python -m labelprint.cli …` (gleiche
+  Optionen und Exit-Codes); die Skriptfunktionen `exportMarking`, `markings`, `markingOptions`, `exportThmJob`,
+  `mprintJobs`, `openInMPrintPro` entfallen. Einstellungen werden einmal übernommen. Geprüft: 90 Fälle aus sechs
+  Beispielprojekten Byte für Byte gleich wie die eingebaute Fassung.
+- Add-ons: vorige Version wiederherstellen (Add-ons verwalten), inkompatible Pakete werden abgelehnt, Paketquelle
+  auch als einfacher Pfad, reproduzierbare Pakete. Rechte: zuerst geprüft (auch je Aufruf eines Stapels und für
+  Commit/Rollback); zwei Rechte für Einkaufsliste und Data-Portal-Import. Der MCP-Livekanal wartet („busy“), solange
+  ein Add-on eine Transaktion offen hat. API 1.1 (`refreshDatabase`) mit Kompatibilitätsprüfung.
+- Windows: Add-ons mit Paketen laufen mit dem eingebetteten Python des Pakets (Pakete per pip in einen eigenen
+  Ordner); Workflow `addons-windows.yml`. Noch nicht auf Windows gelaufen.
+- STEP-Import-Add-on 1.1.0: Hutschienenclip und Schraublöcher aus der Geometrie, als Bohrbilder, Aufklipshöhe und
+  Mittenversatz ins Aufbau-Element; gegen echte Phoenix-Contact-Dateien und Datenblätter geprüft.
+- `tst_claudebutton` wird ohne Python-Paket `anthropic` übersprungen (mit Grund) statt fehlzuschlagen.
+
 ## Unveröffentlicht – Upstream nachgezogen: AASX- und Makropaket-Import, Formatpinsel für Klemmenbeschriftung
 
 - Upstream #2027 (AASX-Import) und #2028 (Makropaket-Import) in der Review-Fassung übernommen (Datenordner auch

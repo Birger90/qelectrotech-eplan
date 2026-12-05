@@ -1,90 +1,104 @@
 # Status of the add-on system (branch `feature/addons`, 5 Dec 2026)
 
-Built and tested on Linux (Ubuntu 24.04, Qt 6.8.3, Open CASCADE 7.6.3 in
-QElectroTech, OCP 8.0.1 in the STEP add-on, Python 3.13). Not built or
-tested on Windows or macOS.
+Built and tested on Linux (Ubuntu 24.04, Qt 6.8.3, Python 3.13; OCP 8.0.1
+in the STEP add-on; PySide6 6.8.3 for the label add-on's tests). Windows:
+a workflow builds and tests a package (`.github/workflows/addons-windows.yml`);
+its results are what counts there, nothing on Windows was run by hand.
+macOS: not built.
 
-## Tests run
+"Synthetic" below means made-up data or fake servers; "real" means a real
+QElectroTech binary, real example projects or real manufacturer files.
 
-| What | Result |
-|---|---|
-| `tst_addonmanifest` (manifest, versions, API compatibility, consent digest, fields) | 22/22 |
-| `tst_addonapi` (calls by name, types, overloads, defaults, permissions, table) | 9/9 |
-| `tst_addoninstaller` (ZIP install and update, traversal refused, checksum, dependencies, consent after new permissions, settings, uninstall, broken manifest, index) | 14/14 |
-| SDK (`misc/qet-addon-sdk/tests`, against FakeQet; action add-on as a real process; crash; connection lost; glTF round trip) | 13/13 |
-| Tutorial code as written (`tests/addons/test_tutorial.py`) | 1/1 |
-| Label printing add-on (model, filters, selection, layout, templates, CSV, Code 128, PDF pages, rendering, backends, window offscreen, command as a process) | 12/12 |
-| STEP import add-on (reading with colours, orientation, outline against the footprint, preview, whole pipeline, options) | 6/6 |
-| **Integration against the built QElectroTech** (`tests/addons/run_integration.py`, see the list below) | **56/56** |
-| Existing test suite (`ctest`, 386 tests, built Debug, then stripped for disk space) | 381 passed, 5 failed, all 5 also on master or from the environment: see below |
+## Tests run on Linux
 
-Integration checks: handshake and permissions; API version and method
-list; project list and current; reads; one write = one undo step; the
-project.changed event with `self`; a transaction = one undo step, redo,
-rollback leaving no redo; nested begin and commit without begin refused;
-atomic batch undone on error; batch = one undo step; unknown method, wrong
-type, wrong count, unknown protocol method; raw protocol: not JSON, request
-before hello, wrong token, unsupported protocol and API versions; element
-changed/removed/added events and undo restoring the element; notify,
-status, dock (known and unknown), progress; settings round trip and their
-event; CAD info, registering a mesh and reading it back; a reader add-on
-reading during the writes, and refused a write; a crashing add-on with an
-open transaction: rolled back, restarted three times, then left stopped;
-a second project opened, addressed by id, written to on its own; the
-project.opened event; an action add-on started by QElectroTech for a
-command; an add-on with requirements: QElectroTech made its environment and
-installed the pinned package with hash checking; the MCP server's live
-channel running a script while the add-ons were connected; the STEP
-pipeline: QElectroTech reads the copied STEP file to its size, shows the
-registered mesh with colours on the plate, and finds the layout view at
-18 × 90 mm; QElectroTech still running at the end.
-
-### The 5 failures of the existing suite
-
-| Test | Failure | Related to add-ons? |
+| What | Kind | Result (QtTest totals count init and cleanup) |
 |---|---|---|
-| tst_claudebutton | needs the Python package `anthropic`, not installed here | no: environment |
-| tst_selectionpanelheight | panel height 464 instead of 455 | no: fails the same way on master, built here with the same Qt |
-| tst_pdfjumpmark | PDF/A still has `/Next` | no: fails the same way on master, built here with the same Qt |
-| tst_pdfreproducible | two `startxref` in the PDF (incremental update) | no: fails the same way on master, built here with the same Qt |
-| tst_checksettings | finding ids not unique (3 of 4) | no: fails the same way on master, built here with the same Qt |
+| `tst_addonmanifest` | synthetic | 22/22 |
+| `tst_addonapi` (incl. every table method refused for each missing permission) | synthetic | 10/10 |
+| `tst_addoninstaller` (incl. roll back, compatibility, repository addresses) | synthetic | 16/16 |
+| `tst_addonrepository` (install, update, roll back, wrong checksum, uninstall from an index; file:// here, https in CI) | real packages, local index | 5/5 |
+| `addon_api_compat` (API snapshot 1.1: nothing removed or changed without a version) | real source | pass |
+| `tst_addonmanagerui` (add-on manager offscreen with the reference add-ons and a repository made from their packages; pictures) | real binary | pass |
+| SDK (`misc/qet-addon-sdk/tests`) | synthetic | 13/13 |
+| Tutorial code | synthetic | 1/1 |
+| **Integration against the built QElectroTech** (`tests/addons/run_integration.py`) | real binary, example project | **61/61, three runs in a row** |
+| Label add-on unit tests (THM, layouts, dialogs, legacy settings, labels) | synthetic printers (fake 9100/LPD servers) | 48/48 |
+| Label add-on parity with the built-in label printing it replaced | real binary, six example projects | **90/90 byte-identical** (golden files from commit 345237416) |
+| Label QR codes read by OpenCV 5.0 (`tests/codes/check_codes.py`) | real project texts (examples/industrial.qet, 376 labels) | 376/376 equal |
+| Label Code 128 read by another decoder | – | **not run here** (OpenCV reads no Code 128; zxing-cpp not installable here): CI job `label-codes` |
+| STEP import unit tests | synthetic STEP | 6/6 |
+| STEP import against real files (`tests/test_real_step.py`) | 17 real files, Phoenix Contact datasheets | 7/7 |
 
-## Phases
+What the integration run checks, beyond the earlier list (handshake,
+undo, transactions, batches, events, UI, settings, CAD, crash, second
+project, action add-on, Python environment, MCP channel, STEP pipeline):
 
-| Phase | State |
-|---|---|
-| 1 Analysis, concept | done: this folder; LiveServer (one request per connection, one client) kept for the MCP server; QetScriptApi is the shared API |
-| 2 Manifest, registry, processes, IPC | done |
-| 3 Authentication, permissions, API versions, transactions | done |
-| 4 Python SDK, project API | done: all 246 script API methods, typed stubs |
-| 5 UI extension points, manager | done: menus, sub-menus, context menus, tool bars, shortcuts, File import/export, settings pages, dialogs, docks, status items, progress, notifications; manager with install (ZIP, repositories), updates, dependencies, permissions, logs, restart, settings, developer folders |
-| 6 Events | done |
-| 7 Label printing add-on | done, see the limits below |
-| 8 Integration tests, documentation | done on Linux; Windows and macOS not checked |
-| 9 Migration of importers | prepared (migration.md); nothing removed from the core |
-| CAD extension | done for STEP, glTF, STL, mesh exchange, layout views; fixing points are recorded but not used by QElectroTech's placement yet (cad.md) |
+* a read-only add-on is refused all 189 non-read API calls and all 15
+  protocol requests (incl. `transaction.commit/rollback` and an `api.batch`
+  with a write) with "permission denied", also while another add-on holds a
+  transaction (the permission is checked first);
+* several writers: while an add-on holds a transaction, a second add-on and
+  the MCP live channel get "busy", nothing of theirs ends up in that undo
+  step, the second add-on succeeds after the commit, a client that retries
+  on "busy" succeeds;
+* connection lost during a transaction: rolled back, QElectroTech goes on.
+
+## Found and fixed while testing
+
+* `.qet-ready` was written but not closed before the add-on started, so the
+  new requirements check read an empty file ("not set up yet").
+* Permission checked after "busy" and after the project lookup: a read-only
+  add-on learnt that another add-on was writing. Now first, also for every
+  call of an `api.batch` before its transaction locks the project.
+* `transaction.commit/rollback` did not ask for `project.write`.
+* A repository given as a plain path (as the settings suggest) was refused.
+* `exportPurchaseList` and `importPartFromDataPortal` need two permissions
+  (`files.write` and `network`); the table now says so ("a+b").
+* The add-on list of the manager cut off the names.
+
+## STEP and the cabinet layout
+
+* The add-on reads the TS 35 clip from the part's back (hooks and the floor
+  between them) and screw holes (cylinders open at the back, Ø 2.4–8.5 mm),
+  suggests the orientation, and writes into the layout element what
+  `PanelLayout` reads: `depth_mm`, `snap_height_mm`, `middle_offset_mm` and
+  `<drillingpatterns>` ("Hutschiene" with `din_rail="1"`,
+  "Schraubbefestigung" with the holes). Mounting "auto" is the default.
+* Checked with real files: Phoenix Contact 3211797, 3211802, 3210567,
+  3022218 (CADENAS, AP203/214/242), 3044076 (Phoenix's own Creo export),
+  3030336 (no clip, correctly none), a TS 35 rail (two Ø 5.5 holes found),
+  an Inventor 2025 assembly (10 colours) and a cable gland. The depth on
+  NS 35/7.5 and NS 35/15 that follows from the measured clip matches the
+  datasheets within 0.35 mm (largest: 0.25 mm, 3211797).
+* AP203 files carry no colours (one default colour); AP214 and AP242 agree.
+* Unresolved: the FBS 2-6 datasheet gives a height of 23 mm, the model is
+  3.0 mm in that direction; height is not compared for it.
+* Not done: **STEP against DXF** (no manufacturer DXF available here: the
+  Phoenix DXF downloads need a 3Dfindit account); a model in inches or with a
+  rotated coordinate system (none found among the real files); the panel
+  snapping one of these elements onto a rail in QElectroTech itself (the
+  attributes are those `PanelLayout` reads, but placing one of these
+  elements on a rail in QElectroTech has not been run).
+
+## Distribution
+
+* Packages are reproducible (`make_index.py pack`: fixed dates and order).
+* `tools/addons/export_dist.py <folder>` writes the four repositories
+  (SDK, template, reference add-ons, registry) with release workflows and an
+  index check. Made and checked locally; **none is published**.
+* Installing from a really reachable repository over https: in the Windows
+  workflow (`QET_ADDONS_TEST_REPO`, raw GitHub address of the pushed commit).
 
 ## Known limits and open points
 
-* **Real manufacturer STEP files are not tested.** None could be fetched
-  from this environment. `misc/addons/step-importer/tests/check_real_step.py`
-  checks them on a computer that has them.
-* **QR codes and Code 128 were not decoded by an independent reader.**
-  Installing one (zbar, zxing-cpp) was not allowed here. The Code 128
-  check value and patterns are tested against the standard's table.
-* **No label printer was available.** Brother, Zebra, cab and Brady are
-  modules marked "not available". They print through the system driver.
-* Windows and macOS: not built and not run. The named pipe transport of the
-  SDK and the Windows Python paths are written from documentation only.
-* Python is not bundled for add-ons with packages (python-runtime.md).
+* No label printer was available: THM printing is tested against fake
+  servers only. Code 128 decoding runs only in CI.
+* Windows: only what the workflow runs. The embeddable Python 3.14 with
+  PySide6 6.10.3 and pip from its wheel: unverified until that run.
+* `run_package_test.py` (QElectroTech installing PySide6 by itself) was not
+  run on Linux here, to not download PySide6; it runs on Windows in CI.
 * Permissions do not sandbox the add-on process (security.md).
 * No signatures on repository indexes, only SHA-256 per package.
-* Fixing points and DIN rail clips from `.qet3d.json` are not yet read by
-  the cabinet placement.
-* Import and export dialogs: add-on formats are entries in the File menu,
-  not filters inside QElectroTech's own export dialog.
-* No before and after screenshots of the editor were taken: the program
-  ran with the offscreen platform (no `libxcb-cursor0` for the X11 one).
-* Translations of the new interface texts are not done (`lang/*.ts`).
-* This branch also holds a build fix for Open CASCADE before 7.8
-  (TKSTEP instead of TKDESTEP), in the first commit.
+* 30 files conflict with the current upstream master, all of them already
+  before this work (upstream merged the cabinet layout in its reviewed form).
+* German translations of the 174 new texts are drafts, marked unfinished.

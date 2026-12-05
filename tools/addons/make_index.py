@@ -17,14 +17,20 @@ SKIP = {"__pycache__", ".git", "tests", ".pytest_cache"}
 
 
 def pack(folder, out="."):
+    """The same folder gives the same bytes (fixed dates, permissions and
+    order), so a package's sha256 can be checked by building it again."""
     folder = pathlib.Path(folder).resolve()
     m = json.loads((folder / "qet-addon.json").read_text(encoding="utf-8"))
     path = pathlib.Path(out) / f"{m['id']}-{m['version']}.zip"
+    path.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
         for f in sorted(folder.rglob("*")):
             rel = f.relative_to(folder)
             if f.is_file() and not (set(rel.parts) & SKIP) and f.suffix != ".pyc":
-                z.write(f, f"{folder.name}/{rel.as_posix()}")
+                info = zipfile.ZipInfo(f"{folder.name}/{rel.as_posix()}", date_time=(1980, 1, 1, 0, 0, 0))
+                info.external_attr = 0o644 << 16
+                info.compress_type = zipfile.ZIP_DEFLATED
+                z.writestr(info, f.read_bytes(), compresslevel=9)
     return path
 
 

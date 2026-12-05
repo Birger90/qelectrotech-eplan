@@ -366,6 +366,7 @@ class QETDiagramEditor : public QETMainWindow
 		*m_terminal_strip_dialog = nullptr, ///<Launch terminal strip dialog
 		*m_project_terminalBloc,	///< generate terminal block
 		*m_project_export_conductor_num,///<Export the wire num to csv
+		*m_project_export_label_lists,///<Export device, terminal, cable or wire labels for a printer
 		*m_project_export_wiring_list, ///< Action to export the wiring list
 		*m_project_wiring_list_view,   ///< Action to show the wiring list read from the project database
 		*m_terminal_numbering,         ///< Action to launch terminal numbering
@@ -377,8 +378,6 @@ class QETDiagramEditor : public QETMainWindow
 		*m_add_plc_list,               ///< Add a table of the PLC I/O
 		*m_add_signal_list,            ///< Add a table of the signals (potentials)
 		*m_export_cable_list,          ///< Export the cable list of the project to CSV
-		*m_export_marking,             ///< Export the markers for marking software
-		*m_thm_print,                  ///< Print the markers on a THM printer (ThmPrintDialog)
 		*m_tia_tags,                   ///< PLC tags to TIA Portal and back (TiaTagsDialog)
 		*m_cable_overview,             ///< Window listing every cable, where its type is chosen
 		*m_reload_element_drawings,    ///< Action to redraw every placed element from its current definition

@@ -23,22 +23,40 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from qet_addon.testing import FakeQet  # noqa: E402
 from labelprint import code128, model, printers  # noqa: E402
 
-ROWS = [
-    {"kind": "device", "text": "=A1+S1-K1", "group": "-K1", "plant": "A1", "location": "S1", "folio": 2,
-     "folioNumber": "2", "manufacturer": "Siemens", "article": "3RT2015-1BB41", "count": 1},
-    {"kind": "device", "text": "=A1+S1-Q1", "group": "-Q1", "plant": "A1", "location": "S1", "folio": 1, "count": 1},
-    {"kind": "terminal", "text": "-X1:1", "group": "-X1", "plant": "A1", "location": "S1", "folio": 3, "count": 1},
-    {"kind": "terminal", "text": "-X1:2", "group": "-X1", "plant": "A1", "location": "S2", "folio": 3, "count": 1},
-    {"kind": "wire", "text": "1.01", "target": "-K1:A1", "folio": 2, "count": 2},
-    {"kind": "cable", "text": "-W1", "target": "ÖLFLEX 3G1,5", "folio": 4, "count": 1},
-]
+# The rows QElectroTech's project database views give (query(), as the
+# marking export reads them): two devices, a strip with two terminals,
+# one wire (both ends) and a cable
+VIEWS = {
+    "qet_device_list": [
+        {"sid": "=A1+S1-K1", "plant": "A1", "location": "S1", "label": "K1", "fn": 2, "f": "2",
+         "art": "3RT2015-1BB41", "des": "Contactor", "man": "Siemens"},
+        {"sid": "=A1+S1-Q1", "plant": "A1", "location": "S1", "label": "Q1", "fn": 1, "f": "1",
+         "art": "", "des": "", "man": ""}],
+    "qet_terminals": [
+        {"sid": "=A1+S1-X1", "plant": "A1", "location": "S1", "strip": "X1", "pos": 1, "label": "X1:1",
+         "fn": 3, "f": "3", "man": "", "art": "", "su": "{s1}"},
+        {"sid": "=A1+S1-X1", "plant": "A1", "location": "S1", "strip": "X1", "pos": 2, "label": "X1:2",
+         "fn": 3, "f": "3", "man": "", "art": "", "su": "{s1}"}],
+    "qet_wires": [
+        {"n": "1.01", "fn": 2, "f": "2", "fs": "=A1+S1-K1", "fd": "K1", "ft": "A1", "ts": "=A1+S1-Q1",
+         "td": "Q1", "tt": "2", "plant": "", "location": ""}],
+    "qet_cables": [
+        {"sid": "-W1", "plant": "", "location": "", "des": "W1", "type": "ÖLFLEX 3G1,5", "fn": 4, "f": "4"}],
+}
+
+
+def query(sql):
+    for view, rows in VIEWS.items():
+        if "FROM " + view in sql:
+            return rows
+    return []
 
 
 def fake():
     return FakeQet(api={
-        "markings": lambda opts: json.dumps(ROWS) if json.loads(opts).get("kinds") == "all" else "[]",
+        "query": query,
+        "queryError": lambda: "",
         "elementLabel": lambda folio, uuid: {"{a}": "-K1", "{b}": ""}.get(uuid, ""),
-        "exportMarking": lambda path, fmt, opts: (open(path, "w").write(f"{fmt};{opts}") and 6),
     })
 
 
@@ -46,18 +64,20 @@ class ModelTest(unittest.TestCase):
     def test_collect_and_filter(self):
         with fake() as qet:
             a = qet.addon()
-            labels = model.collect(a.api)
-            self.assertEqual(len(labels), 6)
-            self.assertEqual(labels[0].article, "3RT2015-1BB41")
+            labels = model.collect(a.api, full_designation=True, both_ends=True)
+            # wire end, wire end, strip, terminal, terminal, device, device, cable
+            self.assertEqual([x.kind for x in labels], ["wire", "wire", "strip", "terminal", "terminal",
+                                                        "device", "device", "cable"])
+            self.assertEqual([x.text for x in labels[2:5]], ["=A1+S1-X1", "1", "2"])
+            self.assertEqual(labels[5].article, "3RT2015-1BB41")
             only_devices = model.apply(labels, model.Filter(kinds=("device",)))
             self.assertEqual([x.text for x in only_devices], ["=A1+S1-K1", "=A1+S1-Q1"])
-            self.assertEqual(len(model.apply(labels, model.Filter(location="S2"))), 1)
-            self.assertEqual(len(model.apply(labels, model.Filter(text="/^-X1:\\d$/"))), 2)
-            self.assertEqual(len(model.apply(labels, model.Filter(text="x1"))), 2)
-            self.assertEqual(len(model.apply(labels, model.Filter(folio_from=3))), 3)
-            # copies: the wire counts twice
-            self.assertEqual(len(model.apply(labels, model.Filter(kinds=("wire",)))), 2)
-            self.assertEqual(len(model.apply(labels, model.Filter(kinds=("wire",)), copies=False)), 1)
+            self.assertEqual(len(model.apply(labels, model.Filter(location="S1"))), 5)
+            self.assertEqual(len(model.apply(labels, model.Filter(text="/^=A1\\+S1-[KQ]1$/"))), 2)
+            self.assertEqual(len(model.apply(labels, model.Filter(folio_from=3))), 5)
+            # copies: the cable has two ends
+            self.assertEqual(len(model.apply(labels, model.Filter(kinds=("cable",)))), 2)
+            self.assertEqual(len(model.apply(labels, model.Filter(kinds=("cable",)), copies=False)), 1)
             a.client.close()
 
     def test_selection(self):
@@ -67,7 +87,7 @@ class ModelTest(unittest.TestCase):
             tags = model.selection_tags(a.api, {"folio": 1, "selection": ["{a}", "{b}"]})
             self.assertEqual(tags, {"-K1"})
             chosen = model.apply(labels, model.Filter(only=tuple(tags)))
-            self.assertEqual([x.text for x in chosen], ["=A1+S1-K1"])
+            self.assertEqual([x.text for x in chosen], ["-K1"])
             self.assertIn(("api.call", {"method": "elementLabel", "args": [1, "{a}"]}), qet.calls)
             a.client.close()
 
@@ -152,15 +172,16 @@ class RenderTest(unittest.TestCase):
     def test_backends(self):
         with fake() as qet, tempfile.TemporaryDirectory() as d:
             a = qet.addon()
-            labels = model.collect(a.api)
+            labels = model.collect(a.api, both_ends=True)
             msg = printers.by_id("csv").output(a, labels, model.Template(), os.path.join(d, "x.csv"))
-            self.assertIn("6 labels", msg)
+            self.assertIn("8 labels", msg)
             msg = printers.by_id("phoenix").output(a, labels, model.Template(), os.path.join(d, "p.csv"))
-            self.assertIn("6 markers", msg)
-            self.assertIn('"kinds": "cables,devices,terminals,wires"', open(os.path.join(d, "p.csv")).read())
+            self.assertIn("9 markers", msg)    # the cable twice: one line per marker
+            text = open(os.path.join(d, "p.csv"), encoding="utf-8-sig").read()
+            self.assertIn('"-W1";"Kabel";"Kabel";"";"ÖLFLEX 3G1,5"', text)
             msg = printers.by_id("system").output(a, labels[:2], model.Template(), os.path.join(d, "s.pdf"))
             self.assertTrue(os.path.getsize(os.path.join(d, "s.pdf")) > 500)
-            for dev in ("brother", "zebra", "cab", "brady"):
+            for dev in ("brother", "zebra", "brady"):
                 b = printers.by_id(dev)
                 self.assertFalse(b.available)
                 with self.assertRaises(printers.NotAvailable):
@@ -201,9 +222,9 @@ class WindowTest(unittest.TestCase):
             w.only_selection.setChecked(False)
             for cb in w.kind_boxes.values():
                 cb.setChecked(True)
-            self.assertEqual(w.list.count(), 6)
-            self.assertEqual(len(w.chosen()), 7)          # the wire twice
-            w.search.setText("/^-X1/")
+            self.assertEqual(w.list.count(), 7)
+            self.assertEqual(len(w.chosen()), 7)          # one end each: the window asks for one
+            w.search.setText("/^-[KQ]1$/")
             self.assertEqual(w.list.count(), 2)
             w.template_box.setCurrentIndex(1)
             self.assertEqual(w.template.code, "qr")

@@ -74,6 +74,7 @@
 #include "ui/checkpaneldockwidget.h"
 #include "ui/toolmenu.h"
 #include "conductornumexport.h"
+#include "labellistexport.h"
 #include "diagramcommands.h"
 #include "diagramcontent.h"
 #include "diagramevent/diagrameventaddimage.h"
@@ -121,8 +122,6 @@
 #include "textgrid.h"
 #include "shortcutmanager.h"
 #include "cablelist/cableexportdialog.h"
-#include "marking/markingexportdialog.h"
-#include "marking/thmprintdialog.h"
 #include "ui/bomexportdialog.h"
 #include "purchase/purchaseexport.h"
 #include "ui/conductorcolortoolbutton.h"
@@ -1762,27 +1761,6 @@ void QETDiagramEditor::setUpActions()
 		dialog.exec();
 	});
 
-	//Markers for the marking software of the terminal makers
-	m_export_marking = new QAction(QET::Icons::DocumentSpreadsheet, tr("Export labels and markers..."), this);
-	ShortcutManager::instance().registerAction(m_export_marking, "diagrameditor.export_marking", tr("Diagram editors"), QKeySequence());
-	m_export_marking->setStatusTip(tr("Wire, terminal, device and cable markers for Phoenix Contact, Weidmüller or WAGO marking software, or a label list for any label printer"));
-	connect(m_export_marking, &QAction::triggered, [this]() {
-		QETProject *project = this->currentProject();
-		if (!project) {
-			return;
-		}
-		MarkingExportDialog dialog(project, this);
-		dialog.exec();
-	});
-	//The same markers printed straight on a THM printer
-	m_thm_print = new QAction(QET::Icons::DocumentSpreadsheet, tr("Print THM labels..."), this);
-	ShortcutManager::instance().registerAction(m_thm_print, "diagrameditor.thm_print", tr("Diagram editors"), QKeySequence());
-	m_thm_print->setStatusTip(tr("Print wire, cable, terminal and device markers directly on a Weidmüller THM printer"));
-	connect(m_thm_print, &QAction::triggered, [this]() {
-			//Without a project: the labels are typed by hand
-		ThmPrintDialog dialog(this->currentProject(), this);
-		dialog.exec();
-	});
 
 	//Export conductor num to csv
 	m_project_export_conductor_num = new QAction(QET::Icons::DocumentSpreadsheet, tr("Export the list of names of wires"), this);
@@ -1795,8 +1773,18 @@ void QETDiagramEditor::setUpActions()
 			wne.toCsv();
 		}
 	});
-		//Fork: upstream's "Export labels for printing..." (#1878 A7) is the
-		//format "Label list" of Export labels and markers (m_export_marking)
+		//Device tags, terminal markers, cable and wire numbers, one per
+		//line, for label printer software (#1878 A7)
+	m_project_export_label_lists = new QAction(QET::Icons::DocumentSpreadsheet, tr("Export labels for printing..."), this);
+	ShortcutManager::instance().registerAction(m_project_export_label_lists, "diagrameditor.export_label_lists", tr("Diagram editors"), QKeySequence());
+	connect(m_project_export_label_lists, &QAction::triggered, [this]() {
+		QETProject *project = this->currentProject();
+		if (project)
+		{
+			LabelListExportDialog dialog(project, this);
+			dialog.exec();
+		}
+	});
 	// Export wiring list to CSV
 	m_project_export_wiring_list = new QAction(QET::Icons::DocumentSpreadsheet, tr("Export the wiring diagram"), this);
 	ShortcutManager::instance().registerAction(m_project_export_wiring_list, "diagrameditor.export_wiring_list", tr("Diagram editors"), QKeySequence());
@@ -2660,11 +2648,12 @@ void QETDiagramEditor::setUpMenu()
 		//Cabinet layout: mounting surfaces, rails, ducts, drilling, DXF, 3D
 	auto *panel_menu = new PanelMenu(this);
 	insertMenu(settings_menu_, panel_menu);
-		//Label printing beside it: the markers straight on a THM printer,
-		//or exported for the marking software of the manufacturers
+		//Label printing beside it: empty and hidden until an add-on puts
+		//its commands there (the label printing add-on); AddonUi shows it
 	QMenu *menu_labels = new QMenu(tr("Label printing"), this);
 	menu_labels->setObjectName(QStringLiteral("label_printing_menu"));
 	insertMenu(settings_menu_, menu_labels);
+	menu_labels->menuAction()->setVisible(false);
 	insertMenu(help_menu_, windows_menu);
 
 		//The places add-ons can put their commands (AddonManifest::menuIds())
@@ -2979,16 +2968,10 @@ void QETDiagramEditor::setUpMenu()
 	menu_project -> addAction(m_purchase_export);
 	menu_project -> addAction(m_cable_overview);
 	menu_project -> addAction(m_export_cable_list);
-	menu_labels -> addAction(m_thm_print);
-	menu_labels -> addSeparator();
-		//Printers and files need no project
-	connect(menu_labels->addAction(tr("THM printers...")), &QAction::triggered,
-			this, [this]() { ThmPrintMenu::managePrinters(this); });
-	menu_labels -> addSeparator();
-	menu_labels -> addAction(m_export_marking);
 	menu_project -> addAction(m_tia_tags);
 	menu_project->addAction(m_export_fluid_bom);
 	menu_project -> addAction(m_project_export_conductor_num);
+	menu_project -> addAction(m_project_export_label_lists);
 	menu_project -> addAction(m_project_export_wiring_list);
 	menu_project -> addAction(m_project_wiring_list_view);
 	menu_project -> addAction(m_layers);
@@ -4854,6 +4837,7 @@ void QETDiagramEditor::slot_updateActions()
 	m_csv_export                  -> setEnabled(editable_project);
 	m_purchase_export             -> setEnabled(opened_project);
 	m_project_export_conductor_num-> setEnabled(opened_project);
+	m_project_export_label_lists  -> setEnabled(opened_project);
 	m_terminal_strip_dialog       -> setEnabled(editable_project);
 	m_project_export_wiring_list  -> setEnabled(opened_project);
 	m_project_wiring_list_view    -> setEnabled(opened_project);
@@ -4865,8 +4849,6 @@ void QETDiagramEditor::slot_updateActions()
 	m_add_wiring_table            -> setEnabled(editable_project);
 	m_add_signal_list             -> setEnabled(editable_project);
 	m_export_cable_list           -> setEnabled(editable_project);
-	m_export_marking              -> setEnabled(opened_project);
-	m_thm_print                   -> setEnabled(true); //texts typed by hand need no project
 	m_tia_tags                    -> setEnabled(editable_project);
 	m_cable_overview              -> setEnabled(editable_project);
 	if (auto *panel_menu = findChild<PanelMenu *>()) panel_menu->updateActions();

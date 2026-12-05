@@ -1,0 +1,1438 @@
+industrial neutral: exit 0
+Exported 1509 marker(s) (neutral) -> misc/addons/label-printing/tests/parity/golden/industrial__neutral.csv
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 1.001 seconds (elements collection 0.027, diagrams 0.564, terminal strips 0.059, cables 0, refresh 0, database 0.351)
+Project "industrial.qet" (2557 KiB) opened in 1.118 seconds (xml parsing 0.096, content 1.022)
+
+industrial phoenix: exit 0
+Exported 1509 marker(s) (phoenix) -> misc/addons/label-printing/tests/parity/golden/industrial__phoenix.csv
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.921 seconds (elements collection 0.026, diagrams 0.509, terminal strips 0.058, cables 0, refresh 0, database 0.328)
+Project "industrial.qet" (2557 KiB) opened in 1.03 seconds (xml parsing 0.092, content 0.938)
+
+industrial wago: exit 0
+Exported 1509 marker(s) (wago) -> misc/addons/label-printing/tests/parity/golden/industrial__wago.csv
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 1.015 seconds (elements collection 0.027, diagrams 0.535, terminal strips 0.06, cables 0, refresh 0, database 0.393)
+Project "industrial.qet" (2557 KiB) opened in 1.124 seconds (xml parsing 0.091, content 1.033)
+
+industrial weidmueller: exit 0
+Exported 1509 marker(s) (weidmueller) -> misc/addons/label-printing/tests/parity/golden/industrial__weidmueller.csv
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.941 seconds (elements collection 0.03, diagrams 0.522, terminal strips 0.058, cables 0, refresh 0, database 0.331)
+Project "industrial.qet" (2557 KiB) opened in 1.053 seconds (xml parsing 0.091, content 0.962)
+
+industrial weidmueller_thm: exit 0
+Exported 1509 marker(s) (weidmueller) -> misc/addons/label-printing/tests/parity/golden/industrial__weidmueller_thm.csv
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.995 seconds (elements collection 0.029, diagrams 0.538, terminal strips 0.085, cables 0, refresh 0, database 0.343)
+Project "industrial.qet" (2557 KiB) opened in 1.109 seconds (xml parsing 0.095, content 1.014)
+
+industrial weidmueller_material: exit 0
+Exported 1509 marker(s) (weidmueller) -> misc/addons/label-printing/tests/parity/golden/industrial__weidmueller_material.csv
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 1.382 seconds (elements collection 0.038, diagrams 0.804, terminal strips 0.06, cables 0, refresh 0, database 0.48)
+Project "industrial.qet" (2557 KiB) opened in 1.533 seconds (xml parsing 0.126, content 1.407)
+
+industrial short_oneend: exit 0
+Exported 838 marker(s) (neutral) -> misc/addons/label-printing/tests/parity/golden/industrial__short_oneend.csv
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 1.359 seconds (elements collection 0.038, diagrams 0.826, terminal strips 0.063, cables 0, refresh 0, database 0.432)
+Project "industrial.qet" (2557 KiB) opened in 1.519 seconds (xml parsing 0.135, content 1.384)
+
+industrial terminals: exit 0
+Exported 0 marker(s) (phoenix) -> misc/addons/label-printing/tests/parity/golden/industrial__terminals.csv
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 1.074 seconds (elements collection 0.029, diagrams 0.657, terminal strips 0.057, cables 0, refresh 0, database 0.331)
+Project "industrial.qet" (2557 KiB) opened in 1.196 seconds (xml parsing 0.103, content 1.093)
+
+industrial folios_1_2: exit 0
+Exported 0 marker(s) (neutral) -> misc/addons/label-printing/tests/parity/golden/industrial__folios_1_2.csv
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.936 seconds (elements collection 0.026, diagrams 0.52, terminal strips 0.058, cables 0, refresh 0, database 0.332)
+Project "industrial.qet" (2557 KiB) opened in 1.042 seconds (xml parsing 0.09, content 0.952)
+
+industrial thm_text: exit 0
+1509 label(s), 376 text(s) -> misc/addons/label-printing/tests/parity/golden/industrial__thm_text.prn
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 1.102 seconds (elements collection 0.025, diagrams 0.665, terminal strips 0.057, cables 0, refresh 0, database 0.355)
+Project "industrial.qet" (2557 KiB) opened in 1.21 seconds (xml parsing 0.089, content 1.121)
+
+industrial thm_text_columns: exit 0
+2684 label(s), 209 text(s) -> misc/addons/label-printing/tests/parity/golden/industrial__thm_text_columns.prn
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.922 seconds (elements collection 0.027, diagrams 0.506, terminal strips 0.057, cables 0, refresh 0, database 0.332)
+Project "industrial.qet" (2557 KiB) opened in 1.034 seconds (xml parsing 0.092, content 0.942)
+
+industrial thm_text_nomerge: exit 0
+167 label(s), 167 text(s) -> misc/addons/label-printing/tests/parity/golden/industrial__thm_text_nomerge.prn
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 1.09 seconds (elements collection 0.026, diagrams 0.655, terminal strips 0.061, cables 0, refresh 0, database 0.348)
+Project "industrial.qet" (2557 KiB) opened in 1.197 seconds (xml parsing 0.09, content 1.107)
+
+industrial thm_picture: exit 0
+1509 label(s), 376 text(s) -> misc/addons/label-printing/tests/parity/golden/industrial__thm_picture.prn
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 1.174 seconds (elements collection 0.029, diagrams 0.717, terminal strips 0.058, cables 0, refresh 0, database 0.37)
+Project "industrial.qet" (2557 KiB) opened in 1.314 seconds (xml parsing 0.122, content 1.192)
+
+industrial thm_picture_columns: exit 1
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 1.155 seconds (elements collection 0.034, diagrams 0.712, terminal strips 0.058, cables 0, refresh 0, database 0.351)
+Project "industrial.qet" (2557 KiB) opened in 1.281 seconds (xml parsing 0.103, content 1.178)
+There is nothing to print.
+
+industrial mprint_jobs: exit 0
+1342 marker(s) on 2719090000 SFM 2/12 1.8-2.5 MM WS -> misc/addons/label-printing/tests/parity/golden/industrial__mprint_jobs/industrial_Draht_2719090000.csv
+  MPrintPRO.exe misc/addons/label-printing/tests/parity/golden/industrial__mprint_jobs/industrial_Draht_2719090000.csv -ImportFilter:CSV -MatNo:2719090000
+167 marker(s) on 1753231044 THM MT 30X 15/6 WS/M -> misc/addons/label-printing/tests/parity/golden/industrial__mprint_jobs/industrial_Klemmleiste+Geraet_1753231044.csv
+  MPrintPRO.exe misc/addons/label-printing/tests/parity/golden/industrial__mprint_jobs/industrial_Klemmleiste+Geraet_1753231044.csv -ImportFilter:CSV -MatNo:1753231044
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.941 seconds (elements collection 0.035, diagrams 0.513, terminal strips 0.057, cables 0, refresh 0, database 0.336)
+Project "industrial.qet" (2557 KiB) opened in 1.057 seconds (xml parsing 0.095, content 0.962)
+
+schema_indus neutral: exit 0
+Exported 34 marker(s) (neutral) -> misc/addons/label-printing/tests/parity/golden/schema_indus__neutral.csv
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.033 seconds (elements collection 0.003, diagrams 0.02, terminal strips 0, cables 0, refresh 0, database 0.01)
+Project "schema_indus.qet" (219 KiB) opened in 0.049 seconds (xml parsing 0.011, content 0.038)
+
+schema_indus phoenix: exit 0
+Exported 34 marker(s) (phoenix) -> misc/addons/label-printing/tests/parity/golden/schema_indus__phoenix.csv
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.052 seconds (elements collection 0.003, diagrams 0.028, terminal strips 0, cables 0, refresh 0, database 0.021)
+Project "schema_indus.qet" (219 KiB) opened in 0.066 seconds (xml parsing 0.009, content 0.057)
+
+schema_indus wago: exit 0
+Exported 34 marker(s) (wago) -> misc/addons/label-printing/tests/parity/golden/schema_indus__wago.csv
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.031 seconds (elements collection 0.002, diagrams 0.02, terminal strips 0, cables 0, refresh 0, database 0.009)
+Project "schema_indus.qet" (219 KiB) opened in 0.044 seconds (xml parsing 0.008, content 0.036)
+
+schema_indus weidmueller: exit 0
+Exported 34 marker(s) (weidmueller) -> misc/addons/label-printing/tests/parity/golden/schema_indus__weidmueller.csv
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.035 seconds (elements collection 0.002, diagrams 0.023, terminal strips 0, cables 0, refresh 0, database 0.01)
+Project "schema_indus.qet" (219 KiB) opened in 0.048 seconds (xml parsing 0.008, content 0.04)
+
+schema_indus weidmueller_thm: exit 0
+Exported 34 marker(s) (weidmueller) -> misc/addons/label-printing/tests/parity/golden/schema_indus__weidmueller_thm.csv
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.034 seconds (elements collection 0.003, diagrams 0.021, terminal strips 0, cables 0, refresh 0, database 0.01)
+Project "schema_indus.qet" (219 KiB) opened in 0.047 seconds (xml parsing 0.008, content 0.039)
+
+schema_indus weidmueller_material: exit 0
+Exported 34 marker(s) (weidmueller) -> misc/addons/label-printing/tests/parity/golden/schema_indus__weidmueller_material.csv
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.035 seconds (elements collection 0.003, diagrams 0.022, terminal strips 0, cables 0, refresh 0, database 0.01)
+Project "schema_indus.qet" (219 KiB) opened in 0.048 seconds (xml parsing 0.008, content 0.04)
+
+schema_indus short_oneend: exit 0
+Exported 34 marker(s) (neutral) -> misc/addons/label-printing/tests/parity/golden/schema_indus__short_oneend.csv
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.035 seconds (elements collection 0.003, diagrams 0.022, terminal strips 0, cables 0, refresh 0, database 0.01)
+Project "schema_indus.qet" (219 KiB) opened in 0.048 seconds (xml parsing 0.008, content 0.04)
+
+schema_indus terminals: exit 0
+Exported 0 marker(s) (phoenix) -> misc/addons/label-printing/tests/parity/golden/schema_indus__terminals.csv
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.035 seconds (elements collection 0.003, diagrams 0.022, terminal strips 0, cables 0, refresh 0, database 0.01)
+Project "schema_indus.qet" (219 KiB) opened in 0.047 seconds (xml parsing 0.008, content 0.039)
+
+schema_indus folios_1_2: exit 0
+Exported 34 marker(s) (neutral) -> misc/addons/label-printing/tests/parity/golden/schema_indus__folios_1_2.csv
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.036 seconds (elements collection 0.003, diagrams 0.022, terminal strips 0, cables 0, refresh 0, database 0.011)
+Project "schema_indus.qet" (219 KiB) opened in 0.05 seconds (xml parsing 0.008, content 0.042)
+
+schema_indus thm_text: exit 0
+34 label(s), 34 text(s) -> misc/addons/label-printing/tests/parity/golden/schema_indus__thm_text.prn
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.034 seconds (elements collection 0.003, diagrams 0.021, terminal strips 0, cables 0, refresh 0, database 0.01)
+Project "schema_indus.qet" (219 KiB) opened in 0.047 seconds (xml parsing 0.008, content 0.039)
+
+schema_indus thm_text_columns: exit 1
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.049 seconds (elements collection 0.004, diagrams 0.031, terminal strips 0, cables 0, refresh 0, database 0.014)
+Project "schema_indus.qet" (219 KiB) opened in 0.067 seconds (xml parsing 0.012, content 0.055)
+There is nothing to print.
+
+schema_indus thm_text_nomerge: exit 0
+34 label(s), 34 text(s) -> misc/addons/label-printing/tests/parity/golden/schema_indus__thm_text_nomerge.prn
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.035 seconds (elements collection 0.003, diagrams 0.022, terminal strips 0, cables 0, refresh 0, database 0.01)
+Project "schema_indus.qet" (219 KiB) opened in 0.049 seconds (xml parsing 0.009, content 0.04)
+
+schema_indus thm_picture: exit 0
+34 label(s), 34 text(s) -> misc/addons/label-printing/tests/parity/golden/schema_indus__thm_picture.prn
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.035 seconds (elements collection 0.003, diagrams 0.022, terminal strips 0, cables 0, refresh 0, database 0.01)
+Project "schema_indus.qet" (219 KiB) opened in 0.049 seconds (xml parsing 0.009, content 0.04)
+
+schema_indus thm_picture_columns: exit 1
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.036 seconds (elements collection 0.003, diagrams 0.022, terminal strips 0, cables 0, refresh 0, database 0.011)
+Project "schema_indus.qet" (219 KiB) opened in 0.049 seconds (xml parsing 0.008, content 0.041)
+There is nothing to print.
+
+schema_indus mprint_jobs: exit 0
+34 marker(s) on 1753231044 THM MT 30X 15/6 WS/M -> misc/addons/label-printing/tests/parity/golden/schema_indus__mprint_jobs/schema_indus_Klemmleiste+Geraet_1753231044.csv
+  MPrintPRO.exe misc/addons/label-printing/tests/parity/golden/schema_indus__mprint_jobs/schema_indus_Klemmleiste+Geraet_1753231044.csv -ImportFilter:CSV -MatNo:1753231044
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.071 seconds (elements collection 0.004, diagrams 0.051, terminal strips 0, cables 0, refresh 0, database 0.016)
+Project "schema_indus.qet" (219 KiB) opened in 0.09 seconds (xml parsing 0.013, content 0.077)
+
+tableau_domestique neutral: exit 0
+Exported 141 marker(s) (neutral) -> misc/addons/label-printing/tests/parity/golden/tableau_domestique__neutral.csv
+SQLite version:  "3.49.1"
+Project opened with every folio built: a conductor has no saved uuid, or names its ends the older way
+Project database filled from the folios: a conductor has no saved uuid, or names its ends the older way
+Project content built in 1.013 seconds (elements collection 0.016, diagrams 0.756, terminal strips 0.002, cables 0, refresh 0.19, database 0.049)
+Project "tableau_domestique.qet" (808 KiB) opened in 1.072 seconds (xml parsing 0.045, content 1.027)
+
+tableau_domestique phoenix: exit 0
+Exported 141 marker(s) (phoenix) -> misc/addons/label-printing/tests/parity/golden/tableau_domestique__phoenix.csv
+SQLite version:  "3.49.1"
+Project opened with every folio built: a conductor has no saved uuid, or names its ends the older way
+Project database filled from the folios: a conductor has no saved uuid, or names its ends the older way
+Project content built in 0.636 seconds (elements collection 0.012, diagrams 0.47, terminal strips 0.001, cables 0, refresh 0.118, database 0.035)
+Project "tableau_domestique.qet" (808 KiB) opened in 0.674 seconds (xml parsing 0.027, content 0.647)
+
+tableau_domestique wago: exit 0
+Exported 141 marker(s) (wago) -> misc/addons/label-printing/tests/parity/golden/tableau_domestique__wago.csv
+SQLite version:  "3.49.1"
+Project opened with every folio built: a conductor has no saved uuid, or names its ends the older way
+Project database filled from the folios: a conductor has no saved uuid, or names its ends the older way
+Project content built in 0.763 seconds (elements collection 0.013, diagrams 0.588, terminal strips 0.001, cables 0, refresh 0.124, database 0.037)
+Project "tableau_domestique.qet" (808 KiB) opened in 0.803 seconds (xml parsing 0.028, content 0.775)
+
+tableau_domestique weidmueller: exit 0
+Exported 141 marker(s) (weidmueller) -> misc/addons/label-printing/tests/parity/golden/tableau_domestique__weidmueller.csv
+SQLite version:  "3.49.1"
+Project opened with every folio built: a conductor has no saved uuid, or names its ends the older way
+Project database filled from the folios: a conductor has no saved uuid, or names its ends the older way
+Project content built in 0.663 seconds (elements collection 0.012, diagrams 0.493, terminal strips 0.001, cables 0, refresh 0.121, database 0.036)
+Project "tableau_domestique.qet" (808 KiB) opened in 0.701 seconds (xml parsing 0.028, content 0.673)
+
+tableau_domestique weidmueller_thm: exit 0
+Exported 141 marker(s) (weidmueller) -> misc/addons/label-printing/tests/parity/golden/tableau_domestique__weidmueller_thm.csv
+SQLite version:  "3.49.1"
+Project opened with every folio built: a conductor has no saved uuid, or names its ends the older way
+Project database filled from the folios: a conductor has no saved uuid, or names its ends the older way
+Project content built in 0.674 seconds (elements collection 0.013, diagrams 0.506, terminal strips 0.001, cables 0, refresh 0.118, database 0.036)
+Project "tableau_domestique.qet" (808 KiB) opened in 0.712 seconds (xml parsing 0.028, content 0.684)
+
+tableau_domestique weidmueller_material: exit 0
+Exported 141 marker(s) (weidmueller) -> misc/addons/label-printing/tests/parity/golden/tableau_domestique__weidmueller_material.csv
+SQLite version:  "3.49.1"
+Project opened with every folio built: a conductor has no saved uuid, or names its ends the older way
+Project database filled from the folios: a conductor has no saved uuid, or names its ends the older way
+Project content built in 0.684 seconds (elements collection 0.015, diagrams 0.493, terminal strips 0.001, cables 0, refresh 0.139, database 0.036)
+Project "tableau_domestique.qet" (808 KiB) opened in 0.733 seconds (xml parsing 0.036, content 0.697)
+
+tableau_domestique short_oneend: exit 0
+Exported 84 marker(s) (neutral) -> misc/addons/label-printing/tests/parity/golden/tableau_domestique__short_oneend.csv
+SQLite version:  "3.49.1"
+Project opened with every folio built: a conductor has no saved uuid, or names its ends the older way
+Project database filled from the folios: a conductor has no saved uuid, or names its ends the older way
+Project content built in 0.722 seconds (elements collection 0.012, diagrams 0.549, terminal strips 0.001, cables 0, refresh 0.123, database 0.037)
+Project "tableau_domestique.qet" (808 KiB) opened in 0.76 seconds (xml parsing 0.028, content 0.732)
+
+tableau_domestique terminals: exit 0
+Exported 0 marker(s) (phoenix) -> misc/addons/label-printing/tests/parity/golden/tableau_domestique__terminals.csv
+SQLite version:  "3.49.1"
+Project opened with every folio built: a conductor has no saved uuid, or names its ends the older way
+Project database filled from the folios: a conductor has no saved uuid, or names its ends the older way
+Project content built in 0.678 seconds (elements collection 0.013, diagrams 0.502, terminal strips 0.001, cables 0, refresh 0.125, database 0.037)
+Project "tableau_domestique.qet" (808 KiB) opened in 0.718 seconds (xml parsing 0.028, content 0.69)
+
+tableau_domestique folios_1_2: exit 0
+Exported 52 marker(s) (neutral) -> misc/addons/label-printing/tests/parity/golden/tableau_domestique__folios_1_2.csv
+SQLite version:  "3.49.1"
+Project opened with every folio built: a conductor has no saved uuid, or names its ends the older way
+Project database filled from the folios: a conductor has no saved uuid, or names its ends the older way
+Project content built in 0.824 seconds (elements collection 0.012, diagrams 0.637, terminal strips 0.002, cables 0, refresh 0.137, database 0.036)
+Project "tableau_domestique.qet" (808 KiB) opened in 0.864 seconds (xml parsing 0.028, content 0.836)
+
+tableau_domestique thm_text: exit 0
+141 label(s), 35 text(s) -> misc/addons/label-printing/tests/parity/golden/tableau_domestique__thm_text.prn
+SQLite version:  "3.49.1"
+Project opened with every folio built: a conductor has no saved uuid, or names its ends the older way
+Project database filled from the folios: a conductor has no saved uuid, or names its ends the older way
+Project content built in 0.648 seconds (elements collection 0.013, diagrams 0.48, terminal strips 0.001, cables 0, refresh 0.117, database 0.037)
+Project "tableau_domestique.qet" (808 KiB) opened in 0.686 seconds (xml parsing 0.028, content 0.658)
+
+tableau_domestique thm_text_columns: exit 0
+228 label(s), 8 text(s) -> misc/addons/label-printing/tests/parity/golden/tableau_domestique__thm_text_columns.prn
+SQLite version:  "3.49.1"
+Project opened with every folio built: a conductor has no saved uuid, or names its ends the older way
+Project database filled from the folios: a conductor has no saved uuid, or names its ends the older way
+Project content built in 0.655 seconds (elements collection 0.012, diagrams 0.484, terminal strips 0.001, cables 0, refresh 0.124, database 0.034)
+Project "tableau_domestique.qet" (808 KiB) opened in 0.697 seconds (xml parsing 0.03, content 0.667)
+
+tableau_domestique thm_text_nomerge: exit 0
+27 label(s), 27 text(s) -> misc/addons/label-printing/tests/parity/golden/tableau_domestique__thm_text_nomerge.prn
+SQLite version:  "3.49.1"
+Project opened with every folio built: a conductor has no saved uuid, or names its ends the older way
+Project database filled from the folios: a conductor has no saved uuid, or names its ends the older way
+Project content built in 0.6 seconds (elements collection 0.011, diagrams 0.437, terminal strips 0.001, cables 0, refresh 0.116, database 0.035)
+Project "tableau_domestique.qet" (808 KiB) opened in 0.638 seconds (xml parsing 0.027, content 0.611)
+
+tableau_domestique thm_picture: exit 0
+141 label(s), 35 text(s) -> misc/addons/label-printing/tests/parity/golden/tableau_domestique__thm_picture.prn
+SQLite version:  "3.49.1"
+Project opened with every folio built: a conductor has no saved uuid, or names its ends the older way
+Project database filled from the folios: a conductor has no saved uuid, or names its ends the older way
+Project content built in 0.671 seconds (elements collection 0.016, diagrams 0.494, terminal strips 0.001, cables 0, refresh 0.123, database 0.037)
+Project "tableau_domestique.qet" (808 KiB) opened in 0.727 seconds (xml parsing 0.041, content 0.686)
+
+tableau_domestique thm_picture_columns: exit 1
+SQLite version:  "3.49.1"
+Project opened with every folio built: a conductor has no saved uuid, or names its ends the older way
+Project database filled from the folios: a conductor has no saved uuid, or names its ends the older way
+Project content built in 0.65 seconds (elements collection 0.013, diagrams 0.481, terminal strips 0.001, cables 0, refresh 0.119, database 0.036)
+Project "tableau_domestique.qet" (808 KiB) opened in 0.688 seconds (xml parsing 0.027, content 0.661)
+There is nothing to print.
+
+tableau_domestique mprint_jobs: exit 0
+114 marker(s) on 2719090000 SFM 2/12 1.8-2.5 MM WS -> misc/addons/label-printing/tests/parity/golden/tableau_domestique__mprint_jobs/tableau_domestique_Draht_2719090000.csv
+  MPrintPRO.exe misc/addons/label-printing/tests/parity/golden/tableau_domestique__mprint_jobs/tableau_domestique_Draht_2719090000.csv -ImportFilter:CSV -MatNo:2719090000
+27 marker(s) on 1753231044 THM MT 30X 15/6 WS/M -> misc/addons/label-printing/tests/parity/golden/tableau_domestique__mprint_jobs/tableau_domestique_Klemmleiste+Geraet_1753231044.csv
+  MPrintPRO.exe misc/addons/label-printing/tests/parity/golden/tableau_domestique__mprint_jobs/tableau_domestique_Klemmleiste+Geraet_1753231044.csv -ImportFilter:CSV -MatNo:1753231044
+SQLite version:  "3.49.1"
+Project opened with every folio built: a conductor has no saved uuid, or names its ends the older way
+Project database filled from the folios: a conductor has no saved uuid, or names its ends the older way
+Project content built in 0.649 seconds (elements collection 0.013, diagrams 0.481, terminal strips 0.001, cables 0, refresh 0.119, database 0.035)
+Project "tableau_domestique.qet" (808 KiB) opened in 0.688 seconds (xml parsing 0.027, content 0.661)
+
+affuteuse_250h neutral: exit 0
+Exported 296 marker(s) (neutral) -> misc/addons/label-printing/tests/parity/golden/affuteuse_250h__neutral.csv
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.223 seconds (elements collection 0.018, diagrams 0.161, terminal strips 0, cables 0, refresh 0, database 0.044)
+Project "affuteuse_250h.qet" (1191 KiB) opened in 0.278 seconds (xml parsing 0.045, content 0.233)
+
+affuteuse_250h phoenix: exit 0
+Exported 296 marker(s) (phoenix) -> misc/addons/label-printing/tests/parity/golden/affuteuse_250h__phoenix.csv
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.228 seconds (elements collection 0.023, diagrams 0.159, terminal strips 0, cables 0, refresh 0, database 0.046)
+Project "affuteuse_250h.qet" (1191 KiB) opened in 0.295 seconds (xml parsing 0.055, content 0.24)
+
+affuteuse_250h wago: exit 0
+Exported 296 marker(s) (wago) -> misc/addons/label-printing/tests/parity/golden/affuteuse_250h__wago.csv
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.222 seconds (elements collection 0.018, diagrams 0.159, terminal strips 0, cables 0, refresh 0, database 0.045)
+Project "affuteuse_250h.qet" (1191 KiB) opened in 0.291 seconds (xml parsing 0.059, content 0.232)
+
+affuteuse_250h weidmueller: exit 0
+Exported 296 marker(s) (weidmueller) -> misc/addons/label-printing/tests/parity/golden/affuteuse_250h__weidmueller.csv
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.219 seconds (elements collection 0.018, diagrams 0.156, terminal strips 0, cables 0, refresh 0, database 0.045)
+Project "affuteuse_250h.qet" (1191 KiB) opened in 0.273 seconds (xml parsing 0.044, content 0.229)
+
+affuteuse_250h weidmueller_thm: exit 0
+Exported 296 marker(s) (weidmueller) -> misc/addons/label-printing/tests/parity/golden/affuteuse_250h__weidmueller_thm.csv
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.222 seconds (elements collection 0.018, diagrams 0.16, terminal strips 0, cables 0, refresh 0, database 0.044)
+Project "affuteuse_250h.qet" (1191 KiB) opened in 0.275 seconds (xml parsing 0.044, content 0.231)
+
+affuteuse_250h weidmueller_material: exit 0
+Exported 296 marker(s) (weidmueller) -> misc/addons/label-printing/tests/parity/golden/affuteuse_250h__weidmueller_material.csv
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.224 seconds (elements collection 0.018, diagrams 0.161, terminal strips 0, cables 0, refresh 0, database 0.045)
+Project "affuteuse_250h.qet" (1191 KiB) opened in 0.278 seconds (xml parsing 0.044, content 0.234)
+
+affuteuse_250h short_oneend: exit 0
+Exported 196 marker(s) (neutral) -> misc/addons/label-printing/tests/parity/golden/affuteuse_250h__short_oneend.csv
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.222 seconds (elements collection 0.018, diagrams 0.16, terminal strips 0, cables 0, refresh 0, database 0.044)
+Project "affuteuse_250h.qet" (1191 KiB) opened in 0.276 seconds (xml parsing 0.044, content 0.232)
+
+affuteuse_250h terminals: exit 0
+Exported 0 marker(s) (phoenix) -> misc/addons/label-printing/tests/parity/golden/affuteuse_250h__terminals.csv
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.223 seconds (elements collection 0.018, diagrams 0.16, terminal strips 0, cables 0, refresh 0, database 0.045)
+Project "affuteuse_250h.qet" (1191 KiB) opened in 0.276 seconds (xml parsing 0.044, content 0.232)
+
+affuteuse_250h folios_1_2: exit 0
+Exported 50 marker(s) (neutral) -> misc/addons/label-printing/tests/parity/golden/affuteuse_250h__folios_1_2.csv
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.222 seconds (elements collection 0.018, diagrams 0.159, terminal strips 0, cables 0, refresh 0, database 0.045)
+Project "affuteuse_250h.qet" (1191 KiB) opened in 0.276 seconds (xml parsing 0.044, content 0.232)
+
+affuteuse_250h thm_text: exit 0
+288 label(s), 143 text(s) -> misc/addons/label-printing/tests/parity/golden/affuteuse_250h__thm_text.prn
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.222 seconds (elements collection 0.018, diagrams 0.159, terminal strips 0, cables 0, refresh 0, database 0.045)
+Project "affuteuse_250h.qet" (1191 KiB) opened in 0.275 seconds (xml parsing 0.044, content 0.231)
+
+affuteuse_250h thm_text_columns: exit 0
+384 label(s), 47 text(s) -> misc/addons/label-printing/tests/parity/golden/affuteuse_250h__thm_text_columns.prn
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.221 seconds (elements collection 0.018, diagrams 0.158, terminal strips 0, cables 0, refresh 0, database 0.045)
+Project "affuteuse_250h.qet" (1191 KiB) opened in 0.274 seconds (xml parsing 0.044, content 0.23)
+
+affuteuse_250h thm_text_nomerge: exit 0
+96 label(s), 96 text(s) -> misc/addons/label-printing/tests/parity/golden/affuteuse_250h__thm_text_nomerge.prn
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.219 seconds (elements collection 0.018, diagrams 0.157, terminal strips 0, cables 0, refresh 0, database 0.044)
+Project "affuteuse_250h.qet" (1191 KiB) opened in 0.271 seconds (xml parsing 0.043, content 0.228)
+
+affuteuse_250h thm_picture: exit 0
+288 label(s), 143 text(s) -> misc/addons/label-printing/tests/parity/golden/affuteuse_250h__thm_picture.prn
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.23 seconds (elements collection 0.019, diagrams 0.156, terminal strips 0, cables 0, refresh 0, database 0.055)
+Project "affuteuse_250h.qet" (1191 KiB) opened in 0.284 seconds (xml parsing 0.043, content 0.241)
+
+affuteuse_250h thm_picture_columns: exit 1
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.231 seconds (elements collection 0.022, diagrams 0.165, terminal strips 0, cables 0, refresh 0, database 0.044)
+Project "affuteuse_250h.qet" (1191 KiB) opened in 0.291 seconds (xml parsing 0.046, content 0.245)
+There is nothing to print.
+
+affuteuse_250h mprint_jobs: exit 0
+200 marker(s) on 2719090000 SFM 2/12 1.8-2.5 MM WS -> misc/addons/label-printing/tests/parity/golden/affuteuse_250h__mprint_jobs/affuteuse_250h_Draht_2719090000.csv
+  MPrintPRO.exe misc/addons/label-printing/tests/parity/golden/affuteuse_250h__mprint_jobs/affuteuse_250h_Draht_2719090000.csv -ImportFilter:CSV -MatNo:2719090000
+96 marker(s) on 1753231044 THM MT 30X 15/6 WS/M -> misc/addons/label-printing/tests/parity/golden/affuteuse_250h__mprint_jobs/affuteuse_250h_Klemmleiste+Geraet_1753231044.csv
+  MPrintPRO.exe misc/addons/label-printing/tests/parity/golden/affuteuse_250h__mprint_jobs/affuteuse_250h_Klemmleiste+Geraet_1753231044.csv -ImportFilter:CSV -MatNo:1753231044
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.222 seconds (elements collection 0.019, diagrams 0.159, terminal strips 0, cables 0, refresh 0, database 0.044)
+Project "affuteuse_250h.qet" (1191 KiB) opened in 0.275 seconds (xml parsing 0.044, content 0.231)
+
+cablage-eclairages_sikli-v5 neutral: exit 0
+Exported 18 marker(s) (neutral) -> misc/addons/label-printing/tests/parity/golden/cablage-eclairages_sikli-v5__neutral.csv
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.029 seconds (elements collection 0.005, diagrams 0.016, terminal strips 0, cables 0, refresh 0, database 0.008)
+Project "cablage-eclairages_sikli-v5.qet" (243 KiB) opened in 0.045 seconds (xml parsing 0.01, content 0.035)
+
+cablage-eclairages_sikli-v5 phoenix: exit 0
+Exported 18 marker(s) (phoenix) -> misc/addons/label-printing/tests/parity/golden/cablage-eclairages_sikli-v5__phoenix.csv
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.029 seconds (elements collection 0.005, diagrams 0.016, terminal strips 0, cables 0, refresh 0, database 0.008)
+Project "cablage-eclairages_sikli-v5.qet" (243 KiB) opened in 0.043 seconds (xml parsing 0.009, content 0.034)
+
+cablage-eclairages_sikli-v5 wago: exit 0
+Exported 18 marker(s) (wago) -> misc/addons/label-printing/tests/parity/golden/cablage-eclairages_sikli-v5__wago.csv
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.029 seconds (elements collection 0.005, diagrams 0.016, terminal strips 0, cables 0, refresh 0, database 0.008)
+Project "cablage-eclairages_sikli-v5.qet" (243 KiB) opened in 0.044 seconds (xml parsing 0.009, content 0.035)
+
+cablage-eclairages_sikli-v5 weidmueller: exit 0
+Exported 18 marker(s) (weidmueller) -> misc/addons/label-printing/tests/parity/golden/cablage-eclairages_sikli-v5__weidmueller.csv
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.029 seconds (elements collection 0.005, diagrams 0.016, terminal strips 0, cables 0, refresh 0, database 0.008)
+Project "cablage-eclairages_sikli-v5.qet" (243 KiB) opened in 0.044 seconds (xml parsing 0.009, content 0.035)
+
+cablage-eclairages_sikli-v5 weidmueller_thm: exit 0
+Exported 18 marker(s) (weidmueller) -> misc/addons/label-printing/tests/parity/golden/cablage-eclairages_sikli-v5__weidmueller_thm.csv
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.03 seconds (elements collection 0.005, diagrams 0.017, terminal strips 0, cables 0, refresh 0, database 0.008)
+Project "cablage-eclairages_sikli-v5.qet" (243 KiB) opened in 0.045 seconds (xml parsing 0.009, content 0.036)
+
+cablage-eclairages_sikli-v5 weidmueller_material: exit 0
+Exported 18 marker(s) (weidmueller) -> misc/addons/label-printing/tests/parity/golden/cablage-eclairages_sikli-v5__weidmueller_material.csv
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.029 seconds (elements collection 0.005, diagrams 0.016, terminal strips 0, cables 0, refresh 0, database 0.008)
+Project "cablage-eclairages_sikli-v5.qet" (243 KiB) opened in 0.044 seconds (xml parsing 0.009, content 0.035)
+
+cablage-eclairages_sikli-v5 short_oneend: exit 0
+Exported 17 marker(s) (neutral) -> misc/addons/label-printing/tests/parity/golden/cablage-eclairages_sikli-v5__short_oneend.csv
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.029 seconds (elements collection 0.005, diagrams 0.016, terminal strips 0, cables 0, refresh 0, database 0.008)
+Project "cablage-eclairages_sikli-v5.qet" (243 KiB) opened in 0.043 seconds (xml parsing 0.009, content 0.034)
+
+cablage-eclairages_sikli-v5 terminals: exit 0
+Exported 0 marker(s) (phoenix) -> misc/addons/label-printing/tests/parity/golden/cablage-eclairages_sikli-v5__terminals.csv
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.029 seconds (elements collection 0.005, diagrams 0.016, terminal strips 0, cables 0, refresh 0, database 0.008)
+Project "cablage-eclairages_sikli-v5.qet" (243 KiB) opened in 0.043 seconds (xml parsing 0.009, content 0.034)
+
+cablage-eclairages_sikli-v5 folios_1_2: exit 0
+Exported 18 marker(s) (neutral) -> misc/addons/label-printing/tests/parity/golden/cablage-eclairages_sikli-v5__folios_1_2.csv
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.029 seconds (elements collection 0.005, diagrams 0.016, terminal strips 0, cables 0, refresh 0, database 0.008)
+Project "cablage-eclairages_sikli-v5.qet" (243 KiB) opened in 0.043 seconds (xml parsing 0.009, content 0.034)
+
+cablage-eclairages_sikli-v5 thm_text: exit 0
+18 label(s), 17 text(s) -> misc/addons/label-printing/tests/parity/golden/cablage-eclairages_sikli-v5__thm_text.prn
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.029 seconds (elements collection 0.005, diagrams 0.016, terminal strips 0, cables 0, refresh 0, database 0.008)
+Project "cablage-eclairages_sikli-v5.qet" (243 KiB) opened in 0.045 seconds (xml parsing 0.009, content 0.036)
+
+cablage-eclairages_sikli-v5 thm_text_columns: exit 0
+4 label(s), 1 text(s) -> misc/addons/label-printing/tests/parity/golden/cablage-eclairages_sikli-v5__thm_text_columns.prn
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.029 seconds (elements collection 0.005, diagrams 0.016, terminal strips 0, cables 0, refresh 0, database 0.008)
+Project "cablage-eclairages_sikli-v5.qet" (243 KiB) opened in 0.043 seconds (xml parsing 0.009, content 0.034)
+
+cablage-eclairages_sikli-v5 thm_text_nomerge: exit 0
+16 label(s), 16 text(s) -> misc/addons/label-printing/tests/parity/golden/cablage-eclairages_sikli-v5__thm_text_nomerge.prn
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.029 seconds (elements collection 0.005, diagrams 0.016, terminal strips 0, cables 0, refresh 0, database 0.008)
+Project "cablage-eclairages_sikli-v5.qet" (243 KiB) opened in 0.044 seconds (xml parsing 0.009, content 0.035)
+
+cablage-eclairages_sikli-v5 thm_picture: exit 0
+18 label(s), 17 text(s) -> misc/addons/label-printing/tests/parity/golden/cablage-eclairages_sikli-v5__thm_picture.prn
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.029 seconds (elements collection 0.005, diagrams 0.016, terminal strips 0, cables 0, refresh 0, database 0.008)
+Project "cablage-eclairages_sikli-v5.qet" (243 KiB) opened in 0.043 seconds (xml parsing 0.009, content 0.034)
+
+cablage-eclairages_sikli-v5 thm_picture_columns: exit 1
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.029 seconds (elements collection 0.005, diagrams 0.016, terminal strips 0, cables 0, refresh 0, database 0.008)
+Project "cablage-eclairages_sikli-v5.qet" (243 KiB) opened in 0.043 seconds (xml parsing 0.009, content 0.034)
+There is nothing to print.
+
+cablage-eclairages_sikli-v5 mprint_jobs: exit 0
+2 marker(s) on 2719090000 SFM 2/12 1.8-2.5 MM WS -> misc/addons/label-printing/tests/parity/golden/cablage-eclairages_sikli-v5__mprint_jobs/cablage-eclairages_sikli-v5_Draht_2719090000.csv
+  MPrintPRO.exe misc/addons/label-printing/tests/parity/golden/cablage-eclairages_sikli-v5__mprint_jobs/cablage-eclairages_sikli-v5_Draht_2719090000.csv -ImportFilter:CSV -MatNo:2719090000
+16 marker(s) on 1753231044 THM MT 30X 15/6 WS/M -> misc/addons/label-printing/tests/parity/golden/cablage-eclairages_sikli-v5__mprint_jobs/cablage-eclairages_sikli-v5_Klemmleiste+Geraet_1753231044.csv
+  MPrintPRO.exe misc/addons/label-printing/tests/parity/golden/cablage-eclairages_sikli-v5__mprint_jobs/cablage-eclairages_sikli-v5_Klemmleiste+Geraet_1753231044.csv -ImportFilter:CSV -MatNo:1753231044
+SQLite version:  "3.49.1"
+Project database filled from the document
+Project content built in 0.028 seconds (elements collection 0.005, diagrams 0.015, terminal strips 0, cables 0, refresh 0, database 0.008)
+Project "cablage-eclairages_sikli-v5.qet" (243 KiB) opened in 0.043 seconds (xml parsing 0.009, content 0.034)
+
+photovoltaique neutral: exit 0
+Exported 126 marker(s) (neutral) -> misc/addons/label-printing/tests/parity/golden/photovoltaique__neutral.csv
+SQLite version:  "3.49.1"
+Project opened with every folio built: a conductor has no saved uuid, or names its ends the older way
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+Project database filled from the folios: a conductor has no saved uuid, or names its ends the older way
+Project content built in 0.267 seconds (elements collection 0.017, diagrams 0.22, terminal strips 0, cables 0, refresh 0.001, database 0.029)
+Project "photovoltaique.qet" (741 KiB) opened in 0.304 seconds (xml parsing 0.028, content 0.276)
+
+photovoltaique phoenix: exit 0
+Exported 126 marker(s) (phoenix) -> misc/addons/label-printing/tests/parity/golden/photovoltaique__phoenix.csv
+SQLite version:  "3.49.1"
+Project opened with every folio built: a conductor has no saved uuid, or names its ends the older way
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+Project database filled from the folios: a conductor has no saved uuid, or names its ends the older way
+Project content built in 0.261 seconds (elements collection 0.017, diagrams 0.214, terminal strips 0, cables 0, refresh 0.001, database 0.029)
+Project "photovoltaique.qet" (741 KiB) opened in 0.296 seconds (xml parsing 0.027, content 0.269)
+
+photovoltaique wago: exit 0
+Exported 126 marker(s) (wago) -> misc/addons/label-printing/tests/parity/golden/photovoltaique__wago.csv
+SQLite version:  "3.49.1"
+Project opened with every folio built: a conductor has no saved uuid, or names its ends the older way
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+Project database filled from the folios: a conductor has no saved uuid, or names its ends the older way
+Project content built in 0.259 seconds (elements collection 0.017, diagrams 0.213, terminal strips 0, cables 0, refresh 0.001, database 0.028)
+Project "photovoltaique.qet" (741 KiB) opened in 0.296 seconds (xml parsing 0.027, content 0.269)
+
+photovoltaique weidmueller: exit 0
+Exported 126 marker(s) (weidmueller) -> misc/addons/label-printing/tests/parity/golden/photovoltaique__weidmueller.csv
+SQLite version:  "3.49.1"
+Project opened with every folio built: a conductor has no saved uuid, or names its ends the older way
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+Project database filled from the folios: a conductor has no saved uuid, or names its ends the older way
+Project content built in 0.259 seconds (elements collection 0.017, diagrams 0.212, terminal strips 0, cables 0, refresh 0.001, database 0.029)
+Project "photovoltaique.qet" (741 KiB) opened in 0.293 seconds (xml parsing 0.027, content 0.266)
+
+photovoltaique weidmueller_thm: exit 0
+Exported 126 marker(s) (weidmueller) -> misc/addons/label-printing/tests/parity/golden/photovoltaique__weidmueller_thm.csv
+SQLite version:  "3.49.1"
+Project opened with every folio built: a conductor has no saved uuid, or names its ends the older way
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+Project database filled from the folios: a conductor has no saved uuid, or names its ends the older way
+Project content built in 0.265 seconds (elements collection 0.018, diagrams 0.217, terminal strips 0, cables 0, refresh 0.001, database 0.029)
+Project "photovoltaique.qet" (741 KiB) opened in 0.3 seconds (xml parsing 0.027, content 0.273)
+
+photovoltaique weidmueller_material: exit 0
+Exported 126 marker(s) (weidmueller) -> misc/addons/label-printing/tests/parity/golden/photovoltaique__weidmueller_material.csv
+SQLite version:  "3.49.1"
+Project opened with every folio built: a conductor has no saved uuid, or names its ends the older way
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+Project database filled from the folios: a conductor has no saved uuid, or names its ends the older way
+Project content built in 0.282 seconds (elements collection 0.018, diagrams 0.232, terminal strips 0, cables 0, refresh 0.001, database 0.031)
+Project "photovoltaique.qet" (741 KiB) opened in 0.317 seconds (xml parsing 0.027, content 0.29)
+
+photovoltaique short_oneend: exit 0
+Exported 63 marker(s) (neutral) -> misc/addons/label-printing/tests/parity/golden/photovoltaique__short_oneend.csv
+SQLite version:  "3.49.1"
+Project opened with every folio built: a conductor has no saved uuid, or names its ends the older way
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+Project database filled from the folios: a conductor has no saved uuid, or names its ends the older way
+Project content built in 0.252 seconds (elements collection 0.017, diagrams 0.207, terminal strips 0, cables 0, refresh 0.001, database 0.027)
+Project "photovoltaique.qet" (741 KiB) opened in 0.289 seconds (xml parsing 0.029, content 0.26)
+
+photovoltaique terminals: exit 0
+Exported 0 marker(s) (phoenix) -> misc/addons/label-printing/tests/parity/golden/photovoltaique__terminals.csv
+SQLite version:  "3.49.1"
+Project opened with every folio built: a conductor has no saved uuid, or names its ends the older way
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+Project database filled from the folios: a conductor has no saved uuid, or names its ends the older way
+Project content built in 0.462 seconds (elements collection 0.026, diagrams 0.384, terminal strips 0, cables 0, refresh 0.002, database 0.05)
+Project "photovoltaique.qet" (741 KiB) opened in 0.509 seconds (xml parsing 0.035, content 0.474)
+
+photovoltaique folios_1_2: exit 0
+Exported 126 marker(s) (neutral) -> misc/addons/label-printing/tests/parity/golden/photovoltaique__folios_1_2.csv
+SQLite version:  "3.49.1"
+Project opened with every folio built: a conductor has no saved uuid, or names its ends the older way
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+Project database filled from the folios: a conductor has no saved uuid, or names its ends the older way
+Project content built in 0.271 seconds (elements collection 0.018, diagrams 0.221, terminal strips 0, cables 0, refresh 0.001, database 0.031)
+Project "photovoltaique.qet" (741 KiB) opened in 0.307 seconds (xml parsing 0.028, content 0.279)
+
+photovoltaique thm_text: exit 0
+96 label(s), 3 text(s) -> misc/addons/label-printing/tests/parity/golden/photovoltaique__thm_text.prn
+SQLite version:  "3.49.1"
+Project opened with every folio built: a conductor has no saved uuid, or names its ends the older way
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+Project database filled from the folios: a conductor has no saved uuid, or names its ends the older way
+Project content built in 0.266 seconds (elements collection 0.018, diagrams 0.217, terminal strips 0, cables 0, refresh 0.001, database 0.03)
+Project "photovoltaique.qet" (741 KiB) opened in 0.301 seconds (xml parsing 0.028, content 0.273)
+
+photovoltaique thm_text_columns: exit 0
+192 label(s), 3 text(s) -> misc/addons/label-printing/tests/parity/golden/photovoltaique__thm_text_columns.prn
+SQLite version:  "3.49.1"
+Project opened with every folio built: a conductor has no saved uuid, or names its ends the older way
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+Project database filled from the folios: a conductor has no saved uuid, or names its ends the older way
+Project content built in 0.277 seconds (elements collection 0.019, diagrams 0.228, terminal strips 0, cables 0, refresh 0.001, database 0.029)
+Project "photovoltaique.qet" (741 KiB) opened in 0.314 seconds (xml parsing 0.028, content 0.286)
+
+photovoltaique thm_text_nomerge: exit 1
+SQLite version:  "3.49.1"
+Project opened with every folio built: a conductor has no saved uuid, or names its ends the older way
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+Project database filled from the folios: a conductor has no saved uuid, or names its ends the older way
+Project content built in 0.27 seconds (elements collection 0.019, diagrams 0.221, terminal strips 0, cables 0, refresh 0.001, database 0.029)
+Project "photovoltaique.qet" (741 KiB) opened in 0.305 seconds (xml parsing 0.027, content 0.278)
+There is nothing to print.
+
+photovoltaique thm_picture: exit 0
+96 label(s), 3 text(s) -> misc/addons/label-printing/tests/parity/golden/photovoltaique__thm_picture.prn
+SQLite version:  "3.49.1"
+Project opened with every folio built: a conductor has no saved uuid, or names its ends the older way
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+Project database filled from the folios: a conductor has no saved uuid, or names its ends the older way
+Project content built in 0.301 seconds (elements collection 0.018, diagrams 0.249, terminal strips 0, cables 0, refresh 0.001, database 0.033)
+Project "photovoltaique.qet" (741 KiB) opened in 0.338 seconds (xml parsing 0.027, content 0.311)
+
+photovoltaique thm_picture_columns: exit 1
+SQLite version:  "3.49.1"
+Project opened with every folio built: a conductor has no saved uuid, or names its ends the older way
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+Project database filled from the folios: a conductor has no saved uuid, or names its ends the older way
+Project content built in 0.265 seconds (elements collection 0.018, diagrams 0.217, terminal strips 0, cables 0, refresh 0.001, database 0.029)
+Project "photovoltaique.qet" (741 KiB) opened in 0.301 seconds (xml parsing 0.027, content 0.274)
+There is nothing to print.
+
+photovoltaique mprint_jobs: exit 0
+126 marker(s) on 2719090000 SFM 2/12 1.8-2.5 MM WS -> misc/addons/label-printing/tests/parity/golden/photovoltaique__mprint_jobs/photovoltaique_Draht_2719090000.csv
+  MPrintPRO.exe misc/addons/label-printing/tests/parity/golden/photovoltaique__mprint_jobs/photovoltaique_Draht_2719090000.csv -ImportFilter:CSV -MatNo:2719090000
+SQLite version:  "3.49.1"
+Project opened with every folio built: a conductor has no saved uuid, or names its ends the older way
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+QFont::setWeight: Weight must be between 1 and 1000, attempted to set  0
+Project database filled from the folios: a conductor has no saved uuid, or names its ends the older way
+Project content built in 0.325 seconds (elements collection 0.024, diagrams 0.27, terminal strips 0, cables 0, refresh 0.001, database 0.03)
+Project "photovoltaique.qet" (741 KiB) opened in 0.375 seconds (xml parsing 0.039, content 0.336)

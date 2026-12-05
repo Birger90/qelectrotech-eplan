@@ -38,13 +38,8 @@
 #include "../dataBase/qetdbfile.h"
 #include "../diagram.h"
 #include "../bomexport.h"
-#include "../marking/markingexport.h"
-#include "../marking/thmjob.h"
-#include "../marking/thmlayouts.h"
-#include "../marking/thmprinters.h"
 #include "../purchase/purchasefetch.h"
 #include "../purchase/purchaselist.h"
-#include "../marking/mprintpro.h"
 #include "../cablelist/cablelistrows.h"
 #include "../cablelist/cablequerywidget.h"
 #include "../dataBase/ui/elementquerywidget.h"
@@ -995,48 +990,6 @@ bool QetScriptApi::exportCableList(const QString &output)
 }
 
 /**
-	@brief QetScriptApi::markingOptions
-	The options of the marking export from a script's JSON:
-	{"format": "phoenix"|"weidmueller"|"wago"|"neutral",
-	 "kinds": "wires,terminals,devices,cables" (or "all"),
-	 "folioFrom": 1, "folioTo": 3, "plant": "A1", "location": "S1",
-	 "fullDesignation": true, "bothEnds": true}; every key may be left out.
-	@return false, with the reason in @p error, for a key with a bad value
-*/
-static bool markingOptions(const QString &format, const QString &options_json,
-						   MarkingExport::Options *o, QString *error)
-{
-	if (!format.isEmpty() && !MarkingExport::formatFromKey(format, &o->format)) {
-		*error = QStringLiteral("unknown format '%1' (phoenix, weidmueller, wago, neutral)").arg(format);
-		return false;
-	}
-	if (options_json.trimmed().isEmpty()) return true;
-	QJsonParseError parse;
-	const QJsonObject j = QJsonDocument::fromJson(options_json.toUtf8(), &parse).object();
-	if (parse.error != QJsonParseError::NoError) {
-		*error = QStringLiteral("options are not JSON: %1").arg(parse.errorString());
-		return false;
-	}
-	if (j.contains(QLatin1String("format"))
-			&& !MarkingExport::formatFromKey(j.value(QLatin1String("format")).toString(), &o->format)) {
-		*error = QStringLiteral("unknown format");
-		return false;
-	}
-	if (j.contains(QLatin1String("kinds"))
-			&& !MarkingExport::kindsFromKeys(j.value(QLatin1String("kinds")).toString(), &o->kinds)) {
-		*error = QStringLiteral("unknown kinds (wires, terminals, devices, cables, all)");
-		return false;
-	}
-	o->folio_from = j.value(QLatin1String("folioFrom")).toInt(o->folio_from);
-	o->folio_to = j.value(QLatin1String("folioTo")).toInt(o->folio_to);
-	o->plant = j.value(QLatin1String("plant")).toString(o->plant);
-	o->location = j.value(QLatin1String("location")).toString(o->location);
-	o->full_designation = j.value(QLatin1String("fullDesignation")).toBool(o->full_designation);
-	o->both_ends = j.value(QLatin1String("bothEnds")).toBool(o->both_ends);
-	return true;
-}
-
-/**
 	@brief QetScriptApi::exportTiaTags
 	Write the PLC channels of this project as PLC tag table for Siemens
 	TIA Portal: .xlsx (tag table editor > Import) or .xml (SimaticML, TIA
@@ -1093,247 +1046,6 @@ QString QetScriptApi::safetyFunction(const QString &functionJson) const
 		return QString::fromUtf8(QJsonDocument(QJsonObject{{QStringLiteral("error"), error.errorString()}})
 									 .toJson(QJsonDocument::Compact));
 	return QString::fromUtf8(QJsonDocument(Iso13849::evaluate(doc.object())).toJson(QJsonDocument::Compact));
-}
-
-/**
-	@brief QetScriptApi::exportMarking
-	Write the markers of this project for a marking software to @p output:
-	the file Label printing > Export markers... writes (docs/beschriftung-export.md).
-	@param format phoenix, weidmueller, wago or neutral
-	@param optionsJson the choices, see markingOptions(); empty for all
-	@return the number of markers written, -1 when nothing was written
-*/
-int QetScriptApi::exportMarking(const QString &output, const QString &format,
-								const QString &optionsJson)
-{
-	if (!m_project) {
-		log(QStringLiteral("qet.exportMarking: no project"));
-		return -1;
-	}
-	MarkingExport::Options o;
-	QString error;
-	if (!markingOptions(format, optionsJson, &o, &error)) {
-		log(QStringLiteral("qet.exportMarking: %1").arg(error));
-		return -1;
-	}
-	int markers = 0;
-	if (!MarkingExport::exportFile(m_project, output, o, &error, &markers)) {
-		log(QStringLiteral("qet.exportMarking: %1").arg(error));
-		return -1;
-	}
-	return markers;
-}
-
-/**
-	@brief mprintJobsJson
-	The files for M-Print PRO, one per material, of this project's markers.
-	Besides the keys of markingOptions(), @p options_json takes "printer"
-	(printjet, thm), "materials" ("Klemme=1609801044,Draht=..."), "print"
-	(true: -p) and "exe" (MPrintPRO.exe); the rest comes from the settings
-	the export dialog keeps.
-*/
-static QString mprintJobsJson(QETProject *project, const QString &dir,
-							  const QString &options_json, bool open, QString *error)
-{
-	MarkingExport::Options o;
-	if (!markingOptions(QString(), options_json, &o, error)) return QString();
-	MPrintPro::Settings s = MPrintPro::load();
-	const QJsonObject j = QJsonDocument::fromJson(options_json.toUtf8()).object();
-	if (j.contains(QLatin1String("printer"))) {
-		if (!MPrintPro::printerFromKey(j.value(QLatin1String("printer")).toString(), &s.printer)) {
-			*error = QStringLiteral("unknown printer (printjet, thm)");
-			return QString();
-		}
-		for (QString &m : s.materials) m.clear();
-	}
-	if (!MPrintPro::parseMaterials(j.value(QLatin1String("materials")).toString(), &s, error)) {
-		return QString();
-	}
-	s.print = j.value(QLatin1String("print")).toBool(s.print);
-	s.exe = j.value(QLatin1String("exe")).toString(s.exe);
-	const QList<MPrintPro::Job> jobs = MPrintPro::writeJobs(
-		MarkingExport::collect(project, o, error), s, dir,
-		QFileInfo(project->filePath()).completeBaseName(), error);
-	if (open && !jobs.isEmpty() && !MPrintPro::open(jobs, s, error)) return QString();
-	QJsonArray rows;
-	for (const MPrintPro::Job &job : jobs) {
-		QJsonObject row;
-		row.insert(QStringLiteral("file"), job.file);
-		row.insert(QStringLiteral("material"), job.material);
-		row.insert(QStringLiteral("name"), job.material_name);
-		row.insert(QStringLiteral("markers"), job.markers);
-		row.insert(QStringLiteral("arguments"), QJsonArray::fromStringList(MPrintPro::arguments(job, s.print)));
-		rows.append(row);
-	}
-	return QString::fromUtf8(QJsonDocument(rows).toJson(QJsonDocument::Compact));
-}
-
-QString QetScriptApi::mprintJobs(const QString &dir, const QString &optionsJson)
-{
-	QString error;
-	const QString json = m_project ? mprintJobsJson(m_project, dir, optionsJson, false, &error) : QString();
-	if (json.isEmpty()) log(QStringLiteral("qet.mprintJobs: %1").arg(m_project ? error : QStringLiteral("no project")));
-	return json.isEmpty() ? QStringLiteral("[]") : json;
-}
-
-QString QetScriptApi::openInMPrintPro(const QString &dir, const QString &optionsJson)
-{
-	QString error;
-	const QString json = m_project ? mprintJobsJson(m_project, dir, optionsJson, true, &error) : QString();
-	if (json.isEmpty()) log(QStringLiteral("qet.openInMPrintPro: %1").arg(m_project ? error : QStringLiteral("no project")));
-	return json.isEmpty() ? QStringLiteral("[]") : json;
-}
-
-/**
-	@brief QetScriptApi::markings
-	The markers export Marking would write, as JSON: an array of
-	{kind, text, target, group, plant, location, folio, folioNumber,
-	 manufacturer, article, reference, count}, for a script to check or
-	print them its own way.
-*/
-QString QetScriptApi::markings(const QString &optionsJson) const
-{
-	MarkingExport::Options o;
-	QString error;
-	if (!m_project || !markingOptions(QString(), optionsJson, &o, &error)) {
-		return QStringLiteral("[]");
-	}
-	QJsonArray rows;
-	for (const MarkingExport::Item &i : MarkingExport::collect(m_project, o)) {
-		QJsonObject row;
-		row.insert(QStringLiteral("kind"), i.kind == MarkingExport::Wire ? QStringLiteral("wire")
-					   : i.kind == MarkingExport::Terminal ? (i.strip_marker ? QStringLiteral("strip")
-																			 : QStringLiteral("terminal"))
-					   : i.kind == MarkingExport::Cable ? QStringLiteral("cable")
-														: QStringLiteral("device"));
-		row.insert(QStringLiteral("text"), i.text);
-		row.insert(QStringLiteral("target"), i.target);
-		row.insert(QStringLiteral("group"), i.group);
-		row.insert(QStringLiteral("plant"), i.plant);
-		row.insert(QStringLiteral("location"), i.location);
-		row.insert(QStringLiteral("folio"), i.folio);
-		row.insert(QStringLiteral("folioNumber"), i.folio_number);
-		row.insert(QStringLiteral("manufacturer"), i.manufacturer);
-		row.insert(QStringLiteral("article"), i.article);
-		row.insert(QStringLiteral("reference"), MarkingExport::materialReference(i));
-		row.insert(QStringLiteral("count"), i.count);
-		rows.append(row);
-	}
-	return QString::fromUtf8(QJsonDocument(rows).toJson(QJsonDocument::Compact));
-}
-
-/**
-	@brief QetScriptApi::exportThmJob
-	Write the markers of this project as a print job for a THM printer
-	to @p output, the bytes Label printing > Print THM labels... sends
-	(docs/beschriftung-export.md). Nothing is sent to a printer.
-	@param optionsJson the choices of markingOptions() (kinds default to
-	"wires" here), and "printer" (ID) or "material" (article loaded) for
-	the profile of a printer set up, "layouts" (layout file; else the one
-	of the settings: an article found there is printed with its layout),
-	"family" ("mmp", "multimark"), "copies", "merge", and "profile":
-	{"width", "height", "gap", "sensor", "columns", "pitch", "marginLeft",
-	 "marginRight", "textSize", "font", "baseline", "rotate"} over it
-	@return the number of labels, -1 when nothing was written
-*/
-int QetScriptApi::exportThmJob(const QString &output, const QString &optionsJson)
-{
-	if (!m_project) {
-		log(QStringLiteral("qet.exportThmJob: no project"));
-		return -1;
-	}
-	MarkingExport::Options o;
-	o.kinds = MarkingExport::Wire;
-	QString error;
-	if (!markingOptions(QString(), optionsJson, &o, &error)) {
-		log(QStringLiteral("qet.exportThmJob: %1").arg(error));
-		return -1;
-	}
-	const QJsonObject j = QJsonDocument::fromJson(optionsJson.toUtf8()).object();
-	ThmJob::Profile profile;
-	const QList<ThmPrinter> printers = ThmPrinters::load();
-	const QString id = j.value(QLatin1String("printer")).toString();
-	const QString material = j.value(QLatin1String("material")).toString();
-		//An article the layout file knows ("layouts", else the one of the
-		//settings) is printed with its layout, for the printer's family
-		//or "family"
-	const QString layouts_file = j.value(QLatin1String("layouts")).toString();
-	QList<ThmLayouts::Variant> layouts;
-	if (!layouts_file.isEmpty()) layouts = ThmLayouts::read(layouts_file, &error);
-	else {
-		ThmPrinters::setDataDirs({QDir::cleanPath(QETApp::companyElementsDir() + QStringLiteral("../weidmueller")),
-								  QDir::cleanPath(QETApp::configDir())});
-		layouts = ThmLayouts::settingsLayouts(nullptr, &error);
-	}
-	if (!error.isEmpty()) {
-		log(QStringLiteral("qet.exportThmJob: %1").arg(error));
-		return -1;
-	}
-	const int named = id.isEmpty() ? -1 : ThmPrinters::indexOf(printers, id);
-	const QString article = !material.isEmpty() ? material
-						  : (named >= 0 ? printers.at(named).material_no : QString());
-	if (!article.isEmpty() && ThmLayouts::best(layouts, article) >= 0) {
-		ThmPrinter family_printer = named >= 0 ? printers.at(named) : ThmPrinter();
-		ThmJob::Family family = family_printer.family();
-		if (ThmJob::familyFromKey(j.value(QLatin1String("family")).toString(), &family))
-			family_printer.model = family == ThmJob::Family::MultiMark ? QStringLiteral("THM MultiMark")
-																		: QStringLiteral("THM MMP");
-		if (!ThmLayouts::jobProfile(layouts, article, &family_printer, &profile, nullptr, &error)) {
-			log(QStringLiteral("qet.exportThmJob: %1").arg(error));
-			return -1;
-		}
-	} else if (!id.isEmpty()) {
-		const int i = ThmPrinters::indexOf(printers, id);
-		if (i < 0) {
-			log(QStringLiteral("qet.exportThmJob: no THM printer with the ID '%1'").arg(id));
-			return -1;
-		}
-		profile = printers.at(i).profile;
-	} else if (!material.isEmpty()) {
-		const ThmPrinters::Choice c = ThmPrinters::choose(printers, material);
-		if (c.outcome != ThmPrinters::Choice::Unique) {
-			log(QStringLiteral("qet.exportThmJob: ") + c.message);
-			return -1;
-		}
-		profile = printers.at(c.matches.first()).profile;
-	}
-	const QJsonObject p = j.value(QLatin1String("profile")).toObject();
-	profile.width = p.value(QLatin1String("width")).toDouble(profile.width);
-	profile.height = p.value(QLatin1String("height")).toDouble(profile.height);
-	profile.gap = p.value(QLatin1String("gap")).toDouble(profile.gap);
-	if (p.contains(QLatin1String("sensor"))
-			&& !ThmJob::sensorFromKey(p.value(QLatin1String("sensor")).toString(), &profile.sensor)) {
-		log(QStringLiteral("qet.exportThmJob: unknown sensor (l1, e, l0, l2)"));
-		return -1;
-	}
-	profile.columns = p.value(QLatin1String("columns")).toInt(profile.columns);
-	profile.column_pitch = p.value(QLatin1String("pitch")).toDouble(profile.column_pitch);
-	profile.margin_left = p.value(QLatin1String("marginLeft")).toDouble(profile.margin_left);
-	profile.margin_right = p.value(QLatin1String("marginRight")).toDouble(profile.margin_right);
-	profile.text_size = p.value(QLatin1String("textSize")).toDouble(profile.text_size);
-	profile.font = p.value(QLatin1String("font")).toInt(profile.font);
-	profile.baseline = p.value(QLatin1String("baseline")).toDouble(profile.baseline);
-	profile.rotate = p.value(QLatin1String("rotate")).toBool(profile.rotate);
-
-	const QList<ThmJob::Label> labels = ThmJob::toLabels(
-				MarkingExport::collect(m_project, o, &error),
-				j.value(QLatin1String("copies")).toInt(1),
-				j.value(QLatin1String("merge")).toBool(true));
-	if (!error.isEmpty()) {
-		log(QStringLiteral("qet.exportThmJob: %1").arg(error));
-		return -1;
-	}
-	const QByteArray job = ThmJob::build(labels, profile, &error);
-	if (job.isEmpty()) {
-		log(QStringLiteral("qet.exportThmJob: %1").arg(error));
-		return -1;
-	}
-	QSaveFile file(output);
-	if (!file.open(QIODevice::WriteOnly) || file.write(job) != job.size() || !file.commit()) {
-		log(QStringLiteral("qet.exportThmJob: %1").arg(file.errorString()));
-		return -1;
-	}
-	return ThmJob::labelCount(labels);
 }
 
 namespace {
@@ -4281,6 +3993,24 @@ QStringList QetScriptApi::tables() const
 		list << QStringLiteral("%1 (%2)").arg(q.value(0).toString(), q.value(1).toString());
 	}
 	return list;
+}
+
+/**
+	@brief QetScriptApi::refreshDatabase
+	Rebuild the project database from the folios (projectDataBase::updateDB()),
+	what QElectroTech's own exports do before they read it. query() does not
+	do it itself (see there); a caller about to read many rows at once, such
+	as a marking export, calls this first.
+	@return false without a project
+*/
+bool QetScriptApi::refreshDatabase()
+{
+	if (!m_project || !m_project->dataBase()) {
+		log(QStringLiteral("qet.refreshDatabase: no project"));
+		return false;
+	}
+	m_project->dataBase()->updateDB();
+	return true;
 }
 
 /**

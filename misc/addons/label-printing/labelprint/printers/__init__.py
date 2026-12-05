@@ -12,9 +12,9 @@ Status (December 2026):
   system     the operating system's printer driver (QPrinter)       verified for "print to PDF" only;
                                                                     real printers depend on their driver
   csv        CSV file for any label software                        verified (read back in tests)
-  phoenix    file for Phoenix Contact's marking software            made by QElectroTech's own marking
-  weidmueller file for Weidmüller's marking software                export (exportMarking): what is
-  wago       file for WAGO's marking software                       verified is QElectroTech's
+  phoenix    file for Phoenix Contact's marking software            written by labelprint.marking (port
+  weidmueller file for Weidmüller's marking software                of the fork's built-in export (up to 1.74.2), compared
+  wago       file for WAGO's marking software                       byte for byte in test_core_parity)
   brother, zebra, cab, brady: printer languages                     NOT AVAILABLE: no documentation
                                                                     checked, no device to test
 """

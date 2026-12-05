@@ -3,9 +3,9 @@
 """Labels: what is printed (from the project), how it looks (a template),
 where each label sits on a sheet. No Qt here, so it is tested on its own.
 
-Everything about the project comes through the public add-on API:
-``markings`` (the device, terminal, wire and cable markers QElectroTech's
-own marking export uses) and, for "only the selection", ``elementLabel``.
+Everything about the project comes through the public add-on API: the
+read-only ``query`` (labelprint.marking reads the project database views)
+and, for "only the selection", ``elementLabel``.
 """
 import csv
 import dataclasses
@@ -38,16 +38,18 @@ class Label:
 
 
 def collect(api, kinds="all", full_designation=False, both_ends=False):
-    """The labels of the project, as QElectroTech's marking export collects them."""
-    options = {"kinds": kinds, "fullDesignation": full_designation, "bothEnds": both_ends}
-    rows = api.json("markings", json.dumps(options))
+    """The labels of the project, collected as the marking export does
+    (labelprint.marking, through the API's read-only query)."""
+    from . import marking
+    flags = marking.kinds_from_keys(kinds) if isinstance(kinds, str) else kinds
+    o = marking.Options(kinds=flags or marking.ALL_KINDS, full_designation=full_designation, both_ends=both_ends)
+    names = {marking.WIRE: "wire", marking.CABLE: "cable", marking.DEVICE: "device"}
     out = []
-    for r in rows or []:
-        out.append(Label(kind=r.get("kind", ""), text=r.get("text", ""), target=r.get("target", ""),
-                         group=r.get("group", ""), plant=r.get("plant", ""), location=r.get("location", ""),
-                         folio=int(r.get("folio", 0) or 0), folio_number=str(r.get("folioNumber", "")),
-                         manufacturer=r.get("manufacturer", ""), article=r.get("article", ""),
-                         count=max(1, int(r.get("count", 1) or 1))))
+    for i in marking.collect(api, o):
+        kind = ("strip" if i.strip_marker else "terminal") if i.kind == marking.TERMINAL else names[i.kind]
+        out.append(Label(kind=kind, text=i.text, target=i.target, group=i.group, plant=i.plant,
+                         location=i.location, folio=i.folio_number, folio_number=i.folio,
+                         manufacturer=i.manufacturer, article=i.article, count=max(1, i.count)))
     return out
 
 

@@ -1,0 +1,4 @@
+{"manifestVersion": 1, "id": "org.qet.itest.labels", "name": "Integration test (label printing)", "author": "QET tests",
+ "license": "GPL-2.0-or-later", "version": "1.0.0", "api": "1.0", "mode": "action",
+ "runtime": {"type": "python", "entry": "main.py", "requirements": "requirements.txt"}, "permissions": ["project.read"],
+ "commands": [{"id": "export", "title": "ITest label printing", "context": "always"}]}

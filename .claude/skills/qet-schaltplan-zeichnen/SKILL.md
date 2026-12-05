@@ -300,33 +300,20 @@ Ab Fork 1.69.0, Konzept `docs/konfigurator.md`. Für Maschinen aus wiederkehrend
     gehen aufs Blatt. Blattskript-Muster: `blatt_auto.py <PDF-Seite>` im Projektordner (liest Titel,
     =Anlage, +Ort, Blattnummer aus dem Schriftfeld, zeichnet, erzeugt den Vergleich). Danach Vergleich ansehen
     und nur Auffälliges von Hand nacharbeiten.
-- Beschriftung (Fork, Unveröffentlicht): Schilder für Phoenix/Weidmüller/WAGO kommen aus den Plandaten. Damit sie
+- Beschriftung und THM-Druck sind seit dem Umzug ein Add-on (`misc/addons/label-printing`), nicht mehr im
+  Programm: die Optionen `--export-marking`, `--thm-*` und die Skriptfunktionen `qet.exportMarking()`,
+  `qet.markings()`, `qet.exportThmJob()`, `qet.mprintJobs()`, `qet.openInMPrintPro()` gibt es dort nicht mehr.
+  Dieselben Befehle mit denselben Optionen und Exit-Codes im Add-on-Ordner:
+  `python -m labelprint.cli export-marking <qet> <csv> --format phoenix|weidmueller|wago|neutral [--kinds …]
+  [--folios N-M] [--plant/--location]`, `thm-prn`, `thm-status`, `thm-send --yes`, `thm-printers`, `thm-load`,
+  `thm-transport` (mit `--qet <qelectrotech>`; gelesen wird per `qelectrotech --query`). Damit die Schilder
   stimmen: Drahtnummern setzen (Drähte ohne Nummer bekommen kein Schild), Klemmen in eine `terminal_strip` legen
-  und die Klemmenbeschriftung als `X1:3` oder `3` führen (das Schild zeigt `3`), Artikelnummer an der Klemme
-  (wird die Materialreferenz), Kabel als echtes Kabel mit Bezeichnung. Export: `--export-marking <qet> <csv>
-  --format phoenix|weidmueller|wago|neutral [--kinds …] [--folios N-M] [--plant/--location]` oder
-  `qet.exportMarking()`. Spalten und Belege: `docs/beschriftung-export.md`.
-- THM-Druck (Fork, Unveröffentlicht; Menü *Etikettendruck* neben Schaltschrankaufbau): dieselben Schilder direkt
-  an einen Weidmüller THM (cab-JScript, TCP 9100). Nimmt ein Drucker auf 9100 die Verbindung an, druckt aber nichts
-  (Etikettenzähler `cmd=3` bleibt stehen), Sendeweg LPD wählen: `--thm-transport <ID> lpd` (Port 515, Warteschlange
-  `lp`, jeder Schritt bestätigt). Vor dem Senden Teilung (`ESC l`) mit `dy` der Vorlage vergleichen; Erfolg am
-  Zähler der Weboberfläche prüfen, nicht an der TCP-Übergabe.
-  Für Skripte nur Dateien erzeugen: `qet.exportThmJob(<prn>, '{"printer": "<ID>", "kinds": "wires"}')` oder
-  `--thm-prn <qet> <prn> --printer <ID>`; ohne eingerichteten Drucker mit `--width/--height/--gap/--sensor`.
-  **Nie ohne ausdrückliche Zustimmung des Nutzers drucken**: `--thm-send` sendet nur mit `--yes`; `--thm-status
-  <ID>` fragt nur ab. Drucker/Material: `--thm-printers`. Belege und offene Punkte: `docs/beschriftung-export.md`,
-  Abschnitt „THM direkt drucken“.
-  Profil je Artikel aus der Layoutdatei (JSON aus der eigenen M-Print-Installation, nie ins Repo):
-  `--thm-prn <qet> <prn> --material <Nr> --layouts <json> --family mmp|multimark`. Gerätegrenzen je Familie
-  (MMP: Heizung −10…+20, 30–125 mm/s; MultiMark: −20…+20, 30–150 mm/s). Rüstungswechsel nur nach Bestätigung:
-  `--thm-load <ID> <Nr> [--usual]`. Gelernt: lupdate findet `tr()` in anonymen Namensräumen nicht – dort
-  `QCoreApplication::translate("Kontext", …)` ausschreiben; den Vergleich mit M-Print-`.prn` außerhalb des Repos
-  halten (Herstellerdaten).
-
-- Weidmüller-Druck: `--export-marking <qet> <ordner> --printer printjet|thm --mprint [--open] [--print]` schreibt je
-  Material eine Datei für `MPrintPRO.exe <datei> -ImportFilter:CSV -MatNo:<nr>`. PrintJet CONNECT druckt nur MultiCards
-  (MC), THM MultiMark nur Rollen (MM) und THM-Etiketten – Material nie mischen. Ohne installiertes M-Print PRO mit
-  `--mprint-exe` auf ein Ersatzprogramm prüfen, das seine Argumente protokolliert.
+  und die Klemmenbeschriftung als `X1:3` oder `3` führen, Artikelnummer an der Klemme, Kabel als echtes Kabel mit
+  Bezeichnung. Spalten, Belege, THM-Befehle und offene Punkte: `misc/addons/label-printing/docs-marking.md`.
+  **Nie ohne ausdrückliche Zustimmung des Nutzers drucken**: `thm-send` sendet nur mit `--yes`; `thm-status` fragt
+  nur ab. Nimmt ein THM auf 9100 die Verbindung an, druckt aber nichts, Sendeweg LPD wählen
+  (`thm-transport <ID> lpd`); Erfolg am Etikettenzähler der Weboberfläche prüfen, nicht an der TCP-Übergabe.
+  Layoutdateien aus der eigenen M-Print-Installation und deren `.prn` nie ins Repo (Herstellerdaten).
 
 ## Data instead of hand-typed text: PLC channels and contacts like EPLAN
 

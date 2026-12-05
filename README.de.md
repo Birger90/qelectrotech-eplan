@@ -246,33 +246,18 @@ Nach dem Vorbild von EPLAN EEC Pro, Konzept in [docs/konfigurator.md](docs/konfi
 - `tools/kabelkatalog/kabelkatalog_eplan.py` erzeugt solche Kataloge aus den frei erhältlichen EPLAN-Artikeldaten der
   Hersteller (z. B. igus chainflex, LAPP): Adern mit Farben, Querschnitt, Außendurchmesser, Spannung, Artikelnummer.
 
-## Beschriftung
+## Beschriftung und Etikettendruck: jetzt ein Add-on (unveröffentlicht)
 
-- Menü Etikettendruck > *Beschriftung und Etiketten exportieren…*: Draht-, Klemmen-, Geräte- und Kabelschilder als Datei für
-  Phoenix Contact MARKING system / PROJECT complete, Weidmüller M-Print PRO oder WAGO Smart Script, als neutrale CSV
-  oder als einfache Etikettenliste (ein Etikett je Zeile in natürlicher Reihenfolge, für jeden Etikettendrucker; auch
-  per `--export-labels` von Upstream);
-  Auswahl nach Art, Blättern und Anlage/Ort. Auch per `--export-marking` und `qet.exportMarking()`/`qet.markings()`.
-  Kein Hersteller veröffentlicht ein festes Importschema; jede Datei ist eine CSV nach dem, was der jeweilige Import
-  belegt liest. Spalten und Belege in [docs/beschriftung-export.md](docs/beschriftung-export.md).
-- Menü Etikettendruck > *THM-Etiketten drucken…* (neben Schaltschrankaufbau): dieselben Schilder direkt auf einen Weidmüller-Thermotransferdrucker THM
-  (THM MMP, THM MultiMark), über TCP-Port 9100 oder je Drucker über LPD (Port 515) in cabs Druckersprache JScript, ohne M-Print PRO. Drucker, gerüstete
-  Artikelvariante und Druckprofil richtet man im Dialog ein; die gewählte Artikelvariante bestimmt den Drucker.
-  Status und Material lassen sich abfragen; gedruckt wird erst nach einer Zusammenfassung von Ziel, Artikel und
-  Menge. Auch per `--thm-prn`, `--thm-status`, `--thm-send --yes`, `--thm-printers` und `qet.exportThmJob()`.
-  Befehle, Belege und was am Drucker noch zu prüfen ist: dasselbe Dokument.
-- Das Druckprofil je Artikel kann aus einer Layoutdatei der eigenen M-Print-PRO-Installation kommen (JSON, unter
-  *Layoutdatei…* oder `--layouts` gewählt; keine mitgeliefert, nichts entschlüsselt): Seite, Schilder, Spalten,
-  Textfeld und Drehung, Geschwindigkeit und Heizung je Gerätefamilie (THM MMP, THM MultiMark). Gegen vier
-  M-Print-Druckdateien geprüft: `S`, `H` und `O` stimmen überein. Endlosmaterial mit Layoutregeln wird mit Begründung
-  abgelehnt. Jeder Drucker führt seine übliche Rüstung getrennt von der aktuellen; *Material wechseln…* (oder
-  `--thm-load`) bestätigt einen Wechsel. *Auswählen…* listet die Materialien wie M-Print PRO, mit Suche und Filtern
-  nach Kategorie, Maß, Farbe und Seiten.
-
-- Weidmüller-Drucker direkt: Drucker PrintJet CONNECT (MultiCard) oder THM MultiMark (Rollen, Etiketten) wählen, je
-  Art ist ein passendes Weidmüller-Material vorbelegt (änderbar). *In M-Print PRO öffnen* übergibt jedem Material eine
-  Datei über die Kommandozeile von M-Print PRO (`-ImportFilter:CSV -MatNo:…`, auf Wunsch `-p` zum Sofortdruck).
-  Auch per `--printer`, `--material`, `--mprint [--open] [--print]` und `qet.mprintJobs()`/`qet.openInMPrintPro()`.
+- Der Etikettendruck ist das Add-on `misc/addons/label-printing` (Add-ons > Add-ons verwalten), nicht mehr Teil des
+  Programms: Das Programm bleibt das Original-QElectroTech, und die Etikettenformen lassen sich ohne neuen Build
+  ändern. Es kann alles, was die eingebaute Fassung konnte: Dateien für Phoenix Contact MARKING system / PROJECT
+  complete, Weidmüller M-Print PRO und WAGO Smart Script, Aufträge für M-Print PRO und Direktdruck auf Weidmüller THM
+  (THM MMP, THM MultiMark) mit Druckern, Materialien, Layoutdateien und Status. Die Einstellungen werden einmal aus
+  denen von QElectroTech übernommen. Byte für Byte dieselben Dateien und Druckaufträge wie die eingebaute Fassung
+  (Commit 345237416; 90 Fälle aus sechs Beispielprojekten). Kommandozeile im Add-on-Ordner:
+  `python -m labelprint.cli export-marking|thm-prn|thm-status|thm-send|thm-printers|thm-load`. Spalten und Belege:
+  `misc/addons/label-printing/docs-marking.md`.
+- Im Programm bleibt Upstreams Projekt > *Etiketten zum Drucken exportieren…* (`--export-labels`).
 
 ## Einkaufsliste für Einkauf und ERP
 

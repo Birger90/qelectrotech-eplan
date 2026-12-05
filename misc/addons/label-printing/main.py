@@ -1,20 +1,91 @@
 # Copyright 2006-2026 The QElectroTech Team
 # This file is part of QElectroTech, GPL-2.0-or-later.
 """Label printing: device tags, terminal, wire and cable markers of the open
-project on labels, as PDF, CSV, through the printer driver, or as files for
-the marking software of Phoenix Contact, Weidmüller and WAGO.
+project on labels, as PDF, CSV, through the printer driver, as files for
+the marking software of Phoenix Contact, Weidmüller and WAGO, handed to
+M-Print PRO, or printed straight on a Weidmüller THM printer.
 
-All project data comes from the public add-on API (markings, elementLabel):
-QElectroTech has nothing built in for this add-on.
+All project data comes from the public add-on API (the read-only query,
+filePath, folioCount, elementLabel): QElectroTech has nothing built in for
+this add-on. Up to fork 1.74.2 the marking export and the THM print were
+part of QElectroTech; they moved here unchanged (tests/parity compares the
+bytes with what the core wrote).
 """
 import os
 import sys
 
 from qet_addon import Addon
 
-from labelprint import model, printers
+from labelprint import legacy, marking, model, printers
+from labelprint.store import Store
 
 addon = Addon()
+_store = None
+
+
+def store():
+    """The settings file, QElectroTech's former settings taken over once."""
+    global _store
+    if _store is None:
+        _store = Store()
+        note = legacy.take_over(_store)
+        if note:
+            addon.notify(note)
+    return _store
+
+
+def application():
+    from PySide6.QtWidgets import QApplication
+    return QApplication.instance() or QApplication(sys.argv[:1])
+
+
+def project():
+    from labelprint.project import Project
+    return Project(addon.api)
+
+
+@addon.command("print-thm")
+def print_thm(ctx):
+    """Label printing > Print THM labels...: works without a project too
+    (texts typed by hand)."""
+    app = application()
+    from labelprint.ui.thm_dialog import ThmPrintDialog
+    has_project = bool(ctx.get("project")) or bool(addon.current_project())
+    d = ThmPrintDialog(project() if has_project else None, store())
+    d.show()
+    d.raise_()
+    d.activateWindow()
+    app.exec()
+
+
+@addon.command("thm-printers")
+def thm_printers(ctx):
+    application()
+    from labelprint.ui.thm_dialog import manage_printers
+    manage_printers(store())
+
+
+@addon.command("export-marking")
+def export_marking(ctx):
+    """Label printing > Export markers...; with "path" and "format" in the
+    context (tests, other add-ons) the file is written without a window."""
+    if ctx.get("path"):
+        fmt = marking.format_from_key(ctx.get("format", "neutral")) or marking.NEUTRAL
+        kinds = marking.kinds_from_keys(ctx.get("kinds", "all")) or marking.ALL_KINDS
+        o = marking.Options(kinds=kinds, format=fmt, full_designation=not ctx.get("short", False),
+                            both_ends=not ctx.get("oneEnd", False))
+        project().refresh()
+        data, n = marking.write(marking.collect(addon.api, o), fmt)
+        with open(ctx["path"], "wb") as f:
+            f.write(data)
+        return {"markers": n, "path": ctx["path"]}
+    app = application()
+    from labelprint.ui.marking_dialog import MarkingDialog
+    d = MarkingDialog(project(), store())
+    d.show()
+    d.raise_()
+    d.activateWindow()
+    app.exec()
 
 
 def labels_and_selection(ctx):

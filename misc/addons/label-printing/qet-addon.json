@@ -2,33 +2,139 @@
 	"$schema": "../../qet-addon-sdk/schema/qet-addon.schema.json",
 	"manifestVersion": 1,
 	"id": "org.qelectrotech.labelprint",
-	"name": {"en": "Label printing", "de": "Etikettendruck"},
-	"description": "Device tags, terminal, wire and cable markers of the open project on labels: filters, label size, font, alignment, several lines, QR code and Code 128, preview, own templates, PDF, CSV, the system printer, and files for the marking software of Phoenix Contact, Weidmüller and WAGO.",
+	"name": {
+		"en": "Label printing",
+		"de": "Etikettendruck"
+	},
+	"description": "Device tags, terminal, wire and cable markers of the open project on labels: filters, label size, font, alignment, several lines, QR code and Code 128, preview, own templates, PDF, CSV, the system printer; files for the marking software of Phoenix Contact, Weidmüller and WAGO, jobs for M-Print PRO, and printing straight on Weidmüller THM printers (THM MMP, THM MultiMark). Took over the label printing the QElectroTech fork had built in up to 1.74.2.",
 	"author": "The QElectroTech Team",
 	"license": "GPL-2.0-or-later",
-	"version": "1.0.0",
+	"version": "2.0.0",
 	"api": "1.0",
-	"platforms": ["linux", "windows", "macos"],
-	"runtime": {"type": "python", "entry": "main.py", "python": ">=3.9", "requirements": "requirements.txt"},
+	"platforms": [
+		"linux",
+		"windows",
+		"macos"
+	],
+	"runtime": {
+		"type": "python",
+		"entry": "main.py",
+		"python": ">=3.9",
+		"requirements": "requirements.txt"
+	},
 	"mode": "action",
-	"permissions": ["project.read", "ui", "settings", "files.write"],
+	"permissions": [
+		"network",
+		"project.read",
+		"ui"
+	],
 	"icon": "icon.svg",
 	"commands": [
-		{"id": "print-labels", "title": {"en": "Labels…", "de": "Etiketten…"}, "tooltip": "Choose, preview and print labels",
-		 "icon": "icon.svg", "context": "project", "shortcut": "Ctrl+Alt+E"},
-		{"id": "labels-pdf", "title": {"en": "Labels of the selection as PDF…", "de": "Etiketten der Auswahl als PDF…"},
-		 "context": "selection"},
-		{"id": "labels-csv", "title": {"en": "Labels as CSV…", "de": "Etiketten als CSV…"}, "context": "project"}
+		{
+			"id": "print-thm",
+			"title": {
+				"en": "Print THM labels…",
+				"de": "THM-Etiketten drucken…"
+			},
+			"tooltip": "Print wire, cable, terminal and device markers directly on a Weidmüller THM printer",
+			"context": "always"
+		},
+		{
+			"id": "thm-printers",
+			"title": {
+				"en": "THM printers…",
+				"de": "THM-Drucker…"
+			},
+			"tooltip": "Add, change and remove THM printers, their loading and roller",
+			"context": "always"
+		},
+		{
+			"id": "export-marking",
+			"title": {
+				"en": "Export labels and markers…",
+				"de": "Beschriftung und Etiketten exportieren…"
+			},
+			"tooltip": "Wire, terminal, device and cable markers for Phoenix Contact, Weidmüller or WAGO marking software",
+			"context": "project"
+		},
+		{
+			"id": "print-labels",
+			"title": {
+				"en": "Labels…",
+				"de": "Etiketten…"
+			},
+			"tooltip": "Choose, preview and print labels",
+			"icon": "icon.svg",
+			"context": "project",
+			"shortcut": "Ctrl+Alt+E"
+		},
+		{
+			"id": "labels-pdf",
+			"title": {
+				"en": "Labels of the selection as PDF…",
+				"de": "Etiketten der Auswahl als PDF…"
+			},
+			"context": "selection"
+		},
+		{
+			"id": "labels-csv",
+			"title": {
+				"en": "Labels as CSV…",
+				"de": "Etiketten als CSV…"
+			},
+			"context": "project"
+		}
 	],
 	"contributes": {
 		"menus": [
-			{"menu": "labels", "command": "print-labels"},
-			{"menu": "labels", "command": "labels-pdf"},
-			{"menu": "file/export", "command": "labels-csv"}
+			{
+				"menu": "labels",
+				"command": "print-thm"
+			},
+			{
+				"menu": "labels",
+				"command": "thm-printers"
+			},
+			{
+				"menu": "labels",
+				"command": "export-marking"
+			},
+			{
+				"menu": "labels",
+				"command": "print-labels"
+			},
+			{
+				"menu": "labels",
+				"command": "labels-pdf"
+			},
+			{
+				"menu": "file/export",
+				"command": "labels-csv"
+			}
 		],
-		"contextMenus": [{"context": "selection", "command": "labels-pdf"}],
-		"toolbars": [{"id": "labels", "title": "Labels", "commands": ["print-labels"]}],
-		"devices": [{"id": "printers", "title": "Label printers (system driver; device languages not available yet)"}]
+		"contextMenus": [
+			{
+				"context": "selection",
+				"command": "labels-pdf"
+			}
+		],
+		"toolbars": [
+			{
+				"id": "labels",
+				"title": "Labels",
+				"commands": [
+					"print-labels"
+				]
+			}
+		],
+		"devices": [
+			{
+				"id": "printers",
+				"title": "Label printers: Weidmüller THM (cab JScript) directly; others through the system driver"
+			}
+		]
 	},
-	"repository": {"homepage": "https://github.com/stepper-ghost/qelectrotech-eplan/tree/master/misc/addons/label-printing"}
+	"repository": {
+		"homepage": "https://github.com/stepper-ghost/qelectrotech-eplan/tree/master/misc/addons/label-printing"
+	}
 }

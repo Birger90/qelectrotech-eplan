@@ -24,7 +24,7 @@ add-on version of a feature produces the same result. The rule:
 | DWG reader | C++ (`sources/import/eplandxf/dwgreader.*`) | `tools/dwg` | maybe | used by the C++ part importer too; it would need a mesh/outline exchange like the CAD one |
 | EPLAN .zw1 project import | C++ | – | no | C++, tied to the EPLAN part importer |
 | EDZ / Data Portal / macro packages / manufacturer portals | C++ | `tools/herstellerportale` | no for now | network and account handling in the core; an add-on would need the `network` permission and the tokens |
-| THM, M-Print PRO, marking files | C++ | – | no | the label printing add-on uses `exportMarking` from the core |
+| THM, M-Print PRO, marking files | was C++ | `misc/addons/label-printing` | done | moved into the label printing add-on; the core keeps upstream's label list export |
 | Simulation | C++ core | `tools/simulation` (checks) | no | the simulation is C++; add-ons get `simulation.started/stopped` |
 
 ## Steps for the first one (sPlan)

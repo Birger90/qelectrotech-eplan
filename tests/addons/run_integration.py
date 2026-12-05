@@ -212,6 +212,20 @@ def main():
             results.update(json.loads((out / "main.json").read_text()))
         else:
             results["main"] = [False, "main.json not written"]
+        # more test add-ons of an edition (tests/addons/addons/*):
+        # each writes result-<name>.json the same way
+        for extra in sorted(ADDONS.glob("*/qet-addon.json")):
+            name = extra.parent.name
+            expected = json.loads(extra.read_text()).get("x-itest-result")
+            if not expected:
+                continue
+            end = time.monotonic() + 120
+            while time.monotonic() < end and not (out / expected).exists():
+                time.sleep(0.5)
+            if (out / expected).exists():
+                results.update(json.loads((out / expected).read_text()))
+            else:
+                results[name] = [False, f"{expected} not written"]
         results["qet.alive"] = [qet.poll() is None, f"exit {qet.poll()}"]
     finally:
         qet.terminate()

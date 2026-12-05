@@ -99,5 +99,27 @@ The core keeps the cabinet layout, 2D/3D, check, wiring, climate, DXF.
 - `PanelMenu::editShape` uses `PanelBuilder::changeData` for cut-outs
   (round and rectangular drawn as such, upstream); for the other parts it
   keeps its own resizing, which upstream's `changeData` does not do.
-- Tests: built and run after the full rebuild; results go to
-  `phase0-divergence.md`.
+
+## Test results (5.12.2026, Debug, Linux, offscreen)
+
+| Test | Result |
+|---|---|
+| `tst_panellayout` (upstream, adapted) | 59 passed, 1 expected failure |
+| `tst_panel3d` (upstream, adapted) | 20 passed |
+| `tst_panelreview` (fork) | 6 passed |
+
+The upstream tests found real faults in the fork, fixed here: the DXF
+export crashed (from this convergence), the climate found no schematic
+power loss for layouts with a plain `panel_of`, `setShapePanel` took an
+unknown role, the 3D picture was empty without OpenGL (MCP
+`renderPanel3D` on a server), and the wiring routed the potentials in
+the order of a hash.
+
+Known defect, not fixed: the fork's wiring gives a different total
+length after the project is saved and opened again (upstream's test
+`sameLengthAfterReopening`, marked as expected failure). The order is
+fixed now; what still differs is likely the free bundling on rounded
+positions. To do in phase 0 follow-up.
+
+All tests use synthetic layouts; the upstream example
+`examples/cabinet_layout_3d.qet` is the only real-like project.

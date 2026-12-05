@@ -1376,6 +1376,39 @@ list(APPEND QET_SRC_FILES
   ${QET_DIR}/sources/scripting/assistantinfo.h
 )
 
+# Add-ons: programs of their own that extend QElectroTech through a local
+# JSON-RPC channel (dev_doc/addons/). Independent of Qt Qml: the project
+# API they call is QetScriptApi, through Qt's meta object system.
+list(APPEND QET_SRC_FILES
+  ${QET_DIR}/sources/addons/addonapi.cpp
+  ${QET_DIR}/sources/addons/addonapi.h
+  ${QET_DIR}/sources/addons/addonapicompat.cpp
+  ${QET_DIR}/sources/addons/addonapicompat.h
+  ${QET_DIR}/sources/addons/addonapitable.cpp
+  ${QET_DIR}/sources/addons/addonextensions.cpp
+  ${QET_DIR}/sources/addons/addonextensions.h
+  ${QET_DIR}/sources/addons/addonform.cpp
+  ${QET_DIR}/sources/addons/addonform.h
+  ${QET_DIR}/sources/addons/addonhooks.cpp
+  ${QET_DIR}/sources/addons/addonhooks.h
+  ${QET_DIR}/sources/addons/addonhost.cpp
+  ${QET_DIR}/sources/addons/addonhost.h
+  ${QET_DIR}/sources/addons/addoninstaller.cpp
+  ${QET_DIR}/sources/addons/addoninstaller.h
+  ${QET_DIR}/sources/addons/addonmanagerdialog.cpp
+  ${QET_DIR}/sources/addons/addonmanagerdialog.h
+  ${QET_DIR}/sources/addons/addonmanifest.cpp
+  ${QET_DIR}/sources/addons/addonmanifest.h
+  ${QET_DIR}/sources/addons/addonprocess.cpp
+  ${QET_DIR}/sources/addons/addonprocess.h
+  ${QET_DIR}/sources/addons/addonregistry.cpp
+  ${QET_DIR}/sources/addons/addonregistry.h
+  ${QET_DIR}/sources/addons/addonsconfigpage.cpp
+  ${QET_DIR}/sources/addons/addonsconfigpage.h
+  ${QET_DIR}/sources/addons/addonui.cpp
+  ${QET_DIR}/sources/addons/addonui.h
+)
+
 if(QET_SPACEMOUSE_ENABLED)
   list(APPEND QET_SRC_FILES
     ${QET_DIR}/sources/spacemouse/spacemousebackend.h

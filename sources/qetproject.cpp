@@ -17,6 +17,7 @@
 */
 
 #include "qetproject.h"
+#include "addons/addonhooks.h"
 #include "qetunits.h"
 #include "qetgraphicsitem/dimensionitem.h"
 #include "ElementsCollection/terminaluuids.h"
@@ -3595,6 +3596,7 @@ QETResult QETProject::write(bool overwrite_changed)
 	setModified(false);
 		//The working copy now says it matches the file
 	m_data_base.commitWorkingCopy();
+	AddonHooks::instance().projectSaved(this);
 	return(QETResult());
 }
 

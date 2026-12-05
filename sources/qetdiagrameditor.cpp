@@ -16,6 +16,9 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "qetdiagrameditor.h"
+#include "addons/addonhooks.h"
+#include "addons/addonui.h"
+#include "addons/addonhost.h"
 #include "panel/panelmenu.h"
 #include "itemdescription.h"
 #include "container/qetcontainer.h"
@@ -368,6 +371,8 @@ QETDiagramEditor::QETDiagramEditor(const QStringList &files, QWidget *parent) :
 	setUpActions();
 	setUpToolBar();
 	setUpMenu();
+		//Add-ons: their menus, tool bars and docks, in the first window
+	if (!AddonHost::instance().editor()) AddonUi::instance().attach(this);
 
 	tabifyDockWidget(qdw_undo, qdw_pa);
 
@@ -2461,6 +2466,8 @@ void QETDiagramEditor::setUpMenu()
 	QMenu *menu_part_import = new QMenu(tr("Part import"), this);
 	menu_part_import->setObjectName(QStringLiteral("part_import_menu"));
 	insertMenu(settings_menu_, menu_part_import);
+	if (!AddonHooks::instance().menu(QStringLiteral("part-import")))
+		AddonHooks::instance().registerMenu(QStringLiteral("part-import"), menu_part_import);
 	// one entry for every file kind: the dialog tells it by the file
 	QAction *import_part = menu_part_import->addAction(tr("Import part…"));
 	import_part->setObjectName(QStringLiteral("import_part"));
@@ -2488,7 +2495,23 @@ void QETDiagramEditor::setUpMenu()
 
 	// Cabinet layout: mounting surfaces, DIN rails, ducts and devices drawn
 	// to scale, and their drilling patterns as DXF
-	insertMenu(settings_menu_, new PanelMenu(this));
+	auto *panel_menu = new PanelMenu(this);
+	insertMenu(settings_menu_, panel_menu);
+
+		//The places add-ons can put their commands (AddonManifest::menuIds())
+	if (!AddonHooks::instance().menu(QStringLiteral("file"))) {
+		AddonHooks &hooks = AddonHooks::instance();
+		hooks.registerMenu(QStringLiteral("file"), menu_fichier);
+		hooks.registerMenu(QStringLiteral("edit"), menu_edition);
+		hooks.registerMenu(QStringLiteral("project"), menu_project);
+		hooks.registerMenu(QStringLiteral("numbering"), menu_numbering);
+		hooks.registerMenu(QStringLiteral("lists"), menu_lists);
+		hooks.registerMenu(QStringLiteral("display"), menu_affichage);
+		hooks.registerMenu(QStringLiteral("cabinet"), panel_menu);
+		hooks.registerMenu(QStringLiteral("windows"), windows_menu);
+		hooks.registerMenu(QStringLiteral("settings"), settings_menu_);
+		hooks.registerMenu(QStringLiteral("help"), help_menu_);
+	}
 
 	// File menu
 		// Add the RecentFiles menu itself, not a copy of the actions it
@@ -5589,6 +5612,15 @@ void QETDiagramEditor::moveDiagramDownx100(const QList<Diagram *> &diagrams) {
 void QETDiagramEditor::reloadOldElementPanel()
 {
 	pa->reloadAndFilter();
+}
+
+/**
+	@brief QETDiagramEditor::reloadElementCollection
+	Reads the element collection again, for an add-on that wrote elements.
+*/
+void QETDiagramEditor::reloadElementCollection()
+{
+	if (m_element_collection_widget) m_element_collection_widget->reload();
 }
 
 /**

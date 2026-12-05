@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "liveserver.h"
+#include "../addons/addonhost.h"
 
 #include "assistantinfo.h"
 #include "macrorecorder.h"
@@ -331,8 +332,17 @@ void LiveServer::handle(const QJsonObject &request, qint64 received_ns)
 	qint64 confirm_ns = 0;
 	const QString cmd = request.value(QStringLiteral("cmd")).toString();
 	QJsonObject answer;
+		//An add-on in the middle of a transaction: a change from here
+		//would land inside its undo step (and in its rollback)
+	static const QStringList changes_project{
+		QStringLiteral("run_script"), QStringLiteral("run_stored"), QStringLiteral("command"),
+		QStringLiteral("undo_last"), QStringLiteral("new_project"), QStringLiteral("open_project"),
+		QStringLiteral("switch_project"), QStringLiteral("close_project")};
+	QString addon;
 	if (m_busy) {
 		answer = failure(QStringLiteral("busy: the previous request is still running"));
+	} else if (changes_project.contains(cmd) && AddonHost::instance().transactionOpen(&addon)) {
+		answer = failure(QStringLiteral("busy: the add-on \"%1\" is changing the project; try again when it is done").arg(addon));
 	} else {
 		m_busy = true;
 		if (cmd == QLatin1String("status")) {

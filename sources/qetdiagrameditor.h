@@ -93,6 +93,10 @@ class QETDiagramEditor : public QETMainWindow
 		ProjectView         *viewForFile       (const QString &) const;
 		ProjectView *currentProjectView() const;
 		QETProject *currentProject() const;
+			/// read the element collection again (add-ons, ui.reloadCollection)
+		void reloadElementCollection();
+			/// the folio shown now (add-ons: the context of a command)
+		DiagramView *activeDiagramView() const { return currentDiagramView(); }
 		void templateSaved(const ElementsLocation &location);
 		bool drawGrid() const;
 		void openBackupFiles (QList<KAutoSaveFile *> backup_files);

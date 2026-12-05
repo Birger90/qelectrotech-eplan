@@ -84,6 +84,8 @@
 #endif
 #include "ui/backuprestoredialog.h"
 #include "ui/dialogwaiting.h"
+#include "addons/addonhooks.h"
+#include "addons/addonsconfigpage.h"
 
 #include <algorithm>
 #include <utility>
@@ -2713,6 +2715,7 @@ void QETApp::openConfigDialog(bool focus_materials_list)
 	auto *general_page = new GeneralConfigurationPage();
 	cd.addPage(general_page);
 	cd.addPage(new NewDiagramPage());
+	cd.addPage(new AddonsConfigPage());
 	cd.addPage(new ExportConfigPage());
 	cd.addPage(new PrintConfigPage());
 		//The toolbar, shortcut bar, keyboard and gesture pages are in the
@@ -3953,6 +3956,7 @@ bool QETApp::registerProject(QETProject *project) {
 	// save the project
 	// enregistre le projet
 	registered_projects_.insert(next_project_id ++, project);
+	AddonHooks::instance().projectOpened(project);
 	return(true);
 }
 
@@ -3977,6 +3981,7 @@ bool QETApp::unregisterProject(QETProject *project) {
 
 	// cancels the registration of the project
 	// annule l'enregistrement du projet
+	AddonHooks::instance().projectClosed(project);
 	return(registered_projects_.remove(project_id) == 1);
 }
 

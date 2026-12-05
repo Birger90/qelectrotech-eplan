@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "projectview.h"
+#include "addons/addonhooks.h"
 #include "utils/qetsettings.h"
 
 #include "ElementsCollection/xmlelementcollection.h"
@@ -1367,6 +1368,7 @@ void ProjectView::tabChanged(int tab_id)
 		setDisplayFallbackWidget(false);
 	
 	emit(diagramActivated(m_diagram_ids[tab_id]));
+	AddonHooks::instance().folioActivated(m_diagram_ids[tab_id]);
 	
 	if (m_diagram_ids[tab_id] != nullptr)
 		m_diagram_ids[tab_id]->diagram()->diagramActivated();

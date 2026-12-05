@@ -60,12 +60,19 @@ _LAUFWEITE = {}
 
 
 def _laufweiten():
+    """Laufweite je Zeichen (Anteil am Geviert): Tahomas eigene, wenn fontTools und tahoma.ttf da sind,
+    sonst eine Schätzung, die Texte ungefähr an der richtigen Stelle hält (wie das Original-QET)."""
     if not _LAUFWEITE:
-        from fontTools.ttLib import TTFont
-        f = TTFont(os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts", "tahoma.ttf"))
-        upm, hm = f["head"].unitsPerEm, f["hmtx"]
-        _LAUFWEITE.update({cp: hm[g][0] / upm for cp, g in f.getBestCmap().items()})
-        _LAUFWEITE[None] = hm[".notdef"][0] / upm
+        try:
+            from fontTools.ttLib import TTFont
+            f = TTFont(os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts", "tahoma.ttf"))
+            upm, hm = f["head"].unitsPerEm, f["hmtx"]
+            _LAUFWEITE.update({cp: hm[g][0] / upm for cp, g in f.getBestCmap().items()})
+            _LAUFWEITE[None] = hm[".notdef"][0] / upm
+        except Exception:
+            _LAUFWEITE.update({ord(c): 0.27 for c in "il.,:;|!'ijtfI "})
+            _LAUFWEITE.update({ord(c): 0.85 for c in "mwMW"})
+            _LAUFWEITE[None] = 0.55
     return _LAUFWEITE
 
 

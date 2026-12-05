@@ -105,4 +105,7 @@ method of API 1 is still here under its name with other parameters or
 another result, but has no adapter.
 
 An edition that has the missing methods registers them as an API
-extension. API 1 add-ons then find them under their old names.
+extension. API 1 add-ons then find them under their old names. An edition that
+still has the API 1 form of a changed method under another name calls
+`AddonApiCompat::setReplacement(method, replacement)`. API 1 calls then go
+there unchanged, instead of through the adapter.

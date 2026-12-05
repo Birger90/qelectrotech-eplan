@@ -274,6 +274,13 @@ class TestAddonExtensions : public QObject
 		QCOMPARE(AddonApiCompat::adaptResult(QStringLiteral("placePanelDevices"), 3, QString()).toString(),
 			 QStringLiteral("3 devices placed"));
 		QCOMPARE(AddonApiCompat::adaptResult(QStringLiteral("addFolio"), true, QString()), QJsonValue(true));
+
+			// an edition keeping the API 1 form under another name
+		QVERIFY(AddonApiCompat::replacement(QStringLiteral("exportPanel3D")).isEmpty());
+		AddonApiCompat::setReplacement(QStringLiteral("exportPanel3D"), QStringLiteral("exportPanel3DReport"));
+		QCOMPARE(AddonApiCompat::replacement(QStringLiteral("exportPanel3D")), QStringLiteral("exportPanel3DReport"));
+		AddonApiCompat::setReplacement(QStringLiteral("exportPanel3D"), QString());
+		QVERIFY(AddonApiCompat::replacement(QStringLiteral("exportPanel3D")).isEmpty());
 	}
 };
 

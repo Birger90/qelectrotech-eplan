@@ -519,6 +519,27 @@ void PanelLayout::collect()
 				break;
 		}
 	}
+		// a fixed order, not the one the scene hands out (it differs after
+		// the project is opened again): top to bottom, left to right, on
+		// positions rounded to 0.1 mm as the saved file rounds them
+	const auto r01 = [](double v) {return qRound64(v * 10);};
+	std::sort(m_profiles.begin(), m_profiles.end(), [&](const PanelProfile &a, const PanelProfile &b) {
+		const qint64 ay = r01(qMax(a.start_mm.y(), a.end_mm.y())), by = r01(qMax(b.start_mm.y(), b.end_mm.y()));
+		if (ay != by) return ay > by;
+		const qint64 ax = r01(qMin(a.start_mm.x(), a.end_mm.x())), bx = r01(qMin(b.start_mm.x(), b.end_mm.x()));
+		if (ax != bx) return ax < bx;
+		if (r01(a.length_mm) != r01(b.length_mm)) return r01(a.length_mm) < r01(b.length_mm);
+		return int(a.data.role) < int(b.data.role);
+	});
+	std::sort(cutouts.begin(), cutouts.end(), [&](QetShapeItem *a, QetShapeItem *b) {
+		const QPointF ca = toMm(sceneRectOf(a).center()), cb = toMm(sceneRectOf(b).center());
+		if (r01(ca.y()) != r01(cb.y())) return r01(ca.y()) > r01(cb.y());
+		return r01(ca.x()) < r01(cb.x());
+	});
+	std::sort(m_keepouts.begin(), m_keepouts.end(), [&](const QRectF &a, const QRectF &b) {
+		if (r01(a.bottom()) != r01(b.bottom())) return r01(a.bottom()) > r01(b.bottom());
+		return r01(a.left()) < r01(b.left());
+	});
 
 		// Parts mounted with a device and the terminals of a strip come from
 		// the project itself when the layout element does not name them:
@@ -704,9 +725,15 @@ void PanelLayout::collect()
 	}
 
 		//devices in reading order: top to bottom, left to right
+		// (a strict order on positions rounded to whole millimetres, then
+		// the designation: the same after reopening, whatever order the
+		// scene hands the elements out in)
 	std::sort(m_devices.begin(), m_devices.end(), [](const PanelDevice &a, const PanelDevice &b) {
-		if (qAbs(a.rect_mm.top() - b.rect_mm.top()) > 1) return a.rect_mm.top() > b.rect_mm.top();
-		return a.rect_mm.left() < b.rect_mm.left();
+		const qint64 at = qRound64(a.rect_mm.top()), bt = qRound64(b.rect_mm.top());
+		if (at != bt) return at > bt;
+		const qint64 al = qRound64(a.rect_mm.left()), bl = qRound64(b.rect_mm.left());
+		if (al != bl) return al < bl;
+		return a.designation < b.designation;
 	});
 
 		//The checks of the layout (parts on each other, in a duct, beyond

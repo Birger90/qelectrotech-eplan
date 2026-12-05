@@ -19,10 +19,12 @@
 
 #include "panel/panel3dview.h"
 #include "panel/panelclimate.h"
+#include "panel/paneldata.h"
 #include "qetgraphicsitem/element.h"
 #include "qetproject.h"
 #include "scripting/qetscriptapi.h"
 
+#include <QDomDocument>
 #include <QFile>
 #include <QTemporaryDir>
 #include <QVector3D>
@@ -38,6 +40,30 @@ class TstPanelReview : public QObject
 	Q_OBJECT
 
 	private slots:
+			/// k = 3.85 is the default now (EN ISO 6946, as upstream); a
+			/// surface the fork saved before keeps the 5.5 it had then
+		void climateDefaultAndOldProjects()
+		{
+			QCOMPARE(PanelClimateSettings().k, 3.85);
+			auto read = [](const char *xml) {
+				QDomDocument doc;
+				doc.setContent(QByteArray(xml));
+				return PanelData::fromXml(doc.documentElement());
+			};
+				// the fork before: "machined", no <climate> (default 5.5)
+			QCOMPARE(read("<panel role=\"surface\" mm_per_unit=\"1\" machined=\"1\"/>").climate.k, 5.5);
+				// upstream: no "machined", no <climate> (default 3.85)
+			QCOMPARE(read("<panel role=\"surface\" mm_per_unit=\"1\"/>").climate.k, 3.85);
+				// a value saved is kept
+			QCOMPARE(read("<panel role=\"surface\" machined=\"1\"><climate k=\"4.5\"/></panel>").climate.k, 4.5);
+				// written now: always with <climate>, so it reads back the same
+			PanelData d = PanelData::defaults(PanelData::Surface);
+			QDomDocument doc;
+			const QDomElement e = d.toXml(doc);
+			QVERIFY(!e.firstChildElement(QStringLiteral("climate")).isNull());
+			QCOMPARE(PanelData::fromXml(e).climate.k, 3.85);
+		}
+
 		/// power_loss_w "0" is a value of its own, an empty one is none
 		void zeroPowerLossIsAValue()
 		{

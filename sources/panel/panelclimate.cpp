@@ -86,6 +86,7 @@ QetShapeItem *enclosureOf(QetShapeItem *plate)
 	/// materials of the enclosure wall and their heat transfer coefficient
 struct Material {const char *name; double k;};
 const Material kMaterials[] = {
+	{QT_TRANSLATE_NOOP("PanelClimateDialog", "Thin metal wall, still air (EN ISO 6946)"), 3.85},
 	{QT_TRANSLATE_NOOP("PanelClimateDialog", "Sheet steel, painted"), 5.5},
 	{QT_TRANSLATE_NOOP("PanelClimateDialog", "Stainless steel"), 4.5},
 	{QT_TRANSLATE_NOOP("PanelClimateDialog", "Aluminium"), 12.0},

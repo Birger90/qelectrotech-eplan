@@ -991,6 +991,65 @@ private slots:
 		}
 	}
 
+		/// the fork's wiring without ducts: wires bundled on the plate. The
+		/// lengths, the bundles, the cable ties, the wire list and the cut
+		/// list are the same after the project is saved and opened again
+	void sameFreeWiringAfterReopening()
+	{
+		QTemporaryDir dir;
+		QVERIFY(dir.isValid());
+		const QString path = dir.filePath(QStringLiteral("free.qet"));
+		auto summary = [](Diagram *folio) {
+			const PanelLayout layout(PanelLayout::surfaces(folio).first());
+			const PanelWiring w = PanelWiring::route(layout);
+			QStringList out;
+			out << QString::number(w.length_mm, 'f', 1) << QString::number(w.free_length_mm, 'f', 1)
+				<< QString::number(w.free_wires) << QString::number(w.wires)
+				<< QString::number(w.cable_ties) << QString::number(w.max_bundle_mm, 'f', 2);
+			for (const PanelBundleRun &b : w.bundles)
+				out << QStringLiteral("%1,%2-%3,%4:%5:%6").arg(b.line_mm.x1()).arg(b.line_mm.y1())
+						   .arg(b.line_mm.x2()).arg(b.line_mm.y2()).arg(b.wires).arg(b.diameter_mm, 0, 'f', 2);
+			out << w.wireListCsv(15) << layout.cutList();
+			return out;
+		};
+		QStringList before;
+		{
+			QETProject source;
+			source.addNewDiagram();
+			Diagram *schematic = source.addNewDiagram();
+			QetScriptApi api(&source);
+			QVERIFY(api.addPanelSurface(0, 600, 900, QStringLiteral("-MP1"), 0) >= 0);
+			QVERIFY(api.addPanelGrid(0, 3, 40) > 0);
+				// the ducts taken away again: the rails stay, the wires are free
+			for (const PanelProfile &p : PanelLayout(PanelLayout::surfaces(source.diagrams().at(0)).first()).profiles())
+				if (p.data.role == PanelData::Duct) p.shape->setPanelData(PanelData());
+			QList<Element *> symbols;
+			for (int i = 0; i < 24; ++i) {
+				Element *e = symbol(schematic, QStringLiteral("-K%1").arg(i), QPointF(50 + (i % 8) * 70, 100 + (i / 8) * 100));
+				QVERIFY(e);
+				DiagramContext info = e->elementInformations();
+				info.addValue(QStringLiteral("width_mm"), QString::number(18 + (i % 3) * 9));
+				info.addValue(QStringLiteral("height_mm"), QStringLiteral("90"));
+				e->setElementInformations(info);
+				symbols << e;
+			}
+			for (int i = 0; i + 1 < 24; ++i) wire(symbols.at(i), 1, symbols.at(i + 1), 0, QStringLiteral("1,5"));
+			for (int i = 0; i < 24; i += 3) wire(symbols.at(i), 0, symbols.at((i * 7 + 5) % 24), 1, QString());
+			api.placePanelDevices(0);
+			before = summary(source.diagrams().at(0));
+			QVERIFY(before.at(2).toInt() > 10);   // free wires
+				// the same twice in one run
+			QCOMPARE(summary(source.diagrams().at(0)), before);
+			source.setFilePath(path);
+			QVERIFY(source.write().isOk());
+		}
+		QETProject back(path);
+		QCOMPARE(back.state(), QETProject::Ok);
+		const QStringList after = summary(back.diagrams().at(0));
+		QCOMPARE(after.size(), before.size());
+		for (int i = 0; i < before.size(); ++i) QCOMPARE(after.at(i), before.at(i));
+	}
+
 		/// devices on the rails of a grid lie as far from the duct above as
 		/// from the one below; the positions saved in the file are rounded,
 		/// which must not send them into the other duct after reopening
@@ -1030,10 +1089,6 @@ private slots:
 		QETProject back(path);
 		QCOMPARE(back.state(), QETProject::Ok);
 		const PanelWiring w = PanelWiring::route(PanelLayout(PanelLayout::surfaces(back.diagrams().at(0)).first()));
-			// Known defect of the fork's wiring (found by this upstream test,
-			// not fixed yet): its bundling of free wires gives a different
-			// total length after reopening. See phase0-cabinet.md.
-		QEXPECT_FAIL("", "fork wiring: total length changes after reopening", Continue);
 		QVERIFY2(qAbs(w.length_mm - before) < 1, qPrintable(QStringLiteral("%1 mm, %2 mm before").arg(w.length_mm).arg(before)));
 	}
 
@@ -1044,9 +1099,6 @@ private slots:
 	{
 		PanelClimate c;
 		c.settings = settings;
-			// upstream's default k where the test sets none; the fork keeps
-			// 5.5 for new enclosures
-		if (c.settings.k == PanelClimateSettings().k) c.settings.k = 3.85;
 		c.width_mm = w_mm;
 		c.height_mm = h_mm;
 		c.depth_mm = d_mm;
@@ -1178,9 +1230,11 @@ private slots:
 		s.height_mm = 2000;
 		s.depth_mm = 600;
 		QVERIFY(PanelClimateSettings::fromXml(s.toXml(doc)) == s);
-			// only a surface keeps it, and only when not the default
+			// a surface keeps it; the fork writes it always (upstream only
+			// when not the default), so that a surface the fork saved
+			// before k = 3.85 became the default is told apart
 		PanelData plate = PanelData::defaults(PanelData::Surface);
-		QVERIFY(plate.toXml(doc).firstChildElement(QStringLiteral("climate")).isNull());
+		QVERIFY(!plate.toXml(doc).firstChildElement(QStringLiteral("climate")).isNull());
 		plate.climate = s;
 		QVERIFY(!plate.toXml(doc).firstChildElement(QStringLiteral("climate")).isNull());
 		QVERIFY(PanelData::fromXml(plate.toXml(doc)) == plate);

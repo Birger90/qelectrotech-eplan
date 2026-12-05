@@ -523,6 +523,10 @@ PanelWiring PanelWiring::route(const PanelLayout &layout)
 	QVector<double> used(stretch_duct.size(), 0);
 	QVector<int> count(stretch_duct.size(), 0);
 	FreeGrid free(devices);
+		// lengths to whole millimetres: the positions of a saved project
+		// are rounded, and a wire list does not need less than a millimetre;
+		// so the lengths stay the same after the project is opened again
+	auto mm = [](double v) {return double(qRound64(v));};
 	auto addRun = [&](int n, int a, int b, double length, bool free_way, bool unrouted) {
 		PanelWireRun run;
 		run.order = int(out.runs.size()) + 1;
@@ -555,8 +559,8 @@ PanelWiring PanelWiring::route(const PanelLayout &layout)
 			const int target = left.takeAt(bi);
 			in_tree << target;
 			++out.wires;
-			out.length_mm += best;
-			addRun(n, bd, target, best, false, false);
+			out.length_mm += mm(best);
+			addRun(n, bd, target, mm(best), false, false);
 			for (int p = device_point.value(target); p != bt && p >= 0; p = prev_point[bt].at(p)) {
 				const int s = prev_stretch[bt].at(p);
 				if (s >= 0) {used[s] += net_mm2.at(n); ++count[s];}
@@ -577,10 +581,10 @@ PanelWiring PanelWiring::route(const PanelLayout &layout)
 			in_tree << target;
 			const double length = free.lay(bt, target, net_mm2.at(n));
 			if (length < 0) {++out.unrouted; addRun(n, bt, target, 0, true, true); continue;}
-			addRun(n, bt, target, length, true, false);
+			addRun(n, bt, target, mm(length), true, false);
 			++out.free_wires;
-			out.length_mm += length;
-			out.free_length_mm += length;
+			out.length_mm += mm(length);
+			out.free_length_mm += mm(length);
 		}
 	}
 	for (int s = 0; s < stretch_duct.size(); ++s) {

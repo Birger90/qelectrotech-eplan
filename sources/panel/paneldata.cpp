@@ -181,7 +181,9 @@ QDomElement PanelData::toXml(QDomDocument &document) const
 				o.setAttribute(QStringLiteral("machined"), outline_machined ? 1 : 0);
 				e.appendChild(o);
 			}
-			if (!climate.isDefault()) e.appendChild(climate.toXml(document));
+				// always written: a surface of the fork without <climate>
+				// is one saved when the default k was 5.5 (fromXml)
+			e.appendChild(climate.toXml(document));
 			break;
 		case DinRail:
 		case Duct:
@@ -234,7 +236,13 @@ PanelData PanelData::fromXml(const QDomElement &e)
 	const QDomElement o = e.firstChildElement(QStringLiteral("outline"));
 	d.outline = PanelOutline::fromXml(o);
 	d.outline_machined = o.attribute(QStringLiteral("machined"), QStringLiteral("1")) != QLatin1String("0");
-	d.climate = PanelClimateSettings::fromXml(e.firstChildElement(QStringLiteral("climate")));
+	const QDomElement climate = e.firstChildElement(QStringLiteral("climate"));
+	d.climate = PanelClimateSettings::fromXml(climate);
+		// a mounting surface saved by the fork (it writes "machined",
+		// upstream does not) without <climate>: saved before 3.85 became
+		// the default, when the default was 5.5 -- it keeps that value
+	if (d.role == Surface && climate.isNull() && e.hasAttribute(QStringLiteral("machined")))
+		d.climate.k = PanelClimateSettings::kLegacyForkK;
 	return d;
 }
 

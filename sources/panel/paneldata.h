@@ -126,7 +126,15 @@ struct PanelClimateSettings
 	double inside_c = 35;         ///< warmest air allowed inside, °C
 	double ambient_min_c = 5;     ///< coldest air around the enclosure, °C
 	double inside_min_c = 5;      ///< coldest air allowed inside, °C
-	double k = 5.5;               ///< W/(m² K), painted sheet steel
+		/// heat transfer coefficient of the walls, W/(m² K):
+		/// 1 / (0.13 + 0.13), the inside surface resistance of EN ISO 6946
+		/// on both sides of a thin metal wall, rounded (as upstream);
+		/// manufacturers' values are chosen in the dialog
+	double k = 3.85;
+		/// the k of projects of the fork saved before 3.85 became the
+		/// default: their mounting surfaces have no <climate> when they
+		/// kept the default
+	static constexpr double kLegacyForkK = 5.5;
 	double simultaneity = 1;      ///< share of the devices' power loss at the same time
 	double extra_w = 0;           ///< further power loss (busbars, wiring), W
 	double width_mm = 0, height_mm = 0, depth_mm = 0;   ///< 0: from the enclosure

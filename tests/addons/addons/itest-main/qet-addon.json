@@ -1,0 +1,9 @@
+{"manifestVersion": 1, "id": "org.qet.itest.main", "name": "Integration test (main)", "author": "QET tests",
+ "license": "GPL-2.0-or-later", "version": "1.0.0", "api": "1.0", "mode": "service",
+ "runtime": {"type": "python", "entry": "main.py"},
+ "permissions": ["project.read", "project.write", "files.write", "ui", "events", "settings", "network"],
+ "events": ["project.changed"],
+ "commands": [{"id": "ping", "title": "Integration ping", "context": "always"}],
+ "contributes": {"menus": [{"menu": "addons", "command": "ping"}],
+   "docks": [{"id": "panel", "title": "ITest panel", "fields": [{"key": "note", "type": "string", "label": "Note"}]}],
+   "statusItems": [{"id": "state", "text": "itest"}]}}

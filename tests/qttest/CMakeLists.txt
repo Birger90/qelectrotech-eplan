@@ -103,6 +103,12 @@ if(Python3_Interpreter_FOUND AND CMAKE_GENERATOR STREQUAL "Ninja")
       --fixture ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/unlinked_contact_label.qet)
   set_tests_properties(tst_handlersizeintegration PROPERTIES TIMEOUT ${qet_probe_ctest_timeout}
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+  add_test(NAME tst_addonmanagerui
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/run_addon_manager_probe.py
+      --build ${CMAKE_BINARY_DIR} --binary $<TARGET_FILE:qelectrotech>
+      --source ${CMAKE_CURRENT_SOURCE_DIR}/addon_manager_probe.cpp)
+  set_tests_properties(tst_addonmanagerui PROPERTIES TIMEOUT ${qet_probe_ctest_timeout} RESOURCE_LOCK qet_probe_ninja
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
   add_test(NAME tst_attachedplainpaste
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/run_attached_plain_paste_probe.py
       --build ${CMAKE_BINARY_DIR} --binary $<TARGET_FILE:qelectrotech>
@@ -2947,3 +2953,84 @@ target_compile_definitions(tst_wscadimportdialog PRIVATE
   QET_WSCAD_SCRIPT="${QET_DIR}/tools/wscad_import/wscad_to_qet.py")
 # Format painter for shapes, cables, and direct text items.
 qet_add_app_test(tst_formatpainter tst_formatpainter.cpp)
+
+# Add-ons (sources/addons/, dev_doc/addons/): the manifest, the project API
+# called by name with its permission table, extensions and capabilities,
+# the API 1 compatibility, and installing from archives and repository
+# indexes. Each compiles only the files it tests.
+add_executable(
+  tst_addonmanifest
+  tst_addonmanifest.cpp
+  ${QET_DIR}/sources/addons/addonmanifest.cpp)
+add_test(NAME tst_addonmanifest COMMAND tst_addonmanifest)
+target_include_directories(tst_addonmanifest PRIVATE ${QET_DIR}/sources)
+target_link_libraries(tst_addonmanifest PRIVATE Qt::Test)
+
+add_executable(
+  tst_addonapi
+  tst_addonapi.cpp
+  ${QET_DIR}/sources/addons/addonapi.cpp
+  ${QET_DIR}/sources/addons/addonapitable.cpp)
+add_test(NAME tst_addonapi COMMAND tst_addonapi)
+target_include_directories(tst_addonapi PRIVATE ${QET_DIR}/sources)
+target_link_libraries(tst_addonapi PRIVATE Qt::Test)
+
+add_executable(
+  tst_addonextensions
+  tst_addonextensions.cpp
+  ${QET_DIR}/sources/addons/addonextensions.cpp
+  ${QET_DIR}/sources/addons/addonapicompat.cpp
+  ${QET_DIR}/sources/addons/addonapi.cpp
+  ${QET_DIR}/sources/addons/addonapitable.cpp
+  ${QET_DIR}/sources/addons/addonmanifest.cpp)
+add_test(NAME tst_addonextensions COMMAND tst_addonextensions)
+target_include_directories(tst_addonextensions PRIVATE ${QET_DIR}/sources)
+target_link_libraries(tst_addonextensions PRIVATE Qt::Test)
+
+set(qet_addon_installer_sources
+  ${QET_DIR}/sources/addons/addoninstaller.cpp
+  ${QET_DIR}/sources/addons/addonregistry.cpp
+  ${QET_DIR}/sources/addons/addonmanifest.cpp
+  ${QET_DIR}/sources/addons/addonextensions.cpp
+  ${QET_DIR}/sources/addons/addonapitable.cpp
+  ${QET_DIR}/sources/container/qetzip.cpp
+  ${QET_DIR}/sources/container/miniz/miniz.c)
+add_executable(
+  tst_addoninstaller
+  tst_addoninstaller.cpp
+  ${qet_addon_installer_sources})
+add_test(NAME tst_addoninstaller COMMAND tst_addoninstaller)
+target_include_directories(tst_addoninstaller PRIVATE ${QET_DIR}/sources)
+target_link_libraries(tst_addoninstaller PRIVATE Qt::Test Qt::Network Qt::Widgets Qt::Xml pugixml::pugixml)
+# The add-on API stays compatible: no method of an API version kept in
+# dev_doc/addons/api-history removed or changed without a new major
+# version, none added without a higher minor version
+# (tools/addons/check_api_compat.py)
+find_package(Python3 QUIET COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+  add_test(NAME addon_api_compat
+    COMMAND ${Python3_EXECUTABLE} ${QET_DIR}/tools/addons/check_api_compat.py
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+  # the whole add-on system against the built program: sessions, API
+  # calls, transactions, events, UI requests, crashes, an action add-on,
+  # side by side with the live channel (tests/addons/run_integration.py)
+  # the C++ reference add-on (misc/qet-addon-sdk-cpp), run in it too
+  add_subdirectory(${QET_DIR}/misc/qet-addon-sdk-cpp/examples/hello-cpp
+    ${CMAKE_CURRENT_BINARY_DIR}/hello-cpp)
+  add_test(NAME addon_integration
+    COMMAND ${Python3_EXECUTABLE} ${QET_DIR}/tests/addons/run_integration.py
+      $<TARGET_FILE:qelectrotech>)
+  set_tests_properties(addon_integration PROPERTIES TIMEOUT ${qet_probe_ctest_timeout}
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QET_ITEST_CPP_ADDON=$<TARGET_FILE:hello-cpp>")
+endif()
+# Installing from a repository: index, download, checksum, update, roll
+# back (QET_ADDONS_TEST_REPO: https in CI, the source tree otherwise)
+add_executable(
+  tst_addonrepository
+  tst_addonrepository.cpp
+  ${qet_addon_installer_sources})
+add_test(NAME tst_addonrepository COMMAND tst_addonrepository)
+target_include_directories(tst_addonrepository PRIVATE ${QET_DIR}/sources)
+get_filename_component(QET_ABSOLUTE_DIR "${QET_DIR}" ABSOLUTE BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
+target_compile_definitions(tst_addonrepository PRIVATE QET_SOURCE_DIR="${QET_ABSOLUTE_DIR}")
+target_link_libraries(tst_addonrepository PRIVATE Qt::Test Qt::Network Qt::Widgets Qt::Xml pugixml::pugixml)

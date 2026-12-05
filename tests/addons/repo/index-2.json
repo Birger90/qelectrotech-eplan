@@ -1,0 +1,17 @@
+{
+ "indexVersion": 1,
+ "addons": [
+  {
+   "id": "org.qet.itest.repo",
+   "name": "Repository test",
+   "description": "Installed, updated and rolled back by tst_addonrepository.",
+   "version": "1.1.0",
+   "api": "1.0",
+   "author": "The QElectroTech Team",
+   "license": "GPL-2.0-or-later",
+   "url": "org.qet.itest.repo-1.1.0.zip",
+   "sha256": "e3884bb1f34e62bd06325230606699e8fb993dee873495427d7c9cb4b138047c",
+   "size": 645
+  }
+ ]
+}

@@ -3157,3 +3157,15 @@ target_include_directories(tst_addonrepository PRIVATE ${QET_DIR}/sources)
 get_filename_component(QET_ABSOLUTE_DIR "${QET_DIR}" ABSOLUTE BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(tst_addonrepository PRIVATE QET_SOURCE_DIR="${QET_ABSOLUTE_DIR}")
 target_link_libraries(tst_addonrepository PRIVATE Qt::Test Qt::Network Qt::Widgets Qt::Xml pugixml::pugixml)
+
+# Every test runs without a display server of its own: a test that set no
+# platform gets the offscreen one too. Under xvfb the xcb plugin needs the
+# system package libxcb-cursor0 (Qt 6.5 and later), without it those tests
+# aborted at start.
+get_property(_qet_all_tests DIRECTORY PROPERTY TESTS)
+foreach(_qet_test IN LISTS _qet_all_tests)
+  get_test_property(${_qet_test} ENVIRONMENT _qet_env)
+  if(NOT _qet_env)
+    set_tests_properties(${_qet_test} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+  endif()
+endforeach()

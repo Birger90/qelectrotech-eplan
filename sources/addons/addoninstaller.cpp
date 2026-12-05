@@ -109,6 +109,47 @@ AddonManifest AddonInstaller::inspect(const QByteArray &zip, QString *error)
 	return m;
 }
 
+QString AddonInstaller::previousVersion(const QString &id)
+{
+	QFile f(AddonRegistry::addonsDir() + QStringLiteral("/.previous/") + id + QStringLiteral("/qet-addon.json"));
+	if (!f.open(QIODevice::ReadOnly)) return QString();
+	const AddonManifest m = AddonManifest::fromJson(f.readAll());
+	return m.id() == id ? m.version() : QString();
+}
+
+AddonInstaller::Result AddonInstaller::rollback(const QString &id)
+{
+	Result r;
+	r.id = id;
+	const QString base = AddonRegistry::addonsDir();
+	const QString previous = base + QStringLiteral("/.previous/") + id;
+	const QString target = base + QLatin1Char('/') + id;
+	r.version = previousVersion(id);
+	if (r.version.isEmpty()) {
+		r.error = tr("There is no previous version of %1.").arg(id);
+		return r;
+	}
+	const QString aside = base + QStringLiteral("/.old-") + QUuid::createUuid().toString(QUuid::Id128);
+	const bool had = QFileInfo::exists(target);
+	if (had && !QDir().rename(target, aside)) {
+		r.error = tr("Could not replace %1.").arg(target);
+		return r;
+	}
+	if (!QDir().rename(previous, target)) {
+		if (had) QDir().rename(aside, target);
+		r.error = tr("Could not move the previous version into %1.").arg(target);
+		return r;
+	}
+	if (had && !QDir().rename(aside, previous)) QDir(aside).removeRecursively();
+		// its packages may differ: AddonPython::environmentReady() compares
+		// the requirements, the environment is made again when needed
+	r.ok = true;
+	r.updated = true;
+	r.folder = target;
+	AddonRegistry::instance().reload();
+	return r;
+}
+
 AddonInstaller::Result AddonInstaller::installZip(const QByteArray &zip, const QString &expected_sha256)
 {
 	Result r;
@@ -125,6 +166,13 @@ AddonInstaller::Result AddonInstaller::installZip(const QByteArray &zip, const Q
 	if (!readArchive(zip, &entries, &prefix, &manifest, &r.error)) return r;
 	r.id = manifest.id();
 	r.version = manifest.version();
+	{
+		QString why;
+		if (!manifest.isCompatible(&why)) {
+			r.error = tr("%1 %2 cannot run in this QElectroTech: %3.").arg(r.id, r.version, why);
+			return r;
+		}
+	}
 
 	const QString base = AddonRegistry::addonsDir();
 	QDir().mkpath(base);
@@ -155,7 +203,13 @@ AddonInstaller::Result AddonInstaller::installZip(const QByteArray &zip, const Q
 		if (had) QDir().rename(old, target);
 		return fail(tr("Could not move the add-on into %1.").arg(target));
 	}
-	if (had) QDir(old).removeRecursively();
+		// the version replaced stays as the one to roll back to
+	if (had) {
+		const QString previous = base + QStringLiteral("/.previous/") + r.id;
+		QDir(previous).removeRecursively();
+		QDir().mkpath(base + QStringLiteral("/.previous"));
+		if (!QDir().rename(old, previous)) QDir(old).removeRecursively();
+	}
 	r.ok = true;
 	r.updated = had;
 	r.folder = target;
@@ -229,6 +283,23 @@ void AddonInstaller::setRepositories(const QStringList &urls)
 	QSettings().setValue(QStringLiteral("addons/repositories"), urls);
 }
 
+/**
+	@brief AddonInstaller::repositoryUrl
+	@return the address of an index as set in Settings > Add-ons: an
+	https:// address, a file:// address, or a plain path (/home/…,
+	C:\… or C:/…), which becomes a file:// address
+*/
+QUrl AddonInstaller::repositoryUrl(const QString &text)
+{
+	const QString t = text.trimmed();
+	const QUrl url(t);
+		// "C:/…" reads as the scheme "c"
+	if (url.scheme().isEmpty() || (url.scheme().size() == 1 && t.size() > 2
+				       && (t.at(2) == QLatin1Char('/') || t.at(2) == QLatin1Char('\\'))))
+		return QUrl::fromLocalFile(QDir::fromNativeSeparators(t));
+	return url;
+}
+
 void AddonInstaller::refresh()
 {
 	m_offers.clear();
@@ -240,8 +311,9 @@ void AddonInstaller::refresh()
 	if (!m_net) m_net = new QNetworkAccessManager(this);
 	auto *pending = new int(int(urls.size()));
 	auto *errors = new QStringList;
-	for (const QString &u : urls) {
-		const QUrl url(u);
+	for (const QString &text : urls) {
+		const QUrl url = repositoryUrl(text);
+		const QString u = url.toString();
 		auto finish = [this, pending, errors]() {
 			if (--*pending == 0) {
 				emit offersReady(m_offers, *errors);

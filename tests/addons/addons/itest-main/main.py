@@ -70,7 +70,7 @@ def main():
     a.client.request("events.subscribe", {"events": ["project.changed", "element.changed", "element.removed",
                                                      "element.added", "settings.changed", "project.opened"]})
     check("hello.permissions", "project.write" in a.client.permissions, a.client.permissions)
-    check("api.version", a.client.request("api.version")["api"] == "1.0")
+    check("api.version", a.client.request("api.version")["api"] == "1.1")
     methods = a.api.methods()
     check("api.methods", len(methods) > 200 and all("permission" in m for m in methods), len(methods))
 
@@ -147,6 +147,41 @@ def main():
     check("batch.ok", len(r) == 2 and "ITEST-B2" in texts(), r)
     a.api.undo()
     check("batch.one_undo_step", "ITEST-B1" not in texts(), texts())
+
+    # several writers on one project: while this add-on holds a transaction,
+    # a second add-on and the MCP live channel are told to wait (Busy), and
+    # nothing of theirs ends up in this undo step
+    def out_json(name):
+        path = os.path.join(OUT, name)
+        return json.load(open(path)) if os.path.exists(path) else None
+    a.client.request("transaction.begin", {"title": "held"})
+    a.api.addText(0, "ITEST-HELD", 100.0, 180.0)
+    open(os.path.join(OUT, "go-writer"), "w").close()
+    wait(lambda: out_json("writer-1.json") is not None, 20)
+    w1 = out_json("writer-1.json")
+    check("concurrent.second_addon_waits", w1 is not None and not w1["ok"] and w1["code"] == errors.BUSY, w1)
+    open(os.path.join(OUT, "go-mcp-tx"), "w").close()
+    wait(lambda: out_json("mcp-tx.json") is not None, 30)
+    m1 = out_json("mcp-tx.json")
+    check("concurrent.mcp_waits", m1 is not None and not m1.get("ok") and "busy" in json.dumps(m1), m1)
+    a.client.request("transaction.commit")
+    after = texts()
+    check("concurrent.own_step_clean", "ITEST-HELD" in after and "WRITER-1" not in after and "MCP-TX" not in after, after)
+    a.api.undo()
+    check("concurrent.one_undo_step", "ITEST-HELD" not in texts(), texts())
+    open(os.path.join(OUT, "go-writer-2"), "w").close()
+    wait(lambda: out_json("writer-2.json") is not None, 20)
+    w2 = out_json("writer-2.json")
+    check("concurrent.second_addon_after_commit", w2 is not None and w2["ok"] and "WRITER-2" in texts(), w2)
+    a.api.undo()
+
+    # a transaction whose connection is lost (the process lives on): rolled back
+    open(os.path.join(OUT, "go-dropper"), "w").close()
+    wait(lambda: out_json("dropper.json") is not None, 20)
+    wait(lambda: False, 2)
+    check("connection_lost.transaction_rolled_back", out_json("dropper.json") is not None and "DROP-TX" not in texts()
+          and not a.api.canRedo(), texts())
+    check("connection_lost.qet_goes_on", a.api.folioCount() > 0)
 
     # bad requests
     for name, call, code in (("error.unknown_method", lambda: a.api.noSuchMethod(), errors.METHOD_NOT_FOUND),
@@ -253,6 +288,12 @@ def main():
         rd = json.load(open(os.path.join(OUT, "reader.json")))
         check("concurrent.reader_reads", rd["reads"] > 5 and not rd["errors"], rd)
         check("permission.denied_for_reader", rd["denied"] == errors.PERMISSION_DENIED, rd)
+        check("permission.every_method_beyond_read_refused",
+              rd.get("not_read", 0) > 100 and rd.get("refused") == rd.get("not_read") and not rd.get("allowed"),
+              {k: rd.get(k) for k in ("methods", "not_read", "refused", "allowed")})
+        check("permission.every_protocol_request_beyond_read_refused",
+              rd.get("protocol_refused") == rd.get("protocol") and not rd.get("protocol_allowed"),
+              {k: rd.get(k) for k in ("protocol", "protocol_refused", "protocol_allowed")})
 
     # crashing add-on: its open transaction rolled back, restarted at most 3 times a minute
     open(os.path.join(OUT, "go-crasher"), "w").close()

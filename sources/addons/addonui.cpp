@@ -49,6 +49,7 @@
 #include <QPushButton>
 #include <QScrollArea>
 #include <QStatusBar>
+#include <QScopeGuard>
 #include <QTimer>
 #include <QToolBar>
 #include <QVBoxLayout>
@@ -133,6 +134,12 @@ void AddonUi::attach(QETDiagramEditor *editor)
 void AddonUi::rebuild()
 {
 	if (!m_editor) return;
+		// a menu that only add-ons fill (Label printing) is shown only
+		// while one of them has put something into it
+	const auto show_filled = qScopeGuard([]() {
+		if (QMenu *labels = AddonHooks::instance().menu(QStringLiteral("labels")))
+			labels->menuAction()->setVisible(!labels->actions().isEmpty());
+	});
 	for (const QPointer<QAction> &a : std::as_const(m_actions)) delete a.data();
 	m_actions.clear();
 	m_command_actions.clear();
@@ -365,14 +372,26 @@ void AddonUi::prepareEnvironment(const QString &id, QWidget *parent, std::functi
 	QString why;
 	const QString python = AddonPython::interpreter(&why);
 	if (python.isEmpty()) { done(false, why); return; }
-		// the embeddable Python of Windows has neither venv nor pip
-	{
+	const QStringList python_args = QFileInfo(python).baseName() == QLatin1String("py") ? QStringList{QStringLiteral("-3")} : QStringList();
+	const auto runs = [&python, &python_args](const QString &code) {
 		QProcess probe;
-		probe.start(python, (QFileInfo(python).baseName() == QLatin1String("py") ? QStringList{QStringLiteral("-3")} : QStringList())
-			    << QStringLiteral("-c") << QStringLiteral("import venv, ensurepip"));
-		if (!probe.waitForFinished(15000) || probe.exitCode() != 0) {
-			done(false, tr("The Python found (%1) cannot make virtual environments, which %2 needs for its "
-				       "packages. Install Python 3 from python.org, or set it in Settings > Add-ons.")
+		probe.start(python, python_args + QStringList{QStringLiteral("-c"), code});
+		return probe.waitForFinished(15000) && probe.exitStatus() == QProcess::NormalExit && probe.exitCode() == 0;
+	};
+		// A venv where Python can make one; the embeddable Python of
+		// Windows cannot (no venv, no ensurepip): there the packages go
+		// into a folder of the add-on's own, installed by the pip wheel
+		// shipped beside it (or a pip it has), and are added to sys.path
+		// when the add-on starts (AddonProcess::start)
+	const bool venv = runs(QStringLiteral("import venv, ensurepip"));
+	QStringList pip_command;
+	if (!venv) {
+		const QString wheel = AddonPython::bundledPip(python);
+		if (!wheel.isEmpty()) pip_command = python_args + QStringList{QDir::toNativeSeparators(wheel + QStringLiteral("/pip"))};
+		else if (runs(QStringLiteral("import pip"))) pip_command = python_args + QStringList{QStringLiteral("-m"), QStringLiteral("pip")};
+		if (pip_command.isEmpty()) {
+			done(false, tr("The Python found (%1) can neither make virtual environments nor install packages, which %2 "
+				       "needs. Install Python 3 from python.org, or set it in Settings > Add-ons.")
 				.arg(python, e->manifest.name()));
 			return;
 		}
@@ -398,6 +417,7 @@ void AddonUi::prepareEnvironment(const QString &id, QWidget *parent, std::functi
 	dialog->setWindowModality(Qt::WindowModal);
 	dialog->setMinimumDuration(0);
 	const QString env_dir = AddonPython::environmentDir(id);
+	QDir(env_dir).removeRecursively();
 	QDir().mkpath(QFileInfo(env_dir).absolutePath());
 	auto *proc = new QProcess(dialog);
 	proc->setProcessChannelMode(QProcess::MergedChannels);
@@ -405,8 +425,7 @@ void AddonUi::prepareEnvironment(const QString &id, QWidget *parent, std::functi
 		while (proc->canReadLine()) AddonProcess::appendLog(id, QStringLiteral("[setup] ") + QString::fromUtf8(proc->readLine()).trimmed());
 	});
 	connect(dialog, &QProgressDialog::canceled, proc, [proc]() { proc->kill(); });
-	auto *step = new int(0);
-	const QStringList python_args = QFileInfo(python).baseName() == QLatin1String("py") ? QStringList{QStringLiteral("-3")} : QStringList();
+	auto *step = new int(venv ? 0 : 1);
 	connect(proc, &QProcess::finished, dialog, [=](int code, QProcess::ExitStatus status) {
 		if (status != QProcess::NormalExit || code != 0) {
 			dialog->deleteLater();
@@ -423,14 +442,38 @@ void AddonUi::prepareEnvironment(const QString &id, QWidget *parent, std::functi
 				     QStringLiteral("-r"), req});
 			return;
 		}
-		QFile ready(env_dir + QStringLiteral("/.qet-ready"));
-		if (ready.open(QIODevice::WriteOnly)) ready.write(AddonRegistry::instance().dependencyDigest(id));
+		if (!venv) {
+			QFile kind(env_dir + QStringLiteral("/.qet-kind"));
+			if (kind.open(QIODevice::WriteOnly)) kind.write("target\n");
+			kind.close();
+			QFile which(env_dir + QStringLiteral("/.qet-python"));
+			if (which.open(QIODevice::WriteOnly)) which.write(QFileInfo(python).absoluteFilePath().toUtf8() + '\n');
+			which.close();
+		}
+		{	// closed (written to disk) before done() starts the add-on,
+			// which reads the digest back
+			QFile ready(env_dir + QStringLiteral("/.qet-ready"));
+			if (ready.open(QIODevice::WriteOnly))
+				ready.write(AddonRegistry::instance().dependencyDigest(id));
+		}
 		dialog->deleteLater();
 		delete step;
 		done(true, QString());
 	});
-	AddonProcess::appendLog(id, QStringLiteral("[setup] %1 -m venv %2").arg(python, env_dir));
-	proc->start(python, python_args + QStringList{QStringLiteral("-m"), QStringLiteral("venv"), QStringLiteral("--clear"), env_dir});
+	if (venv) {
+		AddonProcess::appendLog(id, QStringLiteral("[setup] %1 -m venv %2").arg(python, env_dir));
+		proc->start(python, python_args + QStringList{QStringLiteral("-m"), QStringLiteral("venv"), QStringLiteral("--clear"), env_dir});
+	} else {
+		const QStringList args = pip_command + QStringList{QStringLiteral("install"),
+			QStringLiteral("--disable-pip-version-check"), QStringLiteral("--no-input"),
+			QStringLiteral("--only-binary=:all:"),
+			QStringLiteral("--target"), QDir::toNativeSeparators(AddonPython::environmentSiteDir(id)),
+			QStringLiteral("-r"), req};
+		dialog->setLabelText(tr("Installing the packages of %1…").arg(id));
+		AddonProcess::appendLog(id, QStringLiteral("[setup] %1 %2").arg(python, args.join(QLatin1Char(' '))));
+		QDir().mkpath(env_dir);
+		proc->start(python, args);
+	}
 }
 
 void AddonUi::trigger(const QString &addon, const QString &command, const QJsonObject &extra)

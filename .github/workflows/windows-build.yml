@@ -270,6 +270,19 @@ jobs:
           python3 -m zipfile -e "$PY_ZIP" "$FILES/mcp/python"
           [ -f "$FILES/mcp/python/python.exe" ] \
             || { echo "ERROR: python.exe missing from the embeddable package"; exit 1; }
+          # Add-ons: the embeddable Python has no venv and no pip; the pip
+          # wheel beside it installs an add-on's packages into a folder of
+          # its own (AddonPython::bundledPip). Pinned like the Python.
+          PIP_VERSION=26.3
+          PIP_SHA256=f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13
+          mkdir -p "$FILES/mcp/pip"
+          curl -fsSL -o "$FILES/mcp/pip/pip-$PIP_VERSION-py3-none-any.whl" \
+            "https://files.pythonhosted.org/packages/07/25/ee8c38ae72d66b844ce8eb9711ba905dba21ca1a8a0c960057c41cd23337/pip-$PIP_VERSION-py3-none-any.whl"
+          echo "$PIP_SHA256  $FILES/mcp/pip/pip-$PIP_VERSION-py3-none-any.whl" | sha256sum -c - \
+            || { echo "ERROR: pip wheel checksum mismatch"; exit 1; }
+          # the Python SDK of the add-ons (AddonPython::sdkDir: <bin>/../addon-sdk)
+          mkdir -p "$FILES/addon-sdk"
+          cp -r "$GITHUB_WORKSPACE/misc/qet-addon-sdk/qet_addon" "$FILES/addon-sdk/"
 
           # The import tools (EPLAN .epdz, FluidSIM, sPlan, WSCAD), as the
           # Linux and macOS packages install them: eplan_import/,

@@ -617,8 +617,10 @@ void AddonHost::handleRequest(Session *s, const QJsonObject &msg)
 		if (!need(QStringLiteral("project.write"))) return;
 		result = beginTransaction(s, params, &code, &message);
 	} else if (method == QLatin1String("transaction.commit")) {
+		if (!need(QStringLiteral("project.write"))) return;
 		result = endTransaction(s, true, &code, &message);
 	} else if (method == QLatin1String("transaction.rollback")) {
+		if (!need(QStringLiteral("project.write"))) return;
 		result = endTransaction(s, false, &code, &message);
 	} else if (method == QLatin1String("events.subscribe") || method == QLatin1String("events.unsubscribe")) {
 		if (!need(QStringLiteral("events"))) return;
@@ -776,6 +778,19 @@ AddonHost::Session *AddonHost::transactionOwner(QETProject *project)
 	return nullptr;
 }
 
+bool AddonHost::transactionOpen(QString *who) const
+{
+	for (const Session *s : std::as_const(m_sessions)) {
+		if (!s->transaction) continue;
+		if (who) {
+			const AddonRegistry::Entry *e = AddonRegistry::instance().find(s->addon);
+			*who = e ? e->manifest.name() : s->addon;
+		}
+		return true;
+	}
+	return false;
+}
+
 bool AddonHost::busy(QString *why) const
 {
 	QWidget *modal = QApplication::activeModalWidget();
@@ -792,6 +807,15 @@ QJsonValue AddonHost::apiCall(Session *s, const QJsonObject &params, int *code, 
 	const QString method = params.value(QStringLiteral("method")).toString();
 	const QJsonArray args = params.value(QStringLiteral("args")).toArray();
 	const QString permission = AddonApi::permissionTable().value(method);
+		// the permission first: an add-on without it learns nothing else
+		// (not that another add-on is busy, nor which projects are open)
+	for (const QString &p : permission.split(QLatin1Char('+'), Qt::SkipEmptyParts)) {
+		if (!s->permissions.contains(p)) {
+			*code = PermissionDenied;
+			*message = QStringLiteral("\"%1\" needs the permission \"%2\"").arg(method, p);
+			return QJsonValue();
+		}
+	}
 	QETProject *project = nullptr;
 	if (params.contains(QStringLiteral("project")) || permission.startsWith(QLatin1String("project."))) {
 		project = projectOf(params, message);
@@ -864,9 +888,20 @@ QJsonValue AddonHost::apiBatch(Session *s, const QJsonObject &params, int *code,
 	const bool atomic = params.value(QStringLiteral("atomic")).toBool(true);
 	if (calls.size() > 10000) { *code = InvalidParams; *message = QStringLiteral("at most 10000 calls"); return QJsonValue(); }
 	bool writes = false;
-	for (const QJsonValue &c : calls)
-		if (AddonApi::permissionTable().value(c.toObject().value(QStringLiteral("method")).toString())
-		    == QLatin1String("project.write")) writes = true;
+	for (int i = 0; i < calls.size(); ++i) {
+		const QString method = calls.at(i).toObject().value(QStringLiteral("method")).toString();
+		const QString permission = AddonApi::permissionTable().value(method);
+			// every call's permission before the batch's own transaction
+			// locks the project
+		for (const QString &p : permission.split(QLatin1Char('+'), Qt::SkipEmptyParts)) {
+			if (!s->permissions.contains(p)) {
+				*code = PermissionDenied;
+				*message = QStringLiteral("call %1 (%2): \"%2\" needs the permission \"%3\"").arg(i).arg(method, p);
+				return QJsonValue();
+			}
+		}
+		if (permission == QLatin1String("project.write")) writes = true;
+	}
 	const bool own = atomic && writes && !s->transaction;
 	if (own) {
 		QJsonObject t{{QStringLiteral("title"), params.value(QStringLiteral("title")).toString(QStringLiteral("batch"))}};

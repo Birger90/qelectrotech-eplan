@@ -78,7 +78,9 @@ AddonManagerDialog::AddonManagerDialog(QWidget *parent) :
 	m_settings = new QPushButton(tr("Settings…"));
 	m_env = new QPushButton(tr("Recreate Python environment"));
 	m_uninstall = new QPushButton(tr("Uninstall"));
-	for (QPushButton *b : {m_enable, m_consent, m_start, m_stop, m_settings, m_env, m_uninstall}) buttons->addWidget(b);
+	m_rollback = new QPushButton(tr("Restore previous version"));
+	m_rollback->setObjectName(QStringLiteral("addon_rollback"));
+	for (QPushButton *b : {m_enable, m_consent, m_start, m_stop, m_settings, m_env, m_rollback, m_uninstall}) buttons->addWidget(b);
 	rl->addLayout(buttons);
 	rl->addWidget(new QLabel(tr("Log")));
 	m_log = new QPlainTextEdit;
@@ -95,6 +97,10 @@ AddonManagerDialog::AddonManagerDialog(QWidget *parent) :
 	split->addWidget(m_list);
 	split->addWidget(right);
 	split->setStretchFactor(1, 2);
+		// wide enough for the names: the list alone would take its
+		// minimum width and cut them off
+	m_list->setMinimumWidth(m_list->fontMetrics().horizontalAdvance(QLatin1Char('x')) * 30);
+	split->setSizes({fontMetrics().horizontalAdvance(QLatin1Char('x')) * 34, 600});
 	auto *il = new QVBoxLayout(installed);
 	il->addWidget(split);
 	auto *install_row = new QHBoxLayout;
@@ -213,6 +219,17 @@ AddonManagerDialog::AddonManagerDialog(QWidget *parent) :
 			showSelected();
 		});
 	});
+	connect(m_rollback, &QPushButton::clicked, this, [this]() {
+		const QString id = selectedId();
+		const QString previous = AddonInstaller::previousVersion(id);
+		if (previous.isEmpty()
+		    || QMessageBox::question(this, tr("Restore previous version"),
+					     tr("Put %1 back to version %2?").arg(id, previous)) != QMessageBox::Yes)
+			return;
+		AddonHost::instance().stopAddon(id);
+		const AddonInstaller::Result r = AddonInstaller::rollback(id);
+		if (!r.ok) QMessageBox::warning(this, tr("Restore previous version"), r.error);
+	});
 	connect(m_uninstall, &QPushButton::clicked, this, [this]() {
 		const QString id = selectedId();
 		if (QMessageBox::question(this, tr("Uninstall"), tr("Remove %1 and its Python environment?").arg(id)) != QMessageBox::Yes)
@@ -318,7 +335,7 @@ void AddonManagerDialog::showSelected()
 	const AddonRegistry::Entry *e = nullptr;
 	for (const AddonRegistry::Entry &x : entries)
 		if (x.manifest.id() == id || x.folder == id) { e = &x; break; }
-	for (QPushButton *b : {m_enable, m_consent, m_start, m_stop, m_settings, m_env, m_uninstall}) b->setEnabled(e);
+	for (QPushButton *b : {m_enable, m_consent, m_start, m_stop, m_settings, m_env, m_rollback, m_uninstall}) b->setEnabled(e);
 	if (!e) { m_details->clear(); m_log->clear(); m_enable->setText(tr("Switch on")); return; }
 	const AddonManifest &m = e->manifest;
 	const bool running = AddonHost::instance().isRunning(m.id());
@@ -345,6 +362,9 @@ void AddonManagerDialog::showSelected()
 	m_settings->setEnabled(!m.settings().isEmpty() || !m.contributions(QStringLiteral("settingsPages")).isEmpty());
 	m_env->setEnabled(m.runtimeType() == QLatin1String("python") && !m.requirementsFile().isEmpty());
 	m_uninstall->setEnabled(!e->development);
+	const QString previous = e->development ? QString() : AddonInstaller::previousVersion(e->manifest.id());
+	m_rollback->setEnabled(!previous.isEmpty());
+	m_rollback->setToolTip(previous.isEmpty() ? QString() : tr("Version %1").arg(previous));
 
 	QStringList lines = AddonHost::instance().recentLog(m.id());
 	if (lines.isEmpty()) {

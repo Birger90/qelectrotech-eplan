@@ -1,0 +1,182 @@
+name: Add-ons on Windows
+
+# The add-on system on a real Windows build: the add-on unit tests, an
+# install, update, roll back and refusal from a repository over https,
+# and add-ons whose Python packages QElectroTech sets up itself with the
+# embeddable Python of its package, on a PATH without any Python.
+on:
+  push:
+    branches: [feature/addons]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  addons-windows:
+    runs-on: windows-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Install MSYS2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          cache: true
+          install: >-
+            git
+            mingw-w64-ucrt-x86_64-ccache
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-qt6-base
+            mingw-w64-ucrt-x86_64-qt6-svg
+            mingw-w64-ucrt-x86_64-qt6-tools
+            mingw-w64-ucrt-x86_64-qt6-translations
+            mingw-w64-ucrt-x86_64-qt6-pdf
+            mingw-w64-ucrt-x86_64-sqlite3
+            mingw-w64-ucrt-x86_64-pkg-config
+            mingw-w64-ucrt-x86_64-kwidgetsaddons
+            mingw-w64-ucrt-x86_64-kcoreaddons
+            mingw-w64-ucrt-x86_64-extra-cmake-modules
+            mingw-w64-ucrt-x86_64-angleproject
+            mingw-w64-ucrt-x86_64-qt6-declarative
+            mingw-w64-ucrt-x86_64-hidapi
+
+      - name: Cache ccache
+        uses: actions/cache@v5
+        with:
+          path: C:\Users\runneradmin\AppData\Local\ccache
+          key: ccache-addons-windows-${{ github.sha }}
+          restore-keys: ccache-addons-windows-
+
+      - name: Build (Release, with tests)
+        shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          /ucrt64/bin/ccache --set-config=max_size=800M
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_PREFIX_PATH=/ucrt64 \
+            -DQT_VERSION_MAJOR=6 \
+            -DBUILD_WITH_KF=ON -DBUILD_KF=OFF \
+            -DPACKAGE_TESTS=ON \
+            -DCMAKE_POLICY_DEFAULT_CMP0077=NEW \
+            -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+            -DQET_ENABLE_SPACEMOUSE=ON -DQET_SPACEMOUSE_BACKEND=hid \
+            -DCMAKE_C_COMPILER_LAUNCHER=/ucrt64/bin/ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=/ucrt64/bin/ccache \
+            -DSQLite3_INCLUDE_DIR=/ucrt64/include \
+            -DSQLite3_LIBRARY=/ucrt64/lib/libsqlite3.dll.a
+          # the program and the add-on tests only (the full suite runs in windows-build.yml)
+          cmake --build build --parallel "$(nproc)" --target qelectrotech \
+            tst_addonmanifest tst_addonapi tst_addoninstaller tst_addonrepository
+
+      - name: Add-on unit tests and the repository over https
+        shell: msys2 {0}
+        env:
+          QT_QPA_PLATFORM: offscreen
+          # the test repository of this very commit, fetched over the network
+          QET_ADDONS_TEST_REPO: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/tests/addons/repo/
+        run: |
+          set -euo pipefail
+          cd build
+          ctest -R "tst_addon" --output-on-failure --timeout 300
+
+      - name: Package as the Windows build does (portable folder)
+        shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          FILES="$GITHUB_WORKSPACE/pkg"
+          BIN="$FILES/bin"
+          mkdir -p "$BIN/platforms"
+          EXE=$(find build -maxdepth 3 -iname "qelectrotech.exe" | head -1)
+          cp "$EXE" "$BIN/QElectroTech.exe"
+          ( cd "$BIN" && /ucrt64/bin/windeployqt6 --release --no-translations --no-compiler-runtime ./QElectroTech.exe || true )
+          # the tests run without a desktop: the offscreen platform too
+          cp /ucrt64/share/qt6/plugins/platforms/qoffscreen.dll "$BIN/platforms/"
+          set +e
+          for PASS in 1 2 3; do
+            for f in "$BIN"/*.dll "$BIN"/*.exe "$BIN"/*/*.dll; do
+              [ -f "$f" ] || continue
+              ldd "$f" 2>/dev/null | grep -i '/ucrt64/bin/' | awk '{print $3}' | while read -r d; do
+                [ -f "$BIN/$(basename "$d")" ] || cp "$d" "$BIN/"
+              done
+            done
+          done
+          set -e
+          cp -r elements titleblocks "$FILES/" || true
+          # the embeddable Python, pip wheel and SDK exactly as windows-build.yml ships them
+          PY_EMBED_VERSION=3.14.7
+          PY_EMBED_SHA256=d297e5ff019966817ad8502465176139f2d3d840fa4ed84b13bed399a6ab1f15
+          curl -fsSL -o python-embed.zip "https://www.python.org/ftp/python/$PY_EMBED_VERSION/python-$PY_EMBED_VERSION-embed-amd64.zip"
+          echo "$PY_EMBED_SHA256  python-embed.zip" | sha256sum -c -
+          mkdir -p "$FILES/mcp/python"
+          python3 -m zipfile -e python-embed.zip "$FILES/mcp/python"
+          PIP_VERSION=26.3
+          PIP_SHA256=f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13
+          mkdir -p "$FILES/mcp/pip"
+          curl -fsSL -o "$FILES/mcp/pip/pip-$PIP_VERSION-py3-none-any.whl" \
+            "https://files.pythonhosted.org/packages/07/25/ee8c38ae72d66b844ce8eb9711ba905dba21ca1a8a0c960057c41cd23337/pip-$PIP_VERSION-py3-none-any.whl"
+          echo "$PIP_SHA256  $FILES/mcp/pip/pip-$PIP_VERSION-py3-none-any.whl" | sha256sum -c -
+          mkdir -p "$FILES/addon-sdk"
+          cp -r misc/qet-addon-sdk/qet_addon "$FILES/addon-sdk/"
+          ls "$FILES" "$FILES/mcp"
+
+      - name: No Python on this machine for QElectroTech
+        shell: pwsh
+        run: |
+          # the py launcher and every Python of the runner out of reach:
+          # QElectroTech must take the embeddable Python of its package
+          foreach ($f in @("C:\Windows\py.exe", "C:\Windows\pyw.exe")) { if (Test-Path $f) { Remove-Item -Force $f } }
+          $clean = "C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;$env:GITHUB_WORKSPACE\pkg\bin"
+          "CLEAN_PATH=$clean" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $env:PATH = $clean
+          foreach ($n in @("python", "python3", "py")) {
+            $found = Get-Command $n -ErrorAction SilentlyContinue
+            if ($found) { Write-Error "still found: $($found.Source)"; exit 1 }
+          }
+          Write-Output "no python, python3 or py on the PATH"
+
+      - name: Add-ons set up and run with the embeddable Python
+        shell: pwsh
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          $env:PATH = $env:CLEAN_PATH
+          & "$env:GITHUB_WORKSPACE\pkg\mcp\python\python.exe" tests\addons\run_package_test.py `
+            "$env:GITHUB_WORKSPACE\pkg\bin\QElectroTech.exe" --expect-target --timeout 1500
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Label printing parity through the command line
+        shell: pwsh
+        run: |
+          # the add-on's own command line against this QElectroTech's --query,
+          # run with the embeddable Python and the packages QElectroTech installed
+          $env:PATH = $env:CLEAN_PATH
+          $site = Get-ChildItem -Path "$env:RUNNER_TEMP", "$env:TEMP" -Recurse -Directory -Filter site-packages -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -like "*org.qet.itest.labels*" } | Select-Object -First 1
+          if (-not $site) { Write-Error "no site-packages of the label test add-on"; exit 1 }
+          $code = "import site,sys;site.addsitedir(r'$($site.FullName)');sys.path[0:0]=[r'$env:GITHUB_WORKSPACE\misc\addons\label-printing',r'$env:GITHUB_WORKSPACE\misc\addons\label-printing\tests\parity'];import runpy;sys.argv=['test_core_parity.py'];runpy.run_path(r'$env:GITHUB_WORKSPACE\misc\addons\label-printing\tests\parity\test_core_parity.py',run_name='__main__')"
+          $env:QET_BINARY = "$env:GITHUB_WORKSPACE\pkg\bin\QElectroTech.exe"
+          $env:QET_EXAMPLES = "$env:GITHUB_WORKSPACE\examples"
+          $env:QT_QPA_PLATFORM = "offscreen"
+          & "$env:GITHUB_WORKSPACE\pkg\mcp\python\python.exe" -c $code
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: addons-windows-logs
+          path: |
+            build/Testing/Temporary/LastTest*.log
+          if-no-files-found: ignore
+          retention-days: 14

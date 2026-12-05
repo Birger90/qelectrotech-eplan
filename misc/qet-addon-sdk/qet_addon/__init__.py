@@ -11,7 +11,7 @@ from .client import API, PROTOCOL, Client
 from .errors import (Busy, ConnectionLost, InvalidParams, MethodNotFound,
                      NoProject, PermissionDenied, QetError)
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"   # follows the API version it describes (api.pyi)
 __all__ = ["Addon", "Api", "Client", "main", "API", "PROTOCOL", "QetError", "Busy",
            "ConnectionLost", "InvalidParams", "MethodNotFound", "NoProject",
            "PermissionDenied"]

@@ -72,8 +72,27 @@ QString environmentDir(const QString &id)
 	return AddonRegistry::cacheDir() + QStringLiteral("/python-environments/") + id;
 }
 
+static QString readFirstLine(const QString &path)
+{
+	QFile f(path);
+	if (!f.open(QIODevice::ReadOnly)) return QString();
+	return QString::fromUtf8(f.readLine()).trimmed();
+}
+
+bool environmentIsTarget(const QString &id)
+{
+	return readFirstLine(environmentDir(id) + QStringLiteral("/.qet-kind")) == QLatin1String("target");
+}
+
+QString environmentSiteDir(const QString &id)
+{
+	return environmentDir(id) + QStringLiteral("/site-packages");
+}
+
 QString environmentPython(const QString &id)
 {
+	if (environmentIsTarget(id))
+		return readFirstLine(environmentDir(id) + QStringLiteral("/.qet-python"));
 #ifdef Q_OS_WIN
 	return environmentDir(id) + QStringLiteral("/Scripts/python.exe");
 #else
@@ -81,9 +100,23 @@ QString environmentPython(const QString &id)
 #endif
 }
 
+QString bundledPip(const QString &python)
+{
+	if (python.isEmpty()) return QString();
+	const QDir dir(QFileInfo(python).absolutePath() + QStringLiteral("/../pip"));
+	const QStringList wheels = dir.entryList({QStringLiteral("pip-*-py3-none-any.whl")}, QDir::Files, QDir::Name);
+	return wheels.isEmpty() ? QString() : QDir::cleanPath(dir.filePath(wheels.last()));
+}
+
 bool environmentReady(const QString &id)
 {
-	return QFileInfo::exists(environmentDir(id) + QStringLiteral("/.qet-ready"));
+		// made for the requirements the add-on has now: an update with
+		// other requirements, or a roll back, sets it up again
+	QFile ready(environmentDir(id) + QStringLiteral("/.qet-ready"));
+	if (!ready.open(QIODevice::ReadOnly)) return false;
+	const QByteArray made_for = ready.readAll().trimmed();
+	const QByteArray now = AddonRegistry::instance().dependencyDigest(id);
+	return now.isEmpty() || made_for == now;
 }
 
 QString sdkDir()
@@ -94,6 +127,7 @@ QString sdkDir()
 		// installed, then a build tree beside the sources
 	for (const QString &p : {app + QStringLiteral("/../share/qelectrotech/addon-sdk"),
 				 app + QStringLiteral("/addon-sdk"),
+				 app + QStringLiteral("/../addon-sdk"),
 				 app + QStringLiteral("/../Resources/addon-sdk"),
 				 QStringLiteral(QET_SOURCE_DIR "/misc/qet-addon-sdk")})
 		if (QFileInfo::exists(p + QStringLiteral("/qet_addon/__init__.py"))) return QDir(p).absolutePath();
@@ -153,8 +187,15 @@ bool AddonProcess::start(QString *error)
 	QStringList args;
 	QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
 	if (m.runtimeType() == QLatin1String("python")) {
+		QString site;
 		if (AddonPython::environmentReady(m_id)) {
 			program = AddonPython::environmentPython(m_id);
+			if (AddonPython::environmentIsTarget(m_id)) site = AddonPython::environmentSiteDir(m_id);
+			if (program.isEmpty() || !QFileInfo::exists(program)) {
+				*error = tr("The Python environment of %1 needs to be set up again "
+					    "(Manage add-ons > Recreate Python environment).").arg(m.name());
+				return false;
+			}
 		} else if (!m.requirementsFile().isEmpty()) {
 			*error = tr("The Python environment of %1 is not set up yet.").arg(m.name());
 			return false;
@@ -166,12 +207,14 @@ bool AddonProcess::start(QString *error)
 		}
 			// The SDK and the add-on folder go on sys.path from the command
 			// line, not only through PYTHONPATH: the embeddable Python of
-			// Windows ignores PYTHONPATH (its ._pth file fixes the path)
+			// Windows ignores PYTHONPATH (its ._pth file fixes the path).
+			// A target folder of packages is added as a site directory,
+			// so its .pth files are read as in a venv.
 		const QString sdk = AddonPython::sdkDir();
 		args << QStringLiteral("-u") << QStringLiteral("-c")
-		     << QStringLiteral("import runpy,sys;sys.argv=sys.argv[1:];sys.path[0:0]=[p for p in sys.argv[1:3] if p];"
-				       "sys.argv=[sys.argv[0]]+sys.argv[3:];runpy.run_path(sys.argv[0],run_name='__main__')")
-		     << real << sdk << QFileInfo(real).absolutePath();
+		     << QStringLiteral("import runpy,site,sys;a=sys.argv[1:];sys.path[0:0]=[p for p in a[1:3] if p];"
+				       "a[3] and site.addsitedir(a[3]);sys.argv=[a[0]]+a[4:];runpy.run_path(a[0],run_name='__main__')")
+		     << real << sdk << QFileInfo(real).absolutePath() << QDir::toNativeSeparators(site);
 		if (!sdk.isEmpty()) {
 			const QString old = env.value(QStringLiteral("PYTHONPATH"));
 			env.insert(QStringLiteral("PYTHONPATH"), old.isEmpty() ? sdk : sdk + QDir::listSeparator() + old);

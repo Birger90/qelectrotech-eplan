@@ -141,13 +141,48 @@ private slots:
 		QCOMPARE(table.value(QStringLiteral("elementUuids")), QStringLiteral("project.read"));
 		QCOMPARE(table.value(QStringLiteral("addElement")), QStringLiteral("project.write"));
 		QCOMPARE(table.value(QStringLiteral("exportPdf")), QStringLiteral("files.write"));
-		QCOMPARE(table.value(QStringLiteral("importPartFromDataPortal")), QStringLiteral("network"));
+		QCOMPARE(table.value(QStringLiteral("importPartFromDataPortal")), QStringLiteral("network+files.write"));
+		QCOMPARE(table.value(QStringLiteral("exportPurchaseList")), QStringLiteral("files.write+network"));
+		QCOMPARE(table.value(QStringLiteral("refreshDatabase")), QStringLiteral("project.read"));
 		QCOMPARE(table.value(QStringLiteral("showMessage")), QStringLiteral("ui"));
 		QCOMPARE(table.value(QStringLiteral("query")), QStringLiteral("project.read"));
 		for (auto it = table.begin(); it != table.end(); ++it)
-			QVERIFY2(QStringList({QStringLiteral("project.read"), QStringLiteral("project.write"), QStringLiteral("files.write"),
-					      QStringLiteral("network"), QStringLiteral("ui"), QStringLiteral("blocked")}).contains(it.value()),
+			for (const QString &one : it.value().split(QLatin1Char('+')))
+				QVERIFY2(QStringList({QStringLiteral("project.read"), QStringLiteral("project.write"), QStringLiteral("files.write"),
+						      QStringLiteral("network"), QStringLiteral("ui"), QStringLiteral("blocked")}).contains(one),
+					 qPrintable(it.key()));
+	}
+
+	void everyMethodNeedsItsPermissions()
+	{
+			// for each of the methods: refused while one of its
+			// permissions is missing, before the call is even looked
+			// up; with all of them it gets past the permission check
+		const QStringList all{QStringLiteral("project.read"), QStringLiteral("project.write"),
+				      QStringLiteral("files.write"), QStringLiteral("network"), QStringLiteral("ui"),
+				      QStringLiteral("events"), QStringLiteral("settings"), QStringLiteral("cad")};
+		Target target;
+		int checked = 0;
+		const auto &table = AddonApi::permissionTable();
+		for (auto it = table.begin(); it != table.end(); ++it) {
+			if (it.value() == QLatin1String("blocked")) continue;
+			for (const QString &needed : it.value().split(QLatin1Char('+'))) {
+				QStringList granted = all;
+				granted.removeAll(needed);
+				QJsonValue result;
+				QString message;
+				QCOMPARE(int(AddonApi::call(&target, it.key(), {}, granted, &result, &message)),
+					 int(AddonApi::CallError::NoPermission));
+				QVERIFY2(message.contains(needed), qPrintable(message));
+				++checked;
+			}
+			QJsonValue result;
+			QString message;
+			QVERIFY2(AddonApi::call(&target, it.key(), {}, all, &result, &message) != AddonApi::CallError::NoPermission,
 				 qPrintable(it.key()));
+		}
+		QVERIFY(table.size() >= 240);
+		QVERIFY(checked >= table.size());
 	}
 
 	void describesMethods()

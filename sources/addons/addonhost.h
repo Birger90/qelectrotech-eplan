@@ -174,6 +174,14 @@ class AddonHost : public QObject
 		Session *transactionOwner(QETProject *project);
 		bool busy(QString *why) const;
 
+	public:
+			/// An add-on has a transaction open (on any project): what
+			/// else changes a project (the live channel of the MCP server)
+			/// waits, so nothing of its own ends up inside that undo step.
+			/// @p who names the add-on
+		bool transactionOpen(QString *who = nullptr) const;
+	private:
+
 			// events
 		void watchProject(QETProject *project);
 		void emitEvent(const QString &name, const QJsonObject &data, QETProject *project = nullptr);

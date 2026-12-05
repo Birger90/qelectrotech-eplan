@@ -42,8 +42,17 @@ namespace AddonPython
 {
 	QString interpreter(QString *why = nullptr);
 	QString environmentDir(const QString &id);
+	/// the program an add-on with requirements runs with: the venv's
+	/// Python, or for a target folder the Python that filled it
 	QString environmentPython(const QString &id);
 	bool environmentReady(const QString &id);
+	/// a Python without venv (the embeddable Python of Windows) puts the
+	/// packages into a folder, <environment>/site-packages, instead
+	bool environmentIsTarget(const QString &id);
+	QString environmentSiteDir(const QString &id);
+	/// the pip wheel shipped beside an embeddable Python
+	/// (<python>/../pip/pip-*.whl), empty if there is none
+	QString bundledPip(const QString &python);
 	/// the folder holding the qet_addon package, put on PYTHONPATH
 	QString sdkDir();
 }

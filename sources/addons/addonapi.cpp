@@ -135,8 +135,10 @@ CallError call(QObject *target, const QString &method, const QJsonArray &args,
 		*message = QStringLiteral("no API method \"%1\"").arg(method);
 		return CallError::UnknownMethod;
 	}
-	if (!permissions.contains(permission)) {
-		*message = QStringLiteral("\"%1\" needs the permission \"%2\"").arg(method, permission);
+		// "a+b": every one of them (a method that writes files and goes online)
+	for (const QString &one : permission.split(QLatin1Char('+'))) {
+		if (permissions.contains(one)) continue;
+		*message = QStringLiteral("\"%1\" needs the permission \"%2\"").arg(method, one);
 		return CallError::NoPermission;
 	}
 	if (args.size() > 10) {

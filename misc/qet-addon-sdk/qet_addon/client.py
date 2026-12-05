@@ -11,7 +11,8 @@ from . import errors
 from .transport import connect as _connect
 
 PROTOCOL = 1
-API = "1.0"
+API = "1.0"   # the lowest API asked for at "hello": newer methods (1.1: refreshDatabase) are
+              # called when there and their MethodNotFound handled, so older QElectroTech still runs add-ons
 
 
 class Client:

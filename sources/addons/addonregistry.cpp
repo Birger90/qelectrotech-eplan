@@ -110,7 +110,9 @@ void AddonRegistry::scan(const QString &folder, bool development, QStringList *s
 	if (QFileInfo::exists(dir.filePath(QStringLiteral("qet-addon.json")))) candidates << dir.absolutePath();
 	else
 		for (const QString &sub : dir.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name))
-			if (QFileInfo::exists(dir.filePath(sub + QStringLiteral("/qet-addon.json"))))
+				// .installing-*, .old-*, .previous: the installer's own
+				// folders (not hidden on Windows, where hidden is an attribute)
+			if (!sub.startsWith(QLatin1Char('.')) && QFileInfo::exists(dir.filePath(sub + QStringLiteral("/qet-addon.json"))))
 				candidates << dir.absoluteFilePath(sub);
 
 	QSettings s;
@@ -261,6 +263,7 @@ bool AddonRegistry::uninstall(const QString &id, QString *error)
 		return false;
 	}
 	QDir(cacheDir() + QStringLiteral("/python-environments/") + id).removeRecursively();
+	QDir(addonsDir() + QStringLiteral("/.previous/") + id).removeRecursively();
 	QSettings s;
 	s.remove(QStringLiteral("addons/%1").arg(id));
 	reload();

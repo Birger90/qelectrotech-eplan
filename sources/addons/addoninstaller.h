@@ -23,6 +23,7 @@
 #include <QByteArray>
 #include <QList>
 #include <QObject>
+#include <QUrl>
 #include <QString>
 
 class QNetworkAccessManager;
@@ -71,11 +72,18 @@ class AddonInstaller : public QObject
 			/// Install from archive bytes; @p expected_sha256 empty: no check
 		static Result installZip(const QByteArray &zip, const QString &expected_sha256 = QString());
 		static Result installFile(const QString &path);
+			/// The version an update replaced, kept in <add-ons>/.previous/<id>;
+			/// empty when there is none
+		static QString previousVersion(const QString &id);
+			/// Put the previous version back (and the current one aside,
+			/// so a second roll back undoes the first)
+		static Result rollback(const QString &id);
 
 			/// read an index document
 		static QList<Offer> parseIndex(const QByteArray &json, const QString &url, QString *error);
 
 		static QStringList repositories();
+		static QUrl repositoryUrl(const QString &text);
 		static void setRepositories(const QStringList &urls);
 
 			/// Fetch all repositories; offersReady() when done
@@ -92,5 +100,8 @@ class AddonInstaller : public QObject
 		QNetworkAccessManager *m_net = nullptr;
 		QList<Offer> m_offers;
 };
+
+Q_DECLARE_METATYPE(AddonInstaller::Offer)
+Q_DECLARE_METATYPE(AddonInstaller::Result)
 
 #endif // ADDONINSTALLER_H

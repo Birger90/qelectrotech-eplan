@@ -32,7 +32,7 @@
 */
 namespace AddonApiVersion {
 	constexpr int Major = 1;
-	constexpr int Minor = 0;
+	constexpr int Minor = 1;	///< 1.1: refreshDatabase(); see dev_doc/addons/api-snapshot.txt
 	constexpr int Protocol = 1;	///< JSON-RPC message set, "protocol" of session.hello
 	inline QString text() { return QStringLiteral("%1.%2").arg(Major).arg(Minor); }
 }

@@ -66,6 +66,7 @@
 #include <QLabel>
 #include <projectview.h>
 #include <shortcutmanager.h>
+#include "../addons/addonhost.h"
 
 namespace {
 	/**
@@ -388,8 +389,17 @@ void LiveServer::handle(const QJsonObject &request, qint64 received_ns, bool ass
 		QStringLiteral("switch_project"), QStringLiteral("save_project"),
 		QStringLiteral("close_project"), QStringLiteral("print")};
 	QJsonObject answer;
+		//An add-on in the middle of a transaction: a change from here
+		//would land inside its undo step (and in its rollback)
+	static const QStringList changes_project{
+		QStringLiteral("run_script"), QStringLiteral("run_stored"), QStringLiteral("command"),
+		QStringLiteral("undo_last"), QStringLiteral("new_project"), QStringLiteral("open_project"),
+		QStringLiteral("switch_project"), QStringLiteral("close_project")};
+	QString addon;
 	if (m_busy) {
 		answer = failure(QStringLiteral("busy: the previous request is still running"));
+	} else if (changes_project.contains(cmd) && AddonHost::instance().transactionOpen(&addon)) {
+		answer = failure(QStringLiteral("busy: the add-on \"%1\" is changing the project; try again when it is done").arg(addon));
 	} else if (assistant && assistant_never.contains(cmd)) {
 		answer = failure(QStringLiteral("not for the built-in assistant: saving, opening, "
 						"closing and printing are left to the user"));

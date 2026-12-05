@@ -21,6 +21,7 @@ import tempfile
 import threading
 
 from . import errors
+from .client import API
 
 PERMISSIONS = ["project.read", "project.write", "files.write", "network", "ui", "events", "settings", "cad"]
 
@@ -74,7 +75,7 @@ class FakeQet:
 
     def environment(self, invocation=None):
         env = {"QET_ADDON_SOCKET": self.socket_path, "QET_ADDON_TOKEN": self.token,
-               "QET_ADDON_ID": self.addon_id, "QET_API_VERSION": "1.0"}
+               "QET_ADDON_ID": self.addon_id, "QET_API_VERSION": API}
         if invocation is not None:
             env["QET_ADDON_INVOCATION"] = json.dumps(invocation)
         return env

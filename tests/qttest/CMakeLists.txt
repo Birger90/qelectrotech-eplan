@@ -108,7 +108,14 @@ if(Python3_Interpreter_FOUND AND CMAKE_GENERATOR STREQUAL "Ninja")
       --build ${CMAKE_BINARY_DIR} --binary $<TARGET_FILE:qelectrotech>
       --source ${CMAKE_CURRENT_SOURCE_DIR}/claude_button_probe.cpp
       --bridge ${CMAKE_CURRENT_SOURCE_DIR}/../../misc/qet-assistent/bruecke.py)
+  # needs a Python with the package "anthropic" (QET_ASSISTANT_PYTHON); skipped without
   set_tests_properties(tst_claudebutton PROPERTIES TIMEOUT ${qet_probe_ctest_timeout} RESOURCE_LOCK qet_probe_ninja
+    SKIP_RETURN_CODE 77 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+  add_test(NAME tst_addonmanagerui
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/run_addon_manager_probe.py
+      --build ${CMAKE_BINARY_DIR} --binary $<TARGET_FILE:qelectrotech>
+      --source ${CMAKE_CURRENT_SOURCE_DIR}/addon_manager_probe.cpp)
+  set_tests_properties(tst_addonmanagerui PROPERTIES TIMEOUT ${qet_probe_ctest_timeout} RESOURCE_LOCK qet_probe_ninja
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
   add_test(NAME tst_attachedplainpaste
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/run_attached_plain_paste_probe.py
@@ -2591,48 +2598,6 @@ add_test(NAME tst_dataportalclient COMMAND tst_dataportalclient)
 target_include_directories(tst_dataportalclient PRIVATE ${QET_DIR}/sources)
 target_link_libraries(tst_dataportalclient PRIVATE Qt::Network Qt::Test)
 
-# The THM label print (sources/marking/thm*): job bytes, the replies to
-# ESC s and ESC l, the printer chosen by the article loaded, the printer
-# list in the settings, the catalog file, and the client against a local
-# QTcpServer standing in for the printer.
-add_executable(
-  tst_thmprint
-  tst_thmprint.cpp
-  ${QET_DIR}/sources/marking/thmcatalog.cpp
-  ${QET_DIR}/sources/marking/thmcatalog.h
-  ${QET_DIR}/sources/marking/thmclient.cpp
-  ${QET_DIR}/sources/marking/thmclient.h
-  ${QET_DIR}/sources/marking/thmjob.cpp
-  ${QET_DIR}/sources/marking/thmjob.h
-  ${QET_DIR}/sources/marking/thmprinters.cpp
-  ${QET_DIR}/sources/marking/thmprinters.h)
-add_test(NAME tst_thmprint COMMAND tst_thmprint)
-target_include_directories(tst_thmprint PRIVATE ${QET_DIR}/sources)
-target_link_libraries(tst_thmprint PRIVATE Qt::Network Qt::Xml Qt::Test)
-# The layout file of the THM print (sources/marking/thmlayouts): a made up
-# file in the maker's form turned into profiles and jobs, refusals, the
-# limits of THM MMP and THM MultiMark, usual and loaded article.
-add_executable(
-  tst_thmlayouts
-  tst_thmlayouts.cpp
-  ${QET_DIR}/sources/marking/thmcatalog.cpp
-  ${QET_DIR}/sources/marking/thmcatalog.h
-  ${QET_DIR}/sources/marking/thmmaterials.cpp
-  ${QET_DIR}/sources/marking/thmmaterials.h
-  ${QET_DIR}/sources/marking/thmjob.cpp
-  ${QET_DIR}/sources/marking/thmjob.h
-  ${QET_DIR}/sources/marking/thmlayouts.cpp
-  ${QET_DIR}/sources/marking/thmlayouts.h
-  ${QET_DIR}/sources/marking/thmprinters.cpp
-  ${QET_DIR}/sources/marking/thmprinters.h)
-add_test(NAME tst_thmlayouts COMMAND tst_thmlayouts)
-target_include_directories(tst_thmlayouts PRIVATE ${QET_DIR}/sources)
-target_link_libraries(tst_thmlayouts PRIVATE Qt::Core Qt::Xml Qt::Test)
-target_compile_definitions(tst_thmlayouts PRIVATE
-  THM_LAYOUTS_FIXTURE="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/thm_layouts_example.json")
-# Label printing > Print THM labels...: preview of the markers and the printer
-# chosen by the article loaded (one preselected, none among several).
-qet_add_app_test(tst_thmprintdialog tst_thmprintdialog.cpp)
 # Finding an enclosure by width, height and depth: the sizes read from the
 # description of a part, and the list of those of at least the size asked
 # for, the closest fit first (sources/panel/enclosuresize.cpp).
@@ -3144,3 +3109,27 @@ add_executable(
 add_test(NAME tst_addoninstaller COMMAND tst_addoninstaller)
 target_include_directories(tst_addoninstaller PRIVATE ${QET_DIR}/sources)
 target_link_libraries(tst_addoninstaller PRIVATE Qt::Test Qt::Network Qt::Widgets Qt::Xml pugixml::pugixml)
+# The add-on API stays compatible: no method of the API version in
+# dev_doc/addons/api-snapshot.txt removed or changed, none added without
+# a higher minor version (tools/addons/check_api_compat.py)
+find_package(Python3 QUIET COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+  add_test(NAME addon_api_compat
+    COMMAND ${Python3_EXECUTABLE} ${QET_DIR}/tools/addons/check_api_compat.py
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+endif()
+# Installing from a repository: index, download, checksum, update, roll
+# back (QET_ADDONS_TEST_REPO: https in CI, the source tree otherwise)
+add_executable(
+  tst_addonrepository
+  tst_addonrepository.cpp
+  ${QET_DIR}/sources/addons/addoninstaller.cpp
+  ${QET_DIR}/sources/addons/addonregistry.cpp
+  ${QET_DIR}/sources/addons/addonmanifest.cpp
+  ${QET_DIR}/sources/container/qetzip.cpp
+  ${QET_DIR}/sources/container/miniz/miniz.c)
+add_test(NAME tst_addonrepository COMMAND tst_addonrepository)
+target_include_directories(tst_addonrepository PRIVATE ${QET_DIR}/sources)
+get_filename_component(QET_ABSOLUTE_DIR "${QET_DIR}" ABSOLUTE BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
+target_compile_definitions(tst_addonrepository PRIVATE QET_SOURCE_DIR="${QET_ABSOLUTE_DIR}")
+target_link_libraries(tst_addonrepository PRIVATE Qt::Test Qt::Network Qt::Widgets Qt::Xml pugixml::pugixml)

@@ -52,7 +52,7 @@ class AddonManagerDialog : public QDialog
 		QLabel *m_details = nullptr;
 		QPlainTextEdit *m_log = nullptr;
 		QPushButton *m_enable = nullptr, *m_start = nullptr, *m_stop = nullptr, *m_settings = nullptr,
-			*m_uninstall = nullptr, *m_env = nullptr, *m_consent = nullptr;
+			*m_uninstall = nullptr, *m_rollback = nullptr, *m_env = nullptr, *m_consent = nullptr;
 		QTreeWidget *m_offers = nullptr;
 		QLabel *m_offers_state = nullptr;
 		AddonInstaller *m_installer = nullptr;

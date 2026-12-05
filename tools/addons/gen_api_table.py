@@ -37,11 +37,15 @@ UI = {"selectElement", "deselectAll", "selectedElements", "zoomFit", "zoomToCont
 # methods that download: verified in qetscriptapi.cpp / panelimport.cpp
 NETWORK = {"importPartFromDataPortal", "fetchParts", "fetchPart", "portalCountRequest",
            "fetchCommercialData", "panelDeviceView"}
-FILES_PREFIX = ("export", "save", "mprint", "openInMPrintPro", "renderPanel3D")
+FILES_PREFIX = ("export", "save", "renderPanel3D")
 # not const in C++, but they only read
-READ_ONLY = {"query", "queryError", "checkContinuity", "checkProject", "checkFixes",
+READ_ONLY = {"query", "queryError", "refreshDatabase", "checkContinuity", "checkProject", "checkFixes",
              "plcStations", "networkAddresses", "purchaseList", "compareTiaTags",
              "freeElementNumbers", "previewWireNumbers"}
+# methods that need two permissions (all of them, see AddonApi::call):
+# found by tools/addons/audit_api_permissions.py
+BOTH = {"exportPurchaseList": "files.write+network",   # {"online": true} asks the Data Portal
+        "importPartFromDataPortal": "network+files.write"}   # writes the part into the collection
 # methods that are not offered to add-ons at all, with the reason
 BLOCKED = {}
 
@@ -125,6 +129,8 @@ def py_default(d):
 
 
 def permission(name, const):
+    if name in BOTH:
+        return BOTH[name]
     if name in BLOCKED:
         return "blocked"
     if name in UI:

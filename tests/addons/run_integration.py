@@ -98,11 +98,42 @@ def main():
                 os.environ["QET_MCP_INFO_FILE"] = str(path)
             try:
                 status = qet_mcp._live_call({"cmd": "status"})
-                run = qet_mcp._live_call({"cmd": "run_script", "name": "itest", "source": "qet.log('folios ' + qet.folioCount());"})
+                # while an add-on holds a transaction, the live channel
+                # answers "busy" (LiveServer): a client tries again
+                # (not while the main add-on holds its transaction on
+                # purpose for the next step: then this is tried after it)
+                def run_parallel(stop_at_go):
+                    busy, until = 0, time.monotonic() + 60
+                    while True:
+                        run = qet_mcp._live_call({"cmd": "run_script", "name": "itest",
+                                                  "source": "qet.log('folios ' + qet.folioCount());"})
+                        if run.get("ok") or not str(run.get("error", "")).startswith("busy:") \
+                                or time.monotonic() > until or (stop_at_go and (out / "go-mcp-tx").exists()):
+                            return run, busy
+                        busy += 1
+                        time.sleep(0.3)
+                run, busy = run_parallel(True)
                 results["mcp.parallel"] = [bool(status.get("ok", True)) and run.get("ok") is True,
-                                           json.dumps({"status": status, "run": run})[:400]]
+                                           json.dumps({"run": run, "busy_replies": busy, "status": status})[:600]]
             except Exception as e:
                 results["mcp.parallel"] = [False, repr(e)]
+            # while the main add-on holds a transaction: a write is refused
+            end = time.monotonic() + 120
+            while time.monotonic() < end and not (out / "go-mcp-tx").exists():
+                time.sleep(0.2)
+            try:
+                tx = qet_mcp._live_call({"cmd": "run_script", "name": "itest-tx",
+                                         "source": "qet.addText(0, 'MCP-TX', 50, 50);"})
+            except Exception as e:
+                tx = {"ok": False, "exception": repr(e)}
+            (out / "mcp-tx.json").write_text(json.dumps(tx))
+            if not results.get("mcp.parallel", [False])[0]:
+                try:
+                    run, busy = run_parallel(False)
+                    results["mcp.parallel"] = [run.get("ok") is True,
+                                               json.dumps({"run": run, "busy_replies": busy, "after": "the held transaction"})[:600]]
+                except Exception as e:
+                    results["mcp.parallel"] = [False, repr(e)]
         t = threading.Thread(target=mcp, daemon=True)
         t.start()
 

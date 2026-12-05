@@ -19,6 +19,7 @@
 
 #include "../../qetapp.h"
 
+#include <QHash>
 #include <QApplication>
 #include <QCheckBox>
 #include <QCoreApplication>
@@ -57,6 +58,9 @@ namespace {
 
 	QString scriptName(Kind kind)
 	{
+			// the fork's programs until upstream's carry every function
+			// of them (dev_doc/addons/phase0-importers.md); the dialog
+			// reads the output of both
 		return kind == Kind::Wscad ? QStringLiteral("wscad_nach_qet.py")
 		     : kind == Kind::Epr   ? QStringLiteral("epr_nach_qet.py")
 					   : QStringLiteral("splan_nach_qet.py");
@@ -325,7 +329,8 @@ QStringList SplanImportDialog::arguments(const QString &script, const QString &s
 
 QString SplanImportDialog::resultFromOutput(const QString &output)
 {
-	static const QRegularExpression done(QStringLiteral("^fertig: (.+?)\\s*$"),
+		// "done:" of upstream's programs, "fertig:" of the fork's own
+	static const QRegularExpression done(QStringLiteral("^(?:done|fertig): (.+?)\\s*$"),
 					     QRegularExpression::MultilineOption);
 	QString result;
 	auto it = done.globalMatch(output);
@@ -335,11 +340,19 @@ QString SplanImportDialog::resultFromOutput(const QString &output)
 
 QString SplanImportDialog::progressText(const QString &line, int *percent, Kind kind)
 {
-	static const QRegularExpression progress(QStringLiteral("^FORTSCHRITT (\\d+) (\\w+)\\s*$"));
+	static const QRegularExpression progress(QStringLiteral("^(?:PROGRESS|FORTSCHRITT) (\\d+) (\\w+)\\s*$"));
 	const auto m = progress.match(line);
 	if (!m.hasMatch()) return QString();
 	if (percent) *percent = qBound(0, m.captured(1).toInt(), 100);
-	const QString step = m.captured(2);
+		// upstream's step names to the fork's ones
+	static const QHash<QString, QString> english{
+		{QStringLiteral("read"), QStringLiteral("lesen")}, {QStringLiteral("pages"), QStringLiteral("seiten")},
+		{QStringLiteral("references"), QStringLiteral("verweise")},
+		{QStringLiteral("connections"), QStringLiteral("verbindungen")},
+		{QStringLiteral("lists"), QStringLiteral("listen")}, {QStringLiteral("sheet"), QStringLiteral("blatt")},
+		{QStringLiteral("write"), QStringLiteral("schreiben")}, {QStringLiteral("check"), QStringLiteral("pruefen")},
+		{QStringLiteral("done"), QStringLiteral("fertig")}};
+	const QString step = english.value(m.captured(2), m.captured(2));
 	if (step == QLatin1String("lesen"))
 		return kind == Kind::Wscad ? tr("Reading the WSCAD project")
 		     : kind == Kind::Epr   ? tr("Reading the Elektroplanung project")

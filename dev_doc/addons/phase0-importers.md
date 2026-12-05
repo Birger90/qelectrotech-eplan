@@ -92,3 +92,35 @@ script behind one entry point, ready to move into an add-on.
 
 Real sample files: none with a usable licence (`phase0-samples.md`).
 Every importer stays tested with synthetic files only.
+
+## Findings of 5.12.2026 (evening)
+
+- The fork's German library `planvorlagen` takes its symbols from the
+  **company collection** (`company://Allgemein/...`, e.g. the rail taps
+  `Abzweig_Plan/*`, motor and arrow symbols). Those are not in the
+  repository: the fork's sPlan, WSCAD, Elektroplanung and EPLAN imports
+  run only where that collection is installed. A parity run of the
+  German sPlan pipeline in a clean tree stops at the first rail tap.
+  Upstream's `qet_sheet` makes its helper symbols itself
+  (`symbol_builder.support()`): it runs anywhere. `blatt.Plan` also
+  carries the author's name as the default author.
+- Upstream's `splan_to_qet.py` runs its 13 tests in the fork tree (with
+  upstream's `splan8.py`, `splan_analysis.py`, `part_mapping.py`); so does
+  `wscad_to_qet.py` (27). Harness: `/tmp/parity/scripts/` (mocks
+  QElectroTech, captures the operation list).
+- Functions only the fork's WSCAD import has, by its function list: text
+  widths of WSCAD's font Roboto Mono when installed
+  (`schrift_wie_wscad`), elements kept by manufacturer and WSCAD category
+  in the company collection (`hersteller_ordner`, `kategorie_wscad`,
+  `in_sammlung`), sheet data from the title block
+  (`_blatt_aus_schriftfeld`, `_schriftfeld_leer`). Only upstream's:
+  `_title_block_values`, `_folio_graphics`, `plan_of`,
+  `_label_as_text`. Not yet compared body by body.
+- The import dialog reads both outputs now (`PROGRESS`/`done` and
+  `FORTSCHRITT`/`fertig`) and still runs the fork's programs: switching
+  waits until upstream's carry the fork's functions.
+
+Next: port the fork-only functions into the English programs, replace
+the company symbols by `qet_sheet` support symbols, compare the operation
+lists of both pipelines on the test schematics with the company symbols
+stubbed, then switch and remove the German twins.

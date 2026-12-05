@@ -70,7 +70,7 @@ def main():
     a.client.request("events.subscribe", {"events": ["project.changed", "element.changed", "element.removed",
                                                      "element.added", "settings.changed", "project.opened"]})
     check("hello.permissions", "project.write" in a.client.permissions, a.client.permissions)
-    check("api.version", a.client.request("api.version")["api"] == "1.2")
+    check("api.version", a.client.request("api.version")["api"] == "2.0")
     methods = a.api.methods()
     check("api.methods", len(methods) > 200 and all("permission" in m for m in methods), len(methods))
 
@@ -202,7 +202,7 @@ def main():
                            "params": {"token": os.environ["QET_ADDON_TOKEN"], "protocol": [99]}}).encode()])
     check("raw.protocol_version", out and out[0].get("error", {}).get("code") == errors.UNSUPPORTED, out)
     out = raw([json.dumps({"jsonrpc": "2.0", "id": 1, "method": "session.hello",
-                           "params": {"token": os.environ["QET_ADDON_TOKEN"], "protocol": [1], "api": "2.0"}}).encode()])
+                           "params": {"token": os.environ["QET_ADDON_TOKEN"], "protocol": [1], "api": "3.0"}}).encode()])
     check("raw.api_version", out and out[0].get("error", {}).get("code") == errors.UNSUPPORTED, out)
 
     # element events

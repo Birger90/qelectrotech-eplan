@@ -34,7 +34,7 @@ Add-ons that are off, not agreed to, or broken show nothing.
 | `ui.dialog` | `title`, `fields`, `values`, `okLabel`, `width` | `{accepted, values}` |
 | `ui.chooseFile` | `mode` (open, openMany, save, folder), `title`, `filter`, `path` | list of paths, empty when cancelled |
 | `ui.dock` | `dock`, `values`, `fields`?, `buttons`?, `visible`? | the dock's values |
-| `ui.openProject` | `path` | true when opened |
+| `ui.openProject` | `path` | true when opened. Nothing is asked (no backup copy question); a project locked by someone else opens read-only |
 | `ui.reloadCollection` | – | true: elements an add-on wrote appear, and the cabinet layout finds new layout views |
 
 Dialogs, messages and file choosers are window-modal and answered when the

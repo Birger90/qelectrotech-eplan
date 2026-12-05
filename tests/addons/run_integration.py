@@ -96,9 +96,27 @@ def main():
                QET_ADDON_SDK=str(ROOT / "misc/qet-addon-sdk"), QT_QPA_PLATFORM="offscreen",
                QET_ADDONS_RUN_AT_START=",".join(autorun), QET_ITEST_ROOT=str(ROOT))
     log = open(tmp / "qet.log", "w")
-    qet = subprocess.Popen([str(binary), str(project1)], env=env, stdout=log, stderr=subprocess.STDOUT)
+    # no project on the command line: QElectroTech would ask whether to
+    # make a backup copy first (a modal dialog nobody answers here);
+    # opened through the live channel instead, as an assistant does
+    qet = subprocess.Popen([str(binary)], env=env, stdout=log, stderr=subprocess.STDOUT)
     results = {}
     try:
+        import qet_mcp
+        end = time.monotonic() + 90
+        opened = None
+        while time.monotonic() < end and opened is None:
+            for path in (home / ".local/share").rglob("qet-assistant.json"):
+                os.environ["QET_MCP_INFO_FILE"] = str(path)
+                try:
+                    r = qet_mcp._live_call({"cmd": "open_project", "path": str(project1)})
+                    opened = r
+                except Exception as e:
+                    opened = None
+                    last = repr(e)
+            if opened is None:
+                time.sleep(0.5)
+        results["live.open_project"] = [bool(opened) and opened.get("ok", True) is not False, opened]
         # the MCP server's live channel, while the add-ons run
         def mcp():
             os.environ["QET_MCP_INFO_FILE"] = str(home / ".local/share/QElectroTech/QElectroTech/qet-assistant.json")

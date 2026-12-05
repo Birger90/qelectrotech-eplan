@@ -63,6 +63,14 @@ namespace AddonApi
 	/// method name -> permission (addonapitable.cpp, generated)
 	const QHash<QString, QString> &permissionTable();
 
+		/// An edition's own script API methods (sources/addons/
+		/// edition-api.txt, addonapieditiontable.cpp, generated): its API
+		/// extension. Only in a build with QET_ADDON_EDITION_API.
+	QString editionName();
+	QString editionVersion();
+	QString editionTitle();
+	const QHash<QString, QString> &editionTable();
+
 	/// every invokable method of @p meta (QetScriptApi::staticMetaObject),
 	/// overloads and default-argument variants each once
 	QList<Method> methods(const QMetaObject *meta);

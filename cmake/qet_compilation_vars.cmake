@@ -1540,6 +1540,17 @@ list(APPEND QET_SRC_FILES
   ${QET_DIR}/sources/addons/addonui.cpp
   ${QET_DIR}/sources/addons/addonui.h
 )
+# an edition's own script API methods, as its API extension
+# (sources/addons/edition-api.txt, tools/addons/gen_api_table.py)
+if(EXISTS ${QET_DIR}/sources/addons/edition-api.txt)
+  list(APPEND QET_SRC_FILES ${QET_DIR}/sources/addons/addonapieditiontable.cpp)
+  set_source_files_properties(${QET_DIR}/sources/addons/addonhost.cpp
+    PROPERTIES COMPILE_DEFINITIONS QET_ADDON_EDITION_API)
+endif()
+# a build run from its build tree finds the Python SDK in the sources
+get_filename_component(_qet_abs_dir "${QET_DIR}" ABSOLUTE)
+set_source_files_properties(${QET_DIR}/sources/addons/addonprocess.cpp
+  PROPERTIES COMPILE_DEFINITIONS "QET_SOURCE_DIR=\"${_qet_abs_dir}\"")
 
 if(QET_SPACEMOUSE_ENABLED)
   list(APPEND QET_SRC_FILES

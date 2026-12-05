@@ -44,13 +44,15 @@ def code_version():
 
 def current():
     text = gen.HEADER.read_text(encoding="utf-8")
+    ed = gen.edition()
+    own = ed[3] if ed else set()   # an edition's methods: its extension, not the core API
     perms = {}
     for name, const in gen.declarations(text):
         perms.setdefault(name, gen.permission(name, const))
     lines = set()
     for name, params, ret, _ in gen.signatures(text):
         args = ", ".join("%s %s%s" % (t, n, "" if d is None else " = " + d) for t, n, d in params)
-        if perms[name] != "blocked":
+        if perms[name] != "blocked" and name not in own:
             lines.add("%s(%s) -> %s [%s]" % (name, args, ret, perms[name]))
     return lines
 

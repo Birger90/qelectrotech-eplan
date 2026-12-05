@@ -633,7 +633,9 @@ void AddonUi::handle(const QString &addon, const QString &method, const QJsonObj
 	} else if (method == QLatin1String("ui.openProject")) {
 		const QString path = params.value(QStringLiteral("path")).toString();
 		if (!QFileInfo(path).isFile()) { answer(QJsonValue(), QStringLiteral("no file %1").arg(path)); return; }
-		answer(m_editor->openAndAddProject(path));
+			// as an assistant opens one (LiveServer): no question
+			// (backup copy, lock) waits on a user who did not ask
+		answer(m_editor->openAndAddProject(path, false));
 	} else if (method == QLatin1String("ui.reloadCollection")) {
 		m_editor->reloadElementCollection();
 		emit collectionReloaded();

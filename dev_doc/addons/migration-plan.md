@@ -1,9 +1,48 @@
 # Migrationsplan: schlanker Kern, Funktionen als Add-ons
 
-Stand 05.12.2026. **Entwurf zur Freigabe – noch nichts davon umgesetzt.**
+Stand 05.12.2026. **Freigegeben mit den Änderungen aus Abschnitt 0**
+(Freigabe 05.12.2026, 11:44). Wo Abschnitt 0 und spätere Abschnitte sich
+widersprechen, gilt Abschnitt 0.
 Grundlage: Quellcode des Forks (`feature/addons`, 505ac0500) gegen das
 aktuelle Original (`qelectrotech-source-mirror` master f9501660b,
 05.12.2026). Alles läuft nur im Fork, kein PR ans Original.
+
+## 0. Entscheidungen der Freigabe
+
+- **Architektur:** Das IPC-Add-on-System wird um native, ausführbare
+  Programme erweitert (C++/Qt). Sie laufen als **eigene Prozesse** und
+  nutzen **dieselbe JSON-RPC-API** wie Python-Add-ons. In den QET-Prozess
+  geladene DLL-Plugins (Variante B) sind **nicht** die Standardarchitektur.
+  Dazu ein C++-SDK mit CMake-Vorlage, API-Client, Ereignissen,
+  Transaktionen und UI-Schnittstellen. Vorhandener C++-Code wird
+  weiterverwendet, nicht unnötig in Python neu geschrieben. Je Modul wird
+  untersucht, welche Abhängigkeiten zum Kern tatsächlich bestehen und
+  welche sich sauber entkoppeln lassen.
+- **Bleibt im Kern:** PDF-Export, PDF-Navigation, PDF-Import und
+  PDF-Schaltplanrekonstruktion; Simulation mit Animationen (darf ein
+  separates Build-Modul sein, ist aber in jedem Release des Forks
+  enthalten); Fluid-Datenmodell; Funktionsvorlagen; Netzwerk- und
+  SPS-Adressen; Projekt- und Revisionsverwaltung; Stücklisten, Klemmen,
+  Kabel; grundlegende Projektprüfungen; 2D/3D-Schaltschrank;
+  Klimaberechnung; alle sinnvoll nutzbaren Grundfunktionen des Originals.
+  Damit entfallen in 3.3 die Zeilen #10 (Klima) und #13
+  (PDF-Rekonstruktion) als Plugins.
+- **Phase 0:** Fork an das aktuelle Original angleichen: Konflikte lösen,
+  Klemmenliste des Originals übernehmen, Schaltschrank des Originals
+  übernehmen, **ohne** Fork-Funktionen zu verlieren; Fork-Verbesserungen
+  erfassen und erhalten; nichts durch einfaches Überschreiben verlieren;
+  vollständige Regressionstests.
+- **Phasen danach:** 1 sprachunabhängiges Add-on-System und C++-SDK ·
+  2 Herstellerportale, Kabelkataloge, externe Schnittstellen (Data Portal,
+  TIA/CODESYS) · 3 Einkauf/ERP, Sicherheitsberechnung, spezialisierte
+  Berechnungen · 4 Claude-Assistent, Konfigurator, spezialisierte Importer
+  · 5 Aufräumen (Bibliotheken, Build, Doppeltes, Veraltetes).
+- **Jede Migration:** Funktionsgleichheit nachweisen, Einstellungen
+  übernehmen, Bedienung erhalten, fehlende Paritätstests zuerst, alter Code
+  erst nach grünen Tests weg, eigene Plugin-Releases, Installation/Update/
+  Rollback geprüft, Umstieg für Anwender automatisch. Der Fork bleibt
+  vollständig nutzbar; Ziel ist Modularität, nicht weniger Funktionen.
+- Alles nur im Fork, kein PR ans Original.
 
 ## 1. Ausgangslage (gemessen, nicht geschätzt)
 

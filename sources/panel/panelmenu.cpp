@@ -61,6 +61,9 @@
 #include <QPointer>
 #include <QGuiApplication>
 #include <limits>
+#include <QFile>
+#include <QFileInfo>
+#include <QMap>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDialog>
@@ -658,81 +661,242 @@ PanelMenu::PanelMenu(QETDiagramEditor *editor) :
 		return true;
 	};
 		// the everyday commands on top, the single steps below in a submenu
+	setObjectName(QStringLiteral("cabinet_layout_menu"));
 	QAction *assistant = addAction(tr("Build cabinet..."));
+	assistant->setObjectName(QStringLiteral("panel_build_assistant"));
 	assistant->setStatusTip(tr("The cabinet layout in a few guided steps: enclosure, rails and ducts, devices, terminal strips, check, 3D, export"));
 	connect(assistant, &QAction::triggered, this, &PanelMenu::showAssistant);
 	m_check_action = addAction(tr("Layout check"));
+	m_check_action->setObjectName(QStringLiteral("panel_layout_check"));
 	m_check_action->setCheckable(true);
 	m_check_action->setStatusTip(tr("A side panel with every finding of the layout; a click shows the part"));
 	connect(m_check_action, &QAction::toggled, this, &PanelMenu::showChecks);
 	QAction *view3d = addAction(tr("3D view..."));
+	view3d->setObjectName(QStringLiteral("panel_3d_view"));
 	view3d->setStatusTip(tr("The cabinet layout of this folio in 3D, with the STEP models of the parts"));
 	connect(view3d, &QAction::triggered, this, &PanelMenu::show3D);
 	QAction *climate = addAction(tr("Climate calculation..."));
+	climate->setObjectName(QStringLiteral("panel_heat_balance"));
 	climate->setStatusTip(tr("Power loss of the devices, temperature inside the enclosure and the cooling it needs (IEC/TR 60890)"));
 	connect(climate, &QAction::triggered, this, &PanelMenu::showClimate);
 	QAction *exp = addAction(tr("Export manufacturing data (DXF)..."));
+	exp->setObjectName(QStringLiteral("panel_export_dxf"));
 	exp->setStatusTip(tr("One DXF per mounting surface with every hole, a hole list and a cut list"));
 	connect(exp, &QAction::triggered, this, &PanelMenu::exportManufacturing);
+	QAction *wires = addAction(tr("Export wire list (CSV)..."));
+	wires->setObjectName(QStringLiteral("panel_export_wire_list"));
+	wires->setStatusTip(tr("The wires between the devices of each mounting surface, routed through the cable ducts"));
+	connect(wires, &QAction::triggered, this, &PanelMenu::exportWireList);
 	addSeparator();
 	QMenu *steps = addMenu(tr("Single steps"));
-	auto add = [this, steps](const QString &text, const QString &tip, auto slot) {
+	auto add = [this, steps](const QString &name, const QString &text, const QString &tip, auto slot) {
 		QAction *a = steps->addAction(text);
+		a->setObjectName(name);
 		a->setStatusTip(tip);
 		connect(a, &QAction::triggered, this, slot);
 		m_edit_actions << a;
 		return a;
 	};
-	add(tr("Insert enclosure..."),
+	add(QStringLiteral("panel_insert_enclosure"), tr("Insert enclosure..."),
 		tr("An enclosure of a manufacturer (e.g. Rittal from the EPLAN Data Portal) with its mounting plate"),
 		&PanelMenu::insertEnclosure);
-	add(tr("Insert mounting surface..."),
+	add(QStringLiteral("panel_insert_surface"), tr("Insert mounting surface..."),
 		tr("A mounting plate, door or wall of the given size, drawn to scale on this folio"),
 		&PanelMenu::insertSurface);
 	steps->addSeparator();
-	add(tr("Insert DIN rail..."), tr("A DIN rail (TS 35) on the mounting surface, with its fixing holes"),
+	add(QStringLiteral("panel_insert_din_rail"), tr("Insert DIN rail..."), tr("A DIN rail (TS 35) on the mounting surface, with its fixing holes"),
 		[this]() {insertProfile(PanelData::DinRail);});
-	add(tr("Insert cable duct..."), tr("A wiring duct on the mounting surface, with its fixing holes"),
+	add(QStringLiteral("panel_insert_duct"), tr("Insert cable duct..."), tr("A wiring duct on the mounting surface, with its fixing holes"),
 		[this]() {insertProfile(PanelData::Duct);});
-	add(tr("Insert C profile..."), tr("A C mounting profile on the mounting surface"),
+	add(QStringLiteral("panel_insert_c_profile"), tr("Insert C profile..."), tr("A C mounting profile on the mounting surface"),
 		[this]() {insertProfile(PanelData::CProfile);});
-	add(tr("Place devices from the schematic..."),
+	add(QStringLiteral("panel_insert_grid"), tr("Insert DIN rails and cable ducts..."),
+		tr("Ducts along the edges and between rows of devices, one DIN rail per row"),
+		&PanelMenu::insertGrid);
+	add(QStringLiteral("panel_place_devices"), tr("Place devices from the schematic..."),
 		tr("Put the devices of the project on the mounting surface at their real size, snapped onto the DIN rails"),
 		&PanelMenu::placeDevices);
-	add(tr("Take the layout from an EPLAN project..."),
+	add(QStringLiteral("panel_import_eplan_layout"), tr("Take the layout from an EPLAN project..."),
 		tr("Move the devices and terminal strips to where an EPLAN project (.zw1 archive or project folder) has them on its panel layout page"),
 		&PanelMenu::importEplanLayout);
-	add(tr("Assign part..."),
+	add(QStringLiteral("panel_assign_part"), tr("Assign part..."),
 		tr("Give the selected devices or terminals their part (manufacturer and order number) from the EPLAN Data Portal"),
 		&PanelMenu::assignArticle);
-	add(tr("Devices without part..."),
+	add(QStringLiteral("panel_missing_parts"), tr("Devices without part..."),
 		tr("The devices and terminals of the project that have no order number yet: the cabinet layout knows nothing of their size"),
 		&PanelMenu::missingArticles);
-	add(tr("Place terminal strips..."),
+	add(QStringLiteral("panel_place_terminal_strips"), tr("Place terminal strips..."),
 		tr("The terminal strips of the project as rows of terminals on the DIN rails, with the manufacturer's drawing of the terminal"),
 		&PanelMenu::placeTerminalStrips);
-	add(tr("Insert cut-out..."), tr("A hole or cut-out in the mounting surface (e.g. 22.5 mm for a push button)"),
+	add(QStringLiteral("panel_insert_cutout"), tr("Insert cut-out..."), tr("A hole or cut-out in the mounting surface (e.g. 22.5 mm for a push button)"),
 		&PanelMenu::insertCutout);
-	add(tr("Insert keep-out area..."), tr("An area of the mounting surface where no hole may be drilled"),
+	add(QStringLiteral("panel_insert_keepout"), tr("Insert keep-out area..."), tr("An area of the mounting surface where no hole may be drilled"),
 		&PanelMenu::insertKeepout);
 	steps->addSeparator();
-	add(tr("Manufacturing data of the selection..."),
+	add(QStringLiteral("panel_edit_selection"), tr("Manufacturing data of the selection..."),
 		tr("Role and data of the selected shape, or mounting variant, size and STEP model of the selected device"),
 		&PanelMenu::editSelected);
+	add(QStringLiteral("panel_assign_model"), tr("Assign STEP model..."),
+		tr("Show the selected devices in the 3D view with a STEP file of your choice"),
+		&PanelMenu::assignModel);
 	steps->addSeparator();
 	m_hole_view = steps->addAction(tr("Drilling view"));
+	m_hole_view->setObjectName(QStringLiteral("panel_drilling_view"));
 	m_hole_view->setCheckable(true);
 	m_hole_view->setStatusTip(tr("Show the holes and the device outlines over the cabinet layout"));
 	connect(m_hole_view, &QAction::toggled, this, &PanelMenu::toggleHoleView);
 	m_fill_view = steps->addAction(tr("Duct fill view"));
+	m_fill_view->setObjectName(QStringLiteral("panel_duct_fill_view"));
 	m_fill_view->setCheckable(true);
 	m_fill_view->setStatusTip(tr("Colour the cable ducts by how full the wires of the schematic make them: green, orange, red from 70 %"));
 	connect(m_fill_view, &QAction::toggled, this, &PanelMenu::toggleHoleView);
 	QAction *report = steps->addAction(tr("Manufacturing report..."));
+	report->setObjectName(QStringLiteral("panel_report"));
 	report->setStatusTip(tr("Holes, cut list and warnings of every mounting surface"));
 	connect(report, &QAction::triggered, this, &PanelMenu::showReport);
 	m_edit_actions << assistant;
 	updateActions();
+}
+
+/**
+	@brief PanelMenu::insertGrid
+	Ducts along the edges and between rows of devices, one DIN rail in the
+	middle of each row, on the surface the new parts go on.
+*/
+void PanelMenu::insertGrid()
+{
+	Diagram *d = diagram();
+	if (!d) return;
+	QetShapeItem *surface = targetSurface(d);
+	if (!surface) {
+		QMessageBox::information(m_editor, tr("Cabinet layout"), tr("Insert a mounting surface on this folio first."));
+		return;
+	}
+	QDialog dialog(m_editor);
+	dialog.setWindowTitle(tr("Insert DIN rails and cable ducts"));
+	auto *form = new QFormLayout;
+	auto *duct = mmBox(60, 500, 0, &dialog);
+	duct->setMinimum(10);
+	auto *rows = new QSpinBox(&dialog);
+	rows->setRange(1, 20);
+	rows->setValue(PanelBuilder::suggestedRows(PanelLayout(surface).heightMm(), duct->value()));
+	form->addRow(tr("Rows of devices"), rows);
+	form->addRow(tr("Width of the ducts"), duct);
+	auto *box = new QVBoxLayout(&dialog);
+	box->addLayout(form);
+	box->addWidget(okCancel(&dialog));
+	if (dialog.exec() != QDialog::Accepted) return;
+	if (!PanelBuilder::addGrid(surface, rows->value(), duct->value()))
+		QMessageBox::information(m_editor, tr("Cabinet layout"),
+								 tr("The mounting surface is too small for %n row(s) of this duct width.",
+									nullptr, rows->value()));
+	refreshHoleView();
+}
+
+/**
+	@brief PanelMenu::exportWireList
+	The wire list of every mounting surface of the folio as CSV: the wires
+	between its devices, routed through the cable ducts, with the cut
+	length for a reserve at each end.
+*/
+void PanelMenu::exportWireList()
+{
+	Diagram *d = diagram();
+	if (!d) return;
+	const QList<QetShapeItem *> surfaces = PanelLayout::surfaces(d);
+	if (surfaces.isEmpty()) {
+		QMessageBox::information(m_editor, tr("Cabinet layout"), tr("This folio has no mounting surface."));
+		return;
+	}
+	QDialog dialog(m_editor);
+	dialog.setWindowTitle(tr("Export wire list (CSV)"));
+	auto *reserve = mmBox(0, 1000, 0, &dialog);
+	reserve->setToolTip(tr("Added at each end of a wire to its cut length"));
+	auto *form = new QFormLayout;
+	form->addRow(tr("Reserve at each end"), reserve);
+	auto *box = new QVBoxLayout(&dialog);
+	box->addLayout(form);
+	box->addWidget(okCancel(&dialog));
+	if (dialog.exec() != QDialog::Accepted) return;
+	const QString path = QFileDialog::getSaveFileName(m_editor, tr("Export wire list (CSV)"), QString(),
+													  tr("CSV files (*.csv)"));
+	if (path.isEmpty()) return;
+
+	QString csv;
+	int wires = 0;
+	for (QetShapeItem *surface : surfaces) {
+		const PanelLayout layout(surface);
+		const PanelWiring wiring = PanelWiring::route(layout);
+		wires += int(wiring.runs.size());
+		if (surfaces.size() > 1) csv += layout.name() + QStringLiteral("\r\n");
+		csv += wiring.wireListCsv(reserve->value());
+	}
+	QFile file(path);
+	if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+		QMessageBox::warning(m_editor, tr("Export wire list (CSV)"), file.errorString());
+		return;
+	}
+	file.write(csv.toUtf8());
+	QMessageBox::information(m_editor, tr("Export wire list (CSV)"),
+							 tr("%1: %n wire(s)", nullptr, wires).arg(QDir::toNativeSeparators(path)));
+}
+
+/**
+	@brief PanelMenu::assignModel
+	A STEP file of the user's choice for the selected devices, shown in the
+	3D view instead of their box (element information step_file, relative
+	to the project); or the model taken away again. One undo step.
+*/
+void PanelMenu::assignModel()
+{
+	Diagram *d = diagram();
+	if (!d) return;
+	QList<Element *> elements;
+	for (QGraphicsItem *item : d->selectedItems())
+		if (auto *e = dynamic_cast<Element *>(item))
+			if (!e->parentItem()) elements << e;
+	if (elements.isEmpty()) {
+		QMessageBox::information(m_editor, tr("Assign STEP model"),
+								 tr("Select the devices on the folio first."));
+		return;
+	}
+	bool have_model = false;
+	for (Element *e : std::as_const(elements))
+		have_model = have_model || !e->elementInformations().value(Panel3D::modelKey()).toString().isEmpty();
+
+	QString file;
+	if (have_model) {
+		QMessageBox box(QMessageBox::Question, tr("Assign STEP model"),
+						tr("A selected device already has a STEP model."), QMessageBox::Cancel, m_editor);
+		QPushButton *choose = box.addButton(tr("Choose another file..."), QMessageBox::AcceptRole);
+		QPushButton *remove = box.addButton(tr("Remove the model"), QMessageBox::DestructiveRole);
+		box.exec();
+		if (box.clickedButton() != choose && box.clickedButton() != remove) return;
+		if (box.clickedButton() == choose) have_model = false;
+	}
+	if (!have_model) {
+		QString dir;
+		if (d->project() && !d->project()->filePath().isEmpty())
+			dir = QFileInfo(d->project()->filePath()).absolutePath();
+		file = QFileDialog::getOpenFileName(m_editor, tr("Assign STEP model"), dir,
+											tr("STEP files (*.stp *.step *.STP *.STEP)"));
+		if (file.isEmpty()) return;
+			// kept relative to the project, so the two can move together
+		if (!dir.isEmpty()) file = QDir(dir).relativeFilePath(file);
+	}
+
+	QMap<QPointer<Element>, QPair<DiagramContext, DiagramContext>> changes;
+	for (Element *e : std::as_const(elements)) {
+		const DiagramContext old_info = e->elementInformations();
+		DiagramContext new_info = old_info;
+		if (file.isEmpty()) new_info.remove(Panel3D::modelKey());
+		else new_info.addValue(Panel3D::modelKey(), file);
+		if (new_info != old_info) changes.insert(e, qMakePair(old_info, new_info));
+	}
+	if (changes.isEmpty()) return;
+	auto *undo = new ChangeElementInformationCommand(changes);
+	undo->setText(file.isEmpty() ? tr("Remove STEP model") : tr("Assign STEP model"));
+	d->undoStack().push(undo);
 }
 
 /**
@@ -2720,6 +2884,10 @@ void PanelMenu::exportManufacturing()
 	form->addRow(tr("Folder"), row);
 	form->addRow(QString(), labels);
 	form->addRow(QString(), core);
+	auto *english = new QCheckBox(tr("English layer names (PLATE, DRILL_, THREAD_, CUTOUT, LABEL)"), &dialog);
+	english->setToolTip(tr("For CAM programs set up for the layer names of upstream QElectroTech"));
+	english->setChecked(QSettings().value(QStringLiteral("cabinet_layout/dxf_english_layers"), false).toBool());
+	form->addRow(QString(), english);
 	auto *box = new QVBoxLayout(&dialog);
 	box->addLayout(form);
 	box->addWidget(okCancel(&dialog));
@@ -2730,6 +2898,8 @@ void PanelMenu::exportManufacturing()
 	PanelDxf::Options options;
 	options.labels = labels->isChecked();
 	options.thread_core = core->isChecked();
+	options.english_layers = english->isChecked();
+	QSettings().setValue(QStringLiteral("cabinet_layout/dxf_english_layers"), english->isChecked());
 
 	QStringList written, errors;
 	QString holes_csv = tr("Folio;Surface;Kind;X mm;Y mm;Source") + QStringLiteral("\n");

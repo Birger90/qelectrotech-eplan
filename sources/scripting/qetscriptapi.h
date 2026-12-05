@@ -390,6 +390,15 @@ class QetScriptApi : public QObject
 		Q_INVOKABLE bool setShapePanel(int folioIndex, int shapeIndex, const QString &panelXml);
 		Q_INVOKABLE QString shapePanel(int folioIndex, int shapeIndex) const;
 		Q_INVOKABLE QString panelReport(int folioIndex) const;
+			// as upstream QElectroTech: a mounting surface of its real size
+			// at the top left of the folio (mmPerUnit 0: the scale that
+			// fits), a terminal strip of the project on the first DIN rail
+			// with room, the layout check and the wiring (JSON)
+		Q_INVOKABLE int addPanelSurface(int folioIndex, double widthMm, double heightMm,
+										const QString &designation = QString(), double mmPerUnit = 0);
+		Q_INVOKABLE bool placePanelTerminalStrip(int folioIndex, const QString &name, double heightMm = 50);
+		Q_INVOKABLE QString panelCheck(int folioIndex, double fillLimitPercent = 70) const;
+		Q_INVOKABLE QString panelWiring(int folioIndex) const;
 		Q_INVOKABLE QStringList exportPanelDxf(int folioIndex, const QString &outDir, bool labels = false);
 		Q_INVOKABLE QString stepInfo(const QString &path) const;
 		Q_INVOKABLE QString exportPanel3D(int folioIndex, const QString &path, bool enclosure = true, double doorAngle = 0);
@@ -867,6 +876,8 @@ class QetScriptApi : public QObject
 								 const QString &caller);
 		QList<IndependentTextItem *> sortedTexts(int folioIndex) const;
 		QList<QetShapeItem *> sortedShapes(int folioIndex) const;
+			/// the first mounting surface of a folio; logs why there is none
+		QetShapeItem *panelSurface(int folioIndex, const QString &caller);
 		QList<QetGraphicsTableItem *> sortedTables(int folioIndex) const;
 		QList<DiagramImageItem *> sortedImages(int folioIndex) const;
 		DynamicElementTextItem *findElementText(int folioIndex, const QString &elementUuid,

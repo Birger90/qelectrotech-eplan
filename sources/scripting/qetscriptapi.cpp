@@ -326,6 +326,113 @@ QString QetScriptApi::shapePanel(int folioIndex, int shapeIndex) const
 	the holes (type, size, x/y in mm from its zero point, what made them),
 	the parts on it, the cut list and the warnings
 */
+QetShapeItem *QetScriptApi::panelSurface(int folioIndex, const QString &caller)
+{
+	if (!m_project) return nullptr;
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (folioIndex < 0 || folioIndex >= diagrams.count()) {
+		log(QStringLiteral("qet.%1: no folio %2").arg(caller).arg(folioIndex));
+		return nullptr;
+	}
+	const QList<QetShapeItem *> surfaces = PanelLayout::surfaces(built(diagrams.at(folioIndex)));
+	if (surfaces.isEmpty()) {
+		log(QStringLiteral("qet.%1: folio %2 has no mounting surface").arg(caller).arg(folioIndex));
+		return nullptr;
+	}
+	return surfaces.first();
+}
+
+/**
+	@brief QetScriptApi::addPanelSurface
+	A mounting surface of @p widthMm x @p heightMm at the top left of the
+	folio, at @p mmPerUnit millimetres per drawing unit (0: the scale that
+	fits the folio). Returns the index of the new shape, -1 when none.
+*/
+int QetScriptApi::addPanelSurface(int folioIndex, double widthMm, double heightMm,
+								  const QString &designation, double mmPerUnit)
+{
+	if (!m_project || m_project->isReadOnly()) {
+		log(QStringLiteral("qet.addPanelSurface: no project or read-only"));
+		return -1;
+	}
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (folioIndex < 0 || folioIndex >= diagrams.count()) {
+		log(QStringLiteral("qet.addPanelSurface: no folio %1").arg(folioIndex));
+		return -1;
+	}
+	PanelData data = PanelData::defaults(PanelData::Surface);
+	data.designation = designation;
+	data.mm_per_unit = mmPerUnit;
+	QetShapeItem *shape = PanelBuilder::addSurface(built(diagrams.at(folioIndex)), widthMm, heightMm, data);
+	return shape ? int(sortedShapes(folioIndex).indexOf(shape)) : -1;
+}
+
+/**
+	@brief QetScriptApi::placePanelTerminalStrip
+	The terminal strip @p name of the project onto the first DIN rail of
+	the folio's mounting surface with room for it, each terminal as wide as
+	its terminal strip editor knows it, @p heightMm across the rail.
+*/
+bool QetScriptApi::placePanelTerminalStrip(int folioIndex, const QString &name, double heightMm)
+{
+	if (!m_project || m_project->isReadOnly()) return false;
+	QetShapeItem *surface = panelSurface(folioIndex, QStringLiteral("placePanelTerminalStrip"));
+	if (!surface) return false;
+	for (TerminalStrip *strip : m_project->terminalStrip())
+		if (strip && strip->name() == name)
+			return PanelBuilder::placeTerminalStrip(surface, name, PanelBuilder::terminalWidths(strip), heightMm);
+	log(QStringLiteral("qet.placePanelTerminalStrip: no terminal strip %1").arg(name));
+	return false;
+}
+
+/**
+	@brief QetScriptApi::panelCheck
+	The layout check of every mounting surface of the folio and the
+	devices and terminal strips of the project no layout holds yet, as
+	JSON {surfaces: [{name, findings: [{part, text}]}], not_placed: []}.
+*/
+QString QetScriptApi::panelCheck(int folioIndex, double fillLimitPercent) const
+{
+	if (!m_project) return QString();
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (folioIndex < 0 || folioIndex >= diagrams.count()) return QString();
+	Diagram *diagram = built(diagrams.at(folioIndex));
+	QJsonArray surfaces;
+	for (QetShapeItem *surface : PanelLayout::surfaces(diagram))
+	{
+		const PanelLayout layout(surface);
+		QJsonArray findings;
+		for (const PanelFinding &f : PanelCheck::check(layout, fillLimitPercent))
+			findings.append(QJsonObject{{QStringLiteral("part"), f.part}, {QStringLiteral("text"), f.text}});
+		surfaces.append(QJsonObject{{QStringLiteral("name"), layout.name()},
+									{QStringLiteral("findings"), findings}});
+	}
+	const QJsonObject out{{QStringLiteral("surfaces"), surfaces},
+						  {QStringLiteral("not_placed"), QJsonArray::fromStringList(PanelCheck::notPlaced(diagram))}};
+	return QString::fromUtf8(QJsonDocument(out).toJson(QJsonDocument::Compact));
+}
+
+/**
+	@brief QetScriptApi::panelWiring
+	The wiring of every mounting surface of the folio as JSON, one object
+	per surface (PanelWiring::toJson() with its name).
+*/
+QString QetScriptApi::panelWiring(int folioIndex) const
+{
+	if (!m_project) return QString();
+	const QList<Diagram *> diagrams = m_project->folios();
+	if (folioIndex < 0 || folioIndex >= diagrams.count()) return QString();
+	QJsonArray surfaces;
+	for (QetShapeItem *surface : PanelLayout::surfaces(built(diagrams.at(folioIndex))))
+	{
+		const PanelLayout layout(surface);
+		QJsonObject o = PanelWiring::route(layout).toJson();
+		o.insert(QStringLiteral("name"), layout.name());
+		surfaces.append(o);
+	}
+	return QString::fromUtf8(QJsonDocument(surfaces).toJson(QJsonDocument::Compact));
+}
+
 QString QetScriptApi::panelReport(int folioIndex) const
 {
 	if (!m_project) return QString();

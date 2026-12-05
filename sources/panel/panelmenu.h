@@ -92,6 +92,9 @@ class PanelMenu : public QMenu
 		void showChecks(bool on);
 
 		void insertEnclosure();
+		void insertGrid();
+		void exportWireList();
+		void assignModel();
 		void insertSurface();
 		void insertProfile(PanelData::Role role);
 		void insertCutout();

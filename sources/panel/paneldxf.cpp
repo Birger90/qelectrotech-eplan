@@ -137,22 +137,33 @@ double PanelDxf::coreDiameter(double thread)
 	@brief PanelDxf::write
 	@return true when the file was written; @p error says why not
 */
-bool PanelDxf::write(const PanelLayout &layout, const QString &path,
-					 const Options &options, QString *error)
+/**
+	@brief PanelDxf::text
+	The DXF of @p layout as text (see write()).
+*/
+QString PanelDxf::text(const PanelLayout &layout, const Options &options)
 {
+		// the layer names: German as the fork always wrote them (CAM
+		// programs may be set up for them), or upstream's English ones
+	const bool en = options.english_layers;
+	const QString FELD = en ? QStringLiteral("PLATE") : FELD;
+	const QString AUSSCHNITT = en ? QStringLiteral("CUTOUT") : AUSSCHNITT;
+	const QString BESCHRIFTUNG = en ? QStringLiteral("LABEL") : BESCHRIFTUNG;
+	const QString BOHRUNG = en ? QStringLiteral("DRILL_") : QStringLiteral("BOHRUNG_");
+	const QString GEWINDE = en ? QStringLiteral("THREAD_") : QStringLiteral("GEWINDE_");
 	const QList<PanelHole> holes = layout.holes();
 	const double W = layout.widthMm(), H = layout.heightMm();
 
 	auto layerOf = [&](const PanelHole &h) {
 		switch (h.type) {
-			case PanelHole::Drill:  return ascii(QStringLiteral("BOHRUNG_") + h.kindName());
-			case PanelHole::Thread: return ascii(QStringLiteral("GEWINDE_") + h.kindName());
-			default:                return QStringLiteral("AUSSCHNITT");
+			case PanelHole::Drill:  return ascii(BOHRUNG + h.kindName());
+			case PanelHole::Thread: return ascii(GEWINDE + h.kindName());
+			default:                return AUSSCHNITT;
 		}
 	};
-	QStringList layers{QStringLiteral("FELD"), QStringLiteral("AUSSCHNITT")};
+	QStringList layers{FELD, AUSSCHNITT};
 	for (const PanelHole &h : holes) if (!layers.contains(layerOf(h))) layers << layerOf(h);
-	if (options.labels) layers << QStringLiteral("BESCHRIFTUNG");
+	if (options.labels) layers << BESCHRIFTUNG;
 
 	Writer w;
 		//HEADER: R12, millimetres (MEASUREMENT 1 = metric)
@@ -174,10 +185,10 @@ bool PanelDxf::write(const PanelLayout &layout, const QString &path,
 	w.pair(0, QStringLiteral("TABLE")); w.pair(2, QStringLiteral("LAYER")); w.pair(70, int(layers.size()));
 	for (const QString &l : layers) {
 		int colour = 7;
-		if (l.startsWith(QLatin1String("BOHRUNG"))) colour = 1;
-		else if (l.startsWith(QLatin1String("GEWINDE"))) colour = 5;
-		else if (l == QLatin1String("AUSSCHNITT")) colour = 3;
-		else if (l == QLatin1String("BESCHRIFTUNG")) colour = 8;
+		if (l.startsWith(BOHRUNG)) colour = 1;
+		else if (l.startsWith(GEWINDE)) colour = 5;
+		else if (l == AUSSCHNITT) colour = 3;
+		else if (l == BESCHRIFTUNG) colour = 8;
 		w.pair(0, QStringLiteral("LAYER")); w.pair(2, l); w.pair(70, 0); w.pair(62, colour);
 		w.pair(6, QStringLiteral("CONTINUOUS"));
 	}
@@ -189,10 +200,10 @@ bool PanelDxf::write(const PanelLayout &layout, const QString &path,
 		//the field: the contour of the template plate, else its rectangle
 	const PanelOutline outline = layout.outline();
 	if (outline.isEmpty()) {
-		w.polyline(QStringLiteral("FELD"), {QPointF(0, 0), QPointF(W, 0), QPointF(W, H), QPointF(0, H)});
+		w.polyline(FELD, {QPointF(0, 0), QPointF(W, 0), QPointF(W, H), QPointF(0, H)});
 	} else {
-		for (const QLineF &l : outline.lines) w.line(QStringLiteral("FELD"), l.p1(), l.p2());
-		for (const PanelOutline::Arc &a : outline.arcs) w.arc(QStringLiteral("FELD"), a.centre, a.r, a.a0, a.a1);
+		for (const QLineF &l : outline.lines) w.line(FELD, l.p1(), l.p2());
+		for (const PanelOutline::Arc &a : outline.arcs) w.arc(FELD, a.centre, a.r, a.a0, a.a1);
 	}
 
 	for (const PanelHole &h : holes)
@@ -252,18 +263,27 @@ bool PanelDxf::write(const PanelLayout &layout, const QString &path,
 				break;
 		}
 		if (options.labels && !h.source.isEmpty())
-			w.text(QStringLiteral("BESCHRIFTUNG"), c + QPointF(h.d1 / 2 + 1, h.d1 / 2 + 1), 2.5,
+			w.text(BESCHRIFTUNG, c + QPointF(h.d1 / 2 + 1, h.d1 / 2 + 1), 2.5,
 				   ascii(QStringLiteral("%1 %2").arg(h.source, h.kindName())));
 	}
 	w.pair(0, QStringLiteral("ENDSEC"));
 	w.pair(0, QStringLiteral("EOF"));
+	return w.out;
+}
 
+/**
+	@brief PanelDxf::write
+	One DXF R12 file of @p layout at @p path.
+*/
+bool PanelDxf::write(const PanelLayout &layout, const QString &path,
+					 const Options &options, QString *error)
+{
 	QSaveFile file(path);
 	if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
 		if (error) *error = file.errorString();
 		return false;
 	}
-	file.write(w.out.toLatin1());
+	file.write(text(layout, options).toLatin1());
 	if (!file.commit()) {
 		if (error) *error = file.errorString();
 		return false;

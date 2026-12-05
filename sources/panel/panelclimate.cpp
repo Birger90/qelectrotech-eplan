@@ -534,9 +534,12 @@ void PanelClimateDialog::powerLossEdited(QTableWidgetItem *item)
 	recompute();
 }
 
-void PanelClimateDialog::recompute()
+/**
+	@brief PanelClimateDialog::current
+	@return the climate the dialog shows now
+*/
+PanelClimate PanelClimateDialog::current() const
 {
-	if (!m_result) return;
 	PanelClimate c = m_base;
 	c.settings = settings();
 	if (c.settings.width_mm > 0) c.width_mm = c.settings.width_mm;
@@ -546,9 +549,16 @@ void PanelClimateDialog::recompute()
 		PanelClimate::Device &d = c.devices[i];
 		d.own = m_rows.at(i).own;
 		d.watts = d.own ? m_rows.at(i).watts : d.fallback_watts;
-		d.source = d.own ? QCoreApplication::translate("PanelClimate", "layout") : d.fallback_source;
+		d.source = d.own ? PanelClimate::tr("layout") : d.fallback_source;
 	}
 	c.evaluate();
+	return c;
+}
+
+void PanelClimateDialog::recompute()
+{
+	if (!m_result) return;
+	const PanelClimate c = current();
 	const PanelClimateSettings &s = c.settings;
 	QString html = QStringLiteral("<p><b>%1</b>%2</p>").arg(c.name.toHtmlEscaped(),
 		c.size_estimated ? QStringLiteral(" &nbsp;<span style=\"color:#b06000\">%1</span>")

@@ -47,6 +47,9 @@ class PanelCheckDock : public QDockWidget
 	public:
 		explicit PanelCheckDock(QWidget *parent = nullptr);
 		void setDiagram(Diagram *diagram);
+			/// where the panel finds the folio the editor shows; it follows
+			/// that folio from then on
+		void setDiagramSource(const std::function<Diagram *()> &source);
 		int findings() const {return m_findings;}
 		QListWidget *list() const {return m_list;}
 			/// the fill of a duct that is a finding, %; kept in the settings
@@ -60,6 +63,8 @@ class PanelCheckDock : public QDockWidget
 		void showItem(QListWidgetItem *item);
 
 		QPointer<Diagram> m_diagram;
+		std::function<Diagram *()> m_source;
+		QTimer *m_follow = nullptr;
 		QListWidget *m_list = nullptr;
 		QLabel *m_summary = nullptr;
 		QTimer *m_timer = nullptr;
@@ -92,6 +97,8 @@ class PanelAssistant : public QDialog
 			std::function<Diagram *()> current;
 		};
 		PanelAssistant(Diagram *diagram, const Actions &actions, QWidget *parent = nullptr);
+			/// the state text of each step (for the tests)
+		QStringList states() const;
 
 
 	private:

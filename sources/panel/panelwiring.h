@@ -125,6 +125,11 @@ struct PanelWiring
 	static PanelWiring route(const PanelLayout &layout);
 		/// guide value of the outer diameter of a single core wire, mm
 	static double outerDiameter(double section_mm2);
+		/// the cross-section in mm² written on a conductor ("1,5",
+		/// "2.5 mm²", "3x1,5"); 0 when none
+	static double sectionOf(const QString &text);
+		/// room inside a duct of @p width_mm x @p depth_mm, walls of 2 mm
+	static double innerArea(double width_mm, double depth_mm);
 	static constexpr double kWarnPercent = 70;      ///< a duct this full is a finding
 	static constexpr double kHintPercent = 56;      ///< 80 % of the limit: shown orange
 	static constexpr double kDefaultSection = 1.5;  ///< mm², for conductors without one

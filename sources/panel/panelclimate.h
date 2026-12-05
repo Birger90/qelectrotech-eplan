@@ -126,6 +126,8 @@ class PanelClimateDialog : public QDialog
 	public:
 		explicit PanelClimateDialog(QetShapeItem *plate, QWidget *parent = nullptr);
 		void accept() override;
+			/// the climate the dialog shows now
+		PanelClimate current() const;
 
 	private:
 		PanelClimateSettings settings() const;

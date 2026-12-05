@@ -105,6 +105,19 @@ PanelCheckDock::PanelCheckDock(QWidget *parent) :
 	connect(m_list, &QListWidget::itemActivated, this, &PanelCheckDock::showItem);
 }
 
+void PanelCheckDock::setDiagramSource(const std::function<Diagram *()> &source)
+{
+	m_source = source;
+	if (!m_follow) {
+			// the editor shows another folio: follow it
+		m_follow = new QTimer(this);
+		m_follow->setInterval(500);
+		connect(m_follow, &QTimer::timeout, this, [this]() {if (m_source) setDiagram(m_source());});
+	}
+	m_follow->start();
+	setDiagram(m_source ? m_source() : nullptr);
+}
+
 void PanelCheckDock::setDiagram(Diagram *diagram)
 {
 	if (m_diagram == diagram) return;
@@ -354,4 +367,11 @@ void PanelAssistant::update()
 									   : QStringLiteral("<span style=\"color:#b0b0b0;font-size:16px\">&#9679;</span>"));
 		m_states.at(i)->setText(state[i]);
 	}
+}
+
+QStringList PanelAssistant::states() const
+{
+	QStringList out;
+	for (QLabel *l : m_states) out << l->text();
+	return out;
 }

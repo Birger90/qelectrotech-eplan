@@ -42,6 +42,7 @@ class PanelShapePropertiesWidget : public PropertiesEditorWidget
 	public:
 		explicit PanelShapePropertiesWidget(QetShapeItem *shape, QWidget *parent = nullptr);
 		void setItem(QetShapeItem *shape);
+		QetShapeItem *item() const {return m_shape;}
 		QString title() const override;
 		void updateUi() override;
 

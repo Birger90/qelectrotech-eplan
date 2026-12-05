@@ -3094,6 +3094,13 @@ qet_add_app_test(tst_starandpairxref tst_starandpairxref.cpp)
 # Cabinet layout fixes from the upstream review: 0 W power loss, empty
 # glTF export, winding of a fitted STEP model.
 qet_add_app_test(tst_panelreview tst_panelreview.cpp)
+# Cabinet layout tests of upstream QElectroTech (2D: surfaces, rails,
+# ducts, cut-outs, devices, terminal strips, holes, DXF, undo, properties
+# panel, script API, heat balance; 3D: bodies, glTF, picture, STEP model).
+# Adapted to the fork where it keeps its own behaviour on purpose: see
+# dev_doc/addons/phase0-cabinet.md.
+qet_add_app_test(tst_panellayout tst_panellayout.cpp)
+qet_add_app_test(tst_panel3d tst_panel3d.cpp)
 
 # Add-ons (sources/addons/, dev_doc/addons/): the manifest, the project API
 # called by name with its permission table, and installing from archives

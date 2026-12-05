@@ -40,10 +40,15 @@ class PanelDxf
 		struct Options {
 			bool labels = false;     ///< write BESCHRIFTUNG texts
 			bool thread_core = false; ///< threads as core hole circle instead of nominal size
+				/// upstream's English layer names (PLATE, DRILL_, THREAD_,
+				/// CUTOUT, LABEL) instead of the German ones
+			bool english_layers = false;
 		};
 
 		static bool write(const PanelLayout &layout, const QString &path,
 						  const Options &options, QString *error = nullptr);
+			/// the DXF of @p layout as text, ASCII only
+		static QString text(const PanelLayout &layout, const Options &options);
 		static double coreDiameter(double thread);  ///< metric coarse thread core drill
 			/// the file names (with ".dxf") for surfaces named @p names, in
 			/// that order: what a file name may not hold becomes '_', an

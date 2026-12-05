@@ -55,7 +55,7 @@ QString fmt(double v, int decimals = 0)
 
 	/// the cross-section in mm² written on a conductor ("1,5", "2.5 mm²",
 	/// "3x1,5"); 0 when none
-double sectionOf(const QString &text)
+double sectionFrom(const QString &text)
 {
 	static const QRegularExpression times(QStringLiteral("[xX×]"));
 	static const QRegularExpression value(QStringLiteral("[0-9]+(?:[.,][0-9]+)?"));
@@ -333,7 +333,7 @@ PanelWiring PanelWiring::route(const PanelLayout &layout)
 		f.name = p.data.designation.isEmpty() ? QStringLiteral("Kabelkanal") : p.data.designation;
 		f.width_mm = p.width_mm;
 		f.depth_mm = p.data.profile_depth > 0 ? p.data.profile_depth : 60;
-		f.inner_mm2 = qMax(0.0, f.width_mm - 4) * qMax(0.0, f.depth_mm - 4);
+		f.inner_mm2 = innerArea(f.width_mm, f.depth_mm);
 		out.ducts << f;
 		const QLineF line(p.start_mm, p.end_mm);
 		const double half = p.width_mm / 2;
@@ -387,7 +387,7 @@ PanelWiring PanelWiring::route(const PanelLayout &layout)
 		if (!PanelLayout::surfaces(folio).isEmpty()) continue;
 		for (Conductor *c : folio->conductors()) {
 			unite(c->terminal1, c->terminal2);
-			sections << qMakePair(c->terminal1, sectionOf(c->properties().m_wire_section));
+			sections << qMakePair(c->terminal1, sectionFrom(c->properties().m_wire_section));
 		}
 		for (Element *e : folio->elements()) {
 			const int kind = e->linkType();
@@ -698,4 +698,15 @@ QJsonObject PanelWiring::toJson() const
 					   {QStringLiteral("limit_percent"), kWarnPercent},
 					   {QStringLiteral("warnings"), QJsonArray::fromStringList(warnings())},
 					   {QStringLiteral("summary"), summary()}};
+}
+
+double PanelWiring::sectionOf(const QString &text)
+{
+	return sectionFrom(text);
+}
+
+double PanelWiring::innerArea(double width_mm, double depth_mm)
+{
+		// walls of 2 mm on each side
+	return qMax(0.0, width_mm - 4) * qMax(0.0, depth_mm - 4);
 }

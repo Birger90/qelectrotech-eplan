@@ -95,6 +95,7 @@ class Panel3DWidget : public Panel3DBase
 			/// the scene painted with QPainter (upstream's way, no OpenGL):
 			/// for pictures where OpenGL is not there (a server, a test)
 		void paintScene(QPainter &painter, const QSize &size) const;
+		static QImage paintedPicture(const QList<Panel3DBody> &bodies, const QSize &size, const QString &view);
 
 		QList<Panel3DBody> m_bodies;
 		QVector3D m_centre;

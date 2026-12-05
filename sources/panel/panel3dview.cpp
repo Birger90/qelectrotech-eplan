@@ -199,20 +199,7 @@ QImage Panel3DWidget::render(const QList<Panel3DBody> &bodies, const QSize &size
 		gl = context.create();
 	}
 #endif
-	if (!gl) {
-		Panel3DWidget w;
-		w.resize(size);
-		w.setBodies(bodies);
-		if (view == QLatin1String("front")) w.viewFront();
-		else if (view == QLatin1String("top")) w.viewTop();
-		else if (view == QLatin1String("left")) w.viewLeft();
-		else if (view == QLatin1String("right")) w.viewRight();
-		else w.viewIso();
-		QImage image(size, QImage::Format_ARGB32_Premultiplied);
-		QPainter painter(&image);
-		w.paintScene(painter, size);
-		return image;
-	}
+	if (!gl) return paintedPicture(bodies, size, view);
 	Panel3DWidget w;
 	w.setAttribute(Qt::WA_DontShowOnScreen);
 	w.setMinimumSize(1, 1);
@@ -227,6 +214,36 @@ QImage Panel3DWidget::render(const QList<Panel3DBody> &bodies, const QSize &size
 	QCoreApplication::processEvents();
 	const QImage image = w.grab().toImage();
 	w.hide();
+		// a context, but nothing drawn (a virtual X server): one colour
+		// all over -- then the painted picture
+	const QRgb first = image.isNull() ? 0 : image.pixel(0, 0);
+	bool plain = !image.isNull();
+	for (int y = 0; plain && y < image.height(); y += qMax(1, image.height() / 16))
+		for (int x = 0; plain && x < image.width(); x += qMax(1, image.width() / 16))
+			plain = image.pixel(x, y) == first;
+		// both pictures have a dark background: a light corner is the
+		// empty widget, OpenGL drew nothing
+	const bool light_corner = !image.isNull() && QColor(first).lightness() > 160;
+	bool valid = true;
+#ifdef QET_WITH_OPENGL
+	valid = w.isValid();
+#endif
+	return plain || light_corner || !valid || image.isNull() ? paintedPicture(bodies, size, view) : image;
+}
+
+QImage Panel3DWidget::paintedPicture(const QList<Panel3DBody> &bodies, const QSize &size, const QString &view)
+{
+	Panel3DWidget w;
+	w.resize(size);
+	w.setBodies(bodies);
+	if (view == QLatin1String("front")) w.viewFront();
+	else if (view == QLatin1String("top")) w.viewTop();
+	else if (view == QLatin1String("left")) w.viewLeft();
+	else if (view == QLatin1String("right")) w.viewRight();
+	else w.viewIso();
+	QImage image(size, QImage::Format_ARGB32_Premultiplied);
+	QPainter painter(&image);
+	w.paintScene(painter, size);
 	return image;
 }
 

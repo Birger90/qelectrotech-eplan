@@ -394,154 +394,6 @@ class PanelHoleOverlay : public QGraphicsObject
 		QRectF m_rect;
 };
 
-/**
-	@brief The definition of the 2D panel representation of a device: a
-	rectangle of the device's real size at the drawing scale, with its
-	designation, and the device's drilling patterns, sizes and STEP model.
-	A thumbnail element: it stays out of the bill of materials, the
-	schematic device is the one that is ordered.
-*/
-QDomElement panelDeviceDefinition(QDomDocument &doc, const QString &label, const QString &title,
-								  double w_mm, double h_mm, double d_mm, double k,
-								  const DiagramContext &source_info, const QDomElement &patterns,
-								  const PanelOutline &graphic = PanelOutline())
-{
-	const int w = qMax(4, qRound(w_mm / k));
-	const int h = qMax(4, qRound(h_mm / k));
-	QDomElement definition = doc.createElement(QStringLiteral("definition"));
-	definition.setAttribute(QStringLiteral("version"), QetVersion::currentVersion().toString());
-	definition.setAttribute(QStringLiteral("type"), QStringLiteral("element"));
-	definition.setAttribute(QStringLiteral("link_type"), QStringLiteral("thumbnail"));
-	definition.setAttribute(QStringLiteral("width"), w);
-	definition.setAttribute(QStringLiteral("height"), h);
-	definition.setAttribute(QStringLiteral("hotspot_x"), 0);
-	definition.setAttribute(QStringLiteral("hotspot_y"), 0);
-	doc.appendChild(definition);
-
-	QDomElement uuid = doc.createElement(QStringLiteral("uuid"));
-	uuid.setAttribute(QStringLiteral("uuid"), QUuid::createUuid().toString());
-	definition.appendChild(uuid);
-
-	NamesList names;
-	names.addName(QStringLiteral("en"), title);
-	names.addName(QStringLiteral("de"), title);
-	definition.appendChild(names.toXml(doc));
-
-	DiagramContext infos;
-	infos.addValue(QStringLiteral("label"), label);
-	for (const QString &key : {QStringLiteral("manufacturer"), QStringLiteral("manufacturer_reference"),
-							   QStringLiteral("designation"), QStringLiteral("description"),
-							   QStringLiteral("step_file"), QStringLiteral("mount_variant"),
-							   QStringLiteral("snap_height_mm"), QStringLiteral("middle_offset_mm"),
-							   QStringLiteral("power_loss_w"), QStringLiteral("panel_of")})
-		if (!source_info.value(key).toString().isEmpty())
-			infos.addValue(key, source_info.value(key), false);
-	infos.addValue(QStringLiteral("width_mm"), num(w_mm), false);
-	infos.addValue(QStringLiteral("height_mm"), num(h_mm), false);
-	infos.addValue(QStringLiteral("depth_mm"), num(d_mm), false);
-	QDomElement informations = doc.createElement(QStringLiteral("elementInformations"));
-	infos.toXml(informations, QStringLiteral("elementInformation"));
-	definition.appendChild(informations);
-
-	if (!patterns.isNull()) definition.appendChild(doc.importNode(patterns, true));
-
-	QDomElement description = doc.createElement(QStringLiteral("description"));
-	QDomElement rect = doc.createElement(QStringLiteral("rect"));
-	rect.setAttribute(QStringLiteral("x"), 0);
-	rect.setAttribute(QStringLiteral("y"), 0);
-	rect.setAttribute(QStringLiteral("width"), w);
-	rect.setAttribute(QStringLiteral("height"), h);
-	rect.setAttribute(QStringLiteral("rx"), 0);
-	rect.setAttribute(QStringLiteral("ry"), 0);
-	rect.setAttribute(QStringLiteral("style"), graphic.isEmpty()
-					  ? QStringLiteral("line-style:normal;line-weight:normal;filling:white;color:black")
-					  : QStringLiteral("line-style:normal;line-weight:none;filling:white;color:white"));
-	rect.setAttribute(QStringLiteral("antialias"), QStringLiteral("false"));
-	description.appendChild(rect);
-
-		// the manufacturer's panel layout drawing, fitted into the outline
-	if (!graphic.isEmpty() && graphic.width > 0 && graphic.height > 0) {
-		const double sx = w / graphic.width, sy = h / graphic.height;
-		auto px = [&](const QPointF &p) {return QPointF(p.x() * sx, (graphic.height - p.y()) * sy);};
-		const QString style = QStringLiteral("line-style:normal;line-weight:thin;filling:none;color:black");
-		int count = 0;
-		for (const QLineF &l : graphic.lines) {
-			const QPointF a = px(l.p1()), b = px(l.p2());
-				// what is too small to see at this scale is left out
-			if (QLineF(a, b).length() < 0.3) continue;
-			if (++count > 12000) break;
-			QDomElement e = doc.createElement(QStringLiteral("line"));
-			e.setAttribute(QStringLiteral("x1"), QString::number(a.x(), 'f', 2));
-			e.setAttribute(QStringLiteral("y1"), QString::number(a.y(), 'f', 2));
-			e.setAttribute(QStringLiteral("x2"), QString::number(b.x(), 'f', 2));
-			e.setAttribute(QStringLiteral("y2"), QString::number(b.y(), 'f', 2));
-			e.setAttribute(QStringLiteral("end1"), QStringLiteral("none"));
-			e.setAttribute(QStringLiteral("end2"), QStringLiteral("none"));
-			e.setAttribute(QStringLiteral("length1"), 1.5);
-			e.setAttribute(QStringLiteral("length2"), 1.5);
-			e.setAttribute(QStringLiteral("style"), style);
-			e.setAttribute(QStringLiteral("antialias"), QStringLiteral("true"));
-			description.appendChild(e);
-		}
-		for (const PanelOutline::Arc &a : graphic.arcs) {
-			if (a.r * sx < 0.15) continue;
-			if (++count > 12000) break;
-			const QPointF c = px(a.centre);
-			const double rx = a.r * sx, ry = a.r * sy;
-			QDomElement e = doc.createElement(a.isCircle() ? QStringLiteral("ellipse") : QStringLiteral("arc"));
-			e.setAttribute(QStringLiteral("x"), QString::number(c.x() - rx, 'f', 2));
-			e.setAttribute(QStringLiteral("y"), QString::number(c.y() - ry, 'f', 2));
-			e.setAttribute(QStringLiteral("width"), QString::number(2 * rx, 'f', 2));
-			e.setAttribute(QStringLiteral("height"), QString::number(2 * ry, 'f', 2));
-			if (!a.isCircle()) {
-				double span = a.a1 - a.a0;
-				while (span <= 0) span += 360;
-				e.setAttribute(QStringLiteral("start"), QString::number(a.a0, 'f', 2));
-				e.setAttribute(QStringLiteral("angle"), QString::number(span, 'f', 2));
-			}
-			e.setAttribute(QStringLiteral("style"), style);
-			e.setAttribute(QStringLiteral("antialias"), QStringLiteral("true"));
-			description.appendChild(e);
-		}
-	}
-
-		// the designation, turned upright when the device is narrow like
-		// a terminal or a circuit breaker
-	const bool upright = graphic.isEmpty() && h > w * 1.5 && label.size() * 6 + 4 > w;
-		// with the manufacturer's drawing the designation stands above the
-		// device, like in EPLAN's mounting layout; over a narrow device it
-		// stands upright so neighbours do not run into each other
-	const bool above = !graphic.isEmpty();
-	const bool above_up = above && label.size() * 4 > w;
-	QDomElement text = doc.createElement(QStringLiteral("dynamic_text"));
-	text.setAttribute(QStringLiteral("x"), upright ? w / 2 + 4 : (above_up ? w / 2 - 4 : (above ? 0 : 2)));
-	text.setAttribute(QStringLiteral("y"), upright ? 2 : (above_up ? -2 : (above ? -13 : h / 2 - 6)));
-	text.setAttribute(QStringLiteral("z"), 1);
-	text.setAttribute(QStringLiteral("rotation"), upright ? 90 : (above_up ? 270 : 0));
-	text.setAttribute(QStringLiteral("text_width"), -1);
-	text.setAttribute(QStringLiteral("Halignment"), QStringLiteral("AlignLeft"));
-	text.setAttribute(QStringLiteral("Valignment"), QStringLiteral("AlignTop"));
-	text.setAttribute(QStringLiteral("frame"), QStringLiteral("false"));
-	text.setAttribute(QStringLiteral("keep_visual_rotation"), QStringLiteral("false"));
-	text.setAttribute(QStringLiteral("text_from"), QStringLiteral("ElementInfo"));
-	text.setAttribute(QStringLiteral("uuid"), QUuid::createUuid().toString());
-		// above a device the text is no larger than the device is wide
-		// (upright) or than fits its width (across), at most 6, at least 3
-	int font_size = qBound(5, qMin(w, h) / 4, 9);
-	if (above_up) font_size = qBound(3, int(w * 0.9), 6);
-	else if (above) font_size = qBound(3, int(w / qMax(1.0, label.size() * 0.6)), 6);
-	text.setAttribute(QStringLiteral("font"), QETApp::dynamicTextsItemFont(font_size).toString());
-	QDomElement cache = doc.createElement(QStringLiteral("text"));
-	cache.appendChild(doc.createTextNode(label));
-	text.appendChild(cache);
-	QDomElement info_name = doc.createElement(QStringLiteral("info_name"));
-	info_name.appendChild(doc.createTextNode(QStringLiteral("label")));
-	text.appendChild(info_name);
-	description.appendChild(text);
-	definition.appendChild(description);
-	return definition;
-}
-
 QString reportText(QETProject *project)
 {
 	QString out;
@@ -1638,43 +1490,6 @@ void PanelMenu::insertKeepout()
 
 namespace {
 
-	/// the first place on a horizontal DIN rail of @p surface with room for
-	/// a device of ws x hs scene units: after what is on the rail already,
-	/// between the ducts above and below it
-bool freeRailSpot(QetShapeItem *surface, double ws, double hs, QPointF *pos)
-{
-	const PanelLayout layout(surface);
-	const double k = layout.mmPerUnit() > 0 ? layout.mmPerUnit() : 1;
-	const QRectF plate = sceneRectOf(surface);
-	QList<QRectF> rails;
-	for (const PanelProfile &p : layout.profiles())
-		if (p.data.role == PanelData::DinRail && p.shape) {
-			const QRectF r = sceneRectOf(p.shape);
-			if (r.width() >= r.height()) rails << r;
-		}
-	std::sort(rails.begin(), rails.end(), [](const QRectF &a, const QRectF &b) {return a.top() < b.top();});
-	for (const QRectF &r : std::as_const(rails)) {
-		double above = r.top() - plate.top(), below = plate.bottom() - r.bottom();
-		for (const PanelProfile &o : layout.profiles()) {
-			if (!o.shape) continue;
-			const QRectF q = sceneRectOf(o.shape);
-			if (q == r || q.right() <= r.left() || q.left() >= r.right()) continue;
-			if (q.bottom() <= r.top()) above = qMin(above, r.top() - q.bottom());
-			else if (q.top() >= r.bottom()) below = qMin(below, q.top() - r.bottom());
-		}
-		if (hs > r.height() + 2 * qMin(above, below)) continue;
-		double cursor = r.left() + 5 / k;
-		for (const PanelDevice &dev : layout.devices()) {
-			const QRectF dr = QRectF(layout.toScene(dev.rect_mm.topLeft()), layout.toScene(dev.rect_mm.bottomRight())).normalized();
-			if (dr.intersects(r)) cursor = qMax(cursor, dr.right());
-		}
-		if (cursor + ws <= r.right() - 2 / k) {
-			*pos = QPointF(cursor, r.center().y() - hs / 2);
-			return true;
-		}
-	}
-	return false;
-}
 
 } // namespace
 
@@ -1741,51 +1556,23 @@ QString PanelMenu::placeTerminalStrip(Diagram *d, const QString &designation,
 	const QString manufacturer = kinds.size() == 1 ? terminals.first().second : QString();
 
 	QPointF pos;
-	const double ws = strip.width / k, hs = strip.height / k;
-	if (!freeRailSpot(surface, ws, hs, &pos))
+	if (!PanelBuilder::railSpot(surface, strip.width, strip.height, &pos))
 		return tr("%1: no DIN rail with %2 mm free").arg(designation, num(strip.width));
-
-	XmlElementCollection *collection = d->project()->embeddedElementCollection();
-	if (!collection) return QString();
-	const QString dir_name = QStringLiteral("Cabinet layout");
-	const QString dir_path = QStringLiteral("import/") + dir_name;
-	const bool made_dir = !collection->exist(dir_path);
-	if (made_dir) {
-		NamesList names;
-		names.addName(QStringLiteral("en"), dir_name);
-		names.addName(QStringLiteral("de"), QStringLiteral("Schaltschrankaufbau"));
-		if (!collection->createDir(QStringLiteral("import"), dir_name, names)) return QString();
-	}
 	DiagramContext info;
 	info.addValue(QStringLiteral("manufacturer_reference"), order, false);
 	info.addValue(QStringLiteral("manufacturer"), manufacturer, false);
 	info.addValue(QStringLiteral("panel_of"), QStringLiteral("strip:") + designation, false);
 	info.addValue(QStringLiteral("terminal_count"), QString::number(count), false);
 	QDomDocument doc;
-	const QDomElement def = panelDeviceDefinition(doc, designation,
-												  tr("Terminal strip %1 (%2 terminals)").arg(designation).arg(count),
-												  strip.width, strip.height, 0, k, info, QDomElement(), strip);
-	const QString file_name = QET::stringToFileName(designation) + QLatin1Char('-')
-							  + QUuid::createUuid().toString(QUuid::Id128).left(8) + QStringLiteral(".elmt");
-	if (!collection->addElementDefinition(dir_path, file_name, def)) return QString();
-	const ElementsLocation location(dir_path + QLatin1Char('/') + file_name, d->project());
-	int state = 0;
-	Element *element = ElementFactory::Instance()->createElement(location, nullptr, &state);
-	if (state || !element) {
-		delete element;
-		collection->removeElement(dir_path + QLatin1Char('/') + file_name);
-		if (made_dir) collection->removeDir(dir_path);
+	const QDomElement def = PanelBuilder::deviceDefinition(
+				doc, designation, tr("Terminal strip %1 (%2 terminals)").arg(designation).arg(count),
+				strip.width, strip.height, 0, k, info, QDomElement(), strip);
+	auto *cmd = new QUndoCommand(tr("place terminal strip %1").arg(designation));
+	if (!PanelBuilder::addDevice(d, def, designation, pos, cmd)) {
+		delete cmd;
 		return QString();
 	}
-	element->setPos(pos);
-	d->addItem(element);
-	auto *cmd = new QUndoCommand(tr("place terminal strip %1").arg(designation));
-		// the definition belongs to the step: undo leaves no unused element
-		// in the project (children are undone in reverse order)
-	new EmbedPanelElementCommand(d->project(), dir_path, file_name, def, made_dir, cmd);
-	new AddGraphicsObjectCommand(element, d, pos, cmd);
 	d->undoStack().push(cmd);
-	d->project()->setModified(true);
 	return tr("%1: %2 terminals, %3 mm long, %4 kinds of terminal").arg(designation).arg(count).arg(num(strip.width)).arg(kinds.size());
 }
 
@@ -1808,40 +1595,19 @@ Element *PanelMenu::replaceDevice(Element *device, const DiagramContext &info)
 	if (!order.isEmpty() && !info.value(QStringLiteral("panel_of")).toString().startsWith(QStringLiteral("strip:")))
 		graphic = PanelImport::fetchDeviceView(order, info.value(QStringLiteral("manufacturer")).toString());
 
-	XmlElementCollection *collection = d->project()->embeddedElementCollection();
-	if (!collection) return nullptr;
-	const QString dir_path = QStringLiteral("import/Cabinet layout");
-	const bool made_dir = !collection->exist(dir_path);
-	if (made_dir) {
-		NamesList names;
-		names.addName(QStringLiteral("en"), QStringLiteral("Cabinet layout"));
-		names.addName(QStringLiteral("de"), QStringLiteral("Schaltschrankaufbau"));
-		if (!collection->createDir(QStringLiteral("import"), QStringLiteral("Cabinet layout"), names)) return nullptr;
-	}
 	QString label = info.value(QStringLiteral("label")).toString();
 	if (label.isEmpty()) label = device->actualLabel();
 	const QDomElement patterns = device->location().xml().firstChildElement(QStringLiteral("drillingpatterns"));
 	QDomDocument doc;
-	const QDomElement def = panelDeviceDefinition(doc, label, device->name(), w, h,
-												  infoNumber(info, QStringLiteral("depth_mm")), k, info, patterns, graphic);
-	const QString file_name = QET::stringToFileName(label) + QLatin1Char('-')
-							  + QUuid::createUuid().toString(QUuid::Id128).left(8) + QStringLiteral(".elmt");
-	if (!collection->addElementDefinition(dir_path, file_name, def)) return nullptr;
-	int state = 0;
-	Element *element = ElementFactory::Instance()->createElement(
-		ElementsLocation(dir_path + QLatin1Char('/') + file_name, d->project()), nullptr, &state);
-	if (state || !element) {
-		delete element;
-		collection->removeElement(dir_path + QLatin1Char('/') + file_name);
-		if (made_dir) collection->removeDir(dir_path);
+	const QDomElement def = PanelBuilder::deviceDefinition(doc, label, device->name(), w, h,
+														   infoNumber(info, QStringLiteral("depth_mm")), k, info,
+														   patterns, graphic);
+	auto *macro = new QUndoCommand(tr("change the size of %1").arg(label));
+	Element *element = PanelBuilder::addDevice(d, def, label, device->pos(), macro);
+	if (!element) {
+		delete macro;
 		return nullptr;
 	}
-	const QPointF pos = device->pos();
-	element->setPos(pos);
-	d->addItem(element);
-	auto *macro = new QUndoCommand(tr("change the size of %1").arg(label));
-	new EmbedPanelElementCommand(d->project(), dir_path, file_name, def, made_dir, macro);
-	new AddGraphicsObjectCommand(element, d, pos, macro);
 	DiagramContent content;
 	content.m_elements << device;
 	new DeleteQGraphicsItemCommand(d, content, macro);
@@ -2358,59 +2124,7 @@ QString PanelMenu::placeDevicesOn(Diagram *d, QWidget *parent, bool interactive)
 	box->addWidget(buttons);
 	if (interactive && dialog.exec() != QDialog::Accepted) return QString();
 
-	XmlElementCollection *collection = project->embeddedElementCollection();
-	if (!collection) return report.join(QLatin1Char('\n'));
-	const QString dir_name = QStringLiteral("Cabinet layout");
-	const QString dir_path = QStringLiteral("import/") + dir_name;
-		// made here: the undo step of the first placed device takes it out again
-	bool made_dir = !collection->exist(dir_path);
-	if (made_dir) {
-		NamesList names;
-		names.addName(QStringLiteral("en"), dir_name);
-		names.addName(QStringLiteral("de"), QStringLiteral("Schaltschrankaufbau"));
-		if (!collection->createDir(QStringLiteral("import"), dir_name, names)) return report.join(QLatin1Char('\n'));
-	}
-
 	const PanelLayout layout(surface);
-	const double k = layout.mmPerUnit();
-	const QRectF plate = sceneRectOf(surface);
-
-		// free run on every horizontal rail, after what is already on it
-	struct Rail {QRectF r; double cursor; double room;};
-	QList<Rail> rails;
-		// the room around a rail: up to the next duct, rail or the plate's
-		// edge above and below it, over the rail's length
-	auto roomAround = [&](const QRectF &r) {
-		double above = r.top() - plate.top(), below = plate.bottom() - r.bottom();
-		for (const PanelProfile &o : layout.profiles()) {
-			if (!o.shape) continue;
-			const QRectF q = sceneRectOf(o.shape);
-			if (q == r || q.right() <= r.left() || q.left() >= r.right()) continue;
-			if (q.bottom() <= r.top()) above = qMin(above, r.top() - q.bottom());
-			else if (q.top() >= r.bottom()) below = qMin(below, q.top() - r.bottom());
-		}
-			// a device sits centred on its rail
-		return r.height() + 2 * qMin(above, below);
-	};
-	for (const PanelProfile &p : layout.profiles()) {
-		if (p.data.role != PanelData::DinRail || !p.shape) continue;
-		const QRectF r = sceneRectOf(p.shape);
-		if (r.width() < r.height()) continue;   // vertical rails are left to the user
-		double cursor = r.left() + 5 / k;
-		for (const PanelDevice &dev : layout.devices()) {
-			const QPointF a = layout.toScene(dev.rect_mm.topLeft()), b = layout.toScene(dev.rect_mm.bottomRight());
-			const QRectF dr = QRectF(a, b).normalized();
-			if (dr.intersects(r)) cursor = qMax(cursor, dr.right());
-		}
-		rails << Rail{r, cursor, roomAround(r)};
-	}
-	std::sort(rails.begin(), rails.end(), [](const Rail &a, const Rail &b) {return a.r.top() < b.r.top();});
-	QPointF free_pos = plate.topLeft() + QPointF(20 / k, 20 / k);
-	double free_row_h = 0;
-
-	auto *macro = new QUndoCommand(tr("place devices on %1").arg(layout.name()));
-	int created = 0;
-	QStringList skipped, no_graphic, too_big;
 		// the enclosure and the plate themselves are parts of the project
 		// too: they are not placed on the plate
 	QSet<QString> housing;
@@ -2423,100 +2137,41 @@ QString PanelMenu::placeDevicesOn(Diagram *d, QWidget *parent, bool interactive)
 	if (!interactive) progress.setMinimumDuration(std::numeric_limits<int>::max());
 	progress.setWindowModality(Qt::WindowModal);
 	progress.setMinimumDuration(500);
+	QList<PanelBuilder::Candidate> chosen;
+	QStringList no_graphic;
 	for (int i = 0; i < rows.size(); ++i)
 	{
 		progress.setValue(i);
 		if (progress.wasCanceled()) break;
 		if (table->item(i, 0)->checkState() != Qt::Checked) continue;
 		const Row &r = rows.at(i);
-		double w = cellNumber(table, i, 2), h = cellNumber(table, i, 3);
-		const double dep = cellNumber(table, i, 4);
 		const DiagramContext info = r.e->elementInformations();
-
-			// the drawing of the panel layout from the manufacturer's data;
-			// a device without sizes takes them from it
-		PanelOutline graphic;
 		const QString order = info.value(QStringLiteral("manufacturer_reference")).toString();
 		if (housing.contains(order)) continue;
+		PanelBuilder::Candidate c;
+		c.element = r.e;
+		c.label = r.label;
+		c.key = r.key;
+		c.info = info;
+		c.title = order.isEmpty() ? r.label : r.label + QLatin1Char(' ') + order;
+		c.width_mm = cellNumber(table, i, 2);
+		c.height_mm = cellNumber(table, i, 3);
+		c.depth_mm = cellNumber(table, i, 4);
+			// the drawing of the panel layout from the manufacturer's data;
+			// a device without sizes takes them from it
 		if (graphics->isChecked() && !order.isEmpty()) {
 			progress.setLabelText(tr("Drawing of %1 (%2)…").arg(r.label, order));
 			QString why;
-			graphic = PanelImport::fetchDeviceView(order, info.value(QStringLiteral("manufacturer")).toString(), &why);
-			if (graphic.isEmpty()) no_graphic << QStringLiteral("%1 (%2)").arg(r.label, order);
-			else if (r.w <= 0 || r.h <= 0) {w = graphic.width; h = graphic.height;}
+			c.graphic = PanelImport::fetchDeviceView(order, info.value(QStringLiteral("manufacturer")).toString(), &why);
+			if (c.graphic.isEmpty()) no_graphic << QStringLiteral("%1 (%2)").arg(r.label, order);
+			else if (r.w <= 0 || r.h <= 0) {c.width_mm = c.graphic.width; c.height_mm = c.graphic.height;}
 		}
-		if (w <= 0 || h <= 0) {skipped << r.label; continue;}
-			// what does not fit the plate is no device on it (an enclosure,
-			// a long busbar, a wall bracket)
-		if (w > layout.widthMm() || h > layout.heightMm()) {
-			too_big << QStringLiteral("%1 (%2 x %3 mm)").arg(r.label, num(w), num(h));
-			continue;
-		}
-
-		const QDomElement patterns = r.e->location().xml().firstChildElement(QStringLiteral("drillingpatterns"));
-		QDomDocument doc;
-		QString title_text = r.label;
-		const QString ref = info.value(QStringLiteral("manufacturer_reference")).toString();
-		if (!ref.isEmpty()) title_text += QStringLiteral(" ") + ref;
-		DiagramContext with_key = info;
-		with_key.addValue(QStringLiteral("panel_of"), r.key, false);
-		const QDomElement def = panelDeviceDefinition(doc, r.label, title_text, w, h, dep, k, with_key, patterns, graphic);
-		const QString file_name = QET::stringToFileName(r.label) + QLatin1Char('-')
-								  + QUuid::createUuid().toString(QUuid::Id128).left(8) + QStringLiteral(".elmt");
-		if (!collection->addElementDefinition(dir_path, file_name, def)) {skipped << r.label; continue;}
-		const ElementsLocation location(dir_path + QLatin1Char('/') + file_name, project);
-		int state = 0;
-		Element *element = ElementFactory::Instance()->createElement(location, nullptr, &state);
-		if (state || !element) {
-			delete element;
-			collection->removeElement(dir_path + QLatin1Char('/') + file_name);
-			skipped << r.label;
-			continue;
-		}
-
-		const double ws = w / k, hs = h / k;
-		QPointF pos;
-		bool done = false;
-		for (Rail &rail : rails) {
-			if (rail.cursor + ws <= rail.r.right() - 2 / k && hs <= rail.room) {
-					// EPLAN's middle offset: the device centre above the rail centre line
-				const double offset = infoNumber(info, QStringLiteral("middle_offset_mm")) / k;
-				pos = QPointF(rail.cursor, rail.r.center().y() - hs / 2 - offset);
-				rail.cursor += ws;
-				done = true;
-				break;
-			}
-		}
-		if (!done) {
-			if (free_pos.x() + ws > plate.right() - 20 / k) {
-				free_pos = QPointF(plate.left() + 20 / k, free_pos.y() + free_row_h + 10 / k);
-				free_row_h = 0;
-			}
-			pos = free_pos;
-			free_pos.rx() += ws + 10 / k;
-			free_row_h = qMax(free_row_h, hs);
-		}
-		element->setPos(pos);
-		d->addItem(element);
-		new EmbedPanelElementCommand(project, dir_path, file_name, def, made_dir, macro);
-		made_dir = false;
-		new AddGraphicsObjectCommand(element, d, pos, macro);
-		++created;
-	}
-	if (!created) {
-		delete macro;
-		if (made_dir) collection->removeDir(dir_path);
-	} else {
-		d->undoStack().push(macro);
-		project->setModified(true);
+		chosen << c;
 	}
 	progress.setValue(int(rows.size()));
-	if (!skipped.isEmpty())
-		say(true, tr("Not placed (no size or not readable): %1")
-							 .arg(skipped.join(QStringLiteral(", "))));
-	if (!too_big.isEmpty())
-		say(false, tr("Larger than the mounting plate, not placed: %1")
-								 .arg(too_big.join(QStringLiteral(", "))));
+	QStringList lines;
+	PanelBuilder::placeDevices(surface, chosen, &lines);
+	for (const QString &line : std::as_const(lines)) say(true, line);
 	if (!no_graphic.isEmpty())
 		say(false, tr("No vector drawing in the Data Portal (shown as a rectangle of its size): %1")
 								 .arg(no_graphic.join(QStringLiteral(", "))));

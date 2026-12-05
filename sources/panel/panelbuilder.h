@@ -18,6 +18,7 @@
 #ifndef PANELBUILDER_H
 #define PANELBUILDER_H
 
+#include "../diagramcontext.h"
 #include "paneldata.h"
 
 #include <QCoreApplication>
@@ -86,6 +87,10 @@ class PanelBuilder
 			QString label;
 			double width_mm = 0, height_mm = 0, depth_mm = 0;
 			bool placed = false;    ///< a layout of the project has it already
+			QString key;            ///< what the layout element keeps in panel_of; empty: the label
+			QString title;          ///< the name of the layout element; empty: the label
+			DiagramContext info;    ///< information carried over (part, STEP model, power loss...)
+			PanelOutline graphic;   ///< the manufacturer's panel drawing; empty: a rectangle
 		};
 			/// the devices of the project (folios without a mounting
 			/// surface), one per label, sorted by label
@@ -115,6 +120,22 @@ class PanelBuilder
 											double depth_mm, double mm_per_unit, const QString &panel_of,
 											const QDomElement &patterns = QDomElement(),
 											const QList<double> &dividers_mm = QList<double>());
+			/// the same with the information of @p info carried over
+			/// (panel_of, part, STEP model, mounting variant, power loss...)
+			/// and the manufacturer's drawing @p graphic fitted into the
+			/// outline (the label then stands above the device, as in EPLAN)
+		static QDomElement deviceDefinition(QDomDocument &document, const QString &label,
+											const QString &title, double width_mm, double height_mm,
+											double depth_mm, double mm_per_unit, const DiagramContext &info,
+											const QDomElement &patterns, const PanelOutline &graphic,
+											const QList<double> &dividers_mm = QList<double>());
+			/// the place (scene, top left) of a device of @p width_mm x
+			/// @p height_mm on the first horizontal DIN rail of @p surface
+			/// with room for it, after what lies on the rail, centred on it
+			/// (@p middle_offset_mm: its centre that far above the rail's
+			/// centre line); false when no rail has room
+		static bool railSpot(QetShapeItem *surface, double width_mm, double height_mm, QPointF *pos,
+							 double middle_offset_mm = 0);
 
 			/// the element of @p definition, kept in the project's embedded
 			/// collection, at @p pos; a child of @p parent, else one undo step.

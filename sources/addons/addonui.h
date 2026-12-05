@@ -63,6 +63,11 @@ class AddonUi : public QObject
 					std::function<void(bool, const QString &)> done);
 		void openManager();
 
+	signals:
+			/// an add-on had the element collection read again
+			/// (ui.reloadCollection): for what keeps an index of it
+		void collectionReloaded();
+
 	private:
 		AddonUi();
 		void handle(const QString &addon, const QString &method, const QJsonObject &params,

@@ -37,6 +37,10 @@ protocol = {"transaction.begin": {"title": "x"}, "transaction.commit": {}, "tran
             "settings.set": {"key": "a", "value": 1}, "cad.info": {}, "cad.registerMesh": {}, "cad.meshInfo": {},
             "ui.notify": {"message": "x"}, "ui.status": {"text": "x"}, "ui.dialog": {}, "ui.chooseFile": {},
             "api.batch": {"calls": [{"method": "folioCount", "args": []}, {"method": "addText", "args": [0, "R", 1, 1]}]}}
+    # the messages of an extension only where this build has it
+if "cad" not in a.client.request("api.capabilities")["extensions"]:
+    for m in [k for k in protocol if k.startswith("cad.")]:
+        del protocol[m]
 protocol_refused, protocol_allowed = 0, []
 for method, params in protocol.items():
     try:

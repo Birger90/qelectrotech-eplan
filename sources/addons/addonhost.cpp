@@ -19,7 +19,6 @@
 
 #include "../diagram.h"
 #include "../diagramview.h"
-#include "../panel/panelstep.h"
 #include "../qetapp.h"
 #include "../qetdiagrameditor.h"
 #include "../qetgraphicsitem/conductor.h"
@@ -29,6 +28,8 @@
 #include "../qetversion.h"
 #include "../scripting/qetscriptapi.h"
 #include "addonapi.h"
+#include "addonapicompat.h"
+#include "addonextensions.h"
 #include "addonhooks.h"
 #include "addonmanifest.h"
 #include "addonprocess.h"
@@ -49,6 +50,8 @@
 #include <QSettings>
 #include <QUndoStack>
 #include <QUuid>
+
+#include <memory>
 
 namespace {
 	// JSON-RPC 2.0 and our own codes, documented in dev_doc/addons/protocol.md
@@ -76,19 +79,22 @@ namespace {
 		return QString::fromUtf8(QJsonDocument(o).toJson(QJsonDocument::Compact));
 	}
 
-	QString meshIndexPath()
+	bool usable(const QString &permission)
 	{
-		return AddonRegistry::cacheDir() + QStringLiteral("/meshes/index.json");
+		return !permission.isEmpty() && permission != QLatin1String("blocked");
 	}
 
-	/// source file -> its key: absolute path, size and time, so a changed
-	/// model is never shown with an old mesh
-	QString sourceKey(const QString &source)
+	/// the permission of API method @p method: of the core, else of the
+	/// extension that has it (AddonExtensions)
+	QString permissionOf(const QString &method)
 	{
-		const QFileInfo fi(source);
-		return QStringLiteral("%1|%2|%3").arg(fi.absoluteFilePath()).arg(fi.size())
-			.arg(fi.lastModified().toMSecsSinceEpoch());
+		const QString p = AddonApi::permissionTable().value(method);
+		if (usable(p)) return p;
+		if (const AddonExtensions::Api *e = AddonExtensions::apiFor(method))
+			return e->permissions.value(method);
+		return p;
 	}
+
 }
 
 AddonHost &AddonHost::instance()
@@ -595,9 +601,18 @@ void AddonHost::handleRequest(Session *s, const QJsonObject &msg)
 	} else if (method == QLatin1String("api.version")) {
 		result = QJsonObject{{QStringLiteral("api"), AddonApiVersion::text()},
 				     {QStringLiteral("protocol"), AddonApiVersion::Protocol},
-				     {QStringLiteral("qet"), QetVersion::displayedVersionWithFork()}};
+				     {QStringLiteral("qet"), QetVersion::displayedVersion()}};
 	} else if (method == QLatin1String("api.methods")) {
 		result = apiMethods();
+	} else if (method == QLatin1String("api.capabilities")) {
+			// what this build has: API versions, methods, messages,
+			// extensions (dev_doc/addons/capabilities.md)
+		QJsonObject c = AddonExtensions::capabilities();
+		c.insert(QStringLiteral("qet"), QetVersion::displayedVersion());
+		c.insert(QStringLiteral("session"), QJsonObject{
+			{QStringLiteral("api"), s->api},
+			{QStringLiteral("permissions"), QJsonArray::fromStringList(s->permissions)}});
+		result = c;
 	} else if (method == QLatin1String("api.call")) {
 		result = apiCall(s, params, &code, &message);
 	} else if (method == QLatin1String("api.batch")) {
@@ -648,8 +663,10 @@ void AddonHost::handleRequest(Session *s, const QJsonObject &msg)
 			.arg(params.value(QStringLiteral("level")).toString(QStringLiteral("info")),
 			     params.value(QStringLiteral("message")).toString().left(10000)));
 		result = true;
-	} else if (method.startsWith(QLatin1String("cad."))) {
-		result = cadCall(s, method, params, &code, &message);
+	} else if (const AddonExtensions::Rpc *x = AddonExtensions::rpcFor(method)) {
+			// messages of an extension of this build (cad.* ...)
+		if (!x->permission.isEmpty() && !need(x->permission)) return;
+		result = x->handler(s->addon, method, params, &code, &message);
 	} else if (method.startsWith(QLatin1String("ui."))) {
 		if (!need(QStringLiteral("ui"))) return;
 		static const QStringList ui{QStringLiteral("ui.notify"), QStringLiteral("ui.status"),
@@ -707,20 +724,25 @@ QJsonValue AddonHost::hello(Session *s, const QJsonObject &params, int *code, QS
 	const QString wants = params.value(QStringLiteral("api")).toString();
 	if (!wants.isEmpty()) {
 		const AddonVersion w = AddonVersion::parse(wants);
-		if (!w.valid || w.parts.value(0) != AddonApiVersion::Major || w.parts.value(1) > AddonApiVersion::Minor) {
+		if (!w.valid || !AddonApiVersion::accepts(w.parts.value(0), w.parts.value(1))) {
 			*code = Unsupported;
-			*message = QStringLiteral("API %1 asked, this QElectroTech has %2").arg(wants, AddonApiVersion::text());
+			*message = QStringLiteral("API %1 asked, this QElectroTech has %2")
+					.arg(wants, AddonApiVersion::accepted().join(QStringLiteral(", ")));
 			return QJsonValue();
 		}
 	}
 	s->addon = addon;
+		// the API the session speaks: what it asks for, else what its
+		// manifest names; API 1 calls go through AddonApiCompat
+	s->api = wants.isEmpty() ? e->manifest.apiRequirement() : wants;
 	s->permissions = e->manifest.permissions();
 	s->authenticated = true;
 	AddonProcess::appendLog(addon, QStringLiteral("[qet] session %1 open").arg(s->id));
 	emit sessionsChanged();
 	return QJsonObject{{QStringLiteral("protocol"), AddonApiVersion::Protocol},
 			   {QStringLiteral("api"), AddonApiVersion::text()},
-			   {QStringLiteral("qet"), QetVersion::displayedVersionWithFork()},
+			   {QStringLiteral("accepted"), QJsonArray::fromStringList(AddonApiVersion::accepted())},
+			   {QStringLiteral("qet"), QetVersion::displayedVersion()},
 			   {QStringLiteral("session"), s->id},
 			   {QStringLiteral("addon"), addon},
 			   {QStringLiteral("permissions"), QJsonArray::fromStringList(s->permissions)},
@@ -737,6 +759,19 @@ QJsonValue AddonHost::apiMethods() const
 			params << QJsonObject{{QStringLiteral("name"), p.name}, {QStringLiteral("type"), p.type}};
 		list << QJsonObject{{QStringLiteral("name"), m.name}, {QStringLiteral("permission"), m.permission},
 				    {QStringLiteral("params"), params}, {QStringLiteral("returns"), m.returns}};
+	}
+		// the methods of the API extensions of this build, with the
+		// extension that has them
+	for (const AddonExtensions::Api &x : AddonExtensions::apis()) {
+		for (const AddonApi::Method &m : AddonApi::methods(x.meta, x.permissions)) {
+			if (!usable(m.permission)) continue;
+			QJsonArray params;
+			for (const AddonApi::Parameter &p : m.parameters)
+				params << QJsonObject{{QStringLiteral("name"), p.name}, {QStringLiteral("type"), p.type}};
+			list << QJsonObject{{QStringLiteral("name"), m.name}, {QStringLiteral("permission"), m.permission},
+					    {QStringLiteral("params"), params}, {QStringLiteral("returns"), m.returns},
+					    {QStringLiteral("extension"), x.name}};
+		}
 	}
 	return list;
 }
@@ -805,8 +840,17 @@ bool AddonHost::busy(QString *why) const
 QJsonValue AddonHost::apiCall(Session *s, const QJsonObject &params, int *code, QString *message)
 {
 	const QString method = params.value(QStringLiteral("method")).toString();
-	const QJsonArray args = params.value(QStringLiteral("args")).toArray();
-	const QString permission = AddonApi::permissionTable().value(method);
+	QJsonArray args = params.value(QStringLiteral("args")).toArray();
+	const QString permission = permissionOf(method);
+	const AddonExtensions::Api *extension = usable(AddonApi::permissionTable().value(method))
+			? nullptr : AddonExtensions::apiFor(method);
+	const bool api1 = s->api.startsWith(QLatin1String("1."));
+	if (!usable(permission) && api1 && AddonApiCompat::inApi1(method)) {
+			// written for API 1, not in this build: say what is missing
+		*code = MethodNotFound;
+		*message = AddonApiCompat::missingMessage(method);
+		return QJsonValue();
+	}
 		// the permission first: an add-on without it learns nothing else
 		// (not that another add-on is busy, nor which projects are open)
 	for (const QString &p : permission.split(QLatin1Char('+'), Qt::SkipEmptyParts)) {
@@ -837,11 +881,29 @@ QJsonValue AddonHost::apiCall(Session *s, const QJsonObject &params, int *code, 
 		if (project->isReadOnly()) { *code = CallFailed; *message = QStringLiteral("the project is read-only"); return QJsonValue(); }
 	}
 
+	QString compat_note;
+	if (api1) {
+		QString why;
+		if (!AddonApiCompat::adaptArguments(method, &args, &compat_note, &why)) {
+			*code = InvalidParams;
+			*message = why;
+			return QJsonValue();
+		}
+	}
+
 	DiagramView *view = (m_editor && m_editor->currentProject() == project) ? m_editor->activeDiagramView() : nullptr;
 	QetScriptApi api(project, view);
 	QStringList log;
 	api.setLive(&log);
 	api.setUndoGrouped(mine);
+		// an extension's method runs on an object of the extension
+	std::unique_ptr<QObject> extension_object;
+	if (extension) extension_object.reset(extension->make(project, view, &log, mine));
+	if (extension && !extension_object) {
+		*code = CallFailed;
+		*message = QStringLiteral("the extension %1 is not available now").arg(extension->name);
+		return QJsonValue();
+	}
 		// undo and redo move along the stack: never inside a step of
 		// their own (QUndoStack ignores both while a macro is open)
 	const bool moves_stack = method == QLatin1String("undo") || method == QLatin1String("redo");
@@ -858,7 +920,10 @@ QJsonValue AddonHost::apiCall(Session *s, const QJsonObject &params, int *code, 
 	m_origin = s->id;
 	QJsonValue result;
 	QString why;
-	const AddonApi::CallError err = AddonApi::call(&api, method, args, s->permissions, &result, &why);
+	const AddonApi::CallError err = extension
+		? AddonApi::call(extension_object.get(), method, args, s->permissions, &result, &why,
+				 &extension->permissions)
+		: AddonApi::call(&api, method, args, s->permissions, &result, &why);
 	m_origin = 0;
 	if (project && writes) m_diff_origin.insert(project, s->id);
 
@@ -872,7 +937,8 @@ QJsonValue AddonHost::apiCall(Session *s, const QJsonObject &params, int *code, 
 	}
 	for (const QString &l : log) AddonProcess::appendLog(s->addon, QStringLiteral("[api] ") + l);
 	switch (err) {
-		case AddonApi::CallError::None: return result;
+		case AddonApi::CallError::None:
+			return api1 ? AddonApiCompat::adaptResult(method, result, compat_note) : result;
 		case AddonApi::CallError::UnknownMethod: *code = MethodNotFound; break;
 		case AddonApi::CallError::BadArguments: *code = InvalidParams; break;
 		case AddonApi::CallError::NoPermission: *code = PermissionDenied; break;
@@ -890,7 +956,7 @@ QJsonValue AddonHost::apiBatch(Session *s, const QJsonObject &params, int *code,
 	bool writes = false;
 	for (int i = 0; i < calls.size(); ++i) {
 		const QString method = calls.at(i).toObject().value(QStringLiteral("method")).toString();
-		const QString permission = AddonApi::permissionTable().value(method);
+		const QString permission = permissionOf(method);
 			// every call's permission before the batch's own transaction
 			// locks the project
 		for (const QString &p : permission.split(QLatin1Char('+'), Qt::SkipEmptyParts)) {
@@ -1045,88 +1111,6 @@ QJsonValue AddonHost::settingsCall(Session *s, const QString &method, const QJso
 		}
 		r.setSetting(s->addon, key, v.toVariant());
 		return true;
-	}
-	*code = MethodNotFound;
-	*message = QStringLiteral("no method \"%1\"").arg(method);
-	return QJsonValue();
-}
-
-QString AddonHost::meshFor(const QString &source)
-{
-	QFile f(meshIndexPath());
-	if (!f.open(QIODevice::ReadOnly)) return QString();
-	const QJsonObject index = QJsonDocument::fromJson(f.readAll()).object();
-	const QString mesh = index.value(sourceKey(source)).toObject().value(QStringLiteral("mesh")).toString();
-	return QFileInfo::exists(mesh) ? mesh : QString();
-}
-
-QJsonValue AddonHost::cadCall(Session *s, const QString &method, const QJsonObject &params,
-			      int *code, QString *message)
-{
-	if (!s->permissions.contains(QStringLiteral("cad"))) {
-		*code = PermissionDenied;
-		*message = QStringLiteral("%1 needs the permission \"cad\"").arg(method);
-		return QJsonValue();
-	}
-	if (method == QLatin1String("cad.info")) {
-		QJsonArray formats;
-		for (const AddonRegistry::Entry &e : AddonRegistry::instance().entries())
-			for (const AddonFileFormat &f : e.manifest.cadFormats())
-				formats << QJsonObject{{QStringLiteral("addon"), e.manifest.id()}, {QStringLiteral("id"), f.id},
-						       {QStringLiteral("title"), f.title},
-						       {QStringLiteral("extensions"), QJsonArray::fromStringList(f.extensions)}};
-		return QJsonObject{
-			{QStringLiteral("stepReader"), PanelStep::available()},
-			{QStringLiteral("meshFormats"), QJsonArray{QStringLiteral("stl"), QStringLiteral("glb"), QStringLiteral("e3d")}},
-			{QStringLiteral("modelDirs"), QJsonArray::fromStringList(PanelStep::modelDirs())},
-				// where a new model goes when no model folder exists yet
-				// (PanelStep::modelDirs(): "3D" next to the user collection)
-			{QStringLiteral("userModelDir"), QDir(QETApp::customElementsDir() + QStringLiteral("/..")).absolutePath()
-				+ QStringLiteral("/3D")},
-			{QStringLiteral("userCollection"), QETApp::customElementsDir()},
-			{QStringLiteral("meshCache"), AddonRegistry::cacheDir() + QStringLiteral("/meshes")},
-			{QStringLiteral("exchange"), AddonRegistry::cacheDir() + QStringLiteral("/exchange/") + s->addon},
-			{QStringLiteral("addonFormats"), formats}};
-	}
-	if (method == QLatin1String("cad.registerMesh")) {
-			// a simplified mesh for a model file: shown instead of
-			// meshing the model again; the model itself stays as it is
-		const QString source = params.value(QStringLiteral("source")).toString();
-		const QString mesh = params.value(QStringLiteral("mesh")).toString();
-		const QString suffix = QFileInfo(mesh).suffix().toLower();
-		if (!QFileInfo(source).isFile() || !QFileInfo(mesh).isFile()) {
-			*code = InvalidParams; *message = QStringLiteral("source and mesh must be existing files"); return QJsonValue();
-		}
-		if (suffix != QLatin1String("stl") && suffix != QLatin1String("glb")) {
-			*code = InvalidParams; *message = QStringLiteral("a mesh is a binary STL (.stl) or binary glTF (.glb)"); return QJsonValue();
-		}
-		QString error;
-		const PanelMesh m = PanelStep::load(mesh, &error);
-		if (m.isEmpty()) { *code = CallFailed; *message = error.isEmpty() ? QStringLiteral("the mesh is empty") : error; return QJsonValue(); }
-		QDir().mkpath(QFileInfo(meshIndexPath()).absolutePath());
-		QFile f(meshIndexPath());
-		QJsonObject index;
-		if (f.open(QIODevice::ReadOnly)) index = QJsonDocument::fromJson(f.readAll()).object();
-		f.close();
-		index.insert(sourceKey(source), QJsonObject{{QStringLiteral("mesh"), QFileInfo(mesh).absoluteFilePath()},
-			{QStringLiteral("addon"), s->addon}, {QStringLiteral("source"), QFileInfo(source).absoluteFilePath()}});
-		QSaveFile out(meshIndexPath());
-		if (!out.open(QIODevice::WriteOnly) || out.write(QJsonDocument(index).toJson()) < 0 || !out.commit()) {
-			*code = CallFailed; *message = QStringLiteral("cannot write the mesh index"); return QJsonValue();
-		}
-		PanelStep::forget(source);
-		return QJsonObject{{QStringLiteral("triangles"), int(m.vertices.size() / 3)}};
-	}
-	if (method == QLatin1String("cad.meshInfo")) {
-		const QString path = params.value(QStringLiteral("path")).toString();
-		QString error;
-		const PanelMesh m = PanelStep::load(path, &error);
-		if (m.isEmpty()) { *code = CallFailed; *message = error.isEmpty() ? QStringLiteral("no mesh") : error; return QJsonValue(); }
-		return QJsonObject{{QStringLiteral("triangles"), int(m.vertices.size() / 3)},
-				   {QStringLiteral("colors"), !m.colors.isEmpty()},
-				   {QStringLiteral("min"), QJsonArray{m.min.x(), m.min.y(), m.min.z()}},
-				   {QStringLiteral("max"), QJsonArray{m.max.x(), m.max.y(), m.max.z()}},
-				   {QStringLiteral("mesh"), AddonHost::meshFor(path)}};
 	}
 	*code = MethodNotFound;
 	*message = QStringLiteral("no method \"%1\"").arg(method);

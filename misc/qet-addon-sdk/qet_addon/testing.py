@@ -21,7 +21,7 @@ import tempfile
 import threading
 
 from . import errors
-from .client import API
+API_VERSION = "2.0"   # what FakeQet says it speaks
 
 PERMISSIONS = ["project.read", "project.write", "files.write", "network", "ui", "events", "settings", "cad"]
 
@@ -75,7 +75,7 @@ class FakeQet:
 
     def environment(self, invocation=None):
         env = {"QET_ADDON_SOCKET": self.socket_path, "QET_ADDON_TOKEN": self.token,
-               "QET_ADDON_ID": self.addon_id, "QET_API_VERSION": API}
+               "QET_ADDON_ID": self.addon_id, "QET_API_VERSION": API_VERSION}
         if invocation is not None:
             env["QET_ADDON_INVOCATION"] = json.dumps(invocation)
         return env
@@ -142,7 +142,7 @@ class FakeQet:
                     return
                 hello = True
                 self._write(conn, {"jsonrpc": "2.0", "id": rid, "result": {
-                    "protocol": 1, "api": "1.0", "qet": "fake", "session": 1, "addon": self.addon_id,
+                    "protocol": 1, "api": "2.0", "qet": "fake", "session": 1, "addon": self.addon_id,
                     "permissions": self.permissions, "platform": "linux"}})
                 continue
             try:
@@ -201,7 +201,15 @@ class FakeQet:
         if method == "api.methods":
             return [{"name": n, "permission": "project.read", "params": [], "returns": "?"} for n in self.api]
         if method == "api.version":
-            return {"api": "1.0", "protocol": 1, "qet": "fake"}
+            return {"api": "2.0", "protocol": 1, "qet": "fake"}
+        if method == "api.capabilities":
+            ext = {"cad": {"kind": "messages", "version": "1.0", "prefix": "cad.", "permission": "cad",
+                           "methods": ["cad.info", "cad.registerMesh", "cad.meshInfo"]}} if "cad" in self.permissions else {}
+            ids = ["api:" + n for n in self.api] + ["api-version:" + v for v in ("1.0", "1.1", "1.2", "2.0")]
+            ids += [n for n in ext] + [n + "@" + e["version"] for n, e in ext.items()]
+            return {"api": "2.0", "accepted": ["1.0", "1.1", "1.2", "2.0"], "protocol": 1,
+                    "methods": sorted(self.api), "extensions": ext, "ids": sorted(ids),
+                    "permissions": list(PERMISSIONS), "session": {"api": "2.0", "permissions": sorted(self.permissions)}}
         if method == "transaction.begin":
             self._need("project.write", method)
             if self.transaction is not None:

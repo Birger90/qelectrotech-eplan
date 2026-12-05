@@ -109,8 +109,6 @@ class AddonHost : public QObject
 			/// sessions open now (for tests and the manager)
 		int sessionCount() const { return m_sessions.size(); }
 
-			/// a mesh an add-on made for a model file (cad.registerMesh)
-		static QString meshFor(const QString &source);
 
 	signals:
 		void sessionsChanged();
@@ -135,6 +133,7 @@ class AddonHost : public QObject
 			QString addon;
 			QStringList permissions;
 			bool authenticated = false;
+			QString api;			///< the API it speaks ("1.2", "2.0")
 			int id = 0;
 			QSet<QString> subscriptions;
 			QList<QJsonObject> queue;		///< events waiting for the merge window
@@ -168,8 +167,6 @@ class AddonHost : public QObject
 		void abortTransaction(Session *s, const QString &why);
 		QJsonValue settingsCall(Session *s, const QString &method, const QJsonObject &params,
 					int *code, QString *message);
-		QJsonValue cadCall(Session *s, const QString &method, const QJsonObject &params,
-				   int *code, QString *message);
 		QETProject *projectOf(const QJsonObject &params, QString *message) const;
 		Session *transactionOwner(QETProject *project);
 		bool busy(QString *why) const;

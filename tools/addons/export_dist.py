@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT / "tools" / "addons"))
 import make_index  # noqa: E402
 
 SKIP = shutil.ignore_patterns("__pycache__", "*.pyc", ".pytest_cache", "parity")
-REFERENCE = ("hello-world", "label-printing", "step-importer")
+REFERENCE = ("hello-world",)
 LICENCE = ("GPL-2.0-or-later, as QElectroTech. The full text: "
            "https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt\n")
 

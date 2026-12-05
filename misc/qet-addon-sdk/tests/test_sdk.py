@@ -34,6 +34,23 @@ class SdkTest(unittest.TestCase):
             self.assertEqual(qet.calls[0][1]["protocol"], [1])
             a.client.close()
 
+    def test_capabilities(self):
+        # API 2: what this QElectroTech has, asked before using it; the
+        # SDK leaves the API to the manifest (no "api" at hello)
+        with FakeQet(api={"folioCount": lambda: 1}, permissions=["project.read"]) as qet:
+            a = qet.addon()
+            self.assertNotIn("api", qet.calls[0][1])
+            caps = a.capabilities()
+            self.assertIn("1.0", caps["accepted"])
+            self.assertIn("2.0", caps["accepted"])
+            self.assertTrue(a.api.has("api:folioCount"))
+            self.assertFalse(a.api.has("cad"))
+            a.client.close()
+        with FakeQet(api={}, permissions=["cad"]) as qet:
+            a = qet.addon()
+            self.assertTrue(a.api.has("cad@1.0"))
+            a.client.close()
+
     def test_wrong_token_is_refused(self):
         with FakeQet() as qet:
             with self.assertRaises(QetError) as cm:

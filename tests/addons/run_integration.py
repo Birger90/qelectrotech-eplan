@@ -9,7 +9,8 @@ given in a throw-away settings folder):
 
   itest-main     service: API calls, undo/redo, transactions, rollback,
                  atomic batches, bad requests, raw protocol errors, events,
-                 UI requests, settings, CAD mesh exchange, a second project
+                 UI requests, settings, capabilities and API 1 compatibility,
+                 a second project
   itest-reader   service: reads in a loop at the same time, and is refused
                  a write (it has project.read only)
   itest-crasher  service: opens a transaction, writes, dies; must be rolled
@@ -67,7 +68,21 @@ def main():
     # no start-up question (backup copy) in front of the test
     lines = ["[General]", "", "[projects]", "ask_backup_on_open=false", "", "[scripting]", "enabled=true", "live_assistant=true",
              "live_skip_warning=true", "live_ask_first=false", "", "[addons]", "enabled=true"]
-    for manifest in sorted(ADDONS.glob("*/qet-addon.json")):
+    # the C++ reference add-on, built by the tests (QET_ITEST_CPP_ADDON):
+    # its manifest and program in a developer folder of their own
+    dev_paths = [str(ADDONS)]
+    autorun = ["org.qet.itest.action/count", "org.qet.itest.venv/check"]
+    cpp = os.environ.get("QET_ITEST_CPP_ADDON")
+    manifests = sorted(ADDONS.glob("*/qet-addon.json"))
+    if cpp:
+        cpp_dir = tmp / "cpp-addons" / "hello-cpp"
+        cpp_dir.mkdir(parents=True)
+        shutil.copy(ROOT / "misc/qet-addon-sdk-cpp/examples/hello-cpp/qet-addon.json", cpp_dir)
+        shutil.copy(cpp, cpp_dir / pathlib.Path(cpp).name)
+        dev_paths.append(str(cpp_dir.parent))
+        autorun.append("org.qelectrotech.hellocpp/hello")
+        manifests.append(cpp_dir / "qet-addon.json")
+    for manifest in manifests:
         aid = json.loads(manifest.read_text())["id"]
         lines += [f"{aid}\\enabled=true", f"{aid}\\consent=@ByteArray({digest(manifest)})"]
         req = manifest.parent / "requirements.txt"
@@ -77,12 +92,9 @@ def main():
 
     env = dict(os.environ, HOME=str(home), XDG_CONFIG_HOME=str(home / ".config"),
                XDG_DATA_HOME=str(home / ".local/share"), XDG_CACHE_HOME=str(home / ".cache"),
-               QET_ADDONS_DEV_PATH=str(ADDONS), QET_ITEST_OUT=str(out), QET_ITEST_SECOND=str(project2),
+               QET_ADDONS_DEV_PATH=os.pathsep.join(dev_paths), QET_ITEST_OUT=str(out), QET_ITEST_SECOND=str(project2),
                QET_ADDON_SDK=str(ROOT / "misc/qet-addon-sdk"), QT_QPA_PLATFORM="offscreen",
-               QET_ADDONS_RUN_AT_START="org.qet.itest.action/count,org.qet.itest.venv/check", QET_ITEST_ROOT=str(ROOT))
-    # the STEP import checks need a Python with OCP (the add-on's environment)
-    if os.environ.get("QET_ITEST_OCP_PYTHON"):
-        env["QET_ITEST_OCP_PYTHON"] = os.environ["QET_ITEST_OCP_PYTHON"]
+               QET_ADDONS_RUN_AT_START=",".join(autorun), QET_ITEST_ROOT=str(ROOT))
     log = open(tmp / "qet.log", "w")
     qet = subprocess.Popen([str(binary), str(project1)], env=env, stdout=log, stderr=subprocess.STDOUT)
     results = {}
@@ -147,6 +159,19 @@ def main():
             results["action.started_by_qet"] = [act["folios"] > 0 and "project" in act["context"], act]
         else:
             results["action.started_by_qet"] = [False, "the action add-on did not run"]
+
+        # the native add-on (C++ SDK): started like the others, its
+        # answers through the same channel
+        if cpp:
+            end = time.monotonic() + 60
+            while time.monotonic() < end and not (out / "hello-cpp.json").exists():
+                time.sleep(0.2)
+            if (out / "hello-cpp.json").exists():
+                h = json.loads((out / "hello-cpp.json").read_text())
+                results["cpp.addon"] = [h.get("folios", 0) > 0 and h.get("elements", 0) > 0
+                                        and h.get("api") == "2.0" and h.get("hasFolioCount") is True, h]
+            else:
+                results["cpp.addon"] = [False, "the C++ add-on did not run"]
 
         # an add-on with requirements: QElectroTech made its environment
         end = time.monotonic() + 180

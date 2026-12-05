@@ -19,6 +19,7 @@
 // path checks, checksum, update in place, uninstall, the registry's view
 // of what is installed (enabled, consent, dependencies, settings).
 #include "addons/addoninstaller.h"
+#include "addons/addonextensions.h"
 #include "addons/addonregistry.h"
 #include "container/qetzip.h"
 
@@ -229,6 +230,33 @@ private slots:
 		QVERIFY2(reg.find(QStringLiteral("org.example.user"))->problem.isEmpty(), qPrintable(reg.find(QStringLiteral("org.example.user"))->problem));
 		reg.setEnabled(QStringLiteral("org.example.hello"), false);
 		QVERIFY(reg.find(QStringLiteral("org.example.user"))->problem.contains(QStringLiteral("switched off")));
+	}
+
+	void missingCapabilitiesBeforeStart()
+	{
+			// what an add-on needs and this build lacks is said before
+			// it is started, and it is not runnable; an extension
+			// registered at start (AddonExtensions) makes it runnable
+		AddonRegistry &reg = AddonRegistry::instance();
+		QVERIFY(AddonInstaller::installZip(zip({{QStringLiteral("qet-addon.json"), manifest(QStringLiteral("org.example.needs"), QStringLiteral("1"),
+			QStringLiteral(R"(, "api": "2.0", "requires": ["api:folioCount", "org.example.ext@1.0"])"))}, {QStringLiteral("main.py"), "\n"}})).ok);
+		const QString problem = reg.find(QStringLiteral("org.example.needs"))->problem;
+		QVERIFY2(problem.contains(QStringLiteral("org.example.ext")), qPrintable(problem));
+		QVERIFY(!problem.contains(QStringLiteral("folioCount")));
+		QVERIFY(!reg.find(QStringLiteral("org.example.needs"))->runnable());
+
+		AddonExtensions::Rpc ext;
+		ext.name = QStringLiteral("org.example.ext");
+		ext.version = QStringLiteral("1.1");
+		ext.prefix = QStringLiteral("ext.");
+		ext.handler = [](const QString &, const QString &, const QJsonObject &, int *, QString *) { return QJsonValue(true); };
+		QVERIFY(AddonExtensions::registerRpc(ext));
+		reg.reload();
+		QVERIFY2(reg.find(QStringLiteral("org.example.needs"))->problem.isEmpty(),
+			 qPrintable(reg.find(QStringLiteral("org.example.needs"))->problem));
+		AddonExtensions::clear();
+		QString error;
+		QVERIFY2(reg.uninstall(QStringLiteral("org.example.needs"), &error), qPrintable(error));
 	}
 
 	void settingsAndUninstall()

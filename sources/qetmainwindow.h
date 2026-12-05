@@ -67,6 +67,7 @@ class QETMainWindow : public QMainWindow {
 	QAction *youtube_;                       ///< Launch browser on QElectroTech Youtube channel
 	QAction *upgrade_;                       ///< Launch browser on QElectroTech Windows Nightly builds
 	QAction *upgrade_M;                      ///< Launch browser on QElectroTech MAC_OS_X builds
+	QAction *check_updates_ = nullptr;       ///< Program updater (sources/updater), when the build has an update source
 	QAction *donate_;                        ///< Launch browser to donate link
 	QAction *about_qt_;                      ///< launch the "About Qt" dialog
 	QAction *report_action_;                 ///< Report a bug or a wish (fork, company distribution)

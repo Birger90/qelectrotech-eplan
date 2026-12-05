@@ -118,7 +118,10 @@ private slots:
 		QVERIFY(t.log.isEmpty());
 		QCOMPARE(int(AddonApi::call(&t, QStringLiteral("exportPdf"), {QStringLiteral("a")}, read_only, &r, &m)),
 			 int(AddonApi::CallError::NoPermission));
-		QCOMPARE(int(AddonApi::call(&t, QStringLiteral("fetchPart"), {QStringLiteral("a"), QStringLiteral("b"), QStringLiteral("c")}, read_only, &r, &m)),
+			// a method of an extension (AddonExtensions) with its
+			// own table: going online needs "network"
+		const QHash<QString, QString> extension{{QStringLiteral("fetchPart"), QStringLiteral("network")}};
+		QCOMPARE(int(AddonApi::call(&t, QStringLiteral("fetchPart"), {QStringLiteral("a"), QStringLiteral("b"), QStringLiteral("c")}, read_only, &r, &m, &extension)),
 			 int(AddonApi::CallError::NoPermission));
 		QVERIFY(m.contains(QStringLiteral("network")));
 	}
@@ -141,9 +144,6 @@ private slots:
 		QCOMPARE(table.value(QStringLiteral("elementUuids")), QStringLiteral("project.read"));
 		QCOMPARE(table.value(QStringLiteral("addElement")), QStringLiteral("project.write"));
 		QCOMPARE(table.value(QStringLiteral("exportPdf")), QStringLiteral("files.write"));
-		QCOMPARE(table.value(QStringLiteral("importPartFromDataPortal")), QStringLiteral("network+files.write"));
-		QCOMPARE(table.value(QStringLiteral("exportPurchaseList")), QStringLiteral("files.write+network"));
-		QCOMPARE(table.value(QStringLiteral("refreshDatabase")), QStringLiteral("project.read"));
 		QCOMPARE(table.value(QStringLiteral("showMessage")), QStringLiteral("ui"));
 		QCOMPARE(table.value(QStringLiteral("query")), QStringLiteral("project.read"));
 		for (auto it = table.begin(); it != table.end(); ++it)
@@ -181,7 +181,7 @@ private slots:
 			QVERIFY2(AddonApi::call(&target, it.key(), {}, all, &result, &message) != AddonApi::CallError::NoPermission,
 				 qPrintable(it.key()));
 		}
-		QVERIFY(table.size() >= 240);
+		QVERIFY(table.size() >= 180);
 		QVERIFY(checked >= table.size());
 	}
 

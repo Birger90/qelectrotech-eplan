@@ -20,6 +20,11 @@
 #include "revision/revisionui.h"
 #include "functiontemplates/configgeneratorui.h"
 #include "qetdiagrameditor.h"
+#include "addons/addonhooks.h"
+#include "addons/addonui.h"
+#include "addons/addonhost.h"
+#include "updater/updater.h"
+#include "panel/panelmenu.h"
 #include "itemdescription.h"
 #include "container/qetcontainer.h"
 #include "container/qetzip.h"
@@ -33,9 +38,6 @@
 #ifdef QET_HAS_SCRIPTING
 #include "scripting/qetscripting.h"
 #include "scripting/scriptlibrary.h"
-#include "addons/addonhooks.h"
-#include "addons/addonui.h"
-#include "addons/addonhost.h"
 #include "scripting/scriptmanagerdialog.h"
 #include "scripting/liveserver.h"
 #include "assistant/assistantdock.h"
@@ -208,7 +210,6 @@
 #include <QUrl>
 #include <algorithm>
 #include "foliogrid.h"
-#include "panel/panelmenu.h"
 #include "replacesymbols.h"
 #include "elementdialog.h"
 
@@ -393,6 +394,12 @@ QETDiagramEditor::QETDiagramEditor(const QStringList &files, QWidget *parent) :
 	setUpMenu();
 		//Add-ons: their menus, tool bars and docks, in the first window
 	if (!AddonHost::instance().editor()) AddonUi::instance().attach(this);
+		//the program updater: once, in the first window (sources/updater)
+	static bool update_checked = false;
+	if (!update_checked && Updater::available()) {
+		update_checked = true;
+		QTimer::singleShot(2000, this, [this]() { Updater::instance().startup(this); });
+	}
 
 	tabifyDockWidget(qdw_undo, qdw_pa);
 
@@ -6004,7 +6011,7 @@ void QETDiagramEditor::reloadOldElementPanel()
 
 /**
 	@brief QETDiagramEditor::reloadElementCollection
-	Read the element collections again: an add-on wrote elements.
+	Reads the element collection again, for an add-on that wrote elements.
 */
 void QETDiagramEditor::reloadElementCollection()
 {

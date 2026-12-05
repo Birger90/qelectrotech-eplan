@@ -15,7 +15,7 @@ JSON schema for editors is in `misc/qet-addon-sdk/schema/qet-addon.schema.json`.
   "author": "Example GmbH",
   "license": "GPL-2.0-or-later",
   "version": "1.2.0",
-  "api": "1.0",
+  "api": "2.0",
   "platforms": ["linux", "windows", "macos"],
   "runtime": {"type": "python", "entry": "main.py", "python": ">=3.10", "requirements": "requirements.txt"},
   "mode": "action",
@@ -51,7 +51,8 @@ JSON schema for editors is in `misc/qet-addon-sdk/schema/qet-addon.schema.json`.
 | `name`, `description` | name | text, or an object of texts by language (`en` is the fallback) |
 | `author`, `license` | yes | license as an SPDX identifier |
 | `version` | yes | dotted numbers; `1.10` is newer than `1.9`; a `-rc1` suffix is ignored for ordering |
-| `api` | yes | the API version needed, `"1.0"`: runs on 1.0 or later 1.x |
+| `api` | yes | the API version needed, `"2.0"`: runs on 2.0 or a later 2.x. `"1.0"` to `"1.2"` still run, through the API 1 compatibility ([capabilities.md](capabilities.md)) |
+| `requires` | no | capability ids it cannot run without: `"api:addFolio"`, `"cad@1.0"` (an extension, at least that version of the same major). Checked before it is started ([capabilities.md](capabilities.md)) |
 | `platforms` | no | `linux`, `windows`, `macos`; default all |
 | `runtime.type` | yes | `python` or `executable` |
 | `runtime.entry` | yes | a file inside the folder; for an executable it can be an object by platform `{"windows": "bin/x.exe", "linux": "bin/x"}` |
@@ -60,7 +61,7 @@ JSON schema for editors is in `misc/qet-addon-sdk/schema/qet-addon.schema.json`.
 | `runtime.requirements` | no | pip requirements file, installed into the add-on's own environment after the user agreed ([python-runtime.md](python-runtime.md)) |
 | `mode` | no | `action` (default): started for one command, ends after it. `service`: started with QElectroTech (or when switched on), gets commands and events, and is restarted after a crash at most three times a minute |
 | `dependencies` | no | other add-ons, with version requirements (`>=`, `>`, `<=`, `<`, `=`) |
-| `permissions` | no | `project.read`, `project.write`, `files.write`, `network`, `ui`, `events`, `settings`, `cad` ([security.md](security.md)) |
+| `permissions` | no | `project.read`, `project.write`, `files.write`, `network`, `ui`, `events`, `settings` ([security.md](security.md)), or a permission an extension of the build adds (such as `cad`): an add-on asking for one this build lacks is not started |
 | `icon`, `translations` | no | paths inside the folder |
 | `commands` | no | id (`[a-z0-9_.-]`), title, tooltip, icon (path or `builtin:<theme icon>`), default shortcut (the user can change it in the shortcut settings), context: `always`, `project`, `canvas`, `selection`, `element`, `conductor` |
 | `contributes` | no | where the commands appear, see [ui.md](ui.md) |

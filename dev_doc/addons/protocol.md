@@ -32,14 +32,16 @@ connection. So does a wrong token, or no hello within 10 s.
 
 ```json
 {"jsonrpc":"2.0","id":1,"method":"session.hello",
- "params":{"token":"…","protocol":[1],"api":"1.0","client":{"name":"my add-on"}}}
+ "params":{"token":"…","protocol":[1],"api":"2.0","client":{"name":"my add-on"}}}
 ```
-Answer: `{"protocol":1,"api":"1.0","qet":"<version>","session":3,"addon":"org.example.x","permissions":[…],"platform":"linux"}`.
+Answer: `{"protocol":1,"api":"2.0","accepted":["1.0","1.1","1.2","2.0"],"qet":"<version>","session":3,"addon":"org.example.x","permissions":[…],"platform":"linux"}`.
 
 `protocol` lists the protocol versions the client speaks, and `api` the API
-version it needs. The API is versioned *major.minor*. A minor version only
-adds things. An add-on needing 1.2 runs on 1.2 or later 1.x, and never on
-2.x. A session can hold several connections at once: each process start
+version it needs; without `api` the session speaks the version the
+manifest names. The API is versioned *major.minor*. A minor version only
+adds things. An add-on needing 2.0 runs on 2.0 or a later 2.x. Add-ons
+written for API 1 (1.0 to 1.2) still run: their calls go through the API 1
+compatibility ([capabilities.md](capabilities.md)). A session can hold several connections at once: each process start
 gets one token, and every connection that presents it is that add-on.
 
 `session.bye` closes it. When the process ends, all its connections are
@@ -51,7 +53,8 @@ dropped.
 | Method | Params | Result | Permission |
 |---|---|---|---|
 | `api.version` | – | `{api, protocol, qet}` | – |
-| `api.methods` | – | list of `{name, permission, params:[{name,type}], returns}` | – |
+| `api.methods` | – | list of `{name, permission, params:[{name,type}], returns, extension?}` | – |
+| `api.capabilities` | – | `{api, accepted, protocol, methods, messages, permissions, events, menus, extensions, ids, qet, session}` ([capabilities.md](capabilities.md)) | – |
 | `api.call` | `{method, args:[…], project?}` | the method's value | per method |
 | `api.batch` | `{calls:[{method,args}], atomic=true, title?, project?}` | list of values | per method |
 | `project.list` | – | `[{id, title, path, current, readOnly, modified, folios}]` | project.read |
@@ -64,7 +67,7 @@ dropped.
 | `settings.set` | `{key, value}` | true | settings |
 | `log.write` | `{level, message}` | true | – |
 | `ui.notify`, `ui.status`, `ui.progress`, `ui.message`, `ui.dialog`, `ui.chooseFile`, `ui.dock`, `ui.openProject`, `ui.reloadCollection` | see [ui.md](ui.md) | | ui |
-| `cad.info`, `cad.registerMesh`, `cad.meshInfo` | see [cad.md](cad.md) | | cad |
+| messages of an extension of the build (such as `cad.*`) | see `api.capabilities` | | the extension's |
 
 `project` is a project's uuid as `project.list` gives it. Without it, the
 call goes to the project on screen. Elements, conductors, texts and folios
@@ -123,7 +126,7 @@ and `events.dropped {count}`.
 |---|---|
 | -32700 | not JSON |
 | -32600 | not a valid request (wrong `jsonrpc`, second hello, nested transaction) |
-| -32601 | no such method |
+| -32601 | no such method; for an add-on of API 1, a method of API 1 this build lacks (the message names `api:<method>`) |
 | -32602 | wrong arguments |
 | -32603 | internal error, or the connection went away |
 | -32001 | not authenticated (no hello, wrong token): the connection is closed |

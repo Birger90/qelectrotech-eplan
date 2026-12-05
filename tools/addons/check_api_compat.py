@@ -7,7 +7,8 @@ dev_doc/addons/api-snapshot.txt lists every API method with its parameters,
 result and permission, for the API version written in its first line. The
 version in the code is AddonApiVersion (sources/addons/addonmanifest.h).
 An add-on asks for "api": "MAJOR.MINOR" and runs when MAJOR is equal and
-MINOR not higher (AddonManifest::isCompatible), so:
+MINOR not higher (AddonManifest::isCompatible), or when it asks for API 1
+(AddonApiVersion::accepts, AddonApiCompat), so:
 
   same major:   every method of the snapshot must still be there, with the
                 same parameters, result and permission (else an add-on
@@ -119,6 +120,29 @@ def main():
             problems.append("API %d.%d method removed or changed: %s" % (hmaj, hmin, l))
         print("API %d.%d: %d methods, %s" % (hmaj, hmin, len(lines), "all there" if not missing else
                                               "%d missing" % len(missing)))
+    # older majors (API 1): kept running through sources/addons/
+    # addonapicompat.cpp; a method that is still here under its name but
+    # with other parameters or another result must have an adapter there,
+    # a method that is gone is reported as missing at run time
+    compat = (ROOT / "sources" / "addons" / "addonapicompat.cpp").read_text(encoding="utf-8")
+    now_names = {l.split("(")[0]: l for l in now}
+    for (hmaj, hmin), lines in history():
+        if hmaj >= version[0]:
+            continue
+        same = changed = gone = 0
+        for l in sorted(lines):
+            name = l.split("(")[0]
+            if l in now:
+                same += 1
+            elif name in now_names:
+                changed += 1
+                if 'QLatin1String("%s")' % name not in compat:
+                    problems.append("API %d.%d method changed without an adapter in addonapicompat.cpp: %s -> %s"
+                                    % (hmaj, hmin, l, now_names[name]))
+            else:
+                gone += 1
+        print("API %d.%d: %d methods, %d the same, %d adapted, %d missing here (named at run time)"
+              % (hmaj, hmin, len(lines), same, changed, gone))
     for p in problems:
         print("FAIL " + p)
     print("API %d.%d, %d methods, snapshot %d.%d: %s" % (version + (len(now), smaj, smin, "break" if problems else "compatible")))

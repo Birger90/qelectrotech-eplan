@@ -80,7 +80,7 @@ private slots:
 		QTest::newRow("runtime") << "runtime" << R"({"type": "lua", "entry": "a.lua"})" << "runtime.type";
 		QTest::newRow("entry outside") << "runtime" << R"({"type": "python", "entry": "../evil.py"})" << "inside the add-on folder";
 		QTest::newRow("entry absolute") << "runtime" << R"({"type": "python", "entry": "/usr/bin/x"})" << "inside the add-on folder";
-		QTest::newRow("permission") << "permissions" << R"(["root"])" << "permission \"root\" unknown";
+		QTest::newRow("permission") << "permissions" << R"(["Root Access"])" << "permission \"Root Access\" unknown";
 		QTest::newRow("event") << "events" << R"(["boom"])" << "event \"boom\" unknown";
 		QTest::newRow("mode") << "mode" << R"("daemon")" << "mode must be";
 		QTest::newRow("platform") << "platforms" << R"(["amiga"])" << "platform \"amiga\"";
@@ -135,21 +135,45 @@ private slots:
 	void apiCompatibility()
 	{
 		QJsonObject o = valid();
-		o.insert(QStringLiteral("api"), QStringLiteral("2.0"));
+		o.insert(QStringLiteral("api"), QStringLiteral("3.0"));
 		QString why;
 		QVERIFY(!AddonManifest::fromObject(o).isCompatible(&why));
-		QVERIFY(why.contains(QStringLiteral("needs API 2.0")));
-		o.insert(QStringLiteral("api"), QStringLiteral("1.%1").arg(AddonApiVersion::Minor + 1));
+		QVERIFY(why.contains(QStringLiteral("needs API 3.0")));
+		o.insert(QStringLiteral("api"), QStringLiteral("2.%1").arg(AddonApiVersion::Minor + 1));
+		QVERIFY(!AddonManifest::fromObject(o).isCompatible());
+		o.insert(QStringLiteral("api"), QStringLiteral("1.%1").arg(AddonApiVersion::LegacyMinor + 1));
 		QVERIFY(!AddonManifest::fromObject(o).isCompatible());
 		o.insert(QStringLiteral("api"), QStringLiteral("1"));
 		QVERIFY(AddonManifest::fromObject(o).isCompatible());
-			// every released minor version of 1 still runs (the methods
-			// themselves: tools/addons/check_api_compat.py, test addon_api_compat)
-		for (int minor = 0 ; minor <= AddonApiVersion::Minor ; ++minor) {
-			o.insert(QStringLiteral("api"), QStringLiteral("1.%1").arg(minor));
-			QVERIFY2(AddonManifest::fromObject(o).isCompatible(), qPrintable(QStringLiteral("1.%1").arg(minor)));
+		o.insert(QStringLiteral("api"), QStringLiteral("2"));
+		QVERIFY(AddonManifest::fromObject(o).isCompatible());
+			// every released version still runs: 1.0 to 1.2 and 2.x
+			// (the methods themselves: tools/addons/check_api_compat.py,
+			// test addon_api_compat; what changed: AddonApiCompat)
+		const QStringList accepted = AddonApiVersion::accepted();
+		QCOMPARE(accepted.first(), QStringLiteral("1.0"));
+		QVERIFY(accepted.contains(QStringLiteral("1.2")));
+		QVERIFY(accepted.contains(QStringLiteral("2.0")));
+		for (const QString &v : accepted) {
+			o.insert(QStringLiteral("api"), v);
+			const AddonManifest m = AddonManifest::fromObject(o);
+			QVERIFY2(m.isCompatible(), qPrintable(v));
+			QCOMPARE(m.apiMajor(), v.section(QLatin1Char('.'), 0, 0).toInt());
 		}
-		QVERIFY(AddonApiVersion::Minor >= 2);
+	}
+
+	void requiresAndExtensionPermissions()
+	{
+			// a permission of an extension is kept, not refused: the
+			// registry names it when this build lacks it
+		QJsonObject o = valid();
+		o.insert(QStringLiteral("permissions"), QJsonArray{QStringLiteral("project.read"), QStringLiteral("events"), QStringLiteral("cad")});
+		o.insert(QStringLiteral("requires"), QJsonArray{QStringLiteral("cad@1.0"), QStringLiteral("api:addFolio")});
+		const AddonManifest m = AddonManifest::fromObject(o);
+		QVERIFY2(m.isValid(), qPrintable(m.errors().join('\n')));
+		QCOMPARE(m.permissions(), (QStringList{QStringLiteral("cad"), QStringLiteral("events"), QStringLiteral("project.read")}));
+		QCOMPARE(m.requirements(), (QStringList{QStringLiteral("cad@1.0"), QStringLiteral("api:addFolio")}));
+		QVERIFY(!m.warnings().join('\n').contains(QStringLiteral("requires")));
 	}
 
 	void platformEntry()

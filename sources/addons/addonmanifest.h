@@ -26,15 +26,36 @@
 
 /**
 	@brief The version of the add-on protocol and API this QElectroTech
-	speaks. An add-on names the oldest API it needs ("api": "1.0"); it runs
+	speaks. An add-on names the oldest API it needs ("api": "2.0"); it runs
 	when the major number is the same and the minor number is not newer
-	than this one. See dev_doc/addons/protocol.md.
+	than this one. Add-ons written for API 1 (1.0 to 1.2) still run: the
+	methods of 1.x this build has are there with their 1.x behaviour
+	(AddonApiCompat), a method it does not have is reported as missing.
+	See dev_doc/addons/protocol.md and dev_doc/addons/capabilities.md.
 */
 namespace AddonApiVersion {
-	constexpr int Major = 1;
-	constexpr int Minor = 2;	///< 1.1: refreshDatabase(); 1.2: addPanelSurface(), placePanelTerminalStrip(), panelCheck(), panelWiring() (upstream); see dev_doc/addons/api-snapshot.txt
+	constexpr int Major = 2;
+	constexpr int Minor = 0;	///< 2.0: api.capabilities, extensions, "requires"; see dev_doc/addons/api-snapshot.txt
+	constexpr int LegacyMajor = 1;
+	constexpr int LegacyMinor = 2;	///< the newest API 1 an add-on can ask for
 	constexpr int Protocol = 1;	///< JSON-RPC message set, "protocol" of session.hello
 	inline QString text() { return QStringLiteral("%1.%2").arg(Major).arg(Minor); }
+		/// whether an add-on asking for @p major.@p minor runs here
+	inline bool accepts(int major, int minor)
+	{
+		if (minor < 0) return false;
+		if (major == Major) return minor <= Minor;
+		if (major == LegacyMajor) return minor <= LegacyMinor;
+		return false;
+	}
+		/// every version accepted, oldest first: "1.0" ... "2.0"
+	inline QStringList accepted()
+	{
+		QStringList l;
+		for (int m = 0; m <= LegacyMinor; ++m) l << QStringLiteral("%1.%2").arg(LegacyMajor).arg(m);
+		for (int m = 0; m <= Minor; ++m) l << QStringLiteral("%1.%2").arg(Major).arg(m);
+		return l;
+	}
 }
 
 /**
@@ -167,6 +188,11 @@ class AddonManifest
 
 		QList<QPair<QString, QString>> dependencies() const { return m_dependencies; }
 		QStringList permissions() const { return m_permissions; }
+			/// capability ids it needs to run ("requires"), see
+			/// AddonExtensions::capabilityIds()
+		QStringList requirements() const { return m_requires; }
+			/// the major number of the API it asks for (1 or 2)
+		int apiMajor() const;
 		QList<AddonCommand> commands() const { return m_commands; }
 		AddonCommand command(const QString &id) const;
 		QList<AddonMenuEntry> menus() const { return m_menus; }
@@ -207,7 +233,7 @@ class AddonManifest
 		QJsonValue m_entry;
 		QStringList m_arguments;
 		QList<QPair<QString, QString>> m_dependencies;
-		QStringList m_permissions, m_events;
+		QStringList m_permissions, m_events, m_requires;
 		QList<AddonCommand> m_commands;
 		QList<AddonMenuEntry> m_menus, m_context_menus;
 		QList<QPair<QString, QPair<QString, QStringList>>> m_toolbars;

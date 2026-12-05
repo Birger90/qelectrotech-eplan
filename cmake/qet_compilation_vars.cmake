@@ -1514,7 +1514,11 @@ list(APPEND QET_SRC_FILES
 list(APPEND QET_SRC_FILES
   ${QET_DIR}/sources/addons/addonapi.cpp
   ${QET_DIR}/sources/addons/addonapi.h
+  ${QET_DIR}/sources/addons/addonapicompat.cpp
+  ${QET_DIR}/sources/addons/addonapicompat.h
   ${QET_DIR}/sources/addons/addonapitable.cpp
+  ${QET_DIR}/sources/addons/addonextensions.cpp
+  ${QET_DIR}/sources/addons/addonextensions.h
   ${QET_DIR}/sources/addons/addonform.cpp
   ${QET_DIR}/sources/addons/addonform.h
   ${QET_DIR}/sources/addons/addonhooks.cpp

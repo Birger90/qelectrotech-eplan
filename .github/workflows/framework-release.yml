@@ -1,0 +1,148 @@
+name: Framework release
+
+# Builds and tests master, then publishes an installable update for the
+# program updater (sources/updater, dev_doc/updater.md): a GitHub release
+# "build-<N>" with the Linux AppImage, the Windows program folder as ZIP
+# and qet-update.json (sizes and SHA-256). N is the number of commits of
+# master, the build number compiled into the program. Nothing is published
+# when a build or a test fails.
+#
+# The update source is the repository the program is built in: the
+# program checks only the releases of QET_UPDATE_REPOSITORY, set by
+# cmake/update_source_default.cmake.
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: framework-release
+  cancel-in-progress: false
+
+jobs:
+  number:
+    runs-on: ubuntu-24.04
+    outputs:
+      build: ${{ steps.n.outputs.build }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: n
+        run: echo "build=$(git rev-list --count HEAD)" >> "$GITHUB_OUTPUT"
+
+  linux:
+    needs: number
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      QET_UPDATE_BUILD: ${{ needs.number.outputs.build }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 0
+      - name: Packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build ccache xvfb libxcb-cursor0 libsqlite3-dev \
+            libgl1-mesa-dev libxkbcommon-x11-0 libfuse2 python3
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.8.3"
+          modules: "qtimageformats"
+          cache: true
+      - name: Build and test (Debug)
+        run: |
+          cmake -S . -B build-test -G Ninja -DCMAKE_BUILD_TYPE=Debug -DPACKAGE_TESTS=ON -DBUILD_WITH_KF=OFF
+          cmake --build build-test --parallel
+          xvfb-run -a ctest --test-dir build-test --output-on-failure --timeout 600
+      - name: Build (Release)
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+            -DPACKAGE_TESTS=OFF -DBUILD_WITH_KF=OFF
+          cmake --build build --parallel
+          DESTDIR="$PWD/AppDir" cmake --install build
+          test -x AppDir/usr/bin/qet-updater
+      - name: AppImage
+        run: |
+          cat > AppRun << 'EOF'
+          #!/bin/bash
+          DIR="$(dirname "$(readlink -f "$0")")"
+          QET_DATA="$DIR/usr/share/qelectrotech"
+          exec "$DIR/usr/bin/qelectrotech" \
+               "--common-elements-dir=$QET_DATA/elements/" \
+               "--common-tbt-dir=$QET_DATA/titleblocks/" \
+               "--lang-dir=$QET_DATA/lang/" \
+               "$@"
+          EOF
+          chmod +x AppRun
+          wget -q https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
+          wget -q https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage
+          chmod +x linuxdeploy-*.AppImage
+          export APPIMAGE_EXTRACT_AND_RUN=1 QMAKE="$QT_ROOT_DIR/bin/qmake"
+          export OUTPUT="QElectroTech-build-$QET_UPDATE_BUILD-x86_64.AppImage"
+          ./linuxdeploy-x86_64.AppImage --appdir AppDir \
+            --executable AppDir/usr/bin/qelectrotech \
+            --desktop-file AppDir/usr/share/applications/org.qelectrotech.qelectrotech.desktop \
+            --icon-file AppDir/usr/share/icons/hicolor/256x256/apps/qelectrotech.png \
+            --custom-apprun AppRun --plugin qt --output appimage
+          mkdir -p dist && mv "$OUTPUT" dist/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux-appimage
+          path: dist/*.AppImage
+          retention-days: 7
+
+  windows:
+    needs: number
+    uses: ./.github/workflows/windows-build.yml
+    with:
+      update_build: ${{ needs.number.outputs.build }}
+
+  publish:
+    needs: [number, linux, windows]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      BUILD: ${{ needs.number.outputs.build }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v7
+        with:
+          path: artifacts
+      - name: Release notes
+        run: |
+          # the commits since the last published build
+          LAST=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 50 --json tagName \
+                 --jq '[.[].tagName | select(startswith("build-"))][0] // ""')
+          if [ -n "$LAST" ] && git rev-parse -q --verify "refs/tags/$LAST" >/dev/null; then
+            RANGE="$LAST..HEAD"
+          else
+            RANGE="-20"
+          fi
+          { echo "Build $BUILD of \`${GITHUB_SHA:0:10}\`."; echo; echo "Changes:"; echo;
+            git log --no-merges --format='* %s' $RANGE; } > notes.md
+          cat notes.md
+      - name: qet-update.json
+        run: |
+          APPIMAGE=$(find artifacts/linux-appimage -name '*.AppImage' | head -1)
+          WINZIP=$(find artifacts -name '*readytouse*.zip' | head -1)
+          cp "$WINZIP" "QElectroTech-build-$BUILD-win64.zip"
+          VERSION=$(grep -oP 'QVersionNumber\{\K[0-9, ]+' sources/qetversion.cpp | head -1 | tr -d ' ' | tr , .)
+          python3 tools/updater/make_update_manifest.py \
+            --repository "$GITHUB_REPOSITORY" --build "$BUILD" --commit "$GITHUB_SHA" \
+            --version "$VERSION" --notes notes.md --out qet-update.json \
+            --package "linux-x86_64=file:$APPIMAGE" \
+            --package "windows-x86_64=zip:QElectroTech-build-$BUILD-win64.zip:bin/QElectroTech.exe"
+          cp "$APPIMAGE" .
+      - name: Publish
+        run: |
+          gh release create "build-$BUILD" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Build $BUILD" --notes-file notes.md --latest \
+            qet-update.json ./*.AppImage "QElectroTech-build-$BUILD-win64.zip"

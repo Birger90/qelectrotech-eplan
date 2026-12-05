@@ -19,8 +19,6 @@
 
 #include "../diagram.h"
 #include "../diagramview.h"
-#include "../panel/panelimport.h"
-#include "../panel/panelstep.h"
 #include "../qetdiagrameditor.h"
 #include "../shortcutmanager.h"
 #include "addonform.h"
@@ -90,8 +88,6 @@ AddonUi::AddonUi()
 	connect(&AddonRegistry::instance(), &AddonRegistry::changed, this, &AddonUi::rebuild);
 	connect(&AddonHost::instance(), &AddonHost::uiRequest, this, &AddonUi::handle);
 	AddonHooks::instance().setContextProvider([this](DiagramView *v) { return contextActions(v); });
-		// the 3D view shows a simplified mesh an add-on made for a model
-	PanelStep::setMeshResolver([](const QString &path) { return AddonHost::meshFor(path); });
 }
 
 void AddonUi::attach(QETDiagramEditor *editor)
@@ -191,6 +187,9 @@ void AddonUi::rebuild()
 				menu = sub;
 			} else {
 				menu = hooks.menu(entry.menu);
+					//a place this build does not have (a menu of
+					//another edition): the Add-ons menu
+				if (!menu) menu = hooks.menu(QStringLiteral("addons"));
 			}
 			if (menu) menu->addAction(a);
 		}
@@ -637,7 +636,7 @@ void AddonUi::handle(const QString &addon, const QString &method, const QJsonObj
 		answer(m_editor->openAndAddProject(path));
 	} else if (method == QLatin1String("ui.reloadCollection")) {
 		m_editor->reloadElementCollection();
-		PanelImport::resetCollectionIndex();
+		emit collectionReloaded();
 		answer(true);
 	} else {
 		answer(QJsonValue(), QStringLiteral("no method %1").arg(method));

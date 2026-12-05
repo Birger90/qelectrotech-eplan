@@ -240,48 +240,26 @@ def main():
     check("settings.roundtrip", a.setting("answer") == {"value": 42})
     check("event.settings.changed", wait(lambda: any(e["name"] == "settings.changed" for e in events[n_events:]), 5))
 
-    # CAD: a mesh made for a model file is what the viewer reads for it
-    info = a.cad_info()
-    check("cad.info", "glb" in info["meshFormats"], info)
-    exch = info["exchange"]
-    os.makedirs(exch, exist_ok=True)
-    src = os.path.join(exch, "dummy.stp")
-    open(src, "w").write("ISO-10303-21; not a real model, the registered mesh is used\n")
-    glb = mesh.write_glb(os.path.join(exch, "dummy.glb"),
-                         [mesh.Part([(0, 0, 0), (45, 0, 0), (0, 90, 0), (0, 0, 70)],
-                                    [(0, 1, 2), (0, 1, 3), (0, 2, 3), (1, 2, 3)], (0.2, 0.4, 0.8, 1))])
-    r = a.register_mesh(src, glb)
-    check("cad.registerMesh", r["triangles"] == 4, r)
-    mi = a.mesh_info(src)
-    check("cad.meshInfo_uses_registered_mesh", mi["triangles"] == 4 and mi["colors"]
-          and abs(mi["max"][1] - 90) < 1e-3, mi)
-
-    # the STEP import add-on's pipeline (Open CASCADE in the add-on) and
-    # QElectroTech's own readers: STEP (OCCT in QElectroTech), the glTF
-    # mesh, and the layout element in the user collection
-    ocp = os.environ.get("QET_ITEST_OCP_PYTHON")
-    if ocp:
-        import subprocess
-        info_file = os.path.join(OUT, "cad-info.json")
-        json.dump(info, open(info_file, "w"))
-        rep_file = os.path.join(OUT, "step-report.json")
-        r = subprocess.run([ocp, os.path.join(os.environ["QET_ITEST_ROOT"], "tests/addons/step_pipeline.py"),
-                            info_file, rep_file], capture_output=True, text=True, timeout=300)
-        check("step.pipeline", r.returncode == 0, r.stderr[-400:])
-        if r.returncode == 0:
-            rep = json.load(open(rep_file))
-            own = a.api.json("stepInfo", rep["source"])
-            size = [h - l for h, l in zip(own["max"], own["min"])]
-            check("step.qet_reads_source", own["ok"] and all(abs(x - y) < 0.2 for x, y in zip(size, [18, 90, 66])), own)
-            reg = a.register_mesh(rep["model"], rep["mesh"])
-            mi = a.mesh_info(rep["model"])
-            check("step.qet_shows_simplified_mesh", mi["triangles"] == reg["triangles"] == rep["triangles"]
-                  and mi["colors"] and abs(mi["min"][2]) < 1e-3 and abs(mi["max"][1] - 45) < 0.01, mi)
-            a.reload_collection()
-            view = a.api.json("panelDeviceView", "DEV-18", "ITEST")
-            check("step.layout_view_found", view["ok"] and abs(view["width"] - 18) < 0.6
-                  and abs(view["height"] - 90) < 0.6, view)
-
+    # what this build has: API versions, methods, extensions
+    caps = a.capabilities()
+    check("capabilities.versions", all(v in caps["accepted"] for v in ("1.0", "1.1", "1.2", "2.0")), caps.get("accepted"))
+    check("capabilities.methods", "addFolio" in caps["methods"] and "api:addFolio" in caps["ids"])
+    check("capabilities.session_api", caps["session"]["api"] == "1.0", caps.get("session"))
+    # written for API 1 (this add-on asks for 1.0): a method of API 1 this
+    # build does not have is named as missing, not as unknown
+    if "api:revisions" not in caps["ids"]:
+        try:
+            a.api.revisions()
+            check("api1.missing_named", False, "revisions() answered")
+        except Exception as ex:
+            check("api1.missing_named", getattr(ex, "code", None) == -32601 and "api:revisions" in str(ex), repr(ex))
+    # messages of an extension this build lacks: not found
+    if "cad" not in caps["extensions"]:
+        try:
+            a.client.request("cad.info")
+            check("extension.absent", False, "cad.info answered")
+        except Exception as ex:
+            check("extension.absent", getattr(ex, "code", None) == -32601, repr(ex))
     # concurrency: the reader add-on read while we wrote
     check("concurrent.reader", wait(lambda: os.path.exists(os.path.join(OUT, "reader.json")), 30))
     if os.path.exists(os.path.join(OUT, "reader.json")):

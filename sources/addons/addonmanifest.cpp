@@ -134,7 +134,7 @@ QStringList AddonManifest::permissionIds()
 {
 	return {QStringLiteral("project.read"), QStringLiteral("project.write"),
 		QStringLiteral("files.write"), QStringLiteral("network"), QStringLiteral("ui"),
-		QStringLiteral("events"), QStringLiteral("settings"), QStringLiteral("cad")};
+		QStringLiteral("events"), QStringLiteral("settings")};
 }
 
 QStringList AddonManifest::eventIds()
@@ -270,7 +270,8 @@ void AddonManifest::read(const QJsonObject &o)
 		QStringLiteral("platforms"), QStringLiteral("runtime"), QStringLiteral("mode"),
 		QStringLiteral("dependencies"), QStringLiteral("permissions"), QStringLiteral("icon"),
 		QStringLiteral("translations"), QStringLiteral("commands"), QStringLiteral("contributes"),
-		QStringLiteral("events"), QStringLiteral("settings"), QStringLiteral("repository")};
+		QStringLiteral("events"), QStringLiteral("settings"), QStringLiteral("repository"),
+		QStringLiteral("requires")};
 	for (const QString &k : o.keys())
 		if (!known.contains(k)) m_warnings << QStringLiteral("unknown key \"%1\" ignored").arg(k);
 
@@ -345,10 +346,18 @@ void AddonManifest::read(const QJsonObject &o)
 
 	for (const QJsonValue &p : o.value(QStringLiteral("permissions")).toArray()) {
 		const QString s = p.toString();
-		if (!permissionIds().contains(s)) error(QStringLiteral("permission \"%1\" unknown").arg(s));
+			// a permission of an extension this build may not have
+			// (AddonExtensions): kept, and named when it is missing
+		static const QRegularExpression permission_id(QStringLiteral("^[a-z][a-z0-9]*([.-][a-z0-9]+)*$"));
+		if (!permission_id.match(s).hasMatch()) error(QStringLiteral("permission \"%1\" unknown").arg(s));
 		else if (!m_permissions.contains(s)) m_permissions << s;
 	}
 	m_permissions.sort();
+	for (const QJsonValue &r : o.value(QStringLiteral("requires")).toArray()) {
+		const QString s = r.toString().trimmed();
+		if (s.isEmpty()) error(QStringLiteral("an empty entry in \"requires\""));
+		else if (!m_requires.contains(s)) m_requires << s;
+	}
 
 	QStringList command_ids;
 	const QJsonArray commands = o.value(QStringLiteral("commands")).toArray();
@@ -496,6 +505,11 @@ AddonCommand AddonManifest::command(const QString &id) const
 	return AddonCommand();
 }
 
+int AddonManifest::apiMajor() const
+{
+	return AddonVersion::parse(m_api).parts.value(0);
+}
+
 bool AddonManifest::isCompatible(QString *why) const
 {
 	const AddonVersion need = AddonVersion::parse(m_api);
@@ -505,9 +519,9 @@ bool AddonManifest::isCompatible(QString *why) const
 	}
 	const int major = need.parts.value(0);
 	const int minor = need.parts.value(1);
-	if (major != AddonApiVersion::Major || minor > AddonApiVersion::Minor) {
+	if (!AddonApiVersion::accepts(major, minor)) {
 		if (why) *why = QStringLiteral("needs API %1, this QElectroTech has API %2")
-				.arg(m_api, AddonApiVersion::text());
+				.arg(m_api, AddonApiVersion::accepted().join(QStringLiteral(", ")));
 		return false;
 	}
 	if (!m_platforms.isEmpty() && !m_platforms.contains(currentPlatform())) {

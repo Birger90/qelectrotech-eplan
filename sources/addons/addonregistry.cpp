@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "addonregistry.h"
+#include "addonextensions.h"
 
 #include "../qetapp.h"
 
@@ -129,6 +130,10 @@ void AddonRegistry::scan(const QString &folder, bool development, QStringList *s
 		} else {
 			QString why;
 			if (!e.manifest.isCompatible(&why)) e.problem = why;
+				// what it needs that this build does not have
+				// (AddonExtensions): said before it is started
+			else if (const QStringList need = AddonExtensions::missing(e.manifest); !need.isEmpty())
+				e.problem = tr("Needs what this QElectroTech does not have: %1").arg(need.join(QStringLiteral("; ")));
 			*seen << id;
 		}
 		if (!id.isEmpty()) {

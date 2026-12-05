@@ -3,7 +3,8 @@
 Add-ons are programs of their own that extend QElectroTech. QElectroTech
 starts them, and they talk to it over a local channel. Python is the usual
 language, and the Python SDK in `misc/qet-addon-sdk` does the work of
-connecting and calling. Any other executable that speaks the protocol works
+connecting and calling. Native add-ons use the C++ SDK in
+`misc/qet-addon-sdk-cpp`. Any other executable that speaks the protocol works
 too.
 
 | Document | What it covers |
@@ -14,12 +15,11 @@ too.
 | [api-methods.md](api-methods.md) | The project API methods and their permissions (generated) |
 | [ui.md](ui.md) | Menus, tool bars, context menus, dialogs, docks, notifications |
 | [events.md](events.md) | Events and how they are merged |
-| [cad.md](cad.md) | 3D models, meshes, the cabinet layout, the STEP import add-on |
+| [capabilities.md](capabilities.md) | API 2.0, `api.capabilities`, extensions of a build, `requires`, running API 1 add-ons |
 | [python-runtime.md](python-runtime.md) | Where Python comes from, environments, dependencies (and how KiCad does it) |
 | [security.md](security.md) | What the permissions limit, and what they do not |
 | [repository.md](repository.md) | The add-on index for repositories, and packaging |
-| [migration.md](migration.md) | Moving the fork's importers and tools into add-ons |
-| [status.md](status.md) | What is built, tested and still open, phase by phase |
+| [../../misc/qet-addon-sdk-cpp/README.md](../../misc/qet-addon-sdk-cpp/README.md) | The C++ SDK for native add-ons |
 
 ## Architecture
 

@@ -11,8 +11,9 @@ from . import errors
 from .transport import connect as _connect
 
 PROTOCOL = 1
-API = "1.0"   # the lowest API asked for at "hello": newer methods (1.1: refreshDatabase) are
-              # called when there and their MethodNotFound handled, so older QElectroTech still runs add-ons
+API = None    # not said at "hello": QElectroTech takes the API the add-on's manifest names
+              # ("api": "1.0" runs through its API 1 compatibility, "2.0" is API 2); a
+              # method this QElectroTech lacks ends in MethodNotFound, see api.capabilities
 
 
 class Client:
@@ -36,9 +37,10 @@ class Client:
         self.event_handlers = {}    # event name -> [fn(event)]
         self._reader = threading.Thread(target=self._read, name="qet-reader", daemon=True)
         self._reader.start()
-        self.session = self.request("session.hello", {
-            "token": token, "protocol": [PROTOCOL], "api": api,
-            "client": {"name": client_name}})
+        hello = {"token": token, "protocol": [PROTOCOL], "client": {"name": client_name}}
+        if api:
+            hello["api"] = api
+        self.session = self.request("session.hello", hello)
         self.permissions = set(self.session.get("permissions", []))
         self.addon_id = self.session.get("addon")
 

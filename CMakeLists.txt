@@ -38,6 +38,7 @@ include(cmake/fetch_singleapplication.cmake)
 include(cmake/fetch_pugixml.cmake)
 include(cmake/find_spacemouse.cmake)
 include(cmake/qet_compilation_vars.cmake)
+include(cmake/update_source.cmake)
 
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
 set(CMAKE_AUTOMOC ON)
@@ -432,6 +433,8 @@ install(TARGETS ${PROJECT_NAME}
     BUNDLE DESTINATION .
     RUNTIME DESTINATION ${QET_BINARY_PATH}
 )
+# the update helper beside the program (sources/updater)
+install(TARGETS qet-updater RUNTIME DESTINATION ${QET_BINARY_PATH})
 
 if(WIN32)
     # QET needs SQLite's DLL beside it, and find_package(SQLite3) only

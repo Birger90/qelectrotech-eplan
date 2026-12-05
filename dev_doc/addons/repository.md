@@ -6,12 +6,11 @@ A ZIP file (`.zip` or `.qetaddon`) holding one add-on folder: either
 `qet-addon.json` at the top, or one folder with it. Example:
 
 ```
-labels-1.0.0.zip
-└── label-printing/
+hello-1.0.0.zip
+└── hello-world/
     ├── qet-addon.json
     ├── main.py
-    ├── requirements.txt
-    └── labelprint/…
+    └── requirements.txt   (if it has dependencies)
 ```
 
 Install it with Add-ons > Manage add-ons > "Install from ZIP file…". Newer
@@ -55,6 +54,6 @@ indexes, and installs only when the SHA-256 matches.
 A script to make the index of a folder of packages:
 
 ```sh
-python3 tools/addons/make_index.py pack misc/addons/label-printing dist
+python3 tools/addons/make_index.py pack misc/addons/hello-world dist
 python3 tools/addons/make_index.py index dist/*.zip > dist/index.json
 ```

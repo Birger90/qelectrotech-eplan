@@ -7,7 +7,7 @@
 	"author": "The QElectroTech Team",
 	"license": "GPL-2.0-or-later",
 	"version": "1.0.0",
-	"api": "1.0",
+	"api": "2.0",
 	"runtime": {"type": "python", "entry": "main.py"},
 	"mode": "action",
 	"permissions": ["project.read", "ui"],

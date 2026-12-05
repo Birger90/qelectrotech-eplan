@@ -47,13 +47,18 @@ QString jsonType(QMetaType type)
 
 QList<Method> methods(const QMetaObject *meta)
 {
+	return methods(meta, permissionTable());
+}
+
+QList<Method> methods(const QMetaObject *meta, const QHash<QString, QString> &table)
+{
 	QList<Method> list;
 	for (int i = meta->methodOffset(); i < meta->methodCount(); ++i) {
 		const QMetaMethod m = meta->method(i);
 		if (m.methodType() != QMetaMethod::Method || m.access() != QMetaMethod::Public) continue;
 		Method d;
 		d.name = QString::fromLatin1(m.name());
-		d.permission = permissionTable().value(d.name);
+		d.permission = table.value(d.name);
 		d.index = i;
 		d.returns = jsonType(m.returnMetaType());
 		const QList<QByteArray> names = m.parameterNames();
@@ -128,9 +133,10 @@ QJsonValue toJson(const QVariant &value)
 }
 
 CallError call(QObject *target, const QString &method, const QJsonArray &args,
-	       const QStringList &permissions, QJsonValue *result, QString *message)
+	       const QStringList &permissions, QJsonValue *result, QString *message,
+	       const QHash<QString, QString> *table)
 {
-	const QString permission = permissionTable().value(method);
+	const QString permission = (table ? *table : permissionTable()).value(method);
 	if (permission.isEmpty() || permission == QLatin1String("blocked")) {
 		*message = QStringLiteral("no API method \"%1\"").arg(method);
 		return CallError::UnknownMethod;

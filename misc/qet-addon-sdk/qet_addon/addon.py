@@ -48,6 +48,16 @@ class Api:
     def methods(self):
         return self._client.request("api.methods")
 
+    def capabilities(self):
+        """What this QElectroTech has (api.capabilities): the API versions
+        it accepts, the core methods, the extensions of this build and the
+        capability ids a manifest can name in "requires"."""
+        return self._client.request("api.capabilities")
+
+    def has(self, capability):
+        """Whether ``capability`` ("api:addFolio", "cad", "cad@1.0") is there."""
+        return capability in self.capabilities()["ids"]
+
     def __getattr__(self, name):
         if name.startswith("_"):
             raise AttributeError(name)
@@ -247,7 +257,10 @@ class Addon:
     def log(self, message, level="info"):
         self.client.log(message, level)
 
-    # --- CAD ------------------------------------------------------------
+    def capabilities(self):
+        return self.api.capabilities()
+
+    # --- CAD (an extension: only where this build has "cad") ----------
     def cad_info(self):
         return self.client.request("cad.info")
 

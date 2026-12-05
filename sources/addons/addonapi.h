@@ -81,9 +81,16 @@ namespace AddonApi
 		@param permissions what the caller was granted
 		@param result the return value as JSON (null for void)
 		@param message why it failed
+		@param table method -> permission of @p target: the core API's
+		(permissionTable()) when null, else an extension's
+		(AddonExtensions::Api::permissions)
 	*/
 	CallError call(QObject *target, const QString &method, const QJsonArray &args,
-		       const QStringList &permissions, QJsonValue *result, QString *message);
+		       const QStringList &permissions, QJsonValue *result, QString *message,
+		       const QHash<QString, QString> *table = nullptr);
+
+		/// methods() with the permissions of @p table instead of the core's
+	QList<Method> methods(const QMetaObject *meta, const QHash<QString, QString> &table);
 }
 
 #endif // ADDONAPI_H

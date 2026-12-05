@@ -48,6 +48,10 @@ class PanelCheckDock : public QDockWidget
 		explicit PanelCheckDock(QWidget *parent = nullptr);
 		void setDiagram(Diagram *diagram);
 		int findings() const {return m_findings;}
+		QListWidget *list() const {return m_list;}
+			/// the fill of a duct that is a finding, %; kept in the settings
+		static double fillLimit();
+		static void setFillLimit(double percent);
 
 	public slots:
 		void refresh();
@@ -59,6 +63,7 @@ class PanelCheckDock : public QDockWidget
 		QListWidget *m_list = nullptr;
 		QLabel *m_summary = nullptr;
 		QTimer *m_timer = nullptr;
+		class QDoubleSpinBox *m_limit = nullptr;
 		int m_findings = 0;
 };
 
@@ -88,12 +93,6 @@ class PanelAssistant : public QDialog
 		};
 		PanelAssistant(Diagram *diagram, const Actions &actions, QWidget *parent = nullptr);
 
-			/// rails and ducts on @p surface as a grid: ducts on all four
-			/// edges and between the rows, one DIN rail in the middle of each
-			/// row; one undo step. Returns the number of parts added.
-		static int addGrid(QetShapeItem *surface, int rows, double duct_mm);
-			/// the number of rows that fits a plate of @p height_mm
-		static int suggestedRows(double height_mm, double duct_mm);
 
 	private:
 		void update();

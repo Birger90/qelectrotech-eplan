@@ -84,10 +84,6 @@ class PanelMenu : public QMenu
 			/// number or a size is placed, with the manufacturer's drawing;
 			/// returns a report
 		static QString placeDevicesOn(Diagram *diagram, QWidget *parent, bool interactive);
-			/// a shape of the cabinet layout (surface, rail, duct, ...) on
-			/// @p d as one undo step, coloured like EPLAN Pro Panel
-		static QetShapeItem *addShape(Diagram *d, const QRectF &scene_rect, bool ellipse,
-									  const PanelData &data, const QString &undo_text);
 
 	private:
 		Diagram *diagram() const;

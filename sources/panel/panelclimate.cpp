@@ -27,6 +27,7 @@
 #include "../qetproject.h"
 #include "../undocommand/changeelementinformationcommand.h"
 
+#include <QLocale>
 #include <QComboBox>
 #include <QCoreApplication>
 #include <QDialogButtonBox>
@@ -53,7 +54,8 @@ double number(QString text, bool *ok = nullptr)
 
 QString fmt(double v, int decimals = 1)
 {
-	return QString::number(v, 'f', decimals).replace(QLatin1Char('.'), QLatin1Char(','));
+		// the decimal separator of the language QElectroTech runs in
+	return QLocale().toString(v, 'f', decimals);
 }
 
 	// a power loss read from text: false when empty or not a number
@@ -243,36 +245,67 @@ void PanelClimate::evaluate()
 	const PanelClimateSettings &s = settings;
 	power_w = s.simultaneity * device_w + s.extra_w;
 	area_m2 = effectiveArea(s.installation, width_mm / 1000, height_mm / 1000, depth_mm / 1000);
-	const double ka = s.k * area_m2;   // W/K through the walls
-	rise_k = ka > 0 ? power_w / ka : 0;
+	wall_w_k = s.k * area_m2;          // W/K through the walls
+	rise_k = wall_w_k > 0 ? power_w / wall_w_k : 0;
 	inside_c = s.ambient_c + rise_k;
-	cooling_w = power_w - ka * (s.inside_c - s.ambient_c);
+	cooling_w = power_w - wall_w_k * (s.inside_c - s.ambient_c);
+		// heating at the coldest air, the devices switched off: what the
+		// walls lose between the coldest inside and outside air
+	heating_w = wall_w_k * (s.inside_min_c - s.ambient_min_c);
 	fan_m3h = 0;
 	exchanger_w_k = 0;
-	if (cooling_w > 0 && s.inside_c > s.ambient_c) {
-		const double dt = s.inside_c - s.ambient_c;
-		fan_m3h = kAirFactor * cooling_w / dt;
+	const double dt = s.inside_c - s.ambient_c;
+	if (needsCooling() && dt > 0) {
+		fan_m3h = airFactor(s.ambient_c) * cooling_w / dt;
 		exchanger_w_k = cooling_w / dt;
 	}
+}
+
+/**
+	@brief PanelClimate::airFactor
+	The air a fan moves per watt and kelvin, m³ K / (W h): 3600 s/h over
+	the density times the specific heat of dry air at @p air_c, both from
+	the constants of the ISO standard atmosphere (ISO 2533: p = 101325 Pa,
+	R = 287.05287 J/(kg K), kappa = 1.4) at sea level.
+*/
+double PanelClimate::airFactor(double air_c)
+{
+	constexpr double p = 101325;
+	constexpr double r = 287.05287;
+	constexpr double kappa = 1.4;
+	const double t = qMax(1.0, air_c + 273.15);
+	const double rho = p / (r * t);
+	const double cp = kappa * r / (kappa - 1);
+	return 3600 / (rho * cp);
 }
 
 QString PanelClimate::summary() const
 {
 	if (devices.isEmpty() && power_w <= 0)
-		return QStringLiteral("Klima %1: keine Geräte auf der Platte").arg(name);
-	QString text = QStringLiteral("Klima %1: P = %2 W").arg(name, fmt(power_w));
+		return tr("Climate %1: no devices on the plate").arg(name);
+	QString text = tr("Climate %1: P = %2 W").arg(name, fmt(power_w));
 	if (without_loss)
-		text += QStringLiteral(" (%1 von %2 Geräten ohne Verlustleistung)").arg(without_loss).arg(devices.size());
-	text += QStringLiteral(", A_e = %1 m², ΔT = %2 K → innen %3 °C bei %4 °C außen")
-				.arg(fmt(area_m2, 2), fmt(rise_k), fmt(inside_c), fmt(settings.ambient_c));
-	if (!needsCooling())
-		return text + QStringLiteral(" – zulässig %1 °C, keine Kühlung nötig").arg(fmt(settings.inside_c));
-	text += QStringLiteral(" – über %1 °C: %2 W abführen").arg(fmt(settings.inside_c), fmt(cooling_w, 0));
-	if (fan_m3h > 0)
-		text += QStringLiteral(" (Filterlüfter ≥ %1 m³/h, Wärmetauscher ≥ %2 W/K oder Kühlgerät)")
-					.arg(fmt(fan_m3h, 0), fmt(exchanger_w_k, 1));
-	else
-		text += QStringLiteral(" (Kühlgerät, außen nicht kühler als innen)");
+		text += QLatin1Char(' ')
+				+ tr("(%1 of %n device(s) without a power loss)", nullptr, int(devices.size()))
+					  .arg(without_loss);
+	text += QStringLiteral(", ")
+			+ tr("A_e = %1 m², ΔT = %2 K → inside %3 °C at %4 °C outside")
+				  .arg(fmt(area_m2, 2), fmt(rise_k), fmt(inside_c), fmt(settings.ambient_c));
+	if (!needsCooling()) {
+		text += QStringLiteral(" - ") + tr("%1 °C allowed, no cooling needed").arg(fmt(settings.inside_c));
+	} else {
+		text += QStringLiteral(" - ") + tr("above %1 °C: take away %2 W")
+											  .arg(fmt(settings.inside_c), fmt(cooling_w, 0));
+		if (fan_m3h > 0)
+			text += QLatin1Char(' ') + tr("(filter fan ≥ %1 m³/h, heat exchanger ≥ %2 W/K or cooling unit)")
+										   .arg(fmt(fan_m3h, 0), fmt(exchanger_w_k, 1));
+		else
+			text += QLatin1Char(' ') + tr("(cooling unit: the outside is not cooler than the inside)");
+	}
+	if (needsHeating())
+		text += QStringLiteral("; ") + tr("heating %1 W to keep %2 °C inside at %3 °C outside")
+										   .arg(fmt(heating_w, 0), fmt(settings.inside_min_c),
+												fmt(settings.ambient_min_c));
 	return text;
 }
 
@@ -299,6 +332,10 @@ QJsonObject PanelClimate::toJson() const
 	o[QStringLiteral("inside_c")] = round(inside_c, 2);
 	o[QStringLiteral("cooling_w")] = round(cooling_w, 1);
 	o[QStringLiteral("needs_cooling")] = needsCooling();
+	o[QStringLiteral("ambient_min_c")] = settings.ambient_min_c;
+	o[QStringLiteral("inside_min_c")] = settings.inside_min_c;
+	o[QStringLiteral("heating_w")] = round(heating_w, 1);
+	o[QStringLiteral("needs_heating")] = needsHeating();
 	o[QStringLiteral("fan_m3h")] = round(fan_m3h, 1);
 	o[QStringLiteral("exchanger_w_k")] = round(exchanger_w_k, 2);
 	QJsonArray list;
@@ -347,6 +384,10 @@ PanelClimateDialog::PanelClimateDialog(QetShapeItem *plate, QWidget *parent) :
 	m_ambient = spin(own.ambient_c, -40, 80, 1, QStringLiteral(" °C"));
 	m_inside = spin(own.inside_c, -20, 90, 1, QStringLiteral(" °C"));
 	m_inside->setToolTip(tr("The warmest air allowed inside, from the devices' data (often 35 to 40 °C)"));
+	m_ambient_min = spin(own.ambient_min_c, -60, 60, 1, QStringLiteral(" °C"));
+	m_ambient_min->setToolTip(tr("The coldest air around the enclosure"));
+	m_inside_min = spin(own.inside_min_c, -40, 60, 1, QStringLiteral(" °C"));
+	m_inside_min->setToolTip(tr("The coldest air allowed inside, from the devices' data (often 5 °C)"));
 	m_material = new QComboBox(this);
 	for (const Material &m : kMaterials) m_material->addItem(tr(m.name), m.k);
 	m_material->addItem(tr("Other"), 0.0);
@@ -385,6 +426,8 @@ PanelClimateDialog::PanelClimateDialog(QetShapeItem *plate, QWidget *parent) :
 	form->addRow(tr("Depth"), m_depth);
 	form->addRow(tr("Ambient temperature"), m_ambient);
 	form->addRow(tr("Inside temperature allowed"), m_inside);
+	form->addRow(tr("Coldest ambient temperature"), m_ambient_min);
+	form->addRow(tr("Coldest inside temperature allowed"), m_inside_min);
 	form->addRow(tr("Simultaneity factor"), m_simultaneity);
 	form->addRow(tr("Further power loss"), m_extra);
 
@@ -455,6 +498,8 @@ PanelClimateSettings PanelClimateDialog::settings() const
 			? m_stored.installation : m_installation->currentData().toInt();
 	s.ambient_c = value(m_ambient, m_stored.ambient_c);
 	s.inside_c = value(m_inside, m_stored.inside_c);
+	s.ambient_min_c = value(m_ambient_min, m_stored.ambient_min_c);
+	s.inside_min_c = value(m_inside_min, m_stored.inside_min_c);
 	s.k = value(m_k, m_stored.k);
 	s.simultaneity = value(m_simultaneity, m_stored.simultaneity);
 	s.extra_w = value(m_extra, m_stored.extra_w);
@@ -532,7 +577,9 @@ void PanelClimateDialog::recompute()
 					.arg(tr("Cooling needed: %1 W to take away to keep %2 °C inside.").arg(fmt(c.cooling_w, 0), fmt(s.inside_c)));
 		html += QStringLiteral("<ul>");
 		if (c.fan_m3h > 0) {
-			html += QStringLiteral("<li>%1</li>").arg(tr("Filter fan: at least %1 m³/h (V = 3.1 · Q / ΔT, up to 100 m above sea level)").arg(fmt(c.fan_m3h, 0)));
+			html += QStringLiteral("<li>%1</li>").arg(tr("Filter fan: at least %1 m³/h (V = f · Q / ΔT, f = %2 for air at %3 °C at sea level)")
+														  .arg(fmt(c.fan_m3h, 0), fmt(PanelClimate::airFactor(s.ambient_c), 2),
+															   fmt(s.ambient_c)));
 			html += QStringLiteral("<li>%1</li>").arg(tr("Air/air heat exchanger: at least %1 W/K").arg(fmt(c.exchanger_w_k, 1)));
 		}
 		html += QStringLiteral("<li>%1</li>").arg(tr("Cooling unit: at least %1 W").arg(fmt(c.cooling_w, 0)));
@@ -540,6 +587,10 @@ void PanelClimateDialog::recompute()
 		if (c.fan_m3h <= 0)
 			html += QStringLiteral("<p>%1</p>").arg(tr("Outside is not cooler than allowed inside: only a cooling unit helps."));
 	}
+	if (c.needsHeating())
+		html += QStringLiteral("<p style=\"color:#2050b0\"><b>%1</b></p>")
+					.arg(tr("Heating needed: %1 W to keep %2 °C inside at %3 °C outside.")
+							 .arg(fmt(c.heating_w, 0), fmt(s.inside_min_c), fmt(s.ambient_min_c)));
 	m_result->setText(html);
 }
 

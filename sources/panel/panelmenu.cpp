@@ -28,6 +28,8 @@
 #include "panellayout.h"
 #include "panelstep.h"
 #include "panelassistant.h"
+#include "panelbuilder.h"
+#include "panelcheck.h"
 #include "panelwiring.h"
 #include <QCoreApplication>
 #include <QStatusBar>
@@ -571,10 +573,11 @@ QString reportText(QETProject *project)
 				s << "  " << PanelMenu::tr("Cut list:") << "\n";
 				for (const QString &c : cuts) s << "    " << c << "\n";
 			}
-			QStringList warnings = layout.warnings();
+			QStringList warnings;
+			for (const PanelFinding &f : PanelCheck::check(layout, PanelCheckDock::fillLimit()))
+				warnings << f.text;
 			if (surface->panelData().face.isEmpty()) {
 				const PanelWiring wiring = PanelWiring::route(layout);
-				warnings << wiring.warnings();
 				if (!wiring.summary().isEmpty()) s << "  " << wiring.summary() << "\n";
 				for (const PanelDuctFill &f : wiring.ducts)
 					s << "    " << f.name << ": " << num(f.percent(), 0) << " %, "
@@ -810,38 +813,6 @@ QetShapeItem *PanelMenu::targetSurface(Diagram *d)
 	return surfaces.first();
 }
 
-QetShapeItem *PanelMenu::addShape(Diagram *d, const QRectF &r, bool ellipse,
-								  const PanelData &data, const QString &undo_text)
-{
-	auto *shape = new QetShapeItem(r.topLeft(), r.bottomRight(),
-								   ellipse ? QetShapeItem::Ellipse : QetShapeItem::Rectangle);
-	QPen pen = shape->pen();
-	if (data.role == PanelData::Keepout) pen.setStyle(Qt::DashDotLine);
-	shape->setPen(pen);
-		//colours of the EPLAN Pro Panel mounting layout: ducts teal, DIN
-		//rails orange, the plate light grey
-	if (data.role == PanelData::Surface)
-		shape->setBrush(QColor(228, 228, 228));
-	else if (data.role == PanelData::Duct)
-		shape->setBrush(QColor(72, 160, 160));
-	else if (data.role == PanelData::DinRail)
-		shape->setBrush(QColor(240, 140, 50));
-	else if (data.role == PanelData::CProfile)
-		shape->setBrush(QColor(170, 170, 170));
-	else if (data.role == PanelData::Keepout)
-		shape->setBrush(QBrush(QColor(200, 0, 0), Qt::DiagCrossPattern));
-	else if (data.role == PanelData::Cutout)
-		shape->setBrush(QColor(255, 255, 255));
-	shape->setPanelData(data);
-	d->addItem(shape);
-	auto *cmd = new QUndoCommand(undo_text);
-	new AddGraphicsObjectCommand(shape, d, QPointF(), cmd);
-	d->undoStack().push(cmd);
-	d->clearSelection();
-	shape->setSelected(true);
-	return shape;
-}
-
 /* ------------------------------------------------------------------ */
 
 /**
@@ -990,7 +961,7 @@ void PanelMenu::insertEnclosure()
 	enc.profile_depth = enclosure.depth;
 	enc.outline = enclosure.front;
 	const QRectF enc_rect(area.topLeft(), QSizeF(enclosure.front.width / k, enclosure.front.height / k));
-	QetShapeItem *enc_shape = addShape(d, enc_rect, false, enc, tr("insert enclosure %1").arg(enc.designation));
+	QetShapeItem *enc_shape = PanelBuilder::addPart(d, enc_rect, enc, tr("insert enclosure %1").arg(enc.designation), false);
 	enc_shape->setBrush(Qt::NoBrush);
 
 	if (with_plate->isChecked() && plate_w->value() > 0 && plate_h->value() > 0) {
@@ -1005,7 +976,7 @@ void PanelMenu::insertEnclosure()
 			// in the middle of the enclosure's front
 		const QSizeF size(plate_w->value() / k, plate_h->value() / k);
 		const QRectF r(enc_rect.center() - QPointF(size.width() / 2, size.height() / 2), size);
-		addShape(d, r, false, plate, tr("insert mounting surface %1").arg(plate.designation));
+		PanelBuilder::addPart(d, r, plate, tr("insert mounting surface %1").arg(plate.designation), false);
 	}
 	refreshHoleView();
 }
@@ -1334,8 +1305,8 @@ void PanelMenu::insertSurface()
 		data.outline_machined = machined->isChecked();
 	}
 	const QSizeF size(w->value() / data.mm_per_unit, h->value() / data.mm_per_unit);
-	addShape(d, QRectF(area.topLeft(), size), false, data,
-			 tr("insert mounting surface %1").arg(data.designation));
+	PanelBuilder::addPart(d, QRectF(area.topLeft(), size), data,
+			 tr("insert mounting surface %1").arg(data.designation), false);
 	refreshHoleView();
 }
 
@@ -1424,7 +1395,7 @@ void PanelMenu::insertProfile(PanelData::Role role)
 		b_mm = QPointF(pos->value() + W / 2, y0 + L);
 	}
 	const QRectF r = QRectF(layout.toScene(a_mm), layout.toScene(b_mm)).normalized();
-	addShape(d, r, false, data, tr("insert %1").arg(what));
+	PanelBuilder::addPart(d, r, data, tr("insert %1").arg(what), false);
 	refreshHoleView();
 }
 
@@ -1478,7 +1449,7 @@ void PanelMenu::insertCutout()
 	const double k = layout.mmPerUnit();
 	const QSizeF s(data.cutout.d1 / k, data.cutout.d2 / k);
 	const bool round = data.cutout.type != PanelHole::Rectangle && data.cutout.type != PanelHole::Slot;
-	addShape(d, QRectF(c - QPointF(s.width() / 2, s.height() / 2), s), round, data, tr("insert cut-out"));
+	PanelBuilder::addPart(d, QRectF(c - QPointF(s.width() / 2, s.height() / 2), s), data, tr("insert cut-out"), round);
 	refreshHoleView();
 }
 
@@ -1495,7 +1466,7 @@ void PanelMenu::insertKeepout()
 	const PanelData data = PanelData::defaults(PanelData::Keepout);
 	const QPointF a = layout.toScene(QPointF(layout.widthMm() * 0.4, layout.heightMm() * 0.4));
 	const QPointF b = layout.toScene(QPointF(layout.widthMm() * 0.6, layout.heightMm() * 0.6));
-	addShape(d, QRectF(a, b).normalized(), false, data, tr("insert keep-out area"));
+	PanelBuilder::addPart(d, QRectF(a, b).normalized(), data, tr("insert keep-out area"), false);
 	refreshHoleView();
 }
 

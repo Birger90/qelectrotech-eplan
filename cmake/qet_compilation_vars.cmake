@@ -1415,6 +1415,12 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/panel/panele3d.h
   ${QET_DIR}/sources/panel/panelstep.cpp
   ${QET_DIR}/sources/panel/panelstep.h
+  ${QET_DIR}/sources/panel/panel3d.cpp
+  ${QET_DIR}/sources/panel/panel3d.h
+  ${QET_DIR}/sources/panel/panelbuilder.cpp
+  ${QET_DIR}/sources/panel/panelbuilder.h
+  ${QET_DIR}/sources/panel/panelcheck.cpp
+  ${QET_DIR}/sources/panel/panelcheck.h
   ${QET_DIR}/sources/panel/panel3dview.cpp
   ${QET_DIR}/sources/panel/panel3dview.h
   ${QET_DIR}/sources/panel/panelshapewidget.cpp

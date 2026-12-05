@@ -18,7 +18,7 @@
 #ifndef PANEL3DVIEW_H
 #define PANEL3DVIEW_H
 
-#include "panelstep.h"
+#include "panel3d.h"
 
 #include <QColor>
 #include <QDialog>
@@ -34,25 +34,6 @@
 
 class Diagram;
 class QLabel;
-
-/**
-	@brief One body of the 3D scene: a box or a STEP mesh placed in
-	millimetres (x right, y up, z out of the mounting surface), with the
-	drawing item it stands for so a click selects that item on the folio.
-*/
-struct Panel3DBody
-{
-	QVector3D min, max;             ///< box, or where the mesh is fitted
-	QColor colour;
-	float opacity = 1.0f;           ///< below 1: drawn see-through (an enclosure)
-	PanelMesh mesh;                 ///< empty: draw the box
-	QVector3D mesh_offset;          ///< added to the mesh vertices
-	QList<QVector3D> holes;         ///< hole centres on the top face of a surface
-	QList<float> hole_radius;
-	QPointer<QObject> item;         ///< the QetShapeItem or Element
-	QString name;
-	bool door = false;              ///< on the door: turns with it about its hinge
-};
 
 #ifdef QET_WITH_OPENGL
 using Panel3DBase = QOpenGLWidget;
@@ -81,6 +62,7 @@ class Panel3DWidget : public Panel3DBase
 		~Panel3DWidget() override;
 			/// @p keep_view: leave the camera where it is (door turned)
 		void setBodies(const QList<Panel3DBody> &bodies, bool keep_view = false);
+		QList<Panel3DBody> bodies() const {return m_bodies;}
 		void viewFit();
 		void viewFront();
 		void viewTop();
@@ -132,13 +114,7 @@ class Panel3DDialog : public QDialog
 
 	public:
 		explicit Panel3DDialog(Diagram *diagram, QWidget *parent = nullptr);
-			/// @p door_angle: the door open by so many degrees (0 closed), turned
-			/// outwards about its hinge on the left edge of the enclosure
-		static QList<Panel3DBody> build(Diagram *diagram, QStringList *notes, bool enclosure = true,
-										double door_angle = 0);
-		static bool writeGlb(const QList<Panel3DBody> &bodies, const QString &path, QString *error = nullptr);
-			/// a model fitted into a box as the view does it
-		static PanelMesh fitMesh(const PanelMesh &in, const QVector3D &lo, const QVector3D &hi);
+		Panel3DWidget *view() const {return m_view;}
 
 	private:
 		void reload();

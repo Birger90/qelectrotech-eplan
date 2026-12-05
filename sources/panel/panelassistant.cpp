@@ -17,6 +17,9 @@
 */
 #include "panelassistant.h"
 
+#include "panelbuilder.h"
+#include "panelcheck.h"
+
 #include "panelclimate.h"
 #include "panellayout.h"
 #include "panelmenu.h"
@@ -25,6 +28,9 @@
 #include "../qetgraphicsitem/element.h"
 #include "../qetgraphicsitem/qetshapeitem.h"
 
+#include <QSettings>
+#include <QFormLayout>
+#include <QDoubleSpinBox>
 #include <QComboBox>
 #include <QDialogButtonBox>
 #include <QGraphicsView>
@@ -71,7 +77,16 @@ PanelCheckDock::PanelCheckDock(QWidget *parent) :
 	m_list->setWordWrap(true);
 	m_list->setToolTip(tr("Click a finding to select the part on the folio"));
 	auto *again = new QPushButton(tr("Check again"), body);
+	m_limit = new QDoubleSpinBox(body);
+	m_limit->setRange(1, 100);
+	m_limit->setDecimals(0);
+	m_limit->setSuffix(QStringLiteral(" %"));
+	m_limit->setValue(fillLimit());
+	m_limit->setToolTip(tr("A cable duct filled to this or more is a finding"));
+	auto *form = new QFormLayout;
+	form->addRow(tr("Duct fill limit"), m_limit);
 	auto *box = new QVBoxLayout(body);
+	box->addLayout(form);
 	box->addWidget(m_summary);
 	box->addWidget(m_list, 1);
 	box->addWidget(again);
@@ -82,6 +97,10 @@ PanelCheckDock::PanelCheckDock(QWidget *parent) :
 	m_timer->setInterval(400);
 	connect(m_timer, &QTimer::timeout, this, &PanelCheckDock::refresh);
 	connect(again, &QPushButton::clicked, this, &PanelCheckDock::refresh);
+	connect(m_limit, qOverload<double>(&QDoubleSpinBox::valueChanged), this, [this](double v) {
+		setFillLimit(v);
+		m_timer->start();
+	});
 	connect(m_list, &QListWidget::itemClicked, this, &PanelCheckDock::showItem);
 	connect(m_list, &QListWidget::itemActivated, this, &PanelCheckDock::showItem);
 }
@@ -95,6 +114,22 @@ void PanelCheckDock::setDiagram(Diagram *diagram)
 	if (m_diagram)
 		connect(&m_diagram->undoStack(), &QUndoStack::indexChanged, this, [this]() {m_timer->start();});
 	refresh();
+}
+
+namespace {
+	/// where the duct fill limit of the layout check is kept
+const char *kFillLimitKey = "cabinet_layout/duct_fill_limit";
+}
+
+double PanelCheckDock::fillLimit()
+{
+	const double v = QSettings().value(QLatin1String(kFillLimitKey), PanelWiring::kWarnPercent).toDouble();
+	return v > 0 && v <= 100 ? v : PanelWiring::kWarnPercent;
+}
+
+void PanelCheckDock::setFillLimit(double percent)
+{
+	QSettings().setValue(QLatin1String(kFillLimitKey), percent);
 }
 
 void PanelCheckDock::refresh()
@@ -126,8 +161,8 @@ void PanelCheckDock::refresh()
 			// whether the enclosure needs cooling
 		const bool inside = surface->panelData().face.isEmpty();
 		const PanelWiring wiring = inside ? PanelWiring::route(layout) : PanelWiring();
-		const QStringList findings = layout.warnings() + wiring.warnings();
-		for (const QString &w : findings) add(w, true, w.section(QLatin1Char(':'), 0, 0).trimmed());
+		Q_UNUSED(wiring)
+		for (const PanelFinding &f : PanelCheck::check(layout, fillLimit())) add(f.text, true, f.part);
 		if (inside) {
 			const PanelClimate climate = PanelClimate::compute(surface);
 			add(climate.summary(), climate.needsCooling(), plate);
@@ -166,46 +201,6 @@ void PanelCheckDock::showItem(QListWidgetItem *item)
 
 /* ------------------------------------------------------------------ */
 
-int PanelAssistant::suggestedRows(double height_mm, double duct_mm)
-{
-		// a row of devices needs about 220 mm between two ducts
-	return qMax(1, int((height_mm - duct_mm) / (duct_mm + 220)));
-}
-
-int PanelAssistant::addGrid(QetShapeItem *surface, int rows, double duct_mm)
-{
-	auto *d = surface ? qobject_cast<Diagram *>(surface->scene()) : nullptr;
-	if (!d || rows < 1 || duct_mm <= 0) return 0;
-	const PanelLayout layout(surface);
-	const double W = layout.widthMm(), H = layout.heightMm(), dw = duct_mm;
-	const double row_h = (H - 2 * dw - (rows - 1) * dw) / rows;
-	if (row_h < 60 || W < 3 * dw) return 0;
-
-	int added = 0, duct_no = 0, rail_no = 0;
-	auto add = [&](PanelData::Role role, double x0, double y0, double x1, double y1, const QString &name) {
-		PanelData data = PanelData::defaults(role);
-		data.designation = name;
-		const QRectF r = QRectF(layout.toScene(QPointF(x0, y0)), layout.toScene(QPointF(x1, y1))).normalized();
-		PanelMenu::addShape(d, r, false, data, name);
-		++added;
-	};
-	d->undoStack().beginMacro(QObject::tr("rails and ducts as a grid"));
-		// ducts on the left and right edge over the full height
-	add(PanelData::Duct, 0, 0, dw, H, QStringLiteral("-KK%1").arg(++duct_no));
-	add(PanelData::Duct, W - dw, 0, W, H, QStringLiteral("-KK%1").arg(++duct_no));
-		// ducts across: bottom, between the rows, top
-	for (int i = 0; i <= rows; ++i) {
-		const double y = i == 0 ? 0 : i == rows ? H - dw : dw + i * row_h + (i - 1) * dw;
-		add(PanelData::Duct, dw, y, W - dw, y + dw, QStringLiteral("-KK%1").arg(++duct_no));
-	}
-		// one DIN rail in the middle of each row
-	for (int i = 0; i < rows; ++i) {
-		const double c = dw + i * (row_h + dw) + row_h / 2;
-		add(PanelData::DinRail, dw + 10, c - 17.5, W - dw - 10, c + 17.5, QStringLiteral("-HS%1").arg(++rail_no));
-	}
-	d->undoStack().endMacro();
-	return added;
-}
 
 PanelAssistant::PanelAssistant(Diagram *diagram, const Actions &actions, QWidget *parent) :
 	QDialog(parent),
@@ -277,7 +272,7 @@ PanelAssistant::PanelAssistant(Diagram *diagram, const Actions &actions, QWidget
 	grid_row->addWidget(m_duct);
 	grid_row->addWidget(make);
 	connect(make, &QPushButton::clicked, this, [this]() {
-		addGrid(mainSurface(m_diagram), m_rows->value(), m_duct->currentData().toDouble());
+		PanelBuilder::addGrid(mainSurface(m_diagram), m_rows->value(), m_duct->currentData().toDouble());
 		update();
 	});
 	step(tr("DIN rails and cable ducts"),
@@ -340,10 +335,11 @@ void PanelAssistant::update()
 				++devices;
 		}
 		if (profiles == 0 && m_rows->value() == 1)
-			m_rows->setValue(suggestedRows(layout.heightMm(), m_duct->currentData().toDouble()));
+			m_rows->setValue(PanelBuilder::suggestedRows(layout.heightMm(), m_duct->currentData().toDouble()));
 	}
 	if (m_diagram)
-		for (QetShapeItem *s : PanelLayout::surfaces(m_diagram)) findings += PanelLayout(s).warnings().size();
+		for (QetShapeItem *s : PanelLayout::surfaces(m_diagram))
+			findings += int(PanelCheck::check(PanelLayout(s), PanelCheckDock::fillLimit()).size());
 
 	const bool done[] = {enclosure, profiles > 0, devices > 0, strips > 0, findings == 0 && devices > 0, false};
 	const QString state[] = {

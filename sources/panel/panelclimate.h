@@ -20,6 +20,7 @@
 
 #include "paneldata.h"
 
+#include <QCoreApplication>
 #include <QDialog>
 #include <QJsonObject>
 #include <QList>
@@ -54,6 +55,9 @@ class QetShapeItem;
 */
 struct PanelClimate
 {
+	Q_DECLARE_TR_FUNCTIONS(PanelClimate)
+
+	public:
 	struct Device {
 		Element *element = nullptr;    ///< the device on the layout
 		QString designation, article;
@@ -75,15 +79,18 @@ struct PanelClimate
 	double device_w = 0;               ///< sum of the devices' power loss
 	double power_w = 0;                ///< power loss counted: simultaneity * devices + extra
 	double area_m2 = 0;                ///< effective surface A_e
+	double wall_w_k = 0;               ///< k * A_e, heat through the walls per kelvin
 	double rise_k = 0;                 ///< inside temperature rise without cooling
 	double inside_c = 0;               ///< inside temperature without cooling
 	double cooling_w = 0;              ///< heat to take away to keep the allowed inside temperature
+	double heating_w = 0;              ///< heat to bring in at the coldest air (<= 0: none)
 	double fan_m3h = 0;                ///< filter fan air flow (0: outside not cooler than inside)
 	double exchanger_w_k = 0;          ///< specific output of an air/air heat exchanger
 
 		/// work out the results again from the devices, sizes and settings
 	void evaluate();
-	bool needsCooling() const {return cooling_w > 0.05;}
+	bool needsCooling() const {return cooling_w > kNegligibleW;}
+	bool needsHeating() const {return heating_w > kNegligibleW;}
 		/// one line for the layout check and the report
 	QString summary() const;
 	QJsonObject toJson() const;
@@ -98,8 +105,11 @@ struct PanelClimate
 		/// power_loss_w (@p in_definition false) or in the one of its
 		/// definition; false when there is none. 0 is a value.
 	static bool powerLoss(Element *element, bool in_definition, double *watts);
-		/// m³ K / (W h): air flow per watt and kelvin, sea level (1/(rho c_p))
-	static constexpr double kAirFactor = 3.1;
+		/// m³ K / (W h): air flow of a fan per watt and kelvin, air at
+		/// @p air_c and sea level: 3600 / (rho * c_p), ISO 2533
+	static double airFactor(double air_c);
+		/// less than this is no cooling or heating, W
+	static constexpr double kNegligibleW = 0.05;
 };
 
 /**
@@ -136,6 +146,7 @@ class PanelClimateDialog : public QDialog
 		QList<Row> m_rows;
 		QComboBox *m_installation = nullptr, *m_material = nullptr;
 		QDoubleSpinBox *m_ambient = nullptr, *m_inside = nullptr, *m_k = nullptr,
+			*m_ambient_min = nullptr, *m_inside_min = nullptr,
 			*m_simultaneity = nullptr, *m_extra = nullptr,
 			*m_width = nullptr, *m_height = nullptr, *m_depth = nullptr;
 		QTableWidget *m_table = nullptr;

@@ -29,6 +29,7 @@
 #include "../qetgraphicsitem/terminalelement.h"
 #include "../qetproject.h"
 
+#include <QLocale>
 #include <QHash>
 #include <QJsonArray>
 #include <QLineF>
@@ -47,7 +48,9 @@ const double kInf = std::numeric_limits<double>::infinity();
 
 QString fmt(double v, int decimals = 0)
 {
-	return QString::number(v, 'f', decimals).replace(QLatin1Char('.'), QLatin1Char(','));
+		// the decimal separator of the language QElectroTech runs in (a
+		// comma in German, as the wire list always had it there)
+	return QLocale().toString(v, 'f', decimals);
 }
 
 	/// the cross-section in mm² written on a conductor ("1,5", "2.5 mm²",
@@ -596,27 +599,31 @@ QString PanelWiring::wireListCsv(double reserve_mm) const
 		s.replace(QLatin1Char('"'), QStringLiteral("\"\""));
 		return QStringLiteral("\"%1\"").arg(s);
 	};
-	QString out = QStringLiteral("Reihenfolge;Drahtnummer;Von;Nach;Querschnitt mm²;Aderendhülse;"
-								 "Weg mm;Zuschnitt mm;Verlegung\r\n");
+	QString out = QStringList{tr("Order"), tr("Wire"), tr("From"), tr("To"), tr("Cross-section mm²"),
+							  tr("Ferrule"), tr("Length mm"), tr("Cut length mm"), tr("Way")}
+					  .join(QLatin1Char(';'))
+				  + QStringLiteral("\r\n");
 	for (const PanelWireRun &r : runs) {
-		const QString way = r.unrouted ? QStringLiteral("ohne Weg")
-						  : r.free ? QStringLiteral("frei gebündelt") : QStringLiteral("Kanal");
+		const QString way = r.unrouted ? tr("no way")
+						  : r.free ? tr("bundled freely") : tr("duct");
 		out += QStringLiteral("%1;%2;%3;%4;%5;%6;%7;%8;%9\r\n").arg(r.order)
 				.arg(cell(r.wire), cell(r.from), cell(r.to),
-					 fmt(r.section_mm2, 2) + (r.assumed_section ? QStringLiteral(" (angenommen)") : QString()),
+					 fmt(r.section_mm2, 2) + (r.assumed_section ? QLatin1Char(' ') + tr("(assumed)") : QString()),
 					 cell(r.ferrule()), fmt(r.length_mm), fmt(r.cutLength(reserve_mm)), way);
 	}
 	return out;
 }
 
-QStringList PanelWiring::warnings() const
+QStringList PanelWiring::warnings(double limit_percent) const
 {
 	QStringList list;
 	for (const PanelDuctFill &f : ducts)
-		if (f.percent() >= kWarnPercent)
-			list << QStringLiteral("%1: Kanal zu %2 % gefüllt (%3 Leitungen, %4 von %5 mm², Grenze %6 %)")
-						.arg(f.name, fmt(f.percent())).arg(f.wires)
-						.arg(fmt(f.used_mm2), fmt(f.inner_mm2), fmt(kWarnPercent));
+		if (f.inner_mm2 <= 0 && f.used_mm2 > 0)
+			list << tr("%1: the duct has no room inside (width %2 mm, height %3 mm)")
+						.arg(f.name, fmt(f.width_mm, 1), fmt(f.depth_mm, 1));
+		else if (f.used_mm2 > 0 && f.percent() >= limit_percent)
+			list << tr("%1: filled to %2 % (%n wire(s), %3 of %4 mm², limit %5 %)", nullptr, f.wires)
+						.arg(f.name, fmt(f.percent()), fmt(f.used_mm2), fmt(f.inner_mm2), fmt(limit_percent));
 	return list;
 }
 
@@ -627,21 +634,25 @@ QString PanelWiring::summary() const
 	if (!ducts.isEmpty()) {
 		const PanelDuctFill *full = nullptr;
 		for (const PanelDuctFill &f : ducts) if (!full || f.percent() > full->percent()) full = &f;
-		QString text = QStringLiteral("%1 Leitungen durch die Kanäle (%2 m)")
-						   .arg(wires).arg(fmt((length_mm - free_length_mm) / 1000, 1));
+		QString text = tr("%n wire(s) through the ducts (%1 m)", nullptr, wires)
+						   .arg(fmt((length_mm - free_length_mm) / 1000, 1));
 		if (full && full->used_mm2 > 0)
-			text += QStringLiteral(", am vollsten %1 mit %2 %").arg(full->name, fmt(full->percent()));
+			text += QStringLiteral(", ") + tr("fullest duct %1 at %2 %").arg(full->name, fmt(full->percent()));
 		parts << text;
 	}
 	if (free_wires) {
-		QString text = QStringLiteral("%1 Leitungen ohne Kanal auf der Platte gebündelt (%2 m")
-						   .arg(free_wires).arg(fmt(free_length_mm / 1000, 1));
-		if (cable_ties) text += QStringLiteral(", %1 Kabelbinder, Bündel bis %2 mm").arg(cable_ties).arg(fmt(max_bundle_mm));
+		QString text = tr("%n wire(s) bundled on the plate without a duct (%1 m", nullptr, free_wires)
+						   .arg(fmt(free_length_mm / 1000, 1));
+		if (cable_ties)
+			text += QStringLiteral(", ") + tr("%n cable tie(s), bundles up to %1 mm", nullptr, cable_ties)
+											   .arg(fmt(max_bundle_mm));
 		parts << text + QLatin1Char(')');
 	}
-	if (assumed_section) parts << QStringLiteral("%1 ohne Querschnitt (1,5 mm² angenommen)").arg(assumed_section);
-	if (unrouted) parts << QStringLiteral("%1 ohne Weg (von Geräten eingeschlossen)").arg(unrouted);
-	return QStringLiteral("Verdrahtung: ") + parts.join(QStringLiteral(", "));
+	if (assumed_section)
+		parts << tr("%n without a cross-section (%1 mm² assumed)", nullptr, assumed_section)
+					 .arg(fmt(kDefaultSection, 1));
+	if (unrouted) parts << tr("%n without a way (enclosed by devices)", nullptr, unrouted);
+	return tr("Wiring: %1").arg(parts.join(QStringLiteral(", ")));
 }
 
 QJsonObject PanelWiring::toJson() const

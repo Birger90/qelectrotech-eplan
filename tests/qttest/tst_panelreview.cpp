@@ -80,7 +80,7 @@ class TstPanelReview : public QObject
 			QVERIFY(dir.isValid());
 			const QString path = dir.filePath(QStringLiteral("empty.glb"));
 			QString error;
-			QVERIFY(!Panel3DDialog::writeGlb({}, path, &error));
+			QVERIFY(!Panel3D::writeGlb({}, path, &error));
 			QVERIFY(!error.isEmpty());
 			QVERIFY(!QFile::exists(path));
 		}
@@ -95,7 +95,7 @@ class TstPanelReview : public QObject
 			in.min = QVector3D(0, 0, 0);
 			in.max = QVector3D(10, 20, 0);
 				// 20 wide and 10 high: x and y change places
-			const PanelMesh out = Panel3DDialog::fitMesh(in, QVector3D(0, 0, 0), QVector3D(20, 10, 0));
+			const PanelMesh out = Panel3D::fitMesh(in, QVector3D(0, 0, 0), QVector3D(20, 10, 0));
 			QCOMPARE(out.vertices.size(), 3);
 			QCOMPARE(out.normals.size(), 3);
 			QVERIFY(qAbs((out.max - out.min).x() - 20) < 0.01f);
@@ -116,7 +116,7 @@ class TstPanelReview : public QObject
 			in.normals = {QVector3D(0, 0, 1), QVector3D(0, 0, 1), QVector3D(0, 0, 1)};
 			in.min = QVector3D(0, 0, 0);
 			in.max = QVector3D(45, 97.4f, 96.9f);
-			const PanelMesh out = Panel3DDialog::fitMesh(in, QVector3D(0, 0, 0), QVector3D(45, 96.9f, 0));
+			const PanelMesh out = Panel3D::fitMesh(in, QVector3D(0, 0, 0), QVector3D(45, 96.9f, 0));
 			const QVector3D got = out.max - out.min;
 			QVERIFY(qAbs(got.x() - 45) < 0.01f);
 			QVERIFY(qAbs(got.y() - 97.4f) < 0.01f);

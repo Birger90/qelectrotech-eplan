@@ -31,6 +31,8 @@
 #include "../fluid/fluidtypes.h"
 #include "../panel/panelclimate.h"
 #include "../panel/panellayout.h"
+#include "../panel/panelassistant.h"
+#include "../panel/panelcheck.h"
 #include "../panel/panelwiring.h"
 #include "../qet.h"
 #include "../qetgraphicsitem/conductor.h"
@@ -843,10 +845,11 @@ QVector<PlanCheck::Finding> PlanCheck::run(QETProject *project)
 		panel_folios << d;
 		for (QetShapeItem *surface : surfaces) {
 			const PanelLayout layout(surface);
-			QStringList warnings = layout.warnings();
-				// the plate inside the enclosure: full ducts, cooling needed
+			QStringList warnings;
+			for (const PanelFinding &f : PanelCheck::check(layout, PanelCheckDock::fillLimit()))
+				warnings << f.text;
+				// the plate inside the enclosure: cooling needed
 			if (surface->panelData().face.isEmpty()) {
-				warnings << PanelWiring::route(layout).warnings();
 				const PanelClimate climate = PanelClimate::compute(surface);
 				if (climate.needsCooling()) warnings << climate.summary();
 			}

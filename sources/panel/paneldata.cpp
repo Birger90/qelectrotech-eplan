@@ -240,9 +240,41 @@ PanelData PanelData::fromXml(const QDomElement &e)
 
 /* ------------------------------------------------------------------ */
 
+bool PanelHole::operator==(const PanelHole &o) const
+{
+	return type == o.type && subtype == o.subtype && d1 == o.d1 && d2 == o.d2 && d3 == o.d3
+		&& x == o.x && y == o.y && angle == o.angle && repeat == o.repeat && end == o.end
+		&& nth == o.nth && contour == o.contour;
+}
+
+bool PanelOutline::operator==(const PanelOutline &o) const
+{
+	if (width != o.width || height != o.height || name != o.name || lines != o.lines
+		|| arcs.size() != o.arcs.size())
+		return false;
+	for (int i = 0; i < arcs.size(); ++i) {
+		const Arc &a = arcs.at(i), &b = o.arcs.at(i);
+		if (a.centre != b.centre || a.r != b.r || a.a0 != b.a0 || a.a1 != b.a1) return false;
+	}
+	return true;
+}
+
+bool PanelData::operator==(const PanelData &o) const
+{
+	return role == o.role && designation == o.designation && article == o.article
+		&& manufacturer == o.manufacturer && mm_per_unit == o.mm_per_unit
+		&& thickness == o.thickness && machined == o.machined && origin == o.origin
+		&& profile_depth == o.profile_depth && fixing == o.fixing && spacing == o.spacing
+		&& end_distance == o.end_distance && rows == o.rows && row_offset == o.row_offset
+		&& zero_from_end == o.zero_from_end && cutout == o.cutout && step_file == o.step_file
+		&& face == o.face && outline == o.outline && outline_machined == o.outline_machined
+		&& climate == o.climate;
+}
+
 bool PanelClimateSettings::operator==(const PanelClimateSettings &o) const
 {
 	return installation == o.installation && ambient_c == o.ambient_c && inside_c == o.inside_c
+		&& ambient_min_c == o.ambient_min_c && inside_min_c == o.inside_min_c
 		&& k == o.k && simultaneity == o.simultaneity && extra_w == o.extra_w
 		&& width_mm == o.width_mm && height_mm == o.height_mm && depth_mm == o.depth_mm;
 }
@@ -253,6 +285,13 @@ QDomElement PanelClimateSettings::toXml(QDomDocument &document) const
 	e.setAttribute(QStringLiteral("installation"), installation);
 	e.setAttribute(QStringLiteral("ambient"), num(ambient_c));
 	e.setAttribute(QStringLiteral("inside"), num(inside_c));
+		// the coldest temperatures only when not the default: a file
+		// without them reads the same in versions that do not know them
+	const PanelClimateSettings def;
+	if (ambient_min_c != def.ambient_min_c)
+		e.setAttribute(QStringLiteral("ambient_min"), num(ambient_min_c));
+	if (inside_min_c != def.inside_min_c)
+		e.setAttribute(QStringLiteral("inside_min"), num(inside_min_c));
 	e.setAttribute(QStringLiteral("k"), num(k));
 	if (simultaneity != 1) e.setAttribute(QStringLiteral("simultaneity"), num(simultaneity));
 	if (extra_w != 0) e.setAttribute(QStringLiteral("extra_w"), num(extra_w));
@@ -269,7 +308,10 @@ PanelClimateSettings PanelClimateSettings::fromXml(const QDomElement &e)
 	c.installation = qBound(1, e.attribute(QStringLiteral("installation"), QStringLiteral("1")).toInt(), 7);
 	c.ambient_c = dbl(e, "ambient", c.ambient_c);
 	c.inside_c = dbl(e, "inside", c.inside_c);
+	c.ambient_min_c = dbl(e, "ambient_min", c.ambient_min_c);
+	c.inside_min_c = dbl(e, "inside_min", c.inside_min_c);
 	c.k = dbl(e, "k", c.k);
+	if (c.k <= 0) c.k = PanelClimateSettings().k;
 	c.simultaneity = dbl(e, "simultaneity", 1);
 	c.extra_w = dbl(e, "extra_w");
 	c.width_mm = dbl(e, "width");

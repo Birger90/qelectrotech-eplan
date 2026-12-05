@@ -20,6 +20,7 @@
 
 #include "paneldata.h"
 
+#include <QCoreApplication>
 #include <QList>
 #include <QPointF>
 #include <QRectF>
@@ -58,6 +59,8 @@ struct PanelDevice
 	QRectF rect_mm;              ///< outline on the surface
 	QString variant;             ///< mounting variant in use
 	bool on_rail = false;        ///< sits on a DIN rail: leaves no holes
+	bool touches_rail = false;   ///< a DIN rail runs through its outline
+	bool held_by_partner = true; ///< without a mounting variant: hangs on a partner device (geraetekombinationen.csv)
 	QList<PanelPattern> patterns;
 	QString step_file;
 	QStringList accessories;     ///< order numbers of the parts mounted with it (BaseUnit, labels)
@@ -77,6 +80,8 @@ struct PanelDevice
 */
 class PanelLayout
 {
+	Q_DECLARE_TR_FUNCTIONS(PanelLayout)
+
 	public:
 		explicit PanelLayout(QetShapeItem *surface);
 
@@ -108,6 +113,9 @@ class PanelLayout
 			QString key() const {return QStringLiteral("=%1+%2%3").arg(plant, location, bmk);}
 		};
 		static DeviceTag deviceTag(Element *element);
+			/// a number in the information @p key of @p element (a comma
+			/// as the decimal sign too); 0 when it has none
+		static double infoNumber(Element *element, const QString &key);
 
 		QetShapeItem *surface() const {return m_surface;}
 		PanelData surfaceData() const {return m_data;}
@@ -117,6 +125,9 @@ class PanelLayout
 
 		QPointF toMm(const QPointF &scene) const;
 		QPointF toScene(const QPointF &mm) const;
+			/// the surface on its folio, scene coordinates
+		QRectF sceneRect() const {return m_scene_rect;}
+		QRectF toSceneRect(const QRectF &mm) const;
 		double mmPerUnit() const {return m_data.mm_per_unit;}
 
 		QList<PanelProfile> profiles() const {return m_profiles;}

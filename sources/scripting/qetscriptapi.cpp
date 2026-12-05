@@ -73,6 +73,8 @@
 #include "../panel/panelstep.h"
 #include "../panel/panel3dview.h"
 #include "../panel/panelassistant.h"
+#include "../panel/panelbuilder.h"
+#include "../panel/panelcheck.h"
 #include "../panel/panelclimate.h"
 #include "../panel/panelwiring.h"
 #include "../panel/panelimport.h"
@@ -359,7 +361,10 @@ QString QetScriptApi::panelReport(int folioIndex) const
 		}
 		s[QStringLiteral("devices")] = devices;
 		s[QStringLiteral("cut_list")] = QJsonArray::fromStringList(layout.cutList());
-		s[QStringLiteral("warnings")] = QJsonArray::fromStringList(layout.warnings());
+		QStringList warnings;
+		for (const PanelFinding &f : PanelCheck::check(layout, PanelCheckDock::fillLimit()))
+			warnings << f.text;
+		s[QStringLiteral("warnings")] = QJsonArray::fromStringList(warnings);
 		surfaces.append(s);
 	}
 	return QString::fromUtf8(QJsonDocument(surfaces).toJson(QJsonDocument::Compact));
@@ -410,8 +415,8 @@ int QetScriptApi::addPanelGrid(int folioIndex, int rows, double ductMm)
 	if (folioIndex < 0 || folioIndex >= diagrams.count()) return 0;
 	for (QetShapeItem *s : PanelLayout::surfaces(built(diagrams.at(folioIndex)))) {
 		if (!s->panelData().face.isEmpty()) continue;
-		const int n = rows > 0 ? rows : PanelAssistant::suggestedRows(PanelLayout(s).heightMm(), ductMm);
-		return PanelAssistant::addGrid(s, n, ductMm);
+		const int n = rows > 0 ? rows : PanelBuilder::suggestedRows(PanelLayout(s).heightMm(), ductMm);
+		return PanelBuilder::addGrid(s, n, ductMm);
 	}
 	return 0;
 }
@@ -512,12 +517,12 @@ QString QetScriptApi::exportPanel3D(int folioIndex, const QString &path, bool en
 	const QList<Diagram *> diagrams = m_project->folios();
 	if (folioIndex < 0 || folioIndex >= diagrams.count()) return QStringLiteral("ERROR: no such folio");
 	QStringList notes;
-	const QList<Panel3DBody> bodies = Panel3DDialog::build(built(diagrams.at(folioIndex)), &notes, enclosure, doorAngle);
+	const QList<Panel3DBody> bodies = Panel3D::build(built(diagrams.at(folioIndex)), &notes, enclosure, doorAngle);
 	if (bodies.isEmpty()) return QStringLiteral("ERROR: no mounting surface on this folio");
 	int models = 0;
 	for (const Panel3DBody &b : bodies) if (!b.mesh.isEmpty()) ++models;
 	QString error;
-	if (!Panel3DDialog::writeGlb(bodies, path, &error)) return QStringLiteral("ERROR: ") + error;
+	if (!Panel3D::writeGlb(bodies, path, &error)) return QStringLiteral("ERROR: ") + error;
 	notes.removeDuplicates();
 	notes.prepend(QStringLiteral("%1 bodies, %2 with STEP model").arg(bodies.size()).arg(models));
 	return notes.join(QLatin1Char('\n'));
@@ -537,7 +542,7 @@ QString QetScriptApi::renderPanel3D(int folioIndex, const QString &path, int wid
 	if (!m_project) return QStringLiteral("ERROR: no project");
 	const QList<Diagram *> diagrams = m_project->folios();
 	if (folioIndex < 0 || folioIndex >= diagrams.count()) return QStringLiteral("ERROR: no such folio");
-	const QList<Panel3DBody> bodies = Panel3DDialog::build(built(diagrams.at(folioIndex)), nullptr, enclosure, doorAngle);
+	const QList<Panel3DBody> bodies = Panel3D::build(built(diagrams.at(folioIndex)), nullptr, enclosure, doorAngle);
 	if (bodies.isEmpty()) return QStringLiteral("ERROR: no mounting surface on this folio");
 	const QImage image = Panel3DWidget::render(bodies, QSize(qBound(64, width, 8000), qBound(64, height, 8000)), view);
 	if (image.isNull()) return QStringLiteral("ERROR: nothing drawn (no OpenGL)");

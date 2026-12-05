@@ -18,6 +18,7 @@
 #ifndef PANELWIRING_H
 #define PANELWIRING_H
 
+#include <QCoreApplication>
 #include <QJsonObject>
 #include <QLineF>
 #include <QList>
@@ -98,6 +99,9 @@ struct PanelWireRun
 
 struct PanelWiring
 {
+	Q_DECLARE_TR_FUNCTIONS(PanelWiring)
+
+	public:
 	QList<PanelDuctFill> ducts;
 	QList<PanelBundleRun> bundles;  ///< the free ways, wires without a duct
 	QList<PanelWireRun> runs;   ///< every wire, in the order of the wiring
@@ -110,8 +114,9 @@ struct PanelWiring
 	double free_length_mm = 0;  ///< the free ones of them
 	double max_bundle_mm = 0;   ///< thickest bundle
 
-		/// one finding per duct filled to the limit or above, like the layout check
-	QStringList warnings() const;
+		/// one finding per duct filled to @p limit_percent or above, or
+		/// without room inside (PanelCheck)
+	QStringList warnings(double limit_percent = kWarnPercent) const;
 	QString summary() const;
 	QJsonObject toJson() const;
 		/// the wiring list, one row per wire, ; separated with a header

@@ -54,6 +54,9 @@ struct PanelHole
 	QDomElement toXml(QDomDocument &document, const QString &tag = QStringLiteral("hole")) const;
 	static PanelHole fromXml(const QDomElement &element);
 	QString kindName() const;    ///< e.g. "D5.5", "M5", "R92x92"
+		/// the same hole (source, which is not saved, left out)
+	bool operator==(const PanelHole &other) const;
+	bool operator!=(const PanelHole &other) const {return !(*this == other);}
 };
 
 /**
@@ -102,6 +105,7 @@ struct PanelOutline
 	bool isEmpty() const {return lines.isEmpty() && arcs.isEmpty();}
 	PanelOutline stretched(double w, double h) const;
 	QList<Arc> circles() const;
+	bool operator==(const PanelOutline &other) const;
 	QDomElement toXml(QDomDocument &document) const;
 	static PanelOutline fromXml(const QDomElement &element);
 };
@@ -120,12 +124,15 @@ struct PanelClimateSettings
 	int installation = 1;         ///< 1..7, IEC/TR 60890
 	double ambient_c = 25;        ///< air around the enclosure, °C
 	double inside_c = 35;         ///< warmest air allowed inside, °C
+	double ambient_min_c = 5;     ///< coldest air around the enclosure, °C
+	double inside_min_c = 5;      ///< coldest air allowed inside, °C
 	double k = 5.5;               ///< W/(m² K), painted sheet steel
 	double simultaneity = 1;      ///< share of the devices' power loss at the same time
 	double extra_w = 0;           ///< further power loss (busbars, wiring), W
 	double width_mm = 0, height_mm = 0, depth_mm = 0;   ///< 0: from the enclosure
 
 	bool operator==(const PanelClimateSettings &o) const;
+	bool operator!=(const PanelClimateSettings &o) const {return !(*this == o);}
 	bool isDefault() const {return *this == PanelClimateSettings();}
 	QDomElement toXml(QDomDocument &document) const;
 	static PanelClimateSettings fromXml(const QDomElement &element);
@@ -185,6 +192,11 @@ struct PanelData
 	PanelClimateSettings climate;
 
 	bool isNull() const {return role == None;}
+		/// a part cut to length lying on a surface: DIN rail, duct, C profile
+	bool isLengthPart() const {return role == DinRail || role == Duct || role == CProfile;}
+		/// the same data in every saved value
+	bool operator==(const PanelData &other) const;
+	bool operator!=(const PanelData &other) const {return !(*this == other);}
 	QDomElement toXml(QDomDocument &document) const;
 	static PanelData fromXml(const QDomElement &element);
 	static QString roleName(Role role);

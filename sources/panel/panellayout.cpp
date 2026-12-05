@@ -373,7 +373,7 @@ QPointF PanelLayout::railSnap(Diagram *diagram, Element *element)
 			//across the rail: the device's clip on the rail's centre line --
 			//EPLAN's middle offset says how far the rail centre lies below
 			//the device centre; without it the device centre
-		const double offset = infoNumber(info, QStringLiteral("middle_offset_mm")) / k;
+		const double offset = ::infoNumber(info, QStringLiteral("middle_offset_mm")) / k;
 		const double dy = rail.center().y() - offset - box.center().y();
 			//along the rail: flush against a neighbour on the rail within
 			//4 mm, or onto the rail's start
@@ -427,7 +427,7 @@ PanelLayout::DeviceTag PanelLayout::deviceTag(Element *element)
 
 QString PanelLayout::name() const
 {
-	return m_data.designation.isEmpty() ? QStringLiteral("Montageflaeche") : m_data.designation;
+	return m_data.designation.isEmpty() ? tr("Mounting surface") : m_data.designation;
 }
 
 /**
@@ -445,6 +445,16 @@ QPointF PanelLayout::toMm(const QPointF &scene) const
 		case 3:  return QPointF((r.right() - scene.x()) * k, (r.bottom() - scene.y()) * k);
 		default: return QPointF((scene.x() - r.left()) * k, (r.bottom() - scene.y()) * k);
 	}
+}
+
+QRectF PanelLayout::toSceneRect(const QRectF &mm) const
+{
+	return QRectF(toScene(mm.topLeft()), toScene(mm.bottomRight())).normalized();
+}
+
+double PanelLayout::infoNumber(Element *element, const QString &key)
+{
+	return element ? ::infoNumber(element->elementInformations(), key) : 0;
 }
 
 QPointF PanelLayout::toScene(const QPointF &mm) const
@@ -588,10 +598,10 @@ void PanelLayout::collect()
 		d.pos_mm = toMm(element->scenePos());
 		d.angle = element->rotation();
 		const DiagramContext info = element->elementInformations();
-		d.width_mm = infoNumber(info, QStringLiteral("width_mm"));
-		d.height_mm = infoNumber(info, QStringLiteral("height_mm"));
-		d.depth_mm = infoNumber(info, QStringLiteral("depth_mm"));
-		d.snap_height_mm = infoNumber(info, QStringLiteral("snap_height_mm"));
+		d.width_mm = ::infoNumber(info, QStringLiteral("width_mm"));
+		d.height_mm = ::infoNumber(info, QStringLiteral("height_mm"));
+		d.depth_mm = ::infoNumber(info, QStringLiteral("depth_mm"));
+		d.snap_height_mm = ::infoNumber(info, QStringLiteral("snap_height_mm"));
 		d.step_file = info.value(QStringLiteral("step_file")).toString();
 			// no model named: the one of its order number in the 3D folder
 		for (const QString &a : info.value(QStringLiteral("accessories")).toString().split(QRegularExpression(QStringLiteral("[;,\n]")), Qt::SkipEmptyParts))
@@ -661,19 +671,12 @@ void PanelLayout::collect()
 				if (d.patterns.at(i).din_rail == d.on_rail) {use = i; break;}
 		bool has_rail_variant = false;
 		for (const PanelPattern &p : std::as_const(d.patterns)) has_rail_variant |= p.din_rail;
-		if (d.on_rail && !d.patterns.isEmpty() && !has_rail_variant)
-			m_warnings << QStringLiteral("%1: liegt auf einer Hutschiene, hat aber keine Hutschienen-Variante")
-							  .arg(d.designation);
+		Q_UNUSED(has_rail_variant)
 		const bool touches_rail = d.on_rail;
+		d.touches_rail = touches_rail;
 		if (use >= 0) {
 			d.variant = d.patterns.at(use).variant;
 			d.on_rail = d.patterns.at(use).din_rail;
-			if (touches_rail && !d.on_rail)
-				m_warnings << QStringLiteral("%1: geschraubt (\"%2\"), liegt aber auf einer Hutschiene")
-								  .arg(d.designation, d.variant);
-			if (!d.on_rail && d.patterns.at(use).holes.isEmpty())
-				m_warnings << QStringLiteral("%1: frei auf der Fläche, Variante \"%2\" ohne Bohrbild")
-								  .arg(d.designation, d.variant);
 		} else if (!d.on_rail && !d.designation.isEmpty()) {
 			loose << m_devices.size();   // decided below: it may hang on another device
 		}
@@ -697,8 +700,7 @@ void PanelLayout::collect()
 				if ((c.main.match(theirs).hasMatch() && c.added.match(own).hasMatch())
 					|| (c.main.match(own).hasMatch() && c.added.match(theirs).hasMatch())) {held = true; break;}
 		}
-		if (!held)
-			m_warnings << QStringLiteral("%1: frei auf der Fläche, aber kein Bohrbild im Bauteil").arg(d.designation);
+		m_devices[i].held_by_partner = held;
 	}
 
 		//devices in reading order: top to bottom, left to right
@@ -707,66 +709,9 @@ void PanelLayout::collect()
 		return a.rect_mm.left() < b.rect_mm.left();
 	});
 
-		//Layout check, like EPLAN's collision check: parts lying on each
-		//other or in a cable duct, parts beyond the surface, terminal
-		//strips too short for their terminals (widths from the models)
-	{
-		const auto clash = [](const QRectF &a, const QRectF &b) {
-			const QRectF i = a.normalized().intersected(b.normalized());
-			return i.width() > 0.5 && i.height() > 0.5;
-		};
-		const auto nameOf = [](const PanelDevice &d) {
-			return d.designation.isEmpty() ? QStringLiteral("(ohne Kennzeichen)") : d.designation;
-		};
-		const QRectF area(0, 0, m_width, m_height);
-		QList<QRectF> ducts;
-		QStringList duct_names;
-		for (const PanelProfile &p : std::as_const(m_profiles)) {
-			if (p.data.role != PanelData::Duct) continue;
-			const double half = p.width_mm / 2;
-			const QPointF s = p.start_mm, e = p.end_mm;
-			const bool horizontal = qAbs(e.x() - s.x()) >= qAbs(e.y() - s.y());
-			ducts << (horizontal ? QRectF(QPointF(qMin(s.x(), e.x()), s.y() - half), QPointF(qMax(s.x(), e.x()), s.y() + half))
-								 : QRectF(QPointF(s.x() - half, qMin(s.y(), e.y())), QPointF(s.x() + half, qMax(s.y(), e.y()))));
-			duct_names << (p.data.designation.isEmpty() ? QStringLiteral("Kabelkanal") : p.data.designation);
-		}
-		for (int i = 0; i < m_devices.size(); ++i) {
-			const PanelDevice &a = m_devices.at(i);
-			const QRectF ra = a.rect_mm.normalized();
-			if (ra.isEmpty()) continue;
-			if (!area.adjusted(-0.5, -0.5, 0.5, 0.5).contains(ra))
-				m_warnings << QStringLiteral("%1: ragt über die Montagefläche hinaus").arg(nameOf(a));
-			const auto by = [](const QRectF &x, const QRectF &y) {
-				const QRectF i = x.normalized().intersected(y.normalized());
-				return QStringLiteral("%1 × %2 mm").arg(i.width(), 0, 'f', 1).arg(i.height(), 0, 'f', 1);
-			};
-				// parts of one device (same tag, e.g. a frame and the module
-				// in it) belong together and may overlap
-			for (int j = i + 1; j < m_devices.size(); ++j)
-				if (!(a.designation.size() && a.designation == m_devices.at(j).designation)
-					&& clash(ra, m_devices.at(j).rect_mm))
-					m_warnings << QStringLiteral("%1: überschneidet sich mit %2 (%3)")
-									  .arg(nameOf(a), nameOf(m_devices.at(j)), by(ra, m_devices.at(j).rect_mm));
-			for (int k = 0; k < ducts.size(); ++k)
-				if (clash(ra, ducts.at(k)))
-					m_warnings << QStringLiteral("%1: liegt im %2 (%3)").arg(nameOf(a), duct_names.at(k), by(ra, ducts.at(k)));
-			if (!a.terminals.isEmpty()) {
-				double need = 0;
-				int unknown = 0;
-				for (const QString &t : a.terminals) {
-					const QString file = PanelStep::findModel(t);
-					const double w = file.isEmpty() ? 0 : PanelStep::thinnestSide(file);
-					if (w > 0) need += w; else ++unknown;
-				}
-				const double room = qMax(ra.width(), ra.height());
-				if (need > room + 0.5)
-					m_warnings << QStringLiteral("%1: Klemmenleiste zu kurz – %2 Klemmen brauchen %3 mm, Platz %4 mm%5")
-									  .arg(nameOf(a)).arg(a.terminals.size())
-									  .arg(need, 0, 'f', 1).arg(room, 0, 'f', 1)
-									  .arg(unknown ? QStringLiteral(" (%1 ohne Modell nicht mitgezählt)").arg(unknown) : QString());
-			}
-		}
-	}
+		//The checks of the layout (parts on each other, in a duct, beyond
+		//the surface, how a part is held, terminal strips too short) are
+		//PanelCheck's
 		//The contour of a template plate: its round holes are drilled with
 		//the rest when the plate is made in house, or are there already
 		//and keep everything else away from them
@@ -786,7 +731,7 @@ void PanelLayout::collect()
 		m_outline.height = H;
 		m_outline.name = o.name;
 		for (const QLineF &l : o.lines) m_outline.lines << QLineF(map(l.p1()), map(l.p2()));
-		const QString source = o.name.isEmpty() ? QStringLiteral("Vorlage") : o.name;
+		const QString source = o.name.isEmpty() ? tr("Template") : o.name;
 		for (const PanelOutline::Arc &a : o.arcs) {
 			PanelOutline::Arc b = a;
 			b.centre = map(a.centre);
@@ -830,7 +775,7 @@ void PanelLayout::collect()
 			h.d2 = r.height() * k;
 		}
 		if (h.d1 <= 0) h.d1 = qMin(r.width(), r.height()) * k;
-		h.source = data.designation.isEmpty() ? QStringLiteral("Durchbruch") : data.designation;
+		h.source = data.designation.isEmpty() ? tr("Cut-out") : data.designation;
 		addHole(h);
 	}
 }
@@ -851,8 +796,8 @@ void PanelLayout::addProfileHoles(const PanelProfile &p)
 		// a spacing below 1 mm (from a file or a script) counts as 0: the
 		// end holes only, not a hole every hair's breadth
 	if (s > 0 && s < kMinSpacingMm) {
-		m_warnings << QStringLiteral("%1: Lochabstand %2 mm ist zu klein, nur die Endlöcher werden gebohrt")
-					  .arg(p.data.designation.isEmpty() ? QStringLiteral("Profil") : p.data.designation,
+		m_warnings << tr("%1: a hole spacing of %2 mm is too small, only the end holes are drilled")
+					  .arg(p.data.designation.isEmpty() ? tr("Profile") : p.data.designation,
 						   QString::number(s, 'g', 6));
 		s = 0;
 	}
@@ -876,8 +821,8 @@ void PanelLayout::addProfileHoles(const PanelProfile &p)
 		offsets << 0;
 	}
 	const QString source = p.data.designation.isEmpty()
-			? (p.data.role == PanelData::DinRail ? QStringLiteral("Hutschiene")
-			   : p.data.role == PanelData::Duct ? QStringLiteral("Kanal") : QStringLiteral("Profil"))
+			? (p.data.role == PanelData::DinRail ? tr("DIN rail")
+			   : p.data.role == PanelData::Duct ? tr("Cable duct") : tr("Profile"))
 			: p.data.designation;
 	for (double t : std::as_const(ts))
 		for (double o : std::as_const(offsets)) {
@@ -936,21 +881,16 @@ void PanelLayout::addDeviceHoles(const PanelDevice &d)
 void PanelLayout::addHole(PanelHole hole)
 {
 	if (hole.x < 0 || hole.y < 0 || hole.x > m_width || hole.y > m_height) {
-		m_warnings << QStringLiteral("%1: Loch %2 bei (%3 | %4) liegt außerhalb der Fläche")
+		m_warnings << tr("%1: hole %2 at (%3 | %4) is outside the surface and is left out")
 						  .arg(hole.source, hole.kindName(), fmt(hole.x), fmt(hole.y));
 		return;
 	}
 	if (insideKeepout(QPointF(hole.x, hole.y))) {
-		m_warnings << QStringLiteral("%1: Loch %2 bei (%3 | %4) liegt in einer Sperrfläche – nicht gebohrt")
+		m_warnings << tr("%1: hole %2 at (%3 | %4) is in a keep-out area and is left out")
 						  .arg(hole.source, hole.kindName(), fmt(hole.x), fmt(hole.y));
 		return;
 	}
-	for (const PanelHole &other : std::as_const(m_holes))
-		if (QLineF(other.x, other.y, hole.x, hole.y).length() < (other.d1 + hole.d1) / 2) {
-			m_warnings << QStringLiteral("%1: Loch %2 bei (%3 | %4) überschneidet sich mit %5")
-							  .arg(hole.source, hole.kindName(), fmt(hole.x), fmt(hole.y), other.source);
-			break;
-		}
+		// holes cutting into each other: PanelCheck
 	m_holes << hole;
 }
 
@@ -971,9 +911,9 @@ QStringList PanelLayout::cutList() const
 	QMap<QString, QList<int>> pieces;
 	for (const PanelProfile &p : m_profiles)
 	{
-		const QString kind = p.data.role == PanelData::DinRail ? QStringLiteral("Hutschiene")
-							 : p.data.role == PanelData::Duct ? QStringLiteral("Kanal %1 mm").arg(qRound(p.width_mm))
-							 : QStringLiteral("C-Profil");
+		const QString kind = p.data.role == PanelData::DinRail ? tr("DIN rail")
+							 : p.data.role == PanelData::Duct ? tr("Cable duct %1 mm").arg(qRound(p.width_mm))
+							 : tr("C profile");
 		const QString key = p.data.article.isEmpty() ? kind : QStringLiteral("%1 %2").arg(kind, p.data.article);
 		pieces[key] << qRound(p.length_mm);
 	}
@@ -985,8 +925,8 @@ QStringList PanelLayout::cutList() const
 		QStringList parts;
 		int total = 0;
 		for (int l : lengths) {parts << QStringLiteral("%1 mm").arg(l); total += l;}
-		out << QStringLiteral("%1: %2 Stück (%3), gesamt %4 mm")
-				   .arg(it.key()).arg(lengths.size()).arg(parts.join(QStringLiteral(", "))).arg(total);
+		out << tr("%1: %n piece(s) (%2), total %3 mm", nullptr, int(lengths.size()))
+				   .arg(it.key(), parts.join(QStringLiteral(", "))).arg(total);
 	}
 	return out;
 }

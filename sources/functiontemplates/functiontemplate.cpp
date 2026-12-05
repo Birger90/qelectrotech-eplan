@@ -1083,6 +1083,12 @@ QString FunctionTemplate::examplesDirectory()
 		app + QStringLiteral("/../funktionsvorlagen"),
 		app + QStringLiteral("/../share/qelectrotech/funktionsvorlagen"),
 		app + QStringLiteral("/../Resources/funktionsvorlagen"),
+#ifdef QET_SOURCE_DIR
+			// a build run from a copy of its program (the MCP server
+			// runs one on Linux): the examples of the source tree it was
+			// built from, as AddonPython::sdkDir() finds the SDK
+		QStringLiteral(QET_SOURCE_DIR "/funktionsvorlagen"),
+#endif
 	};
 	for (const QString &candidate : candidates)
 		if (QFileInfo(candidate).isDir()) return QDir(candidate).absolutePath();

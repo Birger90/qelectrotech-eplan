@@ -1,0 +1,21 @@
+{
+	"$schema": "../../../qet-addon-sdk/schema/qet-addon.schema.json",
+	"manifestVersion": 1,
+	"id": "org.qelectrotech.hellocpp",
+	"name": {"en": "Hello world (C++)", "de": "Hallo Welt (C++)"},
+	"description": "The smallest native add-on: counts the folios and elements of the open project and says so.",
+	"author": "The QElectroTech Team",
+	"license": "GPL-2.0-or-later",
+	"version": "1.0.0",
+	"api": "2.0",
+	"runtime": {"type": "executable", "entry": {"linux": "hello-cpp", "macos": "hello-cpp", "windows": "hello-cpp.exe"}},
+	"mode": "action",
+	"permissions": ["project.read", "ui"],
+	"requires": ["api:folioCount", "api:elementCount", "api:projectTitle"],
+	"commands": [
+		{"id": "hello", "title": "Say hello (C++)", "tooltip": "Counts folios and elements", "context": "project"}
+	],
+	"contributes": {
+		"menus": [{"menu": "addons", "command": "hello"}]
+	}
+}

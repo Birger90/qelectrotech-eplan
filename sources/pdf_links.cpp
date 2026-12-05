@@ -1370,38 +1370,52 @@ void addOutline(const QString &pdfPath, const QList<QPair<int, QString>> &entrie
 	if (items.isEmpty()) return;
 	const int first = highestObjectNumber(data) + 1;
 	const int outlines = first;
-	QByteArray update("\n");
-	QMap<int, int> offsets;
-	auto object = [&](int num, const QByteArray &body) {
-		offsets.insert(num, data.size() + update.size());
-		update += QByteArray::number(num) + " 0 obj\n" + body + "\nendobj\n";
+		// the whole file written again with one xref table, not an
+		// incremental update: a second startxref made the file differ from
+		// upstream's one-xref PDFs and kept the size of the file before
+		// in it (#1178)
+	QByteArray body = data.left(prev);
+	{
+			// the catalog in place, now with the outline
+		const int start = objectStart(body, catalog);
+		const int end = start == -1 ? -1 : body.indexOf("endobj", start);
+		if (start == -1 || end == -1) return;
+		const QByteArray new_catalog = QByteArray::number(catalog) + " 0 obj\n<<" + catalog_dict + " /Outlines "
+									   + QByteArray::number(outlines) + " 0 R /PageMode /UseOutlines >>\nendobj";
+		body.replace(start, end + 6 - start, new_catalog);
+	}
+	if (!body.endsWith('\n')) body += '\n';
+	auto object = [&](int num, const QByteArray &obj) {
+		body += QByteArray::number(num) + " 0 obj\n" + obj + "\nendobj\n";
 	};
 	object(outlines, "<< /Type /Outlines /First " + QByteArray::number(first + 1) + " 0 R /Last "
 					 + QByteArray::number(first + int(items.size())) + " 0 R /Count "
 					 + QByteArray::number(items.size()) + " >>");
 	for (int i = 0; i < items.size(); ++i) {
 		const int num = first + 1 + i;
-		QByteArray body = "<< /Title " + pdfTextString(items.at(i).second) + " /Parent "
-						  + QByteArray::number(outlines) + " 0 R";
-		if (i > 0) body += " /Prev " + QByteArray::number(num - 1) + " 0 R";
-		if (i + 1 < items.size()) body += " /Next " + QByteArray::number(num + 1) + " 0 R";
-		body += " /Dest [" + QByteArray::number(pages.at(items.at(i).first)) + " 0 R /Fit] >>";
-		object(num, body);
+		QByteArray obj = "<< /Title " + pdfTextString(items.at(i).second) + " /Parent "
+						 + QByteArray::number(outlines) + " 0 R";
+		if (i > 0) obj += " /Prev " + QByteArray::number(num - 1) + " 0 R";
+		if (i + 1 < items.size()) obj += " /Next " + QByteArray::number(num + 1) + " 0 R";
+		obj += " /Dest [" + QByteArray::number(pages.at(items.at(i).first)) + " 0 R /Fit] >>";
+		object(num, obj);
 	}
-	object(catalog, "<<" + catalog_dict + " /Outlines " + QByteArray::number(outlines)
-					+ " 0 R /PageMode /UseOutlines >>");
-
-		// the xref section of the update, one subsection per run of numbers
-	QByteArray xref("xref\n");
-	for (auto it = offsets.constBegin(); it != offsets.constEnd();) {
-		auto end = it;
-		int count = 0;
-		while (end != offsets.constEnd() && end.key() == it.key() + count) {++end; ++count;}
-		xref += QByteArray::number(it.key()) + ' ' + QByteArray::number(count) + '\n';
-		for (; it != end; ++it) xref += QByteArray::number(it.value()).rightJustified(10, '0') + " 00000 n \n";
+		// every object's offset, as convertUriToGoTo() finds them
+	QMap<int, int> offsets;
+	for (int pos = 0; (pos = body.indexOf(" 0 obj", pos)) != -1; ++pos) {
+		int num_start = pos - 1;
+		while (num_start > 0 && body[num_start - 1] != '\n' && body[num_start - 1] != '\r') --num_start;
+		bool ok_num = false;
+		const int num = body.mid(num_start, pos - num_start).trimmed().toInt(&ok_num);
+		if (ok_num && num > 0) offsets[num] = num_start;
 	}
-	const int size = qMax(first + int(items.size()) + 1, catalog + 1);
-	QByteArray new_trailer = "trailer\n<< /Size " + QByteArray::number(size) + " /Root "
+	if (offsets.isEmpty()) return;
+	const int max_obj = offsets.lastKey();
+	QByteArray xref = "xref\n0 " + QByteArray::number(max_obj + 1) + "\n0000000000 65535 f \n";
+	for (int i = 1; i <= max_obj; ++i)
+		xref += offsets.contains(i) ? QByteArray::number(offsets.value(i)).rightJustified(10, '0') + " 00000 n \n"
+									: QByteArray("0000000000 65535 f \n");
+	QByteArray new_trailer = "trailer\n<< /Size " + QByteArray::number(max_obj + 1) + " /Root "
 							 + QByteArray::number(catalog) + " 0 R";
 	static const QRegularExpression info_re(QStringLiteral("/Info\\s+\\d+\\s+0\\s+R"));
 	static const QRegularExpression id_re(QStringLiteral("/ID\\s*\\[[^\\]]*\\]"));
@@ -1409,10 +1423,8 @@ void addOutline(const QString &pdfPath, const QList<QPair<int, QString>> &entrie
 	if (im.hasMatch()) new_trailer += ' ' + im.captured(0).toLatin1();
 	const QRegularExpressionMatch idm = id_re.match(QString::fromLatin1(trailer));
 	if (idm.hasMatch()) new_trailer += ' ' + idm.captured(0).toLatin1();
-	new_trailer += " /Prev " + QByteArray::number(prev) + " >>\n";
-	const int xref_at = data.size() + update.size();
-	data += update + xref + new_trailer + "startxref\n" + QByteArray::number(xref_at) + "\n%%EOF\n";
-
+	new_trailer += " >>\n";
+	data = body + xref + new_trailer + "startxref\n" + QByteArray::number(body.size()) + "\n%%EOF\n";
 	QFile out(pdfPath);
 	if (!out.open(QIODevice::WriteOnly | QIODevice::Truncate)) return;
 	out.write(data);

@@ -98,8 +98,11 @@ class tst_checksettings : public QObject
 		QHash<ProjectCheck::Kind, QStringList> ids;
 		for (auto kind : ProjectCheck::kinds()) {
 			QStringList found;
-			for (const auto &finding : ProjectCheck::run(&project, kind).findings)
+			for (const auto &finding : ProjectCheck::run(&project, kind).findings) {
 				found << CheckSettings::findingId(kind, finding);
+				if (qEnvironmentVariableIsSet("QET_DEBUG_FINDINGS"))
+					qInfo("%s | %s | %s", qPrintable(found.last()), qPrintable(finding.rule), qPrintable(finding.text));
+			}
 			found.sort();
 			ids.insert(kind, found);
 		}
@@ -356,7 +359,8 @@ private slots:
 		for (auto kind : ProjectCheck::kinds()) {
 			const QStringList ids = before.value(kind);
 			total += ids.size();
-			QCOMPARE(QSet<QString>(ids.cbegin(), ids.cend()).size(), ids.size());
+			QVERIFY2(QSet<QString>(ids.cbegin(), ids.cend()).size() == ids.size(),
+					 qPrintable(QStringLiteral("kind %1: %2").arg(int(kind)).arg(ids.join(QStringLiteral(", ")))));
 		}
 		qInfo("%s: %d findings", qPrintable(fixture), total);
 		QETProject again(saved);

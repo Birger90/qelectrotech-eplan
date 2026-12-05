@@ -244,7 +244,10 @@ private slots:
 		QVERIFY(pdf.contains("/S /GoTo"));         // still jumps
 		QVERIFY(!pdf.contains("/Subtype /Widget"));
 		QVERIFY(!pdf.contains("/JavaScript"));
-		QVERIFY(!pdf.contains("/Next"));
+			// no action after the jump (the frame's /Next [...]); the
+			// bookmarks have /Next too, as the link to the next bookmark
+		QVERIFY(!pdf.contains("/Next ["));
+		QVERIFY(!pdf.contains("/Next <<"));
 		QVERIFY(!pdf.contains("/AcroForm"));
 	}
 };

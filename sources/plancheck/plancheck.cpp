@@ -17,6 +17,7 @@
 */
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "plancheck.h"
+#include "../projectcheck/checksettings.h"
 #include "logiccheck.h"
 #include "../undocommand/pairrepresentation.h"
 
@@ -1274,6 +1275,24 @@ QVector<ProjectCheck::Result> ProjectCheck::runAll(QETProject *project)
 			finding.places << place;
 		}
 		result.findings << finding;
+	}
+		// Two findings about the same parts (a device without a label and
+		// without a part number; a report with no partner and no wire) would
+		// share their id (CheckSettings::findingId): accepting one would
+		// accept the other. The findings of the fork's rules among them get
+		// their rule and text into their ids; a finding without a rule keeps
+		// its id, so what was accepted stays accepted.
+	for (Result &result : results) {
+		QHash<QString, QList<int>> by_id;
+		for (int i = 0; i < result.findings.size(); ++i)
+			by_id[CheckSettings::findingId(result.kind, result.findings.at(i))] << i;
+		for (const QList<int> &same : std::as_const(by_id)) {
+			if (same.size() < 2) continue;
+			for (int i : same) {
+				Finding &f = result.findings[i];
+				if (!f.rule.isEmpty()) f.ids << QStringLiteral("rule:%1:%2").arg(f.rule, f.text);
+			}
+		}
 	}
 	return results;
 }

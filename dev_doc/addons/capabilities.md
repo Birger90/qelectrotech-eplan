@@ -68,6 +68,14 @@ An edition registers its extensions at start, before add-ons run
 * **Permission** (`AddonExtensions::registerPermission`): what the user
   agrees to for the extension.
 
+* **Script API methods of its own**: an edition that added methods to
+  `QetScriptApi` lists them in `sources/addons/edition-api.txt` (first
+  line: id and version; second line: title; then one method per line).
+  `tools/addons/gen_api_table.py` keeps them out of the core table and
+  writes `addonapieditiontable.cpp`. The build then registers them as the
+  edition's API extension, on the same object. `check_api_compat.py`
+  checks only the core.
+
 The core holds no code of any edition. The edition keeps its extension in
 its own files and calls the registration once.
 

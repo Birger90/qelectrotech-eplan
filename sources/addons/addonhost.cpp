@@ -37,6 +37,7 @@
 
 #include <QApplication>
 #include <QCryptographicHash>
+#include <QDebug>
 #include <QDir>
 #include <QDomDocument>
 #include <QFile>
@@ -105,6 +106,25 @@ AddonHost &AddonHost::instance()
 
 AddonHost::AddonHost()
 {
+#ifdef QET_ADDON_EDITION_API
+		// the edition's own script API methods: its API extension, on
+		// the same object as the core API (gen_api_table.py)
+	AddonExtensions::Api edition;
+	edition.name = AddonApi::editionName();
+	edition.version = AddonApi::editionVersion();
+	edition.title = AddonApi::editionTitle();
+	edition.meta = &QetScriptApi::staticMetaObject;
+	edition.permissions = AddonApi::editionTable();
+	edition.make = [](QETProject *project, DiagramView *view, QStringList *log, bool grouped) -> QObject * {
+		auto *api = new QetScriptApi(project, view);
+		api->setLive(log);
+		api->setUndoGrouped(grouped);
+		return api;
+	};
+	QString why;
+	if (!AddonExtensions::registerApi(edition, &why))
+		qWarning() << "add-ons: the edition API" << edition.name << "is not registered:" << why;
+#endif
 	AddonHooks &hooks = AddonHooks::instance();
 	connect(&hooks, &AddonHooks::opened, this, [this](QETProject *p) {
 		watchProject(p);
